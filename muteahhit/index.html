@@ -57,6 +57,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="list" viewBox="0 0 24 24"><path d="M6 4h12v17H6zM9 2.5h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></symbol>
 <symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5h-5.400l-1.600-5zM12 3v4.500M16.300 10.600l4.300-1.300M14.700 15.600l2.700 3.700M9.300 15.600l-2.700 3.700M7.700 10.600L3.400 9.300"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
 </defs></svg>
 
@@ -72,6 +73,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #leave{pointer-events:auto;min-height:44px;background:#fff;border-radius:12px;padding:6px 14px 6px 8px;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:var(--edge)}
 </style>
 <div id="shade"></div>
+<div id="gone" role="dialog" aria-label="Sen yokken olanlar" hidden></div>
 <div id="saleTag" hidden></div>
 <div id="hud" hidden>
   <div id="stats">
@@ -401,6 +403,14 @@ body:has(#map-view:not([hidden])) :is(#stats,#clock,#hudRow){display:none!import
 #saleTag{position:fixed;left:0;top:0;z-index:2;display:flex;gap:2px;pointer-events:none;border-radius:999px;box-shadow:0 6px 18px rgba(12,24,48,.28);will-change:transform}#saleTag::after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);border-radius:3px;background:inherit}
 #saleTag span{display:flex;align-items:center;gap:6px;padding:8px 13px;font-size:14px;font-weight:700;line-height:1;white-space:nowrap}#saleTag b{font-size:16px;font-weight:800}#saleTag b:empty{display:none}#saleTag span:first-child{border-radius:999px 0 0 999px}#saleTag span:last-child{border-radius:0 999px 999px 0}#saleTag span:only-child{border-radius:999px}
 #saleTag .sat{background:#ffd43b;color:#1c2430}#saleTag .kira{background:#2166b0;color:#fff}#saleTag .tamam{background:#d2352b;color:#fff}
+#gone{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;overflow:auto}#gone[hidden]{display:none}#gone .panel{width:min(440px,100%);max-height:88vh;overflow:auto}#gone p{margin:4px 0 12px}#gone .good{color:#12734a}#gone .bad{color:#c32a14}
+.goneJob{display:flex;gap:12px;align-items:center;background:var(--tint);border-radius:16px;padding:11px 13px;margin-bottom:8px}.goneJob svg{width:24px;height:24px;flex:none;color:#2f5bea}.goneJob strong{display:block;font-size:15px}.goneJob small{font-size:13px;color:var(--soft)}
+.team{display:flex;gap:16px;align-items:center;margin-bottom:10px}.team.off{opacity:.6}.team>div{flex:1;min-width:0}.team strong,.teamTop strong{display:block;font-size:18px;line-height:1.2}.team small,.teamTop small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}.team .hire{margin-top:10px}.shirt{flex:none;filter:drop-shadow(0 5px 8px rgba(12,24,48,.22))}
+.teamTop{display:flex;gap:16px;align-items:center;border-radius:24px;padding:18px;margin-bottom:10px;color:#fff;background:linear-gradient(130deg,color-mix(in srgb,var(--a) 55%,#0e1a30),#0e1a30)}.teamTop small{color:#cbd8ec}.teamNow{display:flex;flex-direction:column;gap:2px;margin-top:10px}.teamNow b{font-size:20px}.teamNow span{font-size:13.5px;color:#ffd9a8}
+#room .panel h3{margin-top:0}.form{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}.form:empty{display:none}.form i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#8793a6}.form .G{background:#1d8a4e}.form .M{background:#d2452f}
+.league div{display:flex;gap:12px;padding:9px 10px;border-radius:12px;font-size:15px}.league span{flex:1}.league div>b:first-child{width:18px;color:var(--soft)}.league .me{background:var(--tint);font-weight:700}
+
+#room .panel p+.form{margin-top:10px}#room .panel p+#boost{margin-top:12px}
 .job .woe{display:block;margin-top:5px;font-weight:700;color:#b84500}
 #acts{display:flex;gap:8px}#acts #hand{flex:1 1 auto;width:auto}#acts #turbo{flex:1 1 34%;width:auto;margin-top:10px;min-height:52px;font-size:14px;padding:6px 10px}#acts:has(#hand[hidden]) #turbo{flex:1}#leadT{margin-bottom:6px}
 #acts:not(:has(#hand[hidden])) #turbo{gap:4px;font-size:13px;line-height:1.15;padding:6px 8px}
@@ -511,8 +521,8 @@ const newCompany = () => ({name: 'Temel Yapı', cash: START_CASH, rep: START_REP
   duties: [], board: [], dutySeen: [], dutyCount: 0});
 let mode = 'serbest'; // hikâyenin kaydı serbest moddan ayrı durur
 const saveKey = m => m === 'hikaye' ? 'muteahhit-hikaye' : SAVE;
-const save = () => { if (sealed) return; try { localStorage.setItem(saveKey(mode), JSON.stringify(state())); } catch {} };
-const state = () => ({mode, C, jobs, S: jobs.includes(S) ? null : S, cur: jobs.indexOf(S)});
+const save = () => { if (sealed || AWAY) return; try { localStorage.setItem(saveKey(mode), JSON.stringify(state())); } catch {} };
+const state = () => ({at: Date.now(), mode, C, jobs, S: jobs.includes(S) ? null : S, cur: jobs.indexOf(S)});
 try { navigator.storage?.persist?.(); } catch {} // tarayıcı yer açmak için kaydı silmesin
 /* kayıt kodu: iki kayıt ve cüzdan sıkıştırılıp metne çevrilir */
 const KEEP = [SAVE, 'muteahhit-hikaye', 'muteahhit-cuzdan'];
@@ -524,7 +534,7 @@ function wireKeep() {
   $('keepCopy').onclick = async () => { try { const c = await keepCode(); let ok = 0; try { await navigator.clipboard.writeText(c); ok = 1; } catch {} box.innerHTML = area(1, c); $('keepText').focus(); $('keepText').select(); toast(ok ? 'Kod kopyalandı. WhatsApp’tan kendine at.' : 'Kodun hepsini seç, kopyala ve kendine at.'); } catch { toast('Bu tarayıcı kod çıkaramıyor.'); } };
   $('keepPaste').onclick = () => { box.innerHTML = area(0) + '<button class="main" id="keepGo">Yükle</button>'; $('keepText').focus(); $('keepGo').onclick = async () => { const b = $('keepGo'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Şimdiki kaydın üstüne yazılır, emin misin?'; return; } try { await keepLoad($('keepText').value); sealed = true; location.reload(); } catch { toast('Bu kod okunamadı. Eksik kopyalanmış olabilir.'); } }; };
 }
-let sealed = false; // yüklenen kaydın üstüne eski oyun yazılmasın
+let AWAY = false, sealed = false; // yüklenen kaydın üstüne eski oyun yazılmasın
 function loadSave(m = 'serbest') {
   try {
     const v = JSON.parse(localStorage.getItem(saveKey(m))); if (v || m === 'hikaye') return v;
@@ -637,7 +647,7 @@ const priceIn = t => { const m = /−([\d.]+,\d)\s*mn/.exec(String(t)); return m
 const poorFor = list => { const no = list.map(z => z > C.cash + .05); return no.every(Boolean) ? no.map(() => false) : no; }; // hepsi pahalıysa hiçbiri kilitlenmez
 const restartCash = () => Math.min(proj().cost * .03, Math.max(.05, costLeft()));
 function siteBroke() { // iş para bitince durur, kasada küçük bir pay birikince kendiliğinden sürer
-  const low = C.owe > 0 || C.cash < (S.halt ? restartCash() : .0005); if (!low) { S.halt = 0; return false; }
+  const low = C.owe > 0 || C.cash < (S.halt ? restartCash() : .0005); if (!low) { S.halt = 0; return false; } if (AWAY) { S.halt = 1; return true; }
   if (S.story && S.sold >= S.mine.length) { const z = costLeft() * 1.02; C.owe = 0; C.cash = z; rep(-6); S.halt = 0; say('Mahallenin kooperatifi kalan maliyeti üstlendi. −6 itibar'); return false; } // hikâye kilitlenmesin
   if (!S.halt) { S.halt = 1; delete S.turbo; say('Kasa boş, iş durdu.'); if (onScreen()) play('bad'); save(); }
   return true;
@@ -735,7 +745,7 @@ const troubleOf = id => Object.keys(TROUBLES).find(k => TROUBLES[k].ids.includes
 function trouble() { const k = troubleOf(S.id); if (!k || S.turbo || S.queue.length || (TROUBLES[k].shop && S.tender)) return null; if (S.tr?.k !== k) S.tr = {k, ...TROUBLES[k].make()}; return TROUBLES[k]; }
 const dropLead = () => { S.lead = null; S.since = S.lt; S.nextAt = S.lt + waitTime(); };
 const troubleSpeed = n => trouble()?.speed?.(S.tr, n) ?? 1;
-function troubleStep(w, n) { const x = trouble(); if (!x) return; const away = !onScreen() && crewAway(S); if (!away && guide.off && !guide.seen['d-' + S.tr.k] && x.view(S.tr, n)) { guide.seen['d-' + S.tr.k] = 1; keepGuide(); toast(x.learn); } x.step?.(S.tr, w, away, n); }
+function troubleStep(w, n) { const x = trouble(); if (!x) return; const away = AWAY || !onScreen() && crewAway(S); if (!away && guide.off && !guide.seen['d-' + S.tr.k] && x.view(S.tr, n)) { guide.seen['d-' + S.tr.k] = 1; keepGuide(); toast(x.learn); } x.step?.(S.tr, w, away, n); }
 function drawTrouble(n) {
   const e = $('trait'), x = S.quake ? null : trouble(), v = x?.view(S.tr, n); e.hidden = !v; if (!v) return; const [text, m, tone, btn] = v, key = S.tr.k + btn;
   if (e.dataset.k !== key) { e.dataset.k = key; e.innerHTML = `${icon(x.icon)}<div class="grow"><p></p><div class="meter2"><i></i></div></div>${btn ? `<button>${btn}</button>` : ''}`; const b = e.querySelector('button'); if (b) b.onclick = () => { if (!S.tr) return; TROUBLES[S.tr.k].tap(S.tr); play('tap'); save(); drawUI(0); }; }
@@ -747,19 +757,20 @@ function advance(dt) {
   if (S.clock > S.marketAt) { S.marketAt = S.clock + 7; S.market = clamp(S.market + (Math.random() - .5) * .12, .9, 1.12); }
   const n = stepName();
   if (S.queue.length || S.quake) return;
-  if (!S.turbo) buyers(dt); if (n === 'ready') return;
+  if (!S.turbo && !AWAY) buyers(dt); if (n === 'ready') return;
   if (siteBroke()) return;
   if (S.hold > S.week) { S.week += dt / WEEK_SEC; return; } // nakliye ya da kaza bekleniyor
   if (waitingFor(n)) { S.week += dt / WEEK_SEC; return; } // malzeme gelmeden iş yürümez
   const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
-  S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); snagStep();
+  S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); if (!AWAY) snagStep(); else if (S.snag && S.week > S.snag.end) S.snag = null;
   if (S.prog < 1 - 1e-9) return;
   S.step++; S.prog = 0; if (onScreen()) play('floor'); if (S.tender) payWork();
   const next = stepName(); let card = S.cards[next];
   if (EVENTS[card]?.when && !EVENTS[card].when()) card = ''; // koşulu artık tutmayan olay atlanır
   if (card === 'denetim' && S.flaws.length && Math.random() > catchChance()) { card = ''; say('Belediye denetime geldi, bir şey fark etmedi.'); }
   if (card === 'denetim' && !S.flaws.length) { card = ''; say(`Belediye denetimi temiz geçti.${(d => d ? ` +${d} itibar` : '')(rep(4))}`); }
-  if (next === S.storm) {
+  if (next === S.storm && AWAY) S.storm = steps()[S.step + 1]; // yokken fırtına çıkmaz
+  else if (next === S.storm) {
     const z = proj().cost * STORM_LOSS, share = S.siteIns ? supOf('sigorta').cover : 0; pay(z * (1 - share));
     say(S.siteIns ? `Fırtına iskeleyi devirdi, yaralanan yok. ${money(z * share)} zararı ${supOf('sigorta').name} karşıladı.` : `Fırtına iskeleyi devirdi, yaralanan yok. Sigorta yoktu: −${money(z)}`);
   }
@@ -837,7 +848,7 @@ const working = j => j.mode === 'play' && !j.queue.length && !j.halt && j.step <
 function companyTime(weeks) { // takvim her zaman ilerler, yalnız karar anlarında bekler
   if (!flowing() || !weeks) return; const before = C.week, flow = rentIncome() - expense(), idle = !jobs.some(working);
   C.week += weeks; calendarTime(before); dutyTime(weeks); C.cash = Math.max(0, C.cash + flow * weeks); squareUp(); // gider kasayı eksiye düşürmez
-  homeTime(weeks); landTime(weeks); marketTime(weeks); loanTime(); C.rushIn -= weeks * Math.min(2, interest()); if (C.rushIn < 0) { C.rushIn = 34 + Math.random() * 34; if (C.done) rush(); }
+  homeTime(weeks); sponTime(); landTime(weeks); marketTime(weeks); loanTime(); C.rushIn -= weeks * Math.min(2, interest()); if (C.rushIn < 0) { C.rushIn = 34 + Math.random() * 34; if (C.done) rush(); }
   if (C.rep > START_REP && !idle) C.rep -= .03 * weeks; // adın zamanla unutulur
   if (C.week > C.ecoUntil) {
     C.eco = pickOne(Object.keys(ECONOMY).filter(k => k !== C.eco)); C.ecoUntil = C.week + 60 + Math.random() * 60; toast(eco().text);
@@ -1059,7 +1070,7 @@ const BUYERS = ['Ayşe Hanım', 'Murat Bey', 'Genç bir çift', 'Emekli bir öğ
 const rentN = () => C.homes.reduce((s, h) => s + h.rented, 0), rentWeekly = () => C.homes.reduce((s, h) => s + h.rented * rentOf(h), 0);
 const homesValue = () => C.homes.reduce((s, h) => s + (h.rented + h.empty) * h.value, 0), rentRoom = () => Math.max(0, RENT_CAP[C.office - 1] - rentN());
 const adsCost = () => DUTY_UNIT[C.office - 1] * ADS[C.ads][2];
-const interest = () => ADS[C.ads][1] * (1 + skill('satis') * .2) * (.55 + C.rep / 110) * (1 + shine() / 100) * datePull() / eco().cool; // ilana ilgi
+const interest = () => ADS[C.ads][1] * (1 + skill('satis') * .2) * (.55 + C.rep / 110) * (1 + shine() / 100) * (1 + sponPull()) * datePull() / eco().cool; // ilana ilgi
 const monthly = x => (x * MONTH).toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺';
 const waitTime = () => Math.min(25, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
 
@@ -1181,8 +1192,8 @@ function drawRoom(force) {
     if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; roomDesk(list); $('room').scrollTop = y; }
     document.querySelectorAll('#room [data-c] .line i').forEach((e, i) => { const c = list[i]; if (c) e.style.width = clamp(1 - c.t / c.life) * 100 + '%'; });
   } else { // düğmelerin durumu değişince yeniden çizilir, her kuruşta değil
-    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
-    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar})[room](); $('room').scrollTop = y; } }
+    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'spor' ? [sponSig(), C.spon && Math.ceil((C.spon.next - C.week) / DAY * 6)] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
+    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar, spor: roomSpor})[room](); $('room').scrollTop = y; } }
 }
 const roomHead = (t, d) => `<div class="row"><h2 class="grow">${t}</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><p>${d}</p>`;
 function roomDesk(list) {
@@ -1367,6 +1378,88 @@ function buildOn(l, id) { // l.share: kat karşılığı, l.risk: önce eski bin
   C.cash -= fee; const open = C.opened[c] ??= []; if (!open.includes(q)) open.push(q); C.land = C.land.filter(x => x !== l); [C.city, C.quarter] = [c, q];
   S = newProject(id, null, true, l); if (plan.extra) pay(plan.extra); jobs.push(S); viewed = S; lotPick = null; hideRoom(); inHub = false; showCard(); save(); return true;
 }
+/* ================= SPONSORLUK: uydurma takımlar, 10 maçlık sezon. Para verirsin, takım kazandıkça adın duyulur ================= */
+/* k: para çarpanı (ofis ölçüsüne göre), s: takımın gücü 0-1 */
+const TEAMS = [
+  {name: 'Çınaraltı Gençlik', sport: 'Futbol, amatör lig', office: 1, k: .45, s: .42, c: ['#1d8a4e', '#ffffff']}, {name: 'Yelkovan Basket', sport: 'Basketbol, bölge ligi', office: 1, k: .7, s: .54, c: ['#6b3fa0', '#ffd43b']},
+  {name: 'Rüzgârgülü Voleybol', sport: 'Voleybol, ikinci lig', office: 2, k: .5, s: .46, c: ['#e0483b', '#ffffff']}, {name: 'Kırlangıç Futbol', sport: 'Futbol, üçüncü lig', office: 2, k: .75, s: .56, c: ['#1f5fbf', '#ffffff']},
+  {name: 'Pusula Hentbol', sport: 'Hentbol, birinci lig', office: 3, k: .5, s: .5, c: ['#0f7c86', '#ffe9b0']}, {name: 'Demirkanat Futbol', sport: 'Futbol, ikinci lig', office: 3, k: .8, s: .58, c: ['#22262e', '#ff8a2b']},
+  {name: 'Lodos Basket', sport: 'Basketbol, en üst lig', office: 4, k: .7, s: .56, c: ['#0e2a5c', '#7fd0ff']}, {name: 'Yedi Tepe Yıldızları', sport: 'Futbol, en üst lig', office: 5, k: .8, s: .6, c: ['#b3202c', '#ffd43b']},
+];
+const FOES = ['Söğütlü', 'Akarsu Birlik', 'Kuzey Feneri', 'Üç Çeşme', 'Tuğlacılar', 'Sarıçam Gücü', 'Bozkır Kartalı', 'İskele 7'], MATCHES = 10, PLACE_PULL = [.18, .13, .1, .07, .05, .02];
+const teamFee = i => { const t = TEAMS[i]; return DUTY_UNIT[t.office - 1] * t.k * (C.sponUp?.[i] ?? 1); };
+const sponTable = sp => [{n: TEAMS[sp.k].name, p: sp.p, me: 1}, ...sp.r].sort((a, b) => b.p - a.p || (b.me ?? 0) - (a.me ?? 0)), sponPlace = sp => sponTable(sp).findIndex(x => x.me) + 1;
+const sponPull = () => C.spon ? sp0(C.spon) : 0, sp0 = sp => sp.log.length ? PLACE_PULL[sponPlace(sp) - 1] : .06; // müşteri ilgisine katkısı
+const matchOdds = sp => clamp(TEAMS[sp.k].s + (.5 - sp.foe.s) * .8 + (sp.boost ? .18 : 0), .12, .9);
+const nextFoe = sp => { const i = sp.log.length % 5; sp.foe = {i, s: sp.r[i].s}; sp.boost = 0; sp.next += 2 * DAY; };
+function signTeam(i) {
+  const z = teamFee(i); if (C.spon || TEAMS[i].office > C.office || C.cash < z) return; C.cash -= z;
+  C.spon = {k: i, fee: z, p: 0, log: [], next: C.week, r: shuffle(FOES).slice(0, 5).map(n => ({n, s: .32 + Math.random() * .36, p: 0}))}; nextFoe(C.spon); play('goal'); toast(`${TEAMS[i].name} artık senin adınla sahada.`); save(); drawRoom(true);
+}
+const boostFee = sp => sp.fee * .06;
+function boostTeam() { const sp = C.spon; if (!sp || sp.boost || C.cash < boostFee(sp)) return; C.cash -= boostFee(sp); sp.boost = 1; play('coin'); toast('Galibiyet primi açıklandı, takım istekli.'); save(); drawRoom(true); }
+function sponTime() {
+  const sp = C.spon; if (!sp || C.week < sp.next) return; const o = matchOdds(sp), x = Math.random(), res = x < o * .86 ? 'G' : x < o * .86 + .2 ? 'B' : 'M', foe = sp.r[sp.foe.i];
+  sp.log.push(res); sp.p += {G: 3, B: 1, M: 0}[res]; foe.p += {G: 0, B: 1, M: 3}[res]; if (res === 'G') C.rep = Math.min(100, C.rep + .3 * (1 - C.rep / 110));
+  for (const t of sp.r) if (t !== foe) { const y = Math.random(); t.p += y < t.s * .8 ? 3 : y < t.s * .8 + .22 ? 1 : 0; }
+  if (sp.boost || room === 'spor') toast(`${TEAMS[sp.k].name}, ${foe.n} karşısında ${{G: 'kazandı', B: 'berabere kaldı', M: 'kaybetti'}[res]}.`);
+  if (sp.log.length < MATCHES) return nextFoe(sp);
+  const n = sponPlace(sp), t = TEAMS[sp.k]; C.spon = null; C.sponUp = {...C.sponUp, [sp.k]: clamp((C.sponUp?.[sp.k] ?? 1) * [1.25, 1.12, 1.05, 1, .92, .85][n - 1], .7, 2)}; C.sponLast = {k: sp.k, n, log: sp.log, table: sponTable(sp).map(x => [x.n, x.p, x.me ?? 0])};
+  if (n === 1) { const z = sp.fee * 1.15; C.cash += z; C.cups = (C.cups ?? 0) + 1; const d = rep(8); play('win'); toast(`${t.name} şampiyon! Kupa primi +${money(z)}, +${d} itibar`); }
+  else if (n === 6) { rep(-3); toast(`${t.name} sezonu sonuncu bitirdi. −3 itibar`); } else toast(`${t.name} sezonu ${n}. bitirdi. Sponsorluk sona erdi.`);
+  if (!AWAY) save();
+}
+/* --- ekran --- */
+const shirt2 = ([a, b], w = 92) => { const n = C.name.toLocaleUpperCase('tr').split(' ')[0].slice(0, 10); return `<svg class="shirt" width="${w}" viewBox="0 0 100 92" aria-hidden="true"><path d="M31 6L8 17l7 23 11-4v50h48V36l11 4 7-23L69 6c-4 8-11 11-19 11S35 14 31 6z" fill="${a}"/><path d="M31 6L8 17l7 23 11-4V20zM69 6l23 11-7 23-11-4V20z" fill="#000" opacity=".13"/><path d="M31 6c4 8 11 11 19 11S65 14 69 6l-5-2c-3 6-8 8-14 8S39 10 36 4z" fill="${b}"/><path d="M9.500 21.500l6.700 13M90.500 21.500l-6.700 13" stroke="${b}" stroke-width="3" fill="none"/><text x="50" y="47" text-anchor="middle" font-size="${n.length > 7 ? 8 : 10.5}" font-weight="800" fill="${b}" font-family="inherit">${esc(n)}</text><path d="M32 53h36" stroke="${b}" stroke-width="1.600" opacity=".6"/></svg>`; };
+const powerWord = s => s < .44 ? 'Zayıf' : s < .53 ? 'Dengeli' : 'Güçlü', logDots = l => `<span class="form">${l.map(x => `<i class="${x}">${x}</i>`).join('')}</span>`;
+const sponSig = () => [C.spon, C.sponLast?.n, C.office, C.cash >= (C.spon ? boostFee(C.spon) : 0), TEAMS.map((t, i) => C.cash >= teamFee(i)), C.cups];
+function roomSpor() {
+  const sp = C.spon, rows = l => `<div class="league">${l.map(([n, p, me], i) => `<div class="${me ? 'me' : ''}"><b>${i + 1}</b><span>${n}</span><b>${p}</b></div>`).join('')}</div>`; let html;
+  if (sp) {
+    const t = TEAMS[sp.k], left = Math.max(0, sp.next - C.week), z = boostFee(sp), o = matchOdds(sp), n = sponPlace(sp);
+    html = `<div class="teamTop" style="--a:${t.c[0]}">${shirt2(t.c, 118)}<div><strong>${t.name}</strong><small>${t.sport}</small><div class="teamNow"><b>${sp.log.length ? n + '. sırada' : 'Sezon açılıyor'}</b><span>Müşteri ilgisi +%${Math.round(sponPull() * 100)}</span></div></div></div>
+    <div class="panel"><h3>Sıradaki maç: ${sp.r[sp.foe.i].n}</h3><p>${sp.log.length + 1}. maç, ${span(Math.max(.2, left))} sonra. Rakip ${powerWord(sp.foe.s).toLocaleLowerCase('tr')}, kazanma ihtimali ${o > .58 ? 'yüksek' : o > .42 ? 'yarı yarıya' : 'düşük'}.</p>${logDots(sp.log)}<button class="${sp.boost ? 'plain' : 'main'}" id="boost" ${sp.boost || C.cash < z ? 'disabled' : ''}>${sp.boost ? 'Prim açıklandı' : `Galibiyet primi ver: ${cash2(z)}`}</button></div>
+    <div class="panel"><h3>Puan durumu</h3>${rows(sponTable(sp).map(x => [x.n, x.p, x.me ?? 0]))}<p class="note">Sezon ${MATCHES} maç. Şampiyon olursa ${money(sp.fee * 1.15)} kupa primi alırsın, sonuncu olursa itibarın düşer.</p></div>`;
+  } else {
+    const last = C.sponLast;
+    html = `${last ? `<div class="panel"><h3>Geçen sezon: ${TEAMS[last.k].name}, ${last.n}. sıra</h3>${logDots(last.log)}${rows(last.table)}</div>` : ''}${TEAMS.map((t, i) => [t, i]).filter(([t]) => t.office <= C.office + 1 && t.office >= C.office - 1).sort(([a], [b]) => (a.office > C.office) - (b.office > C.office) || b.office - a.office).map(([t, i]) => { const lock = t.office > C.office, z = teamFee(i); return `<div class="panel team ${lock ? 'off' : ''}">${shirt2(t.c)}<div><strong>${t.name}</strong><small>${t.sport}</small><small>Kadro: ${powerWord(t.s).toLocaleLowerCase('tr')}</small><button class="hire" data-team="${i}" ${lock || C.cash < z ? 'disabled' : ''}>${lock ? OFFICES[t.office - 1].name + ' ister' : `Sponsor ol: ${money(z)}`}</button></div></div>`; }).join('')}`;
+  }
+  $('room').innerHTML = `<div>${roomHead('Sponsorluk', sp ? 'Takım üst sıralara çıktıkça binalarına daha çok alıcı gelir.' : `Bir takımı 10 maçlık bir sezon destekle, adın formaya yazılsın.${C.cups ? ` Kupa: ${C.cups}` : ''}`)}${html}</div>`;
+  $('roomBack').onclick = closeRoom; if ($('boost')) $('boost').onclick = boostTeam; document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => signTeam(+b.dataset.team));
+}
+/* ================= SEN YOKKEN: 1 gerçek saat 1 oyun günü eder, en çok 12 gün birikir. Kararlar, satışlar ve deprem testi seni bekler ================= */
+const GONE_MAX = 12, GONE_MIN = .5;
+function goneRun(at) {
+  const h = (Date.now() - (at ?? Infinity)) / 36e5; if (!(h >= GONE_MIN) || !C.city) return null;
+  const days = Math.min(GONE_MAX, h), keep = S, hub = inHub, w = .25, r = {h, days, full: h >= GONE_MAX, rent: 0, out: 0, build: 0, jobs: [], duties: C.duties.filter(dutyDone).length, homes: C.homes.reduce((s, x) => s + x.rented, 0), wins: C.spon ? C.spon.log.length : 0, spon: C.spon?.k};
+  const was = jobs.map(j => [j, j.step, j.net]); AWAY = true; inHub = true;
+  try {
+    for (let n = Math.round(days * DAY / w); n > 0; n--) {
+      const before = C.week, rent = rentIncome() * w, exp = Math.min(jobs.some(working) ? C.cash + rent : rent, expense() * w); // iş yürümüyorsa gider kasayı eritmez
+      C.week += w; C.ecoUntil += w; r.rent += rent; r.out += exp; C.cash += rent - exp; squareUp();
+      calendarTime(before); dutyTime(w); homeTime(w); landTime(w); marketTime(w); sponTime();
+      for (const l of C.loans) if (C.week >= l.next && C.cash < Math.min(l.pay, l.left * (1 + l.r))) l.next = C.week + DAY; loanTime(); // yokken taksit gecikmiş sayılmaz
+      for (const j of [...jobs]) { S = j; if (j.mode === 'play') advance(w * WEEK_SEC); }
+    }
+    for (const [j, a, net] of was) { S = j; const n = stepName(), up = j.step - a; r.build += Math.max(0, net - j.net); r.jobs.push([`${j.P.name}, ${district(...placeOf(j.place)).name}`, `${n === 'ready' ? 'Bina bitti, deprem testini bekliyor' : j.queue.length ? 'Senden karar bekliyor' : j.halt ? 'Kasa boşaldı, iş durdu' : up ? `${up} aşama ilerledi, sırada ${jobState(j).label.toLocaleLowerCase('tr')}` : 'Aynı aşamada sürüyor'}`]); }
+  } finally { AWAY = false; S = keep; inHub = hub; }
+  r.duties = C.duties.filter(dutyDone).length - r.duties; r.homes = C.homes.reduce((s, x) => s + x.rented, 0) - r.homes; shownCash = C.cash; SES.cash = C.cash; checkGoals(); save(); return r;
+}
+function showGone(r) {
+  const row = (i, t, v, c = '') => `<div class="step">${icon(i)}<span style="flex:1">${t}</span><b class="${c}">${v}</b></div>`, sp = r.spon !== undefined && C.spon?.k === r.spon ? C.spon.log.slice(r.wins) : [];
+  $('gone').innerHTML = `<div class="panel"><h2>Sen yokken ${Math.round(r.days) || 1} gün geçti</h2><p>${r.full ? 'En çok 12 gün birikir, sonrası seni bekler.' : 'Gerçek hayatta 1 saat, burada 1 gün eder.'}</p>
+  ${r.jobs.map(([a, b]) => `<div class="goneJob">${icon('crane')}<span><strong>${a}</strong><small>${b}</small></span></div>`).join('')}
+  ${r.duties > 0 ? row('list', 'Biten görev, ödülü seni bekliyor', r.duties) : ''}${r.homes ? row('key', r.homes > 0 ? 'Yeni kiracı' : 'Çıkan kiracı', Math.abs(r.homes)) : ''}${sp.length ? row('ball', `${TEAMS[r.spon].name}: ${sp.length} maç`, `${sp.filter(x => x === 'G').length} galibiyet`) : ''}
+  ${r.spon !== undefined && !C.spon && C.sponLast?.k === r.spon ? row('ball', `${TEAMS[r.spon].name} sezonu bitti`, C.sponLast.n === 1 ? 'Şampiyon' : `${C.sponLast.n}. sıra`, C.sponLast.n === 1 ? 'good' : '') : ''}${r.rent > .005 ? row('coin', 'Kira', '+' + money(r.rent), 'good') : ''}${r.build > .05 ? row('truck', 'İnşaat masrafı', '−' + money(r.build), 'bad') : ''}${r.out > .05 ? row('case', 'Maaş ve giderler', '−' + money(r.out), 'bad') : ''}
+  <button class="main" id="goneOk" style="margin-top:14px">İşe dön</button></div>`; $('gone').hidden = false;
+  $('goneOk').onclick = () => { $('gone').hidden = true; if (!$('dock').hidden && S.queue.length) showCard(); };
+}
+let leftAt = 0; const playing = () => $('title').hidden && !$('hud').hidden && S && !['demo', 'photo'].includes(S.mode) && !!C.city;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { leftAt = Date.now(); if (playing() && !mini) save(); return; }
+  if (!leftAt || !playing() || mini || S.quake || !$('gone').hidden) return; const r = goneRun(leftAt); leftAt = 0; if (r) showGone(r);
+});
+
 /* ================= İLAN SİTESİ: arsa, konut, iş yeri ve riskli yapı pazarı ================= */
 /* İlan kaydı küçüktür: no, t tür, place, w yayın zamanı, v gerçek değer (piyasa çarpanı hariç), e bilinen değer, p istenen fiyat, p0 ilk fiyat, r satıcının içinden geçen en düşük oran.
    Oda, yaş, m², satıcı gibi ayrıntılar ilan numarasından hesaplanır, kayıt şişmez. */
@@ -2089,7 +2182,7 @@ const SOUNDS = {
   paper() { hiss({len: .14, vol: .12, f: 3000, to: 5200}); },
   engine() { hiss({len: .7, vol: .1, f: 160, to: 420, type: 'lowpass'}); note(62, {len: .7, vol: .16, type: 'sawtooth', to: 118, cut: 420}); note(93, {at: .1, len: .6, vol: .1, type: 'sawtooth', to: 170, cut: 500}); },
 };
-const lastPlay = {}; function play(k) { if (SES.level < 1 || !SES.ctx || SES.ctx.state !== 'running') return; const n = performance.now(); if (n - (lastPlay[k] ?? 0) < (k === 'floor' ? 900 : 70)) return; lastPlay[k] = n; try { SOUNDS[k](); } catch {} }
+const lastPlay = {}; function play(k) { if (AWAY || SES.level < 1 || !SES.ctx || SES.ctx.state !== 'running') return; const n = performance.now(); if (n - (lastPlay[k] ?? 0) < (k === 'floor' ? 900 : 70)) return; lastPlay[k] = n; try { SOUNDS[k](); } catch {} }
 const CHORDS = [[220, 277.2, 329.6, 415.3], [185, 220, 277.2, 329.6], [146.8, 220, 277.2, 370], [164.8, 246.9, 293.7, 370]]; // sakin, tekrarı belli olmayan bir döngü
 function musicTick() { // birkaç saniye ilerisini hazırlar
   const c = SES.ctx; if (!c || SES.level < 2 || c.state !== 'running' || document.hidden) return; if (SES.next < c.currentTime) SES.next = c.currentTime + .1;
@@ -2176,6 +2269,7 @@ const FEAT = { // [ad, simge, ne işe yarar, üç kısa bilgi, dersleri]
   takvim: ['Takvim', 'cal', 'Mevsimler, özel günler, taksitler.', ['Yaklaşan ödemeleri önceden gör', 'Kasanın gün gün hesabı'], ['r-takvim', 'r-takvim2']],
   harita: ['Harita', 'map', 'Türkiye’nin 81 ilinde şube aç.', ['Her ilçenin fiyatı ve maliyeti ayrı', 'Deniz kıyısında yalı yapılır'], ['h-harita', 'h-harita2']],
   ilan: ['İlanlar', 'tag', 'Satılık arsa, ev ve riskli bina.', ['Ara, filtrele, favorine ekle', 'Pazarlık et, ekspertiz yaptır', 'Riskli binayı yık, yenisini yap'], ['r-ilan', 'r-ilan2', 'r-ilan3', 'r-ilanac']],
+  spor: ['Sponsorluk', 'ball', 'Bir takımı destekle, adın formaya yazılsın.', ['Takım kazandıkça daha çok alıcı gelir', 'Kritik maçta prim verebilirsin', 'Şampiyonlukta kupa primi alırsın'], ['r-spor']],
   kopru: ['Köprüler', 'bridge', 'Köprüyü kendin kur, araçlar geçsin.', ['Destekleri parmağınla çiz', 'Az malzeme kullan, çok yıldız al'], ['r-kopru', 'k-kopru', 'k-kopru2', 'k-kopru3']],
   hayat: ['Hayatım', 'car', 'Kazandığını kendine de harca.', ['Ev, araba, motor, tekne', 'Hepsi senin garajında durur'], ['r-hayat', 'r-hayat2']],
 };
@@ -2205,7 +2299,7 @@ function storyGate(t) { // özelliğe bakıp dönünce hikâye kendiliğinden de
   if (b.goal && b.f()[0] < b.f()[1]) return false; tab = t; hideRoom(); storyNext(); return true;
 }
 /* serbest mod: "Oyunu tanı" kartı, her seferinde bir özellik */
-const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'kopru', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'harita'];
+const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'kopru', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'spor', 'harita'];
 let tourAt = null;
 function tourCard() {
   if (C.story || guide.off) return ''; const left = TOUR.filter(k => !met(k)); if (!left.length) return ''; if (!left.includes(tourAt)) tourAt = left[0];
@@ -2694,7 +2788,7 @@ const STORY = [
   {end: true},
 ];
 const beat = () => STORY[C.story.i], CHAPTERS = STORY.filter(b => b.chapter).length;
-STORY.forEach((b, i) => b.open?.forEach(k => { NEW_AT[k] = i; }));
+STORY.forEach((b, i) => b.open?.forEach(k => { NEW_AT[k] = i; })); NEW_AT.spor = NEW_AT.ihale; // hikâyede ihaleyle birlikte açılır
 function moveStory(st) { // hikâye uzadıkça eski kayıt aynı sahneye taşınır, açılmış özellik geri kapanmaz
   if (st.v === 3) { if (st.i > 0) st.i++; st.v = 4; } if (st.v === 4) return; const two = STORY.filter(b => !b.n3 && b.m === undefined); for (const b of STORY.filter(b => b.m !== undefined).sort((a, b) => a.m - b.m)) two.splice(b.m, 0, b);
   if (st.v !== 2) { const one = STORY.filter(b => !b.open && !b.n3); if (st.i > 2) st.all = 1; st.i = two.indexOf(one[Math.min(st.i, one.length - 1)]); }
@@ -2748,6 +2842,7 @@ function wireStory() {
 /* ================= ARAYÜZ ================= */
 let toastTimer;
 function toast(t, once) {
+  if (AWAY) return;
   if (once && $('toast').textContent === t && !$('toast').classList.contains('off')) return;
   $('toast').textContent = t; $('toast').classList.remove('off'); const cue = TOAST_SOUNDS.find(([q]) => q.test(t)); if (cue) play(cue[1]);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('off'), 3000);
@@ -2874,6 +2969,7 @@ const TILES = { // [ad, simge, alt satır, dikkat isteyen var mı]
   arsa: ['Mülklerim', 'plot', () => C.inbox.length ? `${C.inbox.length} teklif` : `${C.land.length + C.homes.reduce((s, h) => s + h.empty + h.rented, 0)} tapu`, () => C.inbox.length > 0],
   tedarik: ['Tedarikçiler', 'truck', () => { const n = Object.values(C.deals ?? {}).reduce((s, d) => s + Object.keys(d).length, 0); return n ? `${n} anlaşma` : 'Otomatik'; }, () => false],
   hedef: ['Hedefler', 'star', () => `${Object.keys(C.won).length}/${GOALS.length}`, () => false],
+  spor: ['Sponsorluk', 'ball', () => C.spon ? C.spon.log.length ? `${sponPlace(C.spon)}. sırada` : 'Sezon başlıyor' : 'Takım seç', () => false],
   takvim: ['Takvim', 'cal', () => dateText(C.week, 1), () => false],
   magaza: ['Mağaza', 'gold', () => giftReady() ? 'Hediyen var' : `${purse.gold} altın`, giftReady],
 };
@@ -2892,7 +2988,7 @@ function tabHome() {
   <div style="margin:8px 0">${open.slice(0, 3).map(i => `<div class="step">${icon('star')}<span style="flex:1">${GOALS[i][0]}</span><b>${money(GOALS[i][2])}</b></div>`).join('')}</div>` : ''}
   <h3 style="margin-top:14px">Ayarlar</h3><small class="note">Ses</small><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div><small class="note" style="margin-top:10px">Görüntü kalitesi</small><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div>
   <small class="note" style="margin-bottom:10px">Yüksek ayarda köşe gölgeleri ve gece ışıkları açılır. Telefon ısınırsa ya da takılırsa düşür.</small>
-  <button class="plain" id="teach" style="margin-bottom:10px">Eğitimi yeniden göster</button><h3>Kaydını koru</h3><small class="note" style="margin-bottom:8px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</small><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button><p class="note" style="margin-top:10px;text-align:center">Sürüm 29 Aralık, 00.11</p>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}`, true);
+  <button class="plain" id="teach" style="margin-bottom:10px">Eğitimi yeniden göster</button><h3>Kaydını koru</h3><small class="note" style="margin-bottom:8px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</small><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button><p class="note" style="margin-top:10px;text-align:center">Sürüm 29 Aralık, 01.32</p>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}`, true);
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
@@ -3086,7 +3182,8 @@ function enter(v, first = false) { // kayıttan ya da yeni şirketle oyuna gir, 
   S = jobs[v.jobs ? v.cur : 0] ?? (v.S?.P ? v.S : null); if (!S) emptyPlot();
   for (const j of [...jobs, S]) { j.look = {...newLook(j.P), ...j.look}; j.base ??= j.P; j.permit ??= j.P.floors; j.event ??= 'usta'; j.illegal ??= 0; j.net ??= 0; j.task ??= null; j.buzz ??= 1; if (!TIERS[j.tier]) j.tier = 'normal'; if (!MATERIAL[j.material]) j.material = 'proje'; // önceki sürümün bozduğu kayıtları onarır
      j.setting ??= j.sea ? 'sahil' : 'cadde'; }
-  document.activeElement?.blur(); $('title').hidden = true; $('hud').hidden = false;
+  const gone = goneRun(v.at);
+  document.activeElement?.blur(); $('title').hidden = true; $('hud').hidden = false; if (gone) setTimeout(() => showGone(gone), 60);
   drawLocks(); if (!C.city) return showMap();
   if (S.mode === 'end') { viewed = S; showEnd(); } else if (jobs.includes(S)) openJob(S); else if (C.story && (beat().talk || beat().chapter || (beat().open && !C.story.shown))) playStory(); else showHub('ana');
 }
@@ -3169,6 +3266,7 @@ const LESSONS = [
   ['r-ekip', () => inRoom('ekip') && !crewPick, '#room .member', 'Herkesin şirkete faydası altında yazar. Ofis küçükse bazılarını alamazsın.'],
   ['r-ekip2', () => inRoom('ekip') && !crewPick, '#room .member .hire', 'Dokununca üç aday gelir. Ucuzu az iş yapar, ustası pahalıdır. Maaşları her gün ödenir.'],
   ['r-hedef', () => inRoom('hedef'), '#room .step', 'Her hedefin ödülü yanında yazar. Tamamladığın an para kasana yatar, almak için bir şey yapmana gerek yok.'],
+  ['r-spor', () => inRoom('spor'), '#room .panel', 'Bir takım seç, bir sezon destekle. Güçlü kadro pahalıdır ama üst sıralarda kalınca binalarına daha çok alıcı gelir.'],
   ['r-takvim', () => inRoom('takvim'), '#room .panel', 'Yaklaşan taksitler ve özel günler burada. Bazı günler satışlar canlanır, ona göre hazırlan.'],
   ['r-takvim2', () => inRoom('takvim'), '#room .season', 'Mevsim de işi etkiler, ne olduğunu burada okursun. Saatin üstüne dokununca da takvim açılır.'],
   ['harget', () => shown('#map-view') && !!C.story && !!beat()?.open && !!C.story.shown && taught(), '#mapBack', 'Haritayı istediğin zaman açarsın. Şimdi geri dönelim.', 1],
@@ -4548,7 +4646,7 @@ let last = performance.now(), time = 0;
 function tick(dt) {
   time += dt; if (mini) { drawMini(dt); return drawGuide(dt); } // sahada oynarken oyunun saati durur
   if (S.mode !== 'demo') {
-    const g = tip ? 0 : dt * PACE[pace]; // eğitim konuşurken saat durur
+    const g = tip || !$('gone').hidden ? 0 : dt * PACE[pace]; // eğitim konuşurken saat durur
     companyTime(g / WEEK_SEC); if (g) deskTime(dt);
     for (const j of [...jobs]) { const keep = S; S = j; if (j.turbo && !tip) for (let k = 0; k < 30 && jobs.includes(j) && !j.queue.length && stepName() !== 'ready'; k++) advance(dt * .5); else advance(g); if (stepName() === 'ready') delete j.turbo; if (S === j) S = keep; }
     drawClock();
