@@ -58,6 +58,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5h-5.400l-1.600-5zM12 3v4.500M16.300 10.600l4.300-1.300M14.700 15.600l2.700 3.700M9.300 15.600l-2.700 3.700M7.700 10.600L3.400 9.300"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v2.700M12 18.500v2.700M2.800 12h2.700M18.500 12h2.700M5.500 5.500l1.900 1.900M16.600 16.600l1.900 1.900M5.500 18.500l1.900-1.900M16.600 7.400l1.900-1.900"/><circle cx="12" cy="12" r="6.600"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
 </defs></svg>
 
@@ -79,13 +80,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div id="stats">
     <div><span id="cashL">Kasa</span><b class="n" id="cash">0</b></div>
     <div><span>İtibar</span><b class="n" id="rep">0</b></div>
-    <div><span id="weekL">Hafta</span><b class="n" id="week">0</b></div>
-    <div><span id="flatsL">Satılan</span><b class="n" id="flats">0</b></div>
-    <div id="funds"><button data-store="enerji" aria-label="Enerji"><svg class="i"><use href="#bolt"/></svg><b class="n" id="fundE"></b><span>+</span></button><button data-store="altin" aria-label="Altın"><svg class="i"><use href="#gold"/></svg><b class="n" id="fundG"></b><span>+</span></button><button data-store="one" id="toStore">Mağaza</button></div>
+    <div id="funds"><button data-store="enerji" aria-label="Enerji"><svg class="i"><use href="#bolt"/></svg><b class="n" id="fundE"></b><span>+</span></button><button data-store="one" id="toStore" aria-label="Altın ve mağaza"><svg class="i"><use href="#gold"/></svg><b class="n" id="fundG"></b><span>+</span></button></div>
   </div>
   <div id="clock"><button id="date" aria-label="Takvimi aç"><svg class="i" id="dateI" viewBox="0 0 24 24"></svg><span><b id="dateT"></b><small id="dateS"></small></span></button>
     <div id="pace" role="group" aria-label="Oyun hızı"><button aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button aria-label="Yavaş"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M4 5l9 7-9 7zM12 5l9 7-9 7z"/></svg></button><button aria-label="Hızlı"><svg viewBox="0 0 24 24"><path d="M1 6l8 6-8 6zM8 6l8 6-8 6zM15 6l8 6-8 6z"/></svg></button></div></div>
-  <div id="hudRow"><button id="leave" hidden><svg class="i"><use href="#back"/></svg>Ana sayfa</button><button id="ring" hidden><span id="ringN"></span></button></div>
+  <div id="hudRow"><button id="leave" hidden><svg class="i"><use href="#back"/></svg>Ana sayfa</button><div id="siteDay" hidden><span><span id="weekL">Gün</span><b class="n" id="week">0</b></span><span id="flatsBox"><span id="flatsL">Hakediş</span><b class="n" id="flats">0</b></span></div><button id="ring" hidden><span id="ringN"></span></button></div>
   <div id="toast" class="off" role="status"></div>
 </div>
 
@@ -383,7 +382,7 @@ body:has(#map-view:not([hidden])) :is(#stats,#clock,#hudRow){display:none!import
 .badge[data-go=gorev]{--a:#5b8cff;--b:#2f5bea}.badge[data-go=ilan]{--a:#ffb347;--b:#ee7d0c}.badge[data-go=masa]{--a:#34c6a8;--b:#0c8f77}.badge[data-go=ekip]{--a:#a07bff;--b:#6a3fe0}.badge[data-go=ofis]{--a:#4d6285;--b:#1c2b47}.badge[data-go=harita]{--a:#4bc46a;--b:#1c8a42}.badge[data-go=arsa]{--a:#c99a5b;--b:#8f5f24}.badge[data-go=kopru],.badge[data-go=yeni]{--a:#ff8f5a;--b:#d9480f}.badge[data-go=takvim],.badge[data-go=ihale]{--a:#6fb1ff;--b:#2b66c9}.badge[data-go=magaza],.badge[data-go=hedef]{--a:#ffd04d;--b:#e29a00}.badge[data-go=tedarik],.badge[data-go=hayat]{--a:#ff7d6b;--b:#d63a2f}.badge[data-go=banka]{--a:#34a988;--b:#12734a}
 #knows{margin-top:8px}#chapter .panel{max-height:100%;overflow:auto;pointer-events:auto}.quest .tag{display:inline-block!important;font-size:12px!important;color:#b84500!important;margin-bottom:8px}
 #tiles .locked{background:#eef2f8}#tiles .locked svg.i{background:#aab6c8;box-shadow:none}#tiles .locked strong,#tiles .locked small{color:#66748a}#tiles .locked small{font-weight:500}#nav .locked{opacity:.5}#nav .locked::after{display:none}
-[data-lock~=magaza] #funds,[data-lock~=tedarik] #orders,[data-lock~=masa] #toDesk,[data-lock~=ilan] #toAds{display:none!important}
+[data-lock~=magaza] #toStore,[data-lock~=tedarik] #orders,[data-lock~=masa] #toDesk,[data-lock~=ilan] #toAds{display:none!important}
 .tour{background:var(--tint);border-radius:22px;padding:14px 16px;margin-bottom:14px}.tour .row strong{font-size:17px}.tour .row small{font-weight:700;color:var(--soft)}.tour .line{margin:8px 0 14px}
 #questHow{margin-top:8px;min-height:44px}
 .modeCard{width:100%;display:grid;grid-template-columns:52px 1fr;gap:2px 14px;text-align:left;align-items:center;border-radius:22px;padding:14px 16px;background:var(--tint)}.modeCard+.modeCard{margin-top:10px}.modeCard .badge{width:52px;height:52px;border-radius:17px;grid-row:span 2;align-self:start}.modeCard strong{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.modeCard .how{grid-column:2;font-size:14px;color:var(--soft);line-height:1.35}.modeCard .main,.modeCard .plain{grid-column:1/-1;margin:10px 0 0!important}.modeCard .where{grid-column:2;font-size:14px;font-weight:700;margin-top:3px}.modeCard .new{color:#b84500}
@@ -411,6 +410,68 @@ body:has(#map-view:not([hidden])) :is(#stats,#clock,#hudRow){display:none!import
 .league div{display:flex;gap:12px;padding:9px 10px;border-radius:12px;font-size:15px}.league span{flex:1}.league div>b:first-child{width:18px;color:var(--soft)}.league .me{background:var(--tint);font-weight:700}
 
 #room .panel p+.form{margin-top:10px}#room .panel p+#boost{margin-top:12px}
+#stats{display:flex;align-items:center;gap:14px;padding:9px 10px 9px 16px}#stats>div:first-child{flex:1;min-width:0}#funds{display:flex;gap:6px;margin:0;grid-column:auto}#funds button{min-height:42px;padding:0 11px;gap:5px;position:relative}#funds #toStore{background:#ffffff1f;box-shadow:none;padding:0 11px}#funds span{display:none}
+#siteDay{display:flex;gap:12px;align-items:center;min-height:44px;background:#ffffffeb;border-radius:999px;padding:0 16px;box-shadow:var(--edge);font-size:14px;font-weight:600;color:var(--soft)}#siteDay[hidden]{display:none}#siteDay b{color:var(--ink);margin-left:4px}#hudRow{flex-wrap:wrap;justify-content:flex-start}
+#room{top:calc(126px + env(safe-area-inset-top))!important}body.life #room{top:46dvh!important}
+.homeTop{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}.homeTop>div{flex:1;min-width:0}.homeTop h2{margin:0}.homeTop p{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 0!important;font-size:14px}.homeTop i{font-style:normal}.homeTop .good{color:#12734a;font-weight:700}.homeTop .bad{color:#b3401f;font-weight:700}#gear{width:46px;height:46px;border-radius:16px;background:var(--tint);display:grid;place-items:center;flex:none}#gear svg.i{width:23px;height:23px;color:#5b6b86}
+#next{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 12px 12px 14px;margin-bottom:14px;background:linear-gradient(120deg,#26406f,#0e1a30);color:#fff}#next[hidden]{display:none}#next>svg.i{width:28px;height:28px;flex:none;color:#ffc58f}#next span{flex:1;min-width:0}#next strong{display:block;font-size:16px;line-height:1.25}#next small{display:block;font-size:13px;color:#c4d2e8;margin-top:1px}#next button{flex:none;min-height:46px}
+.hub #sheet .panel{max-height:62dvh}#next .hire{padding:0 16px;width:auto;min-width:0}
+.hub #card>h2{font-size:18px;border:0;padding:0;margin:0 0 4px}
+#tiles{display:block}#tiles h3{font-size:14px;font-weight:700;color:var(--soft);margin:16px 0 8px}.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#tiles .tg button{background:none;padding:6px 0 4px;min-height:84px;align-content:start;gap:2px;border-radius:16px}#tiles .tg button svg.i{width:50px;height:50px;padding:12.5px;border-radius:18px;margin-bottom:5px}#tiles .tg strong{font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}#tiles .tg small{display:none}#tiles .tg .ready small{display:block;font-size:11px}#tiles .tg .ready::after{top:2px;right:calc(50% - 30px);box-shadow:0 0 0 3px #fff}
+#tiles [data-go=spor]{--a:#ff6f91;--b:#d6295a}#tiles .note.locked{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:14px;padding:11px 13px;margin:14px 0 0;font-size:13.5px}#tiles .note.locked svg.i{width:18px;height:18px;padding:0;margin:0;background:none;color:#7f8da6;box-shadow:none;flex:none}
+.tour{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 10px 10px 12px;border-radius:18px}.tour .badge{width:40px;height:40px;flex:none}.tour>span:not(.badge){flex:1;min-width:0}.tour b{display:block;font-size:14.5px}.tour small{font-size:12.5px;color:var(--soft)}.tour button{min-height:44px;margin:0;padding:0 13px;font-size:14px;width:auto}.tour .plain{background:none;color:var(--soft)}
+@media not ((orientation:landscape) and (max-height:560px)){.homeL,.homeR{display:contents}}
+#turnTip{display:flex;align-items:center;gap:10px;background:#fff1e4;border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;font-weight:600;color:#8a3a08}#turnTip svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ================= YATAY: solda menü, üstte tek satır, her bölüm tam ekran ================= */
+@media (orientation:landscape) and (max-height:560px){
+#turnTip{display:none}
+:root{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--rail:calc(70px + var(--sl));--pw:min(410px,48vw)}
+/* üst satır */
+#hud{left:0;right:0;padding:7px calc(10px + var(--sr)) 0 calc(10px + var(--sl));display:block}#stats,#clock,#hudRow{width:auto}
+#stats{position:absolute;right:calc(10px + var(--sr));top:7px;height:46px;padding:0 5px 0 14px;gap:13px;border-radius:16px}#stats span{font-size:10.5px}#stats b{font-size:16px}#stats>div:first-child{flex:none}#funds button{min-height:36px;padding:0 9px!important;border-radius:12px}#funds b{font-size:14px!important}
+#clock{position:absolute;right:calc(10px + var(--sr) + var(--stw,330px) + 8px);top:7px;height:46px;border-radius:16px;padding:0 4px 0 10px}#dateT{font-size:13px}#dateS{font-size:11px}#pace button{width:33px;height:38px;border-radius:12px}#pace svg{width:15px}
+#hudRow{position:absolute;left:calc(10px + var(--sl));top:7px;flex-direction:column;align-items:flex-start;gap:7px}#leave{min-height:46px;border-radius:16px;padding:0 14px 0 8px}#siteDay{min-height:34px;font-size:13px;padding:0 13px}#ring{min-height:40px;margin:0}
+#toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);max-width:min(440px,60vw);width:max-content}
+body.inroom #clock,body.hub:not([data-tab=ana]) #clock{display:none}body.life #clock{display:flex}
+/* menü */
+#nav{left:0;top:0;bottom:0;right:auto;width:var(--rail);margin:0;padding:0;z-index:7}#nav .panel{height:100%;border-radius:0;padding:6px 6px 6px calc(6px + var(--sl));grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);gap:3px;box-shadow:1px 0 0 #0e1a3012,8px 0 24px -16px #0e1a3059}#nav button{min-height:0;font-size:10.5px;border-radius:15px}#nav button svg.i{width:21px;height:21px}
+/* karar kartı ve şantiye: solda sahne, sağda panel */
+#dock,#sheet{left:auto;right:var(--sr);top:58px;bottom:0;width:var(--pw);margin:0;padding:0 10px calc(8px + var(--sb));display:flex;align-items:flex-end}#dock[hidden],#sheet[hidden],#nav[hidden]{display:none}#dock .panel,#sheet .panel,.hub #sheet .panel{width:100%;max-height:100%;overflow:auto;border-radius:22px;padding:14px}
+.hub #sheet{padding-bottom:calc(8px + var(--sb))}
+#dock .panel{padding:12px 14px!important}#dock .main,#sell,#haggle,#test{min-height:44px;margin:0}#deal{margin-bottom:7px}#dock .seg{padding:3px;margin:0 0 7px}#dock .seg button{min-height:34px;font-size:13.5px}#acts{margin:0}#acts button{min-height:44px;margin:0}#stage{margin-bottom:4px}#bar{margin-bottom:7px}#spend{margin-bottom:7px}#trait,#alert{padding:7px 10px;margin-bottom:7px}#trait p{font-size:13px;margin-bottom:5px}#trait button{max-width:none;white-space:nowrap;min-height:38px;font-size:13px}#leadT{margin:0 0 6px!important;font-size:13.5px}#alert p{margin-bottom:6px;font-size:13px}#alert button{min-height:38px}
+/* tam ekran bölümler */
+.hub:not([data-tab=ana]) #sheet{left:var(--rail);right:0;top:0;width:auto;padding:0;background:#eef2f8}.hub:not([data-tab=ana]) #sheet .panel{height:100%;max-height:none;border-radius:0;background:none;box-shadow:none;padding:62px calc(14px + var(--sr)) 16px 14px;animation:none}
+#room,body.life #room{left:var(--rail)!important;right:0!important;top:0!important;bottom:0;width:auto;border-radius:0;padding:62px calc(14px + var(--sr)) 16px 14px!important;background:#eef2f8}body.life #room{left:44vw!important}body.tabbed #room{padding-bottom:16px!important}
+#room>div{width:100%;max-width:1100px;columns:2;column-gap:12px}body.life #room>div{columns:1}
+#room .panel,#room .opt,#room .home,#room .job,.hub #card>.opt,.hub #card>.quest{break-inside:avoid}#room .panel{margin-bottom:10px;border-radius:20px;padding:14px}
+#room>div>p,#room>div>.row,#room>div>.chips,#room>div>.seg,#room>div>.shopHead,#room>div>#shopBody,#room>div>#yardBody,#room>div>#estBody,#room>div>.wealth,#room>div>.adTop{column-span:all}#room>div>p{font-size:13.5px;margin:0 0 10px}
+#room>.adPage{columns:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:14px;align-items:start}.adPage>*{grid-column:2;min-width:0}.adPage>.gallery{grid-column:1;grid-row:1/span 20;position:sticky;top:0}.adPage>.dots{grid-column:1;grid-row:1/span 20;position:sticky;top:calc(100dvh - 100px);z-index:2;justify-self:center}.adPage .gallery .pic{aspect-ratio:auto;height:calc(100dvh - 78px)}.adPage .adTop h2{font-size:19px}.adPage .bigPrice b{font-size:25px}
+#guideTalk{left:calc(var(--rail) + 10px)!important;right:auto!important;margin:0!important;width:min(330px,42vw)!important;padding:13px!important}#guide.right #guideTalk{left:auto!important;right:14px!important}
+/* geri hep sol üstte, yanında bölümün adı */
+#roomBack,#room .crumb,.hub #crumb{position:fixed!important;z-index:8;left:calc(var(--rail) + 12px);top:8px;width:44px!important;height:44px;min-height:44px;padding:0!important;margin:0!important;border-radius:15px;background:#fff!important;box-shadow:var(--edge);font-size:0!important;display:grid;place-items:center;color:var(--ink)}body.life #room .crumb{left:calc(44vw + 12px)}
+#roomBack::before{content:"";position:absolute;left:18.5px;top:16.5px;width:11px;height:11px;border-left:2.6px solid var(--ink);border-bottom:2.6px solid var(--ink);transform:rotate(45deg);border-radius:1px}#room .shopHead,.estate>.wealth::before{position:fixed;z-index:8;left:calc(var(--rail) + 68px);top:8px;height:44px;margin:0;align-items:center}.shopHead b{font-size:22px}.estate>.wealth::before{content:"Mülklerim";font-size:20px;font-weight:800;line-height:44px;color:var(--ink);letter-spacing:-.022em}.wealth{padding:12px 16px!important}#room .crumb svg,.hub #crumb svg{width:22px;height:22px;margin:0}
+#room>div>.row:first-child>h2,#room>div>.crumb+h2,.hub:not([data-tab=ana]) #card>h2:first-child,.hub #crumb+h2{position:fixed;z-index:8;left:calc(var(--rail) + 68px);top:8px;height:44px;line-height:44px!important;margin:0!important;font-size:20px!important;font-weight:800;max-width:calc(100vw - var(--rail) - var(--stw,330px) - 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.tabbed #room>div>.row:first-child>h2,.hub[data-tab=insaat] #card>h2:first-child{left:calc(var(--rail) + 14px)}body.life #room>div>.row:first-child>h2,body.life #room>div>.crumb+h2{position:static;line-height:1.2!important;height:auto}
+#room>div>.row:first-child{min-height:0;margin:0}
+#room::before,.hub:not([data-tab=ana]) #sheet::before{content:"";position:fixed;z-index:5;left:var(--rail);right:0;top:0;height:58px;background:linear-gradient(#eef2f8 82%,#eef2f800)}body.life #room::before{left:44vw}
+/* bölüm yerleşimleri */
+#adList,#estBody>.panel+.panel,#yardBody{display:block}.ads,#adList .ad{break-inside:avoid}#adList{columns:2;column-gap:12px}#adList .sortRow{column-span:all}#yardBody{columns:2;column-gap:12px}#yardBody>.chips,#yardBody>.pickers,#yardBody>h3{column-span:all}#estBody{columns:2;column-gap:12px}#estBody>.chips,#estBody>.row{column-span:all}
+.hub[data-tab=gorev] #card,.hub[data-tab=ofis] #card{columns:2;column-gap:22px}.hub[data-tab=gorev] #card>p,.hub[data-tab=ofis] #card>p:first-of-type{column-span:all}.duty,.step{break-inside:avoid}
+.hub[data-tab=insaat] #card .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));overflow:visible;margin:10px 0 0;padding:0}.hub[data-tab=insaat] .job{width:auto}.hub[data-tab=insaat] .job .pic{height:96px}#runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 14px}.hub:not([data-tab=ana]) .run,.homeL .run{border:0;background:#fff;border-radius:18px;padding:8px 10px}
+/* ana sayfa: solda canlı şantiye, sağda üç sütun */
+.hub[data-tab=ana] #sheet{left:var(--rail);width:auto;top:0;padding:0;pointer-events:none}.hub[data-tab=ana] #sheet .panel{height:100%;background:none;box-shadow:none;border-radius:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);overflow:hidden;animation:none}
+.homeL,.homeR{pointer-events:auto;min-height:0}.homeL{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 4px calc(8px + var(--sb)) 12px;pointer-events:none}.homeL>*{pointer-events:auto;margin:0!important;flex:none}.homeL .homeTop{position:absolute;top:60px;left:12px;height:42px;background:#ffffffeb;border-radius:16px;padding:0 4px 0 13px;align-items:center;box-shadow:var(--edge);max-width:38%}.homeTop h2{font-size:15.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.homeL .homeTop p{display:none}#gear{width:36px;height:36px;border-radius:12px}
+.homeL #runs{display:grid;grid-template-columns:1fr;gap:6px;max-height:150px;overflow:auto}.homeL>h2{display:none}.homeL .quest{padding:12px 14px;max-height:200px;overflow:auto;box-shadow:var(--edge)}.homeL #next{padding:9px 9px 9px 12px;box-shadow:var(--edge)}.homeL #next[hidden]{display:none}.homeL .run{box-shadow:var(--edge);display:flex;gap:8px}.homeL .run .open{min-width:0;flex:1;grid-template-columns:48px minmax(0,1fr)!important}.homeL .run .open img{width:48px;height:48px}.homeL .run .open strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.homeL .run .act{width:auto;min-width:0;padding:0 13px;flex:none;font-size:13.5px}
+.homeR{background:#eef2f8f2;border-radius:24px 0 0 0;margin-top:60px;padding:12px calc(12px + var(--sr)) calc(8px + var(--sb)) 12px;overflow:auto;display:flex;flex-direction:column}
+.homeR #tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 9px;flex:1}.homeR .grp{display:flex;flex-direction:column;min-height:0}.homeR #tiles h3{margin:0 0 6px 4px;font-size:12.5px}.homeR .tg{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(46px,1fr));gap:7px;flex:1}
+.homeR #tiles .tg button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:start;text-align:left;column-gap:10px;row-gap:0;background:#fff;border-radius:16px;padding:0 8px;min-height:0;box-shadow:0 1px 2px #0e1a3012}.homeR #tiles .tg button svg.i{grid-row:1/3;width:36px;height:36px;padding:8.5px;border-radius:12px;margin:0;align-self:center}.homeR #tiles .tg strong{font-size:13.5px;align-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}.homeR #tiles .tg small{display:block;font-size:11px;align-self:start}.homeR #tiles .tg .ready::after{top:6px;right:7px}
+.homeR #tiles .note.locked{grid-column:1/-1;margin:8px 0 0}.homeR:not(:has(.grp)){background:none;justify-content:flex-end}.homeR:not(:has(.grp)) #tiles{flex:none}.homeL .quest~#next{display:none}#acts button{min-height:44px!important;padding-top:6px;padding-bottom:6px}.homeR .tour{background:#fff;margin:8px 0 0;padding:6px 8px}
+/* harita, giriş, bölüm başı */
+#map-view:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) min(330px,40vw);grid-template-rows:auto auto 1fr;gap:4px 14px;padding:10px calc(12px + var(--sr)) 10px calc(12px + var(--sl));overflow:hidden}#map-view>.row{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;gap:12px;width:100%}#map-view h2{font-size:21px}#map-view .lead{grid-column:1/-1;margin:0;font-size:13px;text-align:left;width:100%}#land{min-height:0;padding:0;margin:0;display:grid;align-items:center;width:100%}#land .scroll{margin:0;padding:0}#land .wide,#land .big,#land .fit{width:100%;max-height:calc(100dvh - 100px)}#place{width:100%;align-self:end;max-height:100%;overflow:auto;padding:14px;border-radius:22px}
+#title{align-items:flex-start;padding:22px 20px 16px calc(20px + var(--sl))}#title h1{font-size:min(15vh,64px)}#title>.panel{position:absolute;right:calc(14px + var(--sr));top:50%;transform:translateY(-50%);width:min(390px,46vw);max-height:calc(100dvh - 24px)}
+#chapter{padding:22px 20px 14px calc(20px + var(--sl));align-items:flex-start}#chapter .panel{position:absolute;right:calc(14px + var(--sr));top:50%;transform:translateY(-50%);width:min(430px,50vw);max-height:calc(100dvh - 24px);margin:0;animation:none}#chapter h1{font-size:min(14vh,54px)}#chapter>.main,#onward{max-width:320px}
+}
 .job .woe{display:block;margin-top:5px;font-weight:700;color:#b84500}
 #acts{display:flex;gap:8px}#acts #hand{flex:1 1 auto;width:auto}#acts #turbo{flex:1 1 34%;width:auto;margin-top:10px;min-height:52px;font-size:14px;padding:6px 10px}#acts:has(#hand[hidden]) #turbo{flex:1}#leadT{margin-bottom:6px}
 #acts:not(:has(#hand[hidden])) #turbo{gap:4px;font-size:13px;line-height:1.15;padding:6px 8px}
@@ -1192,8 +1253,8 @@ function drawRoom(force) {
     if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; roomDesk(list); $('room').scrollTop = y; }
     document.querySelectorAll('#room [data-c] .line i').forEach((e, i) => { const c = list[i]; if (c) e.style.width = clamp(1 - c.t / c.life) * 100 + '%'; });
   } else { // düğmelerin durumu değişince yeniden çizilir, her kuruşta değil
-    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'spor' ? [sponSig(), C.spon && Math.ceil((C.spon.next - C.week) / DAY * 6)] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
-    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar, spor: roomSpor})[room](); $('room').scrollTop = y; } }
+    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'ayar' ? 0 : room === 'spor' ? [sponSig(), C.spon && Math.ceil((C.spon.next - C.week) / DAY * 6)] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
+    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar, spor: roomSpor, ayar: roomSet})[room](); $('room').scrollTop = y; } }
 }
 const roomHead = (t, d) => `<div class="row"><h2 class="grow">${t}</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><p>${d}</p>`;
 function roomDesk(list) {
@@ -1782,8 +1843,8 @@ const keepPurse = () => { try { localStorage.setItem(PURSE, JSON.stringify(purse
 const hasCard = () => purse.card > Date.now(), energyMax = () => hasCard() ? 150 : FULL, refill = () => REFILL * 1000 / (hasCard() ? 2 : 1), noEnergy = false;
 function fillEnergy() { const now = Date.now(), n = Math.floor((now - purse.at) / refill()); if (now < purse.at) purse.at = now; if (n < 1) return; if (purse.energy < energyMax()) { purse.energy = Math.min(energyMax(), purse.energy + n); purse.at += n * refill(); keepPurse(); } else purse.at = now; }
 function useEnergy(kind) { // yalnız yeni iş başlatırken gider; süren inşaat, satış ve kira enerji istemez
-  if (storyLock() || (noEnergy && !purse.test)) return true; fillEnergy(); const n = WORK_ENERGY[kind];
-  if (purse.energy < n) { openStore('enerji'); toast('Enerjin yetmiyor. Dolmasını bekle ya da mağazaya bak.'); return false; } if (purse.energy >= energyMax()) purse.at = Date.now(); purse.energy -= n; keepPurse(); return true;
+  if (noEnergy && !purse.test) return true; fillEnergy(); const n = WORK_ENERGY[kind];
+  if (purse.energy < n) { const w = `Enerjin yetmiyor, ${minutes((n - purse.energy) * refill() / 60000)} sonra yeterli olur.`; if (got('magaza')) openStore('enerji'); toast(w); play('bad'); return false; } if (purse.energy >= energyMax()) purse.at = Date.now(); purse.energy -= n; keepPurse(); return true;
 }
 const addGold = n => { purse.gold += n; keepPurse(); }, addEnergy = n => { purse.energy = Math.min(300, purse.energy + n); keepPurse(); };
 const minutes = m => m >= 60 ? `${Math.floor(m / 60)} sa ${Math.round(m % 60)} dk` : `${Math.max(1, Math.ceil(m))} dk`, fullIn = () => (energyMax() - purse.energy) * refill() / 60000;
@@ -2304,7 +2365,7 @@ let tourAt = null;
 function tourCard() {
   if (C.story || guide.off) return ''; const left = TOUR.filter(k => !met(k)); if (!left.length) return ''; if (!left.includes(tourAt)) tourAt = left[0];
   const [name, i, text] = FEAT[tourAt], n = TOUR.length - left.length;
-  return `<div class="tour" id="tour"><div class="row"><strong class="grow">Oyunu tanı</strong><small>${n} / ${TOUR.length}</small></div><div class="line"><i style="width:${n / TOUR.length * 100}%"></i></div><div class="freshOne"><span class="badge" data-go="${tourAt}">${icon(i)}</span><div><b>${name}</b><p>${text}</p></div></div><div class="two"><button class="plain" id="tourSkip">${left.length > 1 ? 'Sıradakine bak' : 'Gizle'}</button><button class="hire" id="tourGo">Göster</button></div></div>`;
+  return `<div class="tour" id="tour"><span class="badge" data-go="${tourAt}">${icon(i)}</span><span><b>Tanı: ${name}</b><small>${n} / ${TOUR.length} bakıldı</small></span><button class="plain" id="tourSkip">${left.length > 1 ? 'Geç' : 'Gizle'}</button><button class="hire" id="tourGo">Göster</button></div>`;
 }
 function wireTour() {
   if (!$('tour')) return; const left = TOUR.filter(k => !met(k)); $('tourGo').onclick = () => learn(tourAt);
@@ -2794,7 +2855,7 @@ function moveStory(st) { // hikâye uzadıkça eski kayıt aynı sahneye taşın
   if (st.v !== 2) { const one = STORY.filter(b => !b.open && !b.n3); if (st.i > 2) st.all = 1; st.i = two.indexOf(one[Math.min(st.i, one.length - 1)]); }
   st.had = two.filter((b, i) => b.open && (i < st.i || (i === st.i && st.shown))).flatMap(b => b.open); let k = st.i; while (two[k].m !== undefined) k++; if (k !== st.i) st.shown = 0; st.i = STORY.indexOf(two[k]); st.v = 4;
 }
-function storyNext() { const st = C.story; do st.i++; while (beat()?.open && (st.all || beat().open.every(k => st.had?.includes(k)))); Object.assign(st, {job: false, shown: 0, n: 0, tries: 0}); drawLocks(); beat()?.start?.(); save(); playStory(); }
+function storyNext() { const st = C.story; do st.i++; while (beat()?.open && (st.all || beat().open.every(k => st.had?.includes(k)))); Object.assign(st, {job: false, shown: 0, n: 0, tries: 0, paid: 0}); if (beat()?.chapter) { addEnergy(12); setTimeout(() => toast('Yeni bölüm: +12 enerji'), 500); } drawLocks(); beat()?.start?.(); save(); playStory(); }
 function storyPlay(b) { // hikâyede elle oynanan sahne: sonucu ne olursa olsun hikâye sürer
   const m = b.play(); m.back = () => showHub('ana'); m.done = score => { const st = score > .86 ? 3 : score > .6 ? 2 : score > .3 ? 1 : 0, z = [0, .1, .2, .4][st];
     setTimeout(() => miniResult(st, ['Olmadı', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], [st ? `Kazancın: ${cash2(z)}` : 'İstersen bir daha dene, istersen devam et.'], [['Tekrar dene', () => storyPlay(b)], ['Devam et', () => { closeMini(); flags()[b.key] = st; C.cash += z; if (st === 3) rep(3); talk(b.after(st), storyNext); }, 1]]), 350); }; openMini(m); $('miniX').hidden = false;
@@ -2805,7 +2866,7 @@ function playStory() {
   if (b.talk) return talk(b.talk(), storyNext);
   if (b.open && !st.shown) return talk(b.say(), () => showOpen(b));
   if (b.play) return talk(b.say(), () => storyPlay(b));
-  if (b.job && !st.job) { st.job = true; S = b.job(); S.story = true; jobs.push(S); if (S.tender) payWork(); showCard(); save(); return; }
+  if (b.job && !st.job) { if (!st.paid && !useEnergy('insaat')) { tab = 'ana'; return showHub('ana'); } st.paid = 1; st.job = true; S = b.job(); S.story = true; jobs.push(S); if (S.tender) payWork(); showCard(); save(); return; }
   showHub('insaat');
 }
 function afterStoryJob() { // işin sonucu hikâyeye yansır, mühürlenen ya da yarım kalan iş yeniden denenir
@@ -2826,7 +2887,7 @@ function storyBanner() {
   if (!C.story) return ''; const b = beat(), lost = b.job && !jobs.some(j => j.story);
   if (b.end) return '';
   const goal = b.goal && (!b.open || C.story.shown), go = !goal && (lost || b.talk || b.chapter || b.open || b.play);
-  return `<div class="quest"><small class="tag">Bölüm ${STORY.slice(0, C.story.i + 1).filter(x => x.chapter).pop()?.chapter ?? 1} / ${CHAPTERS}</small><strong>${goal ? b.goal : b.name ?? 'Hikâye'}</strong><small>${goal ? b.note : b.name && !lost && !b.play ? 'Şantiye aşağıda, seni bekliyor.' : b.name ? 'Bu iş seni bekliyor.' : 'Kaldığın yerden devam et.'}</small>${goal ? '<small id="questN"></small>' : ''}${goal && b.open ? '<button class="plain" id="questHow">Nasıl yapılır, göster</button>' : ''}${goal || go ? `<button class="main" id="questGo">${goal ? b.button : 'Hikâyeye devam et'}</button>` : ''}</div>`;
+  return `<div class="quest"><small class="tag">Bölüm ${STORY.slice(0, C.story.i + 1).filter(x => x.chapter).pop()?.chapter ?? 1} / ${CHAPTERS}</small><strong>${goal ? b.goal : b.name ?? 'Hikâye'}</strong><small>${goal ? b.note : b.name && !lost && !b.play ? 'Şantiye aşağıda, seni bekliyor.' : b.name ? 'Bu iş seni bekliyor.' : 'Kaldığın yerden devam et.'}</small>${goal ? '<small id="questN"></small>' : ''}${goal && b.open ? '<button class="plain" id="questHow">Nasıl yapılır, göster</button>' : ''}${goal || go ? `<button class="main" id="questGo">${goal ? b.button : b.job && !C.story.paid ? `Devam et, ${WORK_ENERGY.insaat} enerji` : 'Hikâyeye devam et'}</button>` : ''}</div>`;
 }
 function drawStory() {
   const n = $('questN'), b = C.story && beat(); if (!n || !b.goal) return;
@@ -2976,29 +3037,49 @@ const TILES = { // [ad, simge, alt satır, dikkat isteyen var mı]
 function drawTiles() {
   let any = false;
   for (const [k, [, , sub, hot]] of Object.entries(TILES)) { const on = got(k) && hot(), e = document.querySelector(`#tiles [data-go=${k}]`); any ||= on; if (!e) continue; e.classList.toggle('ready', on); const s = e.querySelector('small'), t = got(k) ? sub() : `${newIn(k)}. bölüm`; if (s.textContent !== t) s.textContent = t; }
-  document.querySelector('#nav [data-tab=ana]').classList.toggle('ready', any && tab !== 'ana');
+  document.querySelector('#nav [data-tab=ana]').classList.toggle('ready', any && tab !== 'ana'); drawNext();
 }
+/* --- ana sayfa: üç başlık altında on iki kutu, hepsi tek bakışta --- */
+const GROUPS = [['İş bul', ['gorev', 'ilan', 'kopru', 'masa']], ['Şirket', ['ekip', 'ofis', 'tedarik', 'spor']], ['Varlıklar ve plan', ['arsa', 'harita', 'hedef', 'takvim']]];
+function nextStep() { // o an yapılacak en önemli tek iş: [simge, başlık, açıklama, düğme, iş]
+  const due = C.duties.filter(dutyDone).length, call = got('masa') ? waiting().length : 0;
+  if (C.owe > .05) return ['coin', 'Bekleyen ödemen var', `${money(C.owe)}. Görev yapıp kapatabilirsin.`, 'Görevler', () => showHub('gorev'), got('gorev')];
+  if (due) return ['list', due > 1 ? `${due} görev bitti` : 'Görev bitti', 'Ödülün seni bekliyor.', 'Ödülü al', () => showHub('gorev')];
+  if (!jobs.length && got('yeni')) return ['crane', 'Şantiyen boş', 'Yeni bir bina seç, inşaata başla.', 'Başla', () => showHub('insaat')];
+  if (call) return ['chat', `${call} müşteri arıyor`, 'Beklemekten sıkılmadan ilgilen.', 'İlgilen', () => openRoom('masa')];
+  if (C.inbox.length) return ['key', 'Dairene teklif geldi', `${C.inbox.length} teklif cevap bekliyor.`, 'Bak', () => openRoom('arsa')];
+  if (giftReady() && got('magaza')) return ['gold', 'Günlük hediyen hazır', 'Altın ve enerji.', 'Al', () => openStore('one')];
+  if (got('ofis') && TILES.ofis[3]()) return ['office', 'Ofisi büyütebilirsin', 'Yeni bina türleri açılır.', 'Büyüt', () => showHub('ofis')];
+  if (!C.duties.length && got('gorev')) return ['list', 'Ekibin boşta', 'İnşaat sürerken küçük bir iş yap.', 'Görevler', () => showHub('gorev')];
+  return null;
+}
+function drawNext() { const e = $('next'); if (!e) return; const n = nextStep(), t = n ? n.slice(0, 4).join('|') : ''; if (e.dataset.t === t) return; e.dataset.t = t; e.hidden = !n; if (!n) return; e.innerHTML = `${icon(n[0])}<span><strong>${n[1]}</strong><small>${n[2]}</small></span><button class="hire">${n[3]}</button>`; e.querySelector('button').onclick = n[4]; }
 function tabHome() {
-  const open = GOALS.map((g, i) => i).filter(i => !C.won[i] && !(C.story && i === LOAN_GOAL)), next = nextRank(), due = C.loans.reduce((s, l) => s + l.pay, 0);
-  sheet(`${storyBanner()}${C.done || !jobs.length ? tourCard() : ''}<h2>${esc(C.name)}</h2><p>${rank()}${next ? `. ${next[1]} olmaya ${next[0] - C.done} bina kaldı.` : ''} Piyasa: ${eco().name.toLocaleLowerCase('tr')}. ${season().text}</p>
-  ${jobs.length ? `${runsHtml()}<div style="height:12px"></div>` : ''}<div id="tiles">${Object.entries(TILES).map(([k, [name, i]]) => `<button data-go="${k}" class="${got(k) ? '' : 'locked'}">${icon(got(k) ? i : 'lock')}<strong>${name}</strong><small></small></button>`).join('')}</div>
-  ${jobs.length || !got('yeni') ? '' : '<button class="main" id="begin" style="margin-top:12px">Yeni inşaat başlat</button>'}
-  <h3 style="margin-top:14px">Bu ay</h3><div class="score even"><div><span>Kira geliri</span><b class="n">${monthly(rentIncome())}</b></div><div><span>Gider</span><b class="n">${monthly(expense())}</b></div><div><span>Kredi taksiti</span><b class="n">${loanMoney(due)}</b></div></div>
-  ${got('hedef') ? `<h3 style="margin-top:14px">${open.length ? `Hedefler: ${Object.keys(C.won).length}/${GOALS.length}` : 'Bütün hedefler tamam. Türkiye’nin müteahhidisin.'}</h3>
-  <div style="margin:8px 0">${open.slice(0, 3).map(i => `<div class="step">${icon('star')}<span style="flex:1">${GOALS[i][0]}</span><b>${money(GOALS[i][2])}</b></div>`).join('')}</div>` : ''}
-  <h3 style="margin-top:14px">Ayarlar</h3><small class="note">Ses</small><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div><small class="note" style="margin-top:10px">Görüntü kalitesi</small><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div>
-  <small class="note" style="margin-bottom:10px">Yüksek ayarda köşe gölgeleri ve gece ışıkları açılır. Telefon ısınırsa ya da takılırsa düşür.</small>
-  <button class="plain" id="teach" style="margin-bottom:10px">Eğitimi yeniden göster</button><h3>Kaydını koru</h3><small class="note" style="margin-bottom:8px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</small><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button><p class="note" style="margin-top:10px;text-align:center">Sürüm 29 Aralık, 01.32</p>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}`, true);
-  if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
+  const open = k => got(k), wait = Object.values(GROUPS).flatMap(g => g[1]).filter(k => !open(k)).length, due = C.loans.reduce((s, l) => s + l.pay, 0), flow = [[rentIncome() * MONTH, 'kira', '+'], [expense() * MONTH, 'gider', '−'], [due, 'taksit', '−']].filter(x => x[0] > .005).map(([z, t, s]) => `<span class="${s === '+' ? 'good' : 'bad'}">${s}${cash2(z)} ${t}</span>`).join('');
+  sheet(`<div class="homeL"><div class="homeTop"><div><h2>${esc(C.name)}</h2><p>${rank()}${flow ? `<i>Günde</i>${flow}` : ''}</p></div><button id="gear" aria-label="Ayarlar">${icon('gear')}</button></div>
+  ${localStorage.getItem('muteahhit-yatay') ? '' : '<button id="turnTip"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M2.500 9a9 9 0 0 0 0 6M21.500 9a9 9 0 0 1 0 6"/></svg>Telefonu yan çevir, her bölüm tam ekran açılsın.</button>'}
+  ${storyBanner()}<div id="next" hidden></div>${runsHtml()}</div><div class="homeR">
+  <div id="tiles">${GROUPS.map(([t, l]) => [t, l.filter(open)]).filter(g => g[1].length).map(([t, l]) => `<div class="grp"><h3>${t}</h3><div class="tg">${l.map(k => `<button data-go="${k}">${icon(TILES[k][1])}<strong>${TILES[k][0]}</strong><small></small></button>`).join('')}</div></div>`).join('')}${wait ? `<p class="note locked" data-go="">${icon('lock')}Hikâye ilerledikçe ${wait} bölüm daha açılacak.</p>` : ''}</div>
+  ${C.done || !jobs.length ? tourCard() : ''}</div>`, true);
+  if ($('turnTip')) $('turnTip').onclick = () => { try { localStorage.setItem('muteahhit-yatay', '1'); } catch {} $('turnTip').remove(); };
+  $('gear').onclick = () => openRoom('ayar');
+  document.querySelectorAll('#tiles button').forEach(b => b.onclick = () => { const k = b.dataset.go; k === 'harita' ? showMap() : SUBS.includes(k) ? showHub(k) : openRoom(k); });
+  drawNext(); drawTiles(); wireRuns(); wireStory(); wireTour();
+}
+function roomSet() {
+  $('room').innerHTML = `<div>${roomHead('Ayarlar', 'Ses, görüntü ve kaydın.')}
+  <div class="panel"><h3>Ses</h3><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Telefon ısınırsa ya da takılırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
+  <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
+  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 01.52</p></div>`; $('roomBack').onclick = closeRoom;
+  if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} hideRoom(); return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
   document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { setSound(+b.dataset.snd); document.querySelectorAll('[data-snd]').forEach(e => e.setAttribute('aria-pressed', e === b)); });
-  $('teach').onclick = () => { startGuide(); tabHome(); $('card').scrollTop = 0; toast('Hasan Usta geri geldi.'); };
-  wireKeep(); $('home').onclick = showTitle; if ($('begin')) $('begin').onclick = () => showHub('insaat');
-  document.querySelectorAll('#tiles button').forEach(b => b.onclick = () => { const k = b.dataset.go; k === 'harita' ? showMap() : SUBS.includes(k) ? showHub(k) : openRoom(k); });
-  drawTiles(); wireRuns(); wireStory(); wireBridge(); wireTour();
+  $('teach').onclick = () => { startGuide(); hideRoom(); showHub('ana'); toast('Hasan Usta geri geldi.'); };
+  wireKeep(); $('home').onclick = () => { hideRoom(); showTitle(); };
 }
-function markNav(t) { document.querySelectorAll('#nav button').forEach(b => { b.setAttribute('aria-current', b.dataset.tab === (SUBS.includes(t) ? 'ana' : t)); }); }
+function markNav(t) { document.body.dataset.tab = t; document.querySelectorAll('#nav button').forEach(b => { b.setAttribute('aria-current', b.dataset.tab === (SUBS.includes(t) ? 'ana' : t)); }); }
 
 /* --- ana merkez: sekmeler --- */
 let tab = 'ana';
@@ -3047,7 +3128,7 @@ function tabJobs() {
   sheet(`${tale}${runsHtml()}
   <p class="state"><b class="${C.eco}">Piyasa: ${eco().name}</b><span>Günlük kira ${monthly(rentIncome())}, gider ${monthly(expense())}</span></p>
   ${got('yeni') ? `${bridgeCard()}${offers.length && C.done ? `<h2>Özel işler</h2>${offers.map((o, k) => { const t = TASKS[o.i], P = offer(PROJECTS[o.p]); return `<button class="opt" data-o="${k}" ${full ? 'disabled' : ''}><strong>${t.t}</strong><small>${t.who}: ${t.d}</small><small>${PROJECTS[o.p].name}. Şart: ${taskNeeds(t)}</small><em class="good">Prim ${money(P.cost * t.k)}</em></button>`; }).join('')}` : ''}
-  <h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var.${storyLock() ? '' : ` İnşaat başlatmak ${WORK_ENERGY.insaat} enerji.`}`} ${here().name}, ${CITIES[C.city].name}</p>
+  <h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var. İnşaat başlatmak ${WORK_ENERGY.insaat} enerji.`} ${here().name}, ${CITIES[C.city].name}</p>
   <div class="cards">${list.map(([P, i]) => `<button class="job ${open(P) ? '' : 'off'}" data-i="${i}" ${open(P) && !full ? '' : 'disabled'}><div class="pic"><img alt="" data-photo="${i}"></div>
     ${open(P) ? '' : `<span class="pin">${icon('lock')}${P.office > C.office ? OFFICES[C.office].name : 'Deniz kıyısı ister'}</span>`}
     <strong>${P.name}</strong><small>${P.floors} kat, ${flatsOf(P)} ${unitOf(P).toLocaleLowerCase('tr')}</small><em>Maliyet ${money(P.cost)}</em><small>Yarısı senin olursa gelir ~${money(quickNet(P)[0])}</small><small class="${quickNet(P)[1] < 0 ? 'minus' : 'plus'}">Tahmini ${quickNet(P)[1] < 0 ? 'zarar' : 'kâr'} ${money(Math.abs(quickNet(P)[1]))}</small>${troubleOf(i) ? `<small class="woe">${TROUBLES[troubleOf(i)].card}</small>` : ''}</button>`).join('')}</div>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}`, true);
@@ -3135,9 +3216,10 @@ function drawUI(dt) {
   set('rep', String(Math.round(C.rep)));
   set('weekL', hub ? 'Ofis' : 'Gün'); set('week', hub ? `${C.office}/${OFFICES.length}` : `${Math.floor(S.week / DAY) + 1}/${Math.ceil(planWeeks() / DAY)}`);
   set('flatsL', hub ? 'Teslim' : S.tender ? 'Hakediş' : 'Satılan'); set('flats', hub ? String(C.done) : S.tender ? `%${Math.round(S.tender.paid / S.tender.z * 100)}` : `${S.sold}/${myFlats()}`);
+  $('siteDay').hidden = hub || S.mode !== 'play' || !$('map-view').hidden; $('flatsBox').hidden = !S.tender;
   $('leave').hidden = hub || S.mode !== 'play' || !!S.quake || S.queue[0] === 'bekle' || !$('map-view').hidden;
   if (C.story && room === 'ilan' && shop.pick) C.story.ad = 1; drawWallet(); if (hub) { drawTiles(); drawJobs(); drawDuties(); if (C.story) drawStory(); }
-  drawRoom();
+  drawRoom(); if (wideView()) { const st = $('stats').offsetWidth, cl = $('clock').offsetWidth || 250, k = st + 'x' + cl; if (document.body.dataset.w !== k) { document.body.dataset.w = k; document.documentElement.style.setProperty('--stw', st + 'px'); document.documentElement.style.setProperty('--clw', cl + 'px'); } }
   if (S.mode !== 'play') return;
   set('stageName', S.quake ? 'Deprem testi' : S.halt && !ready ? 'İş durdu' : S.hold > S.week && !ready ? S.why ?? 'Bekleniyor' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) + 1}. kat`);
   set('debt', S.halt && !ready ? 'Kasa boş' : S.hold > S.week && !ready ? span(S.hold - S.week) : !ready && crewSpeed() < .9 ? `Ekip eksik, %${Math.round((1 - crewSpeed()) * 100)} yavaş` : ready && !S.quake && left ? `${left} ${unit()} kaldı` : '');
@@ -3219,7 +3301,7 @@ const LESSONS = [
   ['teslim', () => S.mode === 'teslim' && shown('#give') && !$('give').disabled, '#give', 'Tek çatlak yok, aferin! Anahtarları dağıt.', 1],
   ['son', () => S.mode === 'end' && shown('#again'), '#card', 'İlk binan bitti! Satılmayan daireler sana kalır, sonra satar ya da kiraya verirsin.'],
   ['eve', () => inHub && !room && C.done > 0 && !C.story && tab !== 'ana' && shown('#nav [data-tab=ana]'), '#nav [data-tab=ana]', 'Şimdi sana ofisi gezdireyim. Ana sayfaya dokun.', 1],
-  ['kilit', () => home() && !!C.story && !C.story.all && document.querySelector('#tiles .locked'), '#tiles', 'Burası şirketin merkezi. Kilitli olanlar hikâye ilerledikçe açılır, açılınca ben gösteririm. Dokunursan hangi bölümde açılacağını yazar.'],
+  ['kilit', () => home() && !!C.story && !C.story.all && document.querySelector('#tiles .locked'), '#tiles', 'Burası şirketin merkezi. Hikâye ilerledikçe yeni bölümler açılır, açılınca ben gösteririm. Şimdilik kaç bölüm kaldığını yazar.'],
   ['kutular', () => home() && C.done > 0 && !C.story, '#tiles', 'Şirketi buradan yönetirsin, hepsi baştan açık. Turuncu nokta görürsen orada seni bekleyen bir iş var.'],
   ['tur', () => home() && C.done > 0 && !C.story, '#tour', 'Hepsini birden öğrenmek zorunda değilsin. “Göster” dedikçe birini birlikte gezeriz. Tanıdıkça bu liste kısalır.'],
   ['menu', () => home() && C.done > 0 && !C.story, '#nav .panel', 'Alttaki menü her zaman burada. Hadi, ikinci bina seni bekler!'],
@@ -3281,12 +3363,13 @@ function endTip(all) { if (tip) guide.seen[tip[0]] = 1; if (all) guide.off = tru
 function openTip(t) {
   tip = t; const [id, , at, text, act] = t, e = at ? document.querySelector(at) : null; if (e?.closest('#card,#room')) e.scrollIntoView({block: 'nearest', inline: 'center'});
   $('guideTalk').innerHTML = `${portrait('hasan')}<div><strong>Hasan Usta</strong><p>${text}</p></div><div class="guideRow"><button id="guideSkip">Eğitimi geç</button>${act ? '<span>Gösterdiğim yere dokun</span>' : '<button class="hire" id="guideOk">Anladım</button>'}</div>`;
-  $('guideSkip').onclick = () => { endTip(true); toast('Eğitim kapandı. Ana sayfadaki Ayarlar’dan yeniden açabilirsin.'); }; if (!act) $('guideOk').onclick = () => endTip(); $('guide').hidden = false; $('guide').classList.toggle('act', !!act); placeTip();
+  $('guideSkip').onclick = () => { endTip(true); toast('Eğitim kapandı. Ana sayfadaki çarktan yeniden açabilirsin.'); }; if (!act) $('guideOk').onclick = () => endTip(); $('guide').hidden = false; $('guide').classList.toggle('act', !!act); placeTip();
 }
 function placeTip() { // ışığı hedefin üstünde, konuşmayı boş tarafta tutar
   const e = tip[2] ? document.querySelector(tip[2]) : null, W = innerWidth, H = innerHeight, r = e?.getBoundingClientRect(), pad = 6, box = r ? {x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), r: Math.min(W - 4, r.right + pad), b: Math.min(H - 4, r.bottom + pad)} : {x: W / 2, y: H / 2, r: W / 2, b: H / 2};
   const pane = r && e.closest('#card')?.getBoundingClientRect(); if (pane) { box.y = Math.max(box.y, pane.top); box.b = Math.min(box.b, pane.bottom); } const put = (id, x, y, w, h) => Object.assign($(id).style, {left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px'}); put('gHole', box.x, box.y, box.r - box.x, box.b - box.y); $('gHole').hidden = !r; $('guide').classList.toggle('lit', !!r);
   put('gT', 0, 0, W, box.y); put('gB', 0, box.b, W, H - box.b); put('gL', 0, box.y, box.x, box.b - box.y); put('gR', box.r, box.y, W - box.r, box.b - box.y); put('gC', box.x, box.y, box.r - box.x, box.b - box.y); $('gC').hidden = !!tip[4];
+  $('guide').classList.toggle('right', wideView() && !!r && (box.x + box.r) / 2 < W * .45);
   const talkH = $('guideTalk').offsetHeight, above = box.y - 14 - talkH, below = box.b + 14; $('guideTalk').style.top = (!r ? (H - talkH) / 2 : below + talkH < H - 10 ? below : above > 54 ? above : Math.max(60, box.y - talkH * .55)) + 'px';
 }
 function drawGuide(dt) {
@@ -4099,7 +4182,7 @@ const tagAt = new T.Vector3();
 function drawTag() {
   const e = $('saleTag'), on = !inHub && !mini && ['play', 'teslim'].includes(S.mode) && !S.queue.length && !S.quake && !S.tender && !$('dock').hidden && $('room').hidden && $('map-view').hidden && myFlats() > 0 && S.step >= steps().indexOf('f0') + 1; e.hidden = !on; if (!on) return;
   const left = myFlats() - S.sold, n = steps().indexOf('f0'), up = Math.min(proj().floors, S.step - n) * FH, r = gl.domElement.getBoundingClientRect(); tagAt.set(0, up + (S.step > steps().indexOf('finish') ? 4.2 : 1.2), 0).project(cam);
-  const x = clamp((tagAt.x + 1) / 2 * r.width, 100, r.width - 100), top = ($('hudRow').getBoundingClientRect().bottom || 220) + 44, y = clamp((1 - tagAt.y) / 2 * r.height, top, r.height * .6);
+  const x = clamp((tagAt.x + 1) / 2 * r.width, 100, r.width - 100 - (wideView() ? $('dock').offsetWidth : 0)), top = ($('hudRow').getBoundingClientRect().bottom || 220) + 44, y = clamp((1 - tagAt.y) / 2 * r.height, top, r.height * .6);
   e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
   const t = `${left ? `<span class="${S.tier === 'kapali' ? 'kira' : 'sat'}"><b>${left}</b>${S.tier === 'kapali' ? 'Kiralık' : 'Satılık'}</span>` : ''}${S.sold ? `<span class="tamam"><b>${left ? S.sold : ''}</b>${left ? 'Satıldı' : 'Hepsi satıldı'}</span>` : ''}`; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; }
 }
@@ -4248,10 +4331,10 @@ function drawScene(t, dt) {
   const spot = {ofis: OFFICE, belediye: HALL}[focus] ?? [0, 0], oh = focus === 'belediye' ? 6 : officeH[C.office - 1], near = focus !== 'arsa', ease = Math.min(1, dt * 2.2);
   view.y += ((near ? oh * .5 : Math.max(3.5, top * .5 + 1.5)) - view.y) * ease;
   view.x += (spot[0] - view.x) * ease; view.z += (spot[1] - view.z) * ease;
-  const w = innerWidth, h = innerHeight, panel = [...document.querySelectorAll('#dock,#sheet,#title>.panel')].find(e => e.offsetHeight);
-  const cover = panel ? Math.min(h - panel.getBoundingClientRect().top, h * .72) : 0, head = $('hud').hidden ? h * .16 : 124, free = Math.max(h * .25, h - cover - head);
-  view.shift += ((cover - head) / 2 - view.shift) * Math.min(1, dt * 5);
-  const dist = (near ? 22 + oh * 2.1 : 56 * Math.max(1, (top + 16) / 29) * (preview ? 1.2 : 1)) * view.zoom * clamp(Math.max(1.05 / (w / h), .62 * h / free), 1, 1.9), sh = calm ? 0 : q * .22;
+  const w = innerWidth, h = innerHeight, panel = [...document.querySelectorAll('#dock,#sheet .homeR,#sheet,#title>.panel')].sort((a, b) => b.classList.contains('homeR') - a.classList.contains('homeR')).find(e => e.offsetHeight);
+  const wide = wideView(), side = wide && panel ? w - panel.getBoundingClientRect().left : 0, cover = panel && !wide ? Math.min(h - panel.getBoundingClientRect().top, h * .72) : 0, head = $('hud').hidden ? wide ? 0 : h * .16 : wide ? 60 : 110, free = Math.max(h * .25, h - cover - head);
+  view.shift += ((cover - head) / 2 - view.shift) * Math.min(1, dt * 5); view.side = (view.side ?? 0) + (side / 2 - (view.side ?? 0)) * Math.min(1, dt * 5);
+  const dist = (near ? 22 + oh * 2.1 : 56 * Math.max(1, (top + 16) / 29) * (preview ? 1.2 : 1)) * view.zoom * clamp(Math.max(1.05 / ((w - side) / h), .62 * h / free), 1, 1.9), sh = calm ? 0 : q * .22;
   view.dist = (view.dist ?? dist) + (dist - (view.dist ?? dist)) * Math.min(1, dt * 4);
   if (S.mode === 'photo' && S.ad) { const hh = S.ad === 'arsa' ? 2 : S.ad === 'riskli' ? 9.5 : H, d = (S.ad === 'arsa' ? 25 : 21) + hh * 1.5; cam.clearViewOffset(); cam.position.set(Math.sin(S.yaw) * d, hh * .55 + d * (S.ad === 'arsa' ? .42 : .24), Math.cos(S.yaw) * d); cam.lookAt(0, hh * .5, 0); gl.render(scene, cam); return; }
   if (S.mode === 'photo') { const d = 27 + H * 1.55; cam.clearViewOffset(); cam.position.set(d * .5, H * .5 + d * .38, d * .78); cam.lookAt(0, H * .5, 0); gl.render(scene, cam); return; }
@@ -4261,7 +4344,7 @@ function drawScene(t, dt) {
   }
   cam.near = Math.max(1, view.dist * .12); cam.updateProjectionMatrix();
   cam.position.set(view.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist + Math.sin(t * 31) * sh, view.y + Math.sin(view.pitch) * view.dist + Math.sin(t * 27) * sh, view.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
-  cam.lookAt(view.x, view.y, view.z); cam.setViewOffset(w, h, 0, view.shift, w, h);
+  cam.lookAt(view.x, view.y, view.z); cam.setViewOffset(w, h, view.side, view.shift, w, h);
   lift.visible = !!mini?.frame && !mini.saha; saha.visible = !!mini?.saha; mini?.frame?.(dt);
   FX.draw(night);
 }
@@ -4565,8 +4648,8 @@ function drawHome(t, dt) {
   frameLife(home3, homeCam[0], homeCam[1], 1.6, homeCam[2], view.yaw - .05, view.pitch, 'linear-gradient(#7cc4ea,#cfe9f5 46%)'); homeSun.castShadow = sun.castShadow;
 }
 function frameLife(sc, dist, x, y, z, yaw, pitch, sky, tone) {
-  const w = innerWidth, h = innerHeight, top = 124, cover = h - $('room').getBoundingClientRect().top, d = dist * view.zoom * clamp(.95 / (w / Math.max(1, h - cover - top)), 1, 1.5) * h / Math.max(1, h - cover) * .56;
-  canvas.style.background = sky; skyCss = ''; if (sc.fog) { sc.fog.near = d * 1.3; sc.fog.far = d * 1.6 + 120; } cam.near = d * .1; cam.updateProjectionMatrix(); cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, y + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(x, y, z); cam.setViewOffset(w, h, 0, (cover - top) / 2, w, h);
+  const w = innerWidth, h = innerHeight, wide = wideView(), side = wide ? w - $('room').getBoundingClientRect().left : 0, top = wide ? 60 : 110, cover = wide ? 0 : h - $('room').getBoundingClientRect().top, d = dist * view.zoom * clamp(.95 / ((w - side) / Math.max(1, h - cover - top)), 1, 1.5) * h / Math.max(1, h - cover) * .56;
+  canvas.style.background = sky; skyCss = ''; if (sc.fog) { sc.fog.near = d * 1.3; sc.fog.far = d * 1.6 + 120; } cam.near = d * .1; cam.updateProjectionMatrix(); cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * d, y + Math.sin(pitch) * d, z + Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(x, y, z); cam.setViewOffset(w, h, side / 2, (cover - top) / 2, w, h);
   film(!tone); gl.render(sc, cam); film(true);
 }
 
@@ -4601,6 +4684,7 @@ function drawLife(t, dt) {
   stage.visible = true; studioFloor.position.y = -.17; if (!fingers.size && !calm) turn += dt * .35; stand.rotation.y = turn; frameLife(studio, 17, 0, shownH * .42, 0, view.yaw - .55, clamp(view.pitch * .7, .12, .9), 'radial-gradient(circle at 50% 22%,#f7fafd,#b9c8d9 62%)', true);
 }
 
+const wideMedia = matchMedia('(orientation:landscape) and (max-height:560px)'); function wideView() { return wideMedia.matches; }
 function resize() { gl.setPixelRatio(Math.min(devicePixelRatio, GFX[gfx.level].dpr)); gl.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
