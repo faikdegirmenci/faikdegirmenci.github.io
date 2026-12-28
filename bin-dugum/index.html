@@ -122,7 +122,7 @@ h2{font-size:29px;font-weight:800;line-height:1.1;margin:0 0 5px}
 #gallery button,#mine button{font-weight:700;font-size:14px;line-height:1.25;border-top:8px solid var(--wood);border-radius:4px}
 #gallery button:disabled{cursor:default;color:#77694f}
 #gallery canvas,#mine canvas{display:block;width:86%;margin:0 auto 6px}
-#gallery .next{color:#b52f20}
+#gallery .next{color:#b52f20}#gallery .master{border-color:#e0a21b}
 #gallery h3{grid-column:1/-1;display:flex;justify-content:space-between;margin:8px 4px 0;font-size:18px}#gallery h3:first-child{margin-top:0}#gallery h3 span{font-size:15px}
 </style>
 <main id="home">
@@ -277,7 +277,7 @@ const WORDS = {tr:{}, en:{
   // Bölüm
   'Bölüm':'Level', 'Oyuncu tasarımı':'Player design', 'Yeni yumak':'New yarn', 'Anladım, deneyeyim':'Got it, let me try', 'Anladım':'Got it',
   'Yumağa dokun, halkalı ilmekler dokunsun':'Tap a yarn ball to weave the ringed stitches',
-  'Üç askın var: sıradaki rengi önceden planla':'You have three pegs: plan the next colour',
+  'Halkalar bitti, sıradaki rengi desenden oku':'No more rings. Read the next colour from the pattern', 'Üç askın var: sıradaki rengi önceden planla':'You have three pegs: plan the next colour',
   'Düğümlü yumak, yanındaki alınınca çözülür':'A knotted ball opens when you take its neighbour',
   'İki renkli yumak, iki rengi de bitmeden inmez':'A two-colour ball stays until both colours are used',
   'Önce boncuğa giden ipleri seç':'First pick the yarns that lead to the bead',
@@ -296,6 +296,11 @@ const WORDS = {tr:{}, en:{
   // Bölüm sonu
   '{0} tamam':'{0} finished', 'Sonraki kilim':'Next kilim', 'Baştan oyna':'Play from the start', 'Odama koy':'Put it in my room',
   'Odan için yeni parça açıldı: {0}':'New for your room: {0}', 'Sıradaki oda parçası: {0}, {1} kilim sonra.':(p, n) => `Next for your room: ${p}, in ${n} kilim${n > 1 ? 's' : ''}.`,
+  'Usta modu açıldı':'Master mode unlocked', 'Hemen dene':'Try it now', 'Sonra':'Later', 'Usta olarak doku':'Weave as a master', 'Normal doku':'Weave normally',
+  'Bitirdiğin kilimi bir de usta olarak doku: bir askı eksik, geri alma yok, can gitmez. Bitirince saçağı altın olur. Kilimlerim’de bitmiş bir kilime dokunman yeter.':'Weave a finished kilim again as a master: one peg fewer, no undo, no lives lost. Finish it to earn a gold fringe. Just tap a finished kilim in My kilims.',
+  'Usta modunda bir askı eksik, geri alma yok. Can gitmez.':'Master mode has one peg fewer and no undo. You lose no lives.', 'Bu desen daha az askıyla dokunmaz. Usta modunda düğümler artar, geri alma yok. Can gitmez.':'This pattern needs all its pegs. Master mode adds knots and has no undo. You lose no lives.', 'Usta işi, saçağı altın.':'Master work with a gold fringe.',
+  'Usta modu, {0}. kilim':'Master mode, {0}', 'usta {0}':'master {0}', 'Usta işi!':'Master work!', 'Sıradaki usta kilim':'Next master kilim',
+  'Altın saçağı hak ettin. Usta kilimlerin: {0} / {1}.':'You earned the gold fringe. Master kilims: {0} / {1}.',
   'Tezgâh tıkandı':'The loom is jammed', 'Tekrar dene':'Try again', 'Son hamleyi geri al ({0})':'Undo last move ({0})',
   'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.':'The pegs are full and no yarn fits the next stitch.',
   'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.':'The remaining balls are sealed and no yarn can reach the bead.',
@@ -516,34 +521,34 @@ const far = (c, r) => [Math.abs(c - 7), Math.abs(r - 8)]; // merkeze uzaklık
 // pegs: askı, knots: düğümlü, duals: iki renkli, seals: boncuklu yumak, bead: boncuğun yeri, ties: bağlı çift, seed: dizilim
 // (botla seçildi: uyan renge basıp geçen zorlanır, plan yapan kazanır)
 const RUGS = [
-  {name:'Göz', note:'Nazardan koruduğuna inanılan motif.', pegs:4, knots:0, seed:10, at:(c, r) => {
+  {name:'Göz', note:'Nazardan koruduğuna inanılan motif.', pegs:4, knots:0, seed:2, start:12, at:(c, r) => {
     const [x, y] = far(c, r), d = x + y;
     return x === 7 || y === 8 ? 'l' : d < 2 ? 'l' : d < 4 ? 'b' : d < 7 ? 'k' : d < 9 ? 's' : 'k'; }},
-  {name:'Koçboynuzu', note:'Gücü ve bereketi anlatır.', pegs:3, knots:0, seed:3, at:art(flip([
+  {name:'Koçboynuzu', note:'Gücü ve bereketi anlatır.', pegs:3, knots:0, seed:86, start:9, at:art(flip([
     'llllllll','lkkkkkkk','lkbbbbkk','lbbkkbbk','lbkkkkbb','lbkbbkbb','lbkkbkbb','lbbbbkbs','lkkkkkss']))},
-  {name:'Su yolu', note:'Suyun ve yaşamın akışını anlatır.', pegs:4, knots:5, seed:350, at:(c, r) =>
+  {name:'Su yolu', note:'Suyun ve yaşamın akışını anlatır.', pegs:4, knots:3, seed:53, start:6, at:(c, r) =>
     'llbyybs'[(r + Math.abs(far(c, r)[0] - 4)) % 7]},
-  {name:'Sandıklı', note:'Çeyiz sandığını ve yuva kurmayı anlatır.', pegs:3, knots:0, seed:3, at:(c, r) => {
+  {name:'Sandıklı', note:'Çeyiz sandığını ve yuva kurmayı anlatır.', pegs:3, knots:2, seed:44, start:3, at:(c, r) => {
     if (r === 0 || r === 16) return 'b';
     const m = Math.max(Math.abs(c % 5 - 2), Math.abs((r - 1) % 5 - 2));
     return m === 2 ? 'l' : m === 0 ? 's' : (Math.floor(c/5) + Math.floor((r - 1)/5)) % 2 ? 'y' : 'k'; }},
-  {name:'Hayat ağacı', note:'Yaşamın sürekliliğini anlatır.', pegs:3, knots:0, seed:7, at:art([
+  {name:'Hayat ağacı', note:'Yaşamın sürekliliğini anlatır.', pegs:3, knots:2, seed:26, at:art([
     'ssssssss','sllllllk','slllllyy','slllkylt','sllllyyt','sllkyllt','slllyylt','sllllyyt','slkylllt','sllyyllt','slllyyyt','skyllllt','slyyyllt','slllyyyt','sllllllt','sltttttt','ssssssss'])},
-  {name:'Bereket', note:'Bolluğu ve bereketi simgeler.', pegs:3, knots:3, seed:21, at:(c, r) => {
+  {name:'Bereket', note:'Bolluğu ve bereketi simgeler.', pegs:3, knots:3, seed:26, at:(c, r) => {
     const x = far(c, r)[0], d = x + Math.abs(r % 8 - 4);
     return x === 7 ? 't' : d < 2 ? 's' : d < 4 ? 'k' : d < 5 ? 'b' : d < 8 ? 'y' : 's'; }},
-  {name:'Kuş', note:'İyi haberi ve uğuru anlatır.', pegs:3, knots:3, seed:21, at:art([
+  {name:'Kuş', note:'İyi haberi ve uğuru anlatır.', pegs:3, knots:3, seed:40, at:art([
     'llllllll','lbbbbbbb','lbbbkkby','lbbkkksy','lbbbkkby','lbbbkkby','lkbbkkby','lkkbkkby','lkkkkkby','lbkttkby','lbkkkkby','lbbkkkby','lbbbsbby','lbbbsbby','lbbsssby','lyyyyyyy','llllllll'])},
-  {name:'Elibelinde', note:'Anneliği ve doğurganlığı simgeler.', pegs:3, knots:3, seed:390, at:art([
+  {name:'Elibelinde', note:'Anneliği ve doğurganlığı simgeler.', pegs:3, knots:3, seed:59, at:art([
     'llllllll','lkkkkkkb','lkkkkkbb','lkkkkkkb','lkbbbbbb','lkbkkkkb','lkbbkkbb','lkkbbkbb','lkkkbbbb','lkkkkkbs','lkkkkbss','lkkkbssy','lkkbssyy','lkbssyys','lkbbbbbb','lkkkkkkk','llllllll'])},
-  {name:'Çengel', note:'Nazara karşı koruduğuna inanılır.', pegs:3, knots:7, seed:20, at:art(flip([
+  {name:'Çengel', note:'Nazara karşı koruduğuna inanılır.', pegs:3, knots:5, seed:59, at:art(flip([
     'yyyyyyyy','ybbbbbbb','ybkkkbbb','ybkbbbkk','ybkbkbkb','ybkkkbkk','ybbbbbkl','ybkkkkkl','ybklllls']))},
-  {name:'Pıtrak', note:'Bolluğu anlatır, dikenleri nazarı uzak tutar.', pegs:3, knots:7, seed:20, at:art(flip([
+  {name:'Pıtrak', note:'Bolluğu anlatır, dikenleri nazarı uzak tutar.', pegs:3, knots:7, seed:37, at:art(flip([
     'ssssssss','skkkkkkk','skkbkkkb','skkkbkbb','skbkbbbl','skkbbbll','skkkbbls','skbbblss','sbbbblsk']))},
-  {name:'Muska', note:'Adını koruyucu muskadan alır.', pegs:3, knots:7, seed:6, at:(c, r) => {
+  {name:'Muska', note:'Adını koruyucu muskadan alır.', pegs:3, knots:6, seed:63, at:(c, r) => {
     const [x, y] = far(c, r);
     return x === 7 ? 't' : x < y - 3 ? 's' : x < y ? 'k' : x === y ? 'b' : x > y + 3 ? 'y' : 'l'; }},
-  {name:'Yıldız', note:'Mutluluğun simgesi.', pegs:3, knots:5, seed:22, at:(c, r) => {
+  {name:'Yıldız', note:'Mutluluğun simgesi.', pegs:3, knots:5, seed:41, at:(c, r) => {
     const [x, y] = far(c, r), m = Math.max(x, y), d = x + y;
     return x === 7 || y === 8 ? 's' : m < 2 ? 's' : m < 3 || d < 4 ? 'l' : m < 5 || d < 7 ? 'b' : d % 4 ? 'k' : 'y'; }},
   {name:'Küpe', note:'Geleneksel düğün armağanıdır, evliliği anlatır.', pegs:4, knots:0, duals:4, seed:166, at:art([
@@ -868,7 +873,7 @@ function settle(at, done, active) {
   }
   return active;
 }
-// start: gösterimde kilimin kaç sırası hazır dokunmuş. rack.order çözümün sütun sırasıdır.
+// start: ilk bölümlerde ve gösterimde kilimin kaç sırası hazır dokunmuş. rack.order çözümün sütun sırasıdır.
 function makeRack({at, pegs, knots, seed:first, duals = 0, seals = 0, ties = 0, bead, start = 0}) {
   for (let seed = first*1009 + 11, end = seed + 300; seed < end; seed++) {
     const rnd = random(seed), done = Array(W).fill(start), left = {}, rack = Array.from({length:COLS}, () => []), order = [], balls = [];
@@ -915,7 +920,7 @@ function makeRack({at, pegs, knots, seed:first, duals = 0, seals = 0, ties = 0, 
     }
   }
 }
-function reset(rug) { Object.assign(G, {rug, done:Array(W).fill(0), pegs:[], rack:makeRack(rug), state:'play', undos:UNDOS, past:[], turn:0}); }
+function reset(rug) { Object.assign(G, {rug, done:Array(W).fill(rug.start || 0), pegs:[], rack:makeRack(rug), state:'play', undos:rug.master ? 0 : UNDOS, past:[], turn:0}); }
 function canPick(col) { const n = group(G.rack, col).length; return n > 0 && G.pegs.length + n <= G.rug.pegs; }
 function pick(col) {
   if (G.state !== 'play' || !canPick(col)) return false;
@@ -992,6 +997,8 @@ const ownRug = (cells, name) => balance(asRug(cells, name), .28, .6);
 
 // ---------- Çizim ----------
 const rug = $('rug'), k = rug.getContext('2d'), threads = $('threads'), tk = threads.getContext('2d');
+// Dokunmamış desen: çözgüye basılmış gibi, her rengin açığı
+const PRINT = Object.fromEntries(Object.entries(YARN).map(([q, [hex]]) => [q, `rgb(${[1,3,5].map((i, j) => Math.round(parseInt(hex.slice(i, i + 2), 16)*.66 + [243,227,195][j]*.34))})`]));
 let cell, ox, oy, flying = [], off = 0; // off: 0 tezgâhta, 1 kilim tezgâhtan indi
 
 function stitch(ctx, x, y, s, color) {
@@ -1016,18 +1023,20 @@ function drawRug() {
   k.fillStyle = '#f3e3c3'; // çözgü ipleri
   for (let i = 0; i < W*2; i++) k.fillRect(ox + (i + .3)*cell/2, oy, cell*.13, h);
   k.globalAlpha = 1;
+  if (off && G.rug.master) k.fillStyle = GOLD;
   if (off) for (let i = 0; i < W*2; i++) k.fillRect(ox + (i + .3)*cell/2, oy - cell*.8*off, cell*.16, h + cell*1.6*off); // saçak
   for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) {
     const x = ox + c*cell, y = oy + r*cell, color = YARN[at(c,r)][0], up = H - 1 - r - G.done[c];
     if (up < 0) { stitch(k, x, y, cell, color); continue; }
-    const size = up ? .5 : .86, m = cell*(1 - size)/2; // sıradaki ilmek büyük görünür
-    k.globalAlpha = up ? .72 : 1; k.fillStyle = color;
-    k.beginPath(); k.arc(x + cell/2, y + cell/2, cell*size/2, 0, 7); k.fill(); k.globalAlpha = 1;
-    if (!up) { k.strokeStyle = '#fff'; k.lineWidth = cell*.09; k.stroke(); }
+    k.fillStyle = PRINT[at(c,r)]; k.fillRect(x, y, cell + .5, cell + .5);
+    k.fillStyle = '#0b2a2a2e'; for (const q of [0, .5]) k.fillRect(x + cell*q, y, cell*.09, cell + .5);
+    if (!up) { k.fillStyle = '#0b2a2a66'; k.fillRect(x, y + cell*.84, cell + .5, cell*.16); } // dokumanın geldiği yer
+    if (up || !G.rug.start) continue; // halkalar yalnızca öğreten ilk bölümlerde, sonra sıradaki rengi oyuncu okur
+    k.fillStyle = color; k.beginPath(); k.arc(x + cell/2, y + cell/2, cell*.43, 0, 7); k.fill(); k.strokeStyle = '#fff'; k.lineWidth = cell*.09; k.stroke(); // sıradaki ilmek halkalı
   }
   if (G.rug.bead) drawBead(k, ox + (G.rug.bead[0] + .5)*cell, oy + (G.rug.bead[1] + .5)*cell, cell*.8);
   k.globalAlpha = 1 - off;
-  const wood = (x, y, w, h) => { k.fillStyle = '#a8673a'; k.fillRect(x, y, w, h); k.fillStyle = '#c98552'; k.fillRect(x, y, w > h ? w : w*.35, w > h ? h*.35 : h); };
+  const [dark, light] = G.rug.master ? ['#b97d12','#f0bd4a'] : ['#a8673a','#c98552'], wood = (x, y, w, h) => { k.fillStyle = dark; k.fillRect(x, y, w, h); k.fillStyle = light; k.fillRect(x, y, w > h ? w : w*.35, w > h ? h*.35 : h); };
   wood(ox - beam*1.4, oy - beam, beam, h + beam*2); wood(ox + w + beam*.4, oy - beam, beam, h + beam*2);
   wood(ox - beam*1.8, oy - beam, w + beam*3.6, beam); wood(ox - beam*1.8, oy + h, w + beam*3.6, beam);
   k.globalAlpha = 1;
@@ -1112,7 +1121,7 @@ const wakeAudio = () => { try { audio ||= new AudioContext(); if (audio.state !=
 addEventListener('pointerup', wakeAudio);
 
 const TIPS = ['Yumağa dokun, halkalı ilmekler dokunsun', 'Üç askın var: sıradaki rengi önceden planla', 'Düğümlü yumak, yanındaki alınınca çözülür'];
-TIPS[12] = 'İki renkli yumak, iki rengi de bitmeden inmez'; TIPS[24] = 'Önce boncuğa giden ipleri seç'; TIPS[85] = 'Bağlı yumaklar için iki askıyı boş tut';
+TIPS[4] = 'Halkalar bitti, sıradaki rengi desenden oku'; TIPS[12] = 'İki renkli yumak, iki rengi de bitmeden inmez'; TIPS[24] = 'Önce boncuğa giden ipleri seç'; TIPS[85] = 'Bağlı yumaklar için iki askıyı boş tut';
 
 // ---------- Bölümler ve dünyalar ----------
 // from: ilk kilimin sırası. text'i olanlar yeni bir dünyadır, girişte tanıtılır ve kendi duvar rengini getirir.
@@ -1125,7 +1134,7 @@ const CHAPTERS = [
   {from:84, name:'Kafkasya', days:12, wall:'#6e2a2e', deep:'#40161a', text:'Taş kuleler, kardelenler ve kıvrılan ejderler. Yeni yumağın: bağlı yumaklar.'},
   {from:100, name:'Balkanlar', days:15, wall:'#3b4a5c', deep:'#222c39', text:'Taş köprüler, leylekler ve maskeli şenlikler. Bütün yumak türleri bir arada.'}
 ];
-const chapterOf = rug => CHAPTERS.filter(q => q.from <= RUGS.indexOf(rug)).pop() || CHAPTERS[0];
+const chapterOf = rug => CHAPTERS.filter(q => q.from <= RUGS.indexOf(rug.master || rug)).pop() || CHAPTERS[0];
 const partOf = world => RUGS.slice(world.from, CHAPTERS[CHAPTERS.indexOf(world) + 1]?.from);
 const isShut = world => world.days > dailyDone.size && !partOf(world).some(g => finished.has(g.name)); // başlanmış dünya kapanmaz
 let loomShade;
@@ -1196,7 +1205,7 @@ const clock = ms => { const s = Math.ceil(ms/1000); return `${Math.floor(s/60)}:
 let sure = 0, sureJoker = 0; // yanlış dokunuş harcamasın diye ikinci dokunuş bu ana kadar beklenir
 function drawFast() {
   const left = fastLeft(), text = left ? clock(left) : bag.fast;
-  $('joker').hidden = $('fast').hidden = demo || !bag.met; $('fast').classList.toggle('on', left > 0);
+  $('joker').hidden = $('fast').hidden = demo || !bag.met; $('joker').hidden ||= !!G.rug?.master; $('fast').classList.toggle('on', left > 0);
   $('fast').lastChild.textContent = text; $('joker').lastChild.textContent = bag.joker; $('joker').setAttribute('aria-label', t('Joker, {0} tane var', bag.joker));
   $('fast').setAttribute('aria-label', left ? t('Hızlı dokuma açık, {0} kaldı', text) : t('Hızlı dokuma, {0} tane var', text));
 }
@@ -1304,6 +1313,29 @@ function skip(rug) {
   enter(RUGS[firstOpen()]);
 }
 
+// ---------- Usta modu ----------
+// Bitmiş kilim bir askı eksik ve geri almasız yeniden dokunur, saçağı altın olur. MASTER: her kilimin askı.düğüm.dizilim ayarı
+const MASTER_FROM = TEST ? 12 : 15, GOLD = '#e0a21b';
+const MASTER = '3.0.207 2.1.32 3.5.4 2.5.3266 2.3.23 2.5.1 2.5.1 2.5.28 2.5.48 2.9.1 2.6.24 2.7.97 3.1.119 2.2.61 2.4.11 2.2.18 3.1.29 2.5.57 2.2.697 2.6.587 3.6.56 3.4.3 2.5.18 2.5.10 3.0.117 3.5.27 2.1.62 3.2.214 2.5.16 2.7.43 3.7.6 2.7.22 2.6.20 2.5.153 2.5.1 2.7.3121 3.2.270 3.8.59 2.5.181 2.1.32 3.1.119 2.2.66 2.4.17 2.2.24 2.1.767 3.6.40 2.7.2239 3.5.120 2.1.32 2.5.634 2.7.7 2.5.30 3.3.48 2.6.44 2.0.9 2.5.52 2.4.25 2.7.664 2.3.65 2.1.14 2.2.24 2.7.64 2.3.44 2.0.36 3.5.1 2.4.1420 2.4.8 2.5.33 2.1.20 3.4.277 2.1.20 2.0.18 2.1.11 3.0.12 2.1.5 3.2.28 2.0.321 2.2.15 3.5.7 2.2.15 3.0.186 2.0.15 2.2.33 2.1.35 3.3.285 2.1.35 2.3.32 2.1.14 2.2.21 2.2.55 2.0.3 2.6.17 2.7.16 2.2.19 3.0.1224 2.4.19 2.3.8 2.5.16 2.7.76 2.4.1 2.1.92 3.5.7 2.4.635 2.0.9 2.6.14 2.1.80 2.3.30 2.5.42 3.8.35 2.3.5 2.5.46 2.4.46 2.4.32 3.6.41 2.3.1421 2.6.5'.split(' ').map(q => q.split('.').map(Number));
+const mastered = new Set((load('kilim-usta') || '').split(',').filter(Boolean)), masters = new Map();
+const canMaster = rug => finished.size >= MASTER_FROM && (finished.has(rug.name) || TEST);
+function masterOf(rug) { // aynı kilim hep aynı nesne, yarım kalırsa sürsün
+  const [pegs, knots, seed] = MASTER[RUGS.indexOf(rug)];
+  if (!masters.has(rug)) masters.set(rug, {...rug, start:0, pegs, knots, seed, master:rug});
+  return masters.get(rug);
+}
+const nextMaster = () => RUGS.find(g => finished.has(g.name) && !mastered.has(g.name));
+function chooseMode(rug) {
+  showCard(rug, t(rug.name), t(mastered.has(rug.name) ? 'Usta işi, saçağı altın.' : masterOf(rug).pegs === rug.pegs ? 'Bu desen daha az askıyla dokunmaz. Usta modunda düğümler artar, geri alma yok. Can gitmez.' : 'Usta modunda bir askı eksik, geri alma yok. Can gitmez.'), '', [
+    [t('Usta olarak doku'), () => enter(masterOf(rug))], [t('Normal doku'), () => enter(rug)], [t('Kapat'), goHome]]);
+}
+function meetMaster(rug) { // bir kez tanıtılır
+  save('kilim-usta-gordu', 1);
+  const first = nextMaster() || RUGS[0];
+  showCard(masterOf(first), t('Usta modu açıldı'), t('Bitirdiğin kilimi bir de usta olarak doku: bir askı eksik, geri alma yok, can gitmez. Bitirince saçağı altın olur. Kilimlerim’de bitmiş bir kilime dokunman yeter.'), '', [
+    [t('Hemen dene'), () => enter(masterOf(first))], [t('Sonra'), () => { $('card').hidden = true; greet(rug); }]]);
+}
+
 // ---------- Yeni parça tanıtımı ----------
 // Yeni bir yumak türü ilk geldiği bölümden önce, kilimin son sıralarını kendi kendine dokuyarak gösterilir
 const INTROS = {
@@ -1316,7 +1348,7 @@ const seen = new Set((load('kilim-seen') || '').split(',').filter(Boolean).map(N
 let demo = null;
 function intro(key) {
   const piece = INTROS[key]; paintWall(chapterOf(RUGS[key]));
-  reset({...RUGS[key], duals:0, seals:0, ties:0, bead:null, ...piece, start:DEMO_ROWS}); G.done.fill(DEMO_ROWS);
+  reset({...RUGS[key], duals:0, seals:0, ties:0, bead:null, ...piece, start:DEMO_ROWS});
   demo = {key, order:[...G.rack.order], rest:18}; flying = []; off = 0;
   $('name').textContent = t(piece.name); $('level').textContent = t('Yeni yumak');
   $('tip').textContent = t(piece.text); $('sheet').hidden = true; $('gotIt').hidden = false; drawFast();
@@ -1335,7 +1367,7 @@ function drawHead() {
   const {rug, past} = G, lv = RUGS.indexOf(rug), chapter = chapterOf(rug);
   paintWall(chapter);
   $('name').textContent = t(rug.name);
-  $('level').textContent = rug.day ? dayText(rug.day) : lv < 0 ? t('Oyuncu tasarımı') : `${chapter.text ? t(chapter.name) + ',' : t('Bölüm')} ${lv + 1} / ${RUGS.length}`;
+  $('level').textContent = rug.master ? t('Usta modu, {0}. kilim', RUGS.indexOf(rug.master) + 1) : rug.day ? dayText(rug.day) : lv < 0 ? t('Oyuncu tasarımı') : `${chapter.text ? t(chapter.name) + ',' : t('Bölüm')} ${lv + 1} / ${RUGS.length}`;
   $('tip').textContent = past.length ? '' : t(TIPS[lv] || ''); drawFast();
 }
 function play(rug) {
@@ -1384,7 +1416,7 @@ function drawKilim(cv, g, s, woven = true) {
   const i = RUGS.indexOf(g);
   const x = cv.getContext('2d'), f = s*.8;
   cv.width = W*s; cv.height = H*s + f*2;
-  x.fillStyle = woven ? '#f3e3c3' : '#d3bd92';
+  x.fillStyle = woven ? g.master || i >= 0 && mastered.has(g.name) ? GOLD : '#f3e3c3' : '#d3bd92';
   for (let n = 0; n < W*2; n++) x.fillRect((n + .3)*s/2, 0, s*.16, cv.height);
   if (woven) {
     for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
@@ -1415,10 +1447,10 @@ function goHome() {
   $('start').innerHTML = `${t(finished.size ? next < 0 ? 'Yeniden doku' : 'Devam et' : 'Dokumaya başla')}<small>${isShut(world) ? t('{0} kapısı, günün kilimi {1} / {2}', t(world.name), dailyDone.size, world.days) : `${t('Bölüm')} ${lv + 1}, ${t(RUGS[lv].name)}`}</small>`;
   $('start').onclick = () => enter(RUGS[lv]);
   $('deck').querySelector('.lives').hidden = !costs(RUGS[lv]); drawLives();
-  $('progress').textContent = `${finished.size} / ${RUGS.length}`;
+  $('progress').textContent = `${finished.size} / ${RUGS.length}` + (mastered.size ? `, ${t('usta {0}', mastered.size)}` : '');
   $('gallery').innerHTML = RUGS.map((g, i) => {
     const done = finished.has(g.name), world = CHAPTERS.find(q => q.from === i), part = world && partOf(world);
-    return (world ? `<h3>${t(world.name)}<span>${isShut(world) ? `${t('Günün kilimi')} ${dailyDone.size} / ${world.days}` : `${part.filter(q => finished.has(q.name)).length} / ${part.length}`}</span></h3>` : '') + `<button data-i="${i}" class="${i === next ? 'next' : ''}" ${done || i === next || skipped.has(g.name) || TEST ? '' : 'disabled'}><canvas></canvas>${t(done ? g.name : i === next ? 'Sıradaki' : skipped.has(g.name) ? 'Atladın' : TEST ? 'Dene' : 'Kilitli')}</button>`;
+    return (world ? `<h3>${t(world.name)}<span>${isShut(world) ? `${t('Günün kilimi')} ${dailyDone.size} / ${world.days}` : `${part.filter(q => finished.has(q.name)).length} / ${part.length}`}</span></h3>` : '') + `<button data-i="${i}" class="${i === next ? 'next' : mastered.has(g.name) ? 'master' : ''}" ${done || i === next || skipped.has(g.name) || TEST ? '' : 'disabled'}><canvas></canvas>${t(done ? g.name : i === next ? 'Sıradaki' : skipped.has(g.name) ? 'Atladın' : TEST ? 'Dene' : 'Kilitli')}</button>`;
   }).join('');
   $('gallery').querySelectorAll('canvas').forEach((cv, i) => drawKilim(cv, RUGS[i], 12, finished.has(RUGS[i].name)));
   drawDaily(); drawMine(); drawScene('scene');
@@ -1440,9 +1472,10 @@ function enter(rug) {
 }
 function greet(rug) { // bir kez gösterilen tanıtımlar, sırayla
   if (!bag.met && finished.size >= BAG_FROM) meetBag(rug);
+  else if (finished.size >= MASTER_FROM && !rug.master && !load('kilim-usta-gordu')) meetMaster(rug);
   else if (costs(rug) && load('kilim-lives') === null) meetLives(rug); else welcome(rug);
 }
-$('gallery').onclick = e => { const b = e.target.closest('button'); if (b) enter(RUGS[b.dataset.i]); };
+$('gallery').onclick = e => { const b = e.target.closest('button'), rug = b && RUGS[b.dataset.i]; if (rug) canMaster(rug) ? chooseMode(rug) : enter(rug); };
 $('toHome').onclick = goHome;
 
 // ---------- Günün kilimi ----------
@@ -1730,6 +1763,7 @@ function finish() {
     }, 750);
   }
   native?.win();
+  if (rug.master) { mastered.add(rug.name); save('kilim-usta', [...mastered].join()); }
   const own = !RUGS.includes(rug), isNew = !own && !finished.has(rug.name);
   if (!own) { finished.add(rug.name); save('kilim-done', [...finished].join()); if (skipped.delete(rug.name)) save('kilim-skip', [...skipped].join()); }
   const prize = isNew && finished.size % JOKER_EVERY === 0 ? 'joker' : rug.day && !dailyDone.has(rug.day) ? 'fast' : '';
@@ -1747,7 +1781,9 @@ function finish() {
   setTimeout(() => {
     const gift = isNew && ROOM.find(p => p.at === finished.size), later = ROOM.find(p => !isOpen(p));
     const done = t('{0} tamam', t(rug.name)), home = [t('Ana sayfa'), goHome];
-    if (gift) showSheet(done, t('Odan için yeni parça açıldı: {0}', t(gift.name)) + won, t('Odama koy'), () => openDecor(gift.id), t(next < 0 ? 'Ana sayfa' : 'Sonraki kilim'), next < 0 ? goHome : () => enter(RUGS[next]));
+    const more = rug.master && nextMaster();
+    if (rug.master) showSheet(t('Usta işi!'), t('Altın saçağı hak ettin. Usta kilimlerin: {0} / {1}.', mastered.size, RUGS.length), t(more ? 'Sıradaki usta kilim' : 'Bölümlere devam et'), () => enter(more ? masterOf(more) : RUGS[Math.max(0, next)]), ...home);
+    else if (gift) showSheet(done, t('Odan için yeni parça açıldı: {0}', t(gift.name)) + won, t('Odama koy'), () => openDecor(gift.id), t(next < 0 ? 'Ana sayfa' : 'Sonraki kilim'), next < 0 ? goHome : () => enter(RUGS[next]));
     else if (!own) showSheet(done, t(rug.note) + (later ? ' ' + t('Sıradaki oda parçası: {0}, {1} kilim sonra.', t(later.name), kilimsToGo(later)) : '') + won, t(next < 0 ? 'Baştan oyna' : 'Sonraki kilim'), () => enter(RUGS[Math.max(0, next)]), ...home);
     else if (rug.day) showSheet(done, `${streak() > 1 ? t('{0} gün üst üste dokudun.', streak()) : t('Serin başladı.')} ${!gate ? t('Yarın yenisi gelir.') : t(isShut(gate) ? '{0} kapısı: {1} / {2}.' : '{0} kapısı açıldı!', t(gate.name), dailyDone.size, gate.days)}${won}`, t('Bölümlere devam et'), () => enter(RUGS[Math.max(0, next)]), ...home);
     else if (mine.includes(rug.code)) showSheet(t('Kilimin dokundu'), t('Şimdi bir arkadaşın denesin.'), t('Arkadaşına gönder'), () => { goHome(); showMine(rug); }, ...home);
@@ -1799,7 +1835,7 @@ function loop(now) {
   drawThreads(dt);
   requestAnimationFrame(loop);
 }
-window.kilim = {openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
+window.kilim = {masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
 play(RUGS[Math.max(0, firstOpen())]);
 $('home').onscroll = () => $('home').classList.toggle('down', $('home').scrollTop > 8); // saat ve pilin arkası okunaklı kalsın
 goHome(); openGift();
