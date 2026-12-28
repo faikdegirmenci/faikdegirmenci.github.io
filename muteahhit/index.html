@@ -72,9 +72,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #leave{pointer-events:auto;min-height:44px;background:#fff;border-radius:12px;padding:6px 14px 6px 8px;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:var(--edge)}
 </style>
 <div id="shade"></div>
+<div id="saleTag" hidden></div>
 <div id="hud" hidden>
   <div id="stats">
-    <div><span>Kasa</span><b class="n" id="cash">0</b></div>
+    <div><span id="cashL">Kasa</span><b class="n" id="cash">0</b></div>
     <div><span>İtibar</span><b class="n" id="rep">0</b></div>
     <div><span id="weekL">Hafta</span><b class="n" id="week">0</b></div>
     <div><span id="flatsL">Satılan</span><b class="n" id="flats">0</b></div>
@@ -173,6 +174,8 @@ em.bad{color:var(--bad)}em.good{color:var(--good)}
 <div id="dock" hidden><div class="panel">
   <div id="stage"><span id="stageName"></span><span id="debt"></span></div>
   <div id="bar"><i></i></div>
+  <div id="spend" hidden></div>
+  <div id="alert" hidden></div>
   <div id="trait" hidden></div>
   <p id="leadT"></p>
   <div id="deal"><button class="main" id="sell"></button><button class="plain" id="haggle" hidden>Pazarlık</button></div>
@@ -389,6 +392,15 @@ body:has(#map-view:not([hidden])) :is(#stats,#clock,#hudRow){display:none!import
 .meter2{height:7px;border-radius:4px;background:#d5deeb;overflow:hidden}.meter2 i{display:block;height:100%;border-radius:4px;background:#2f7df0;transition:width .25s}
 #trait[data-tone=warn]{background:#fff3dc}#trait[data-tone=warn] .meter2 i{background:#f29a1f}#trait[data-tone=warn] svg.i{color:#b86a00}
 #trait[data-tone=bad]{background:#ffe3dd}#trait[data-tone=bad] .meter2 i{background:#e03a22}#trait[data-tone=bad] svg.i{color:#c32a14}#trait[data-tone=bad] button{background:#d63a22}
+.job .plus{color:#12734a;font-weight:700}.job .minus{color:#c32a14;font-weight:700}
+#alert{display:flex;gap:12px;background:#fff3dc;border-radius:17px;padding:12px;margin:0 0 10px}#alert[hidden],#spend[hidden],#saleTag[hidden]{display:none}#alert svg.i{width:26px;height:26px;flex:none;color:#b86a00;margin-top:1px}#alert .grow{flex:1;min-width:0}
+#alert p{margin:0 0 9px;font-size:14px;font-weight:600;line-height:1.35;color:#3a2a08}#alert .pair{display:flex;flex-wrap:wrap;gap:8px}#alert button{min-height:44px;border-radius:13px;padding:8px 14px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}#alert button.soft{background:#fff;color:var(--ink)}
+#alert[data-tone=bad]{background:#ffe3dd}#alert[data-tone=bad] svg.i{color:#c32a14}#alert[data-tone=bad] p{color:#4a130a}
+#spend{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--soft);margin:-2px 0 10px;white-space:nowrap}#spend b{color:var(--ink);font-weight:700}#spend .good b{color:#12734a}#spend .bad b{color:#c32a14}
+.guess{background:var(--tint);border-radius:16px;padding:4px 14px;margin:0 0 10px}.guess span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0}.guess span+span{border-top:1px solid rgba(20,40,80,.08)}.guess small{font-size:14px;color:var(--soft)}.guess b{font-size:16px;white-space:nowrap}.guess .good b{color:#12734a}.guess .bad b{color:#c32a14}
+#saleTag{position:fixed;left:0;top:0;z-index:2;display:flex;gap:2px;pointer-events:none;border-radius:999px;box-shadow:0 6px 18px rgba(12,24,48,.28);will-change:transform}#saleTag::after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);border-radius:3px;background:inherit}
+#saleTag span{display:flex;align-items:center;gap:6px;padding:8px 13px;font-size:14px;font-weight:700;line-height:1;white-space:nowrap}#saleTag b{font-size:16px;font-weight:800}#saleTag b:empty{display:none}#saleTag span:first-child{border-radius:999px 0 0 999px}#saleTag span:last-child{border-radius:0 999px 999px 0}#saleTag span:only-child{border-radius:999px}
+#saleTag .sat{background:#ffd43b;color:#1c2430}#saleTag .kira{background:#2166b0;color:#fff}#saleTag .tamam{background:#d2352b;color:#fff}
 .job .woe{display:block;margin-top:5px;font-weight:700;color:#b84500}
 #acts{display:flex;gap:8px}#acts #hand{flex:1 1 auto;width:auto}#acts #turbo{flex:1 1 34%;width:auto;margin-top:10px;min-height:52px;font-size:14px;padding:6px 10px}#acts:has(#hand[hidden]) #turbo{flex:1}#leadT{margin-bottom:6px}
 #acts:not(:has(#hand[hidden])) #turbo{gap:4px;font-size:13px;line-height:1.15;padding:6px 8px}
@@ -558,13 +570,12 @@ const opened = level => PROJECTS.filter(P => P.office === level).map(P => P.name
 const stepWeeks = n => WEEKS[n] ?? proj().fw;
 const stepCost = n => proj().cost * (SHARE[n] ?? FLOOR_SHARE / proj().floors) * (n === 'finish' ? S.mk?.b ?? 1 : ['yik', 'dig'].includes(n) ? 1 : MATERIAL[S.material][1] * (S.mk?.a ?? 1)) * (1 + supOf('makine').cost);
 const planWeeks = () => steps().slice(0, -1).reduce((s, n) => s + stepWeeks(n), 0) + 5;
-const debtLimit = () => -jobs.reduce((s, j) => s + j.P.cost, 0) * .55;
 const overall = () => {
   const all = steps().slice(0, -1), total = all.reduce((s, n) => s + stepWeeks(n), 0);
   return all.reduce((s, n, i) => s + stepWeeks(n) * (i < S.step ? 1 : i === S.step ? S.prog : 0), 0) / total;
 };
 const price = () => proj().price * (.64 + .36 * overall()) * (.77 + C.rep / 260) * S.market * (S.buzz ?? 1) * eco().pr * (1 + skill('mimar') * .03) * (S.trust ? 1 + supOf('sigorta').trust : 1) * (1 + extrasSum(3)) * (S.matP ?? 1);
-const earn = x => { C.cash += x; S.net += x; };
+const earn = x => { C.cash += x; S.net += x; if (x < 0) S.out = (S.out ?? 0) - x; else S.inn = (S.inn ?? 0) + x; squareUp(); };
 const pay = x => earn(-x);
 const repGain = x => Math.max(0, Math.round(x * (.6 - .62 * C.rep / 100))); // itibar yükseldikçe kazanmak zorlaşır, kayıp aynı kalır
 const rep = x => { const d = x > 0 ? repGain(x) : x; C.rep = clamp(C.rep + d, 5, 100); return d; };
@@ -577,10 +588,10 @@ const LAND = 1, landPrice = () => (flatsOf(proj()) - Math.ceil(flatsOf(proj()) /
 /* Seçenek: [başlık, açıklama, [görünen etkiler], sonuç(), kapalı mı] — sonuç bir bildirim metni döndürür */
 const CARDS = {
   arsa: () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), land = landPrice(), all = flatsOf(proj()); return [S.risk ? 'Bina sakinleri masada' : 'Arsa sahibi masada', `Arsa ${SETTINGS[S.setting ?? 'cadde'][0]}.${S.spotNo ? ` ${fitText(placeFit(S.id, S.spotNo, S.place, S.setting))}</p>${whereView(S.spotNo, S.place, S.setting, false)}<p class="wish" style="margin-bottom:10px">${sizeText(S.id, S.m2 || spotM2(S.spotNo, S.id))}. ${likeOf(S.id)[3]}.` : ''}`, [
-    ...(S.old ? [] : [['Arsayı satın al', C.cash < land ? `Kasanda ${money(land)} olmalı.` : 'Tapu senin, bina baştan sona senin olur.', ['−' + money(land), `${all} ${unit()} hepsi senin`], () => {
+    ...(S.old ? [] : [['Arsayı satın al', C.cash < land ? `Kasanda ${money(land)} olmalı.` : 'Tapu senin, bina baştan sona senin olur.', ['−' + money(land), `${all} ${unit()} hepsi senin`, netTag(all, land)], () => {
       pay(land); S.own = true; S.mine = [...Array(all).keys()]; return 'Arsa tapusu üzerine geçti.';
     }, C.cash < land]]),
-    ['Yarı yarıya anlaş', 'Arsaya para vermezsin.', [`Sana ${n} ${unit()}`], () => 'Noterde imzalar atıldı.'],
+    ['Yarı yarıya anlaş', 'Arsaya para vermezsin.', [`Sana ${n} ${unit()}`, netTag(n)], () => 'Noterde imzalar atıldı.'],
     ['Pazarlıkta diret', 'Yarı yarıya ihtimal. Tutmazsa vakit kaybedersin.', [`Sana ${n + extra} ${unit()}`, 'ya da 16 saat kayıp'], () => {
       if (Math.random() < .5) { S.week += 4; return 'İnat etti. Yarı yarıya ve 16 saat kayıp.'; }
       const other = shuffle([...Array(flatsOf(proj())).keys()].filter(i => !S.mine.includes(i))).slice(0, extra);
@@ -616,6 +627,77 @@ const CARDS = {
     ['Kesinlikle hayır', '', ['+5 itibar'], () => { rep(5); return 'Kolon yerinde.'; }],
     ['Parayı al, kes', '', ['+' + money(z)], () => { pay(-z); flaw(40, 'Zemin katta taşıyıcı kolon kesildi.'); return 'Kolon kesildi.'; }]]]; },
 };
+
+/* ================= KASA: para sıfırın altına inmez. Yetmeyen kısım "bekleyen ödeme" olur, sonraki kazançtan önce o kapanır ================= */
+function squareUp() {
+  if (C.cash < 0) { const z = -C.cash; C.owe = (C.owe || 0) + z; C.cash = 0; if (z > .05) toast(`Kasa yetmedi. ${money(z)} bekleyen ödemeye yazıldı.`); }
+  else if (C.owe > 0 && C.cash > 0) { const z = Math.min(C.owe, C.cash); C.owe -= z; C.cash -= z; if (C.owe < .001) { C.owe = 0; toast('Bekleyen ödemenin hepsi kapandı.'); } }
+}
+const priceIn = t => { const m = /−([\d.]+,\d)\s*mn/.exec(String(t)); return m ? +m[1].replace(/\./g, '').replace(',', '.') : 0; }; // yazıdaki masrafı okur
+const poorFor = list => { const no = list.map(z => z > C.cash + .05); return no.every(Boolean) ? no.map(() => false) : no; }; // hepsi pahalıysa hiçbiri kilitlenmez
+const restartCash = () => Math.min(proj().cost * .03, Math.max(.05, costLeft()));
+function siteBroke() { // iş para bitince durur, kasada küçük bir pay birikince kendiliğinden sürer
+  const low = C.owe > 0 || C.cash < (S.halt ? restartCash() : .0005); if (!low) { S.halt = 0; return false; }
+  if (S.story && S.sold >= S.mine.length) { const z = costLeft() * 1.02; C.owe = 0; C.cash = z; rep(-6); S.halt = 0; say('Mahallenin kooperatifi kalan maliyeti üstlendi. −6 itibar'); return false; } // hikâye kilitlenmesin
+  if (!S.halt) { S.halt = 1; delete S.turbo; say('Kasa boş, iş durdu.'); if (onScreen()) play('bad'); save(); }
+  return true;
+}
+/* --- tahmin: maliyet, gelir ve kâr aralığı --- */
+const netTag = (n, land = 0) => { const z = midOf(guess(n, land + proj().cost * FEE).net); return `Tahmini ${z < 0 ? 'zarar' : 'kâr'} ${money(Math.abs(z))}`; };
+const priceBase = () => proj().price * (.77 + C.rep / 260) * eco().pr * (1 + skill('mimar') * .03) * (S.trust ? 1 + supOf('sigorta').trust : 1) * (1 + extrasSum(3)) * (S.matP ?? 1) * (S.buzz ?? 1);
+const priceBand = () => { const o = overall(); return [.64 + .36 * (o + (1 - o) * .28), 1]; }; // yarısı inşaatta satılırsa, hepsi bitince satılırsa
+function guess(n = myFlats() - S.sold, extra = 0) {
+  const left = costLeft(), out = (S.out ?? 0) + extra, inn = S.inn ?? 0, [a, b] = priceBand(), p = priceBase();
+  const cost = [out + left, out + left * 1.12], gain = S.tender ? [S.tender.z, S.tender.z] : [inn + n * p * a, inn + n * p * b];
+  return {cost, gain, net: [gain[0] - cost[1], gain[1] - cost[0]], left};
+}
+const kisa = x => x.toFixed(Math.abs(x) >= 100 ? 0 : 1).replace(/^-(0\.0|0)$/, '$1').replace('-', '−').replace('.', ','), rangeOf = ([a, b]) => kisa(a) === kisa(b) ? money(a) : `${kisa(a)} – ${kisa(b)}\u00a0mn`;
+const midOf = ([a, b]) => (a + b) / 2;
+const netBand = ([a, b]) => b < 0 ? rangeOf([-b, -a]) : a < 0 ? `${kisa(a)} ile ${kisa(b)}\u00a0mn arası` : rangeOf([a, b]);
+const guessBox = g => `<span><small>Tahmini maliyet</small><b>${rangeOf(g.cost)}</b></span><span><small>Tahmini gelir</small><b>${rangeOf(g.gain)}</b></span><span class="${midOf(g.net) < 0 ? 'bad' : 'good'}"><small>${midOf(g.net) < 0 ? 'Tahmini zarar' : 'Tahmini kâr'}</small><b>${netBand(g.net)}</b></span>`;
+const quickNet = P => { const n = Math.ceil(flatsOf(P) / 2), gain = n * P.price * (.77 + C.rep / 260) * eco().pr * .89; return [gain, gain - P.cost * 1.1]; }; // yarı yarıya anlaşmada
+/* --- şantiyede aksilikler: çoğu kendiliğinden geçer, istersen tek düğmeyle çözersin --- */
+function planSnags() {
+  const l = steps(), f0 = l.indexOf('f0'), end = l.indexOf('finish'), first = !C.done && !S.story, n = first || S.story ? 1 : 1 + (Math.random() < .55) + (proj().floors > 5 && Math.random() < .5);
+  const kinds = first ? ['kamyon'] : shuffle(['zam', 'kamyon', ...(Math.random() < .75 - skill('sef') * .15 ? ['kaza'] : [])]);
+  return kinds.slice(0, n).map((k, i) => ({k, at: clamp(f0 + Math.floor((end - f0) * (i + .3 + Math.random() * .5) / n), f0, end - 1), p: .15 + Math.random() * .4}));
+}
+const SNAGS = {
+  zam() {
+    const r = .07 + Math.random() * .1, was = costLeft(); (S.mk ??= {a: 1, b: 1}).a *= 1 + r; const z = costLeft() - was, m = pickOne(['Demirci', 'Çimento fabrikası', 'Tuğlacı']);
+    return {icon: 'tag', text: `${m} fiyatı %${Math.round(r * 100)} yükseltti. Kalan işe +${money(z)}.`, btn: 'Pazarlık et', r, till: 9};
+  },
+  kamyon() {
+    const late = 2 + Math.random() * 2.5; S.hold = S.week + late; S.why = 'Nakliye bekleniyor';
+    return {icon: 'truck', text: `${pickOne(['Beton', 'Demir', 'Tuğla'])} kamyonu ${pickOne(['yolda bozuldu', 'trafikte kaldı', 'yanlış şantiyeye gitti'])}. İş ${span(late)} bekler.`, btn: `Başka kamyon: ${cash2(proj().cost * .012)}`, z: proj().cost * .012, till: late};
+  },
+  kaza() {
+    if (S.safe) return null; const ins = S.siteIns ? 1 - supOf('sigorta').cover : 1, z = proj().cost * .025 * ins; pay(z); rep(-2); S.hold = S.week + 2; S.why = 'Kaza sonrası kontrol';
+    return {icon: 'shield', text: `İskeleden kalıp düştü, bir usta hafif yaralandı, durumu iyi. ${ins < .02 ? 'Masrafı sigorta karşıladı.' : `Masraf ${money(z)}${S.siteIns ? ', kalanı sigortadan' : ''}.`}`, btn: `Güvenlik ağı kur: ${cash2(proj().cost * .01)}`, z: proj().cost * .01, till: 9};
+  },
+};
+const FIX = {
+  zam(t) { if (Math.random() < .55) { S.mk.a /= 1 + t.r * .6; toast('Tedarikçi zammın yarısından fazlasını geri aldı.'); } else { S.hold = Math.max(S.hold ?? 0, S.week + 1); S.why = 'Pazarlık sürüyor'; toast('Tedarikçi indirmedi, pazarlık 4 saat sürdü.'); } },
+  kamyon(t) { pay(t.z); S.hold = 0; toast('Yakındaki depodan başka kamyon geldi, iş sürüyor.'); },
+  kaza(t) { pay(t.z); S.safe = 1; const d = rep(4); toast(`Ağlar kuruldu, bu şantiyede bir daha olmaz.${d ? ` +${d} itibar` : ''}`); },
+};
+function snagStep() {
+  S.snags ??= planSnags(); if (S.snag && S.week > S.snag.end) S.snag = null;
+  const i = S.snags.findIndex(x => S.step > x.at || S.step === x.at && S.prog >= x.p); if (i < 0 || S.snag) return; const [x] = S.snags.splice(i, 1); if (S.step > x.at + 1) return;
+  const t = SNAGS[x.k](); if (!t) return; S.snag = {...t, k: x.k, end: S.week + t.till}; if (onScreen()) play('bad'); else say(t.text); save();
+}
+function fixSnag() { const t = S.snag; if (!t) return; if ((t.z ?? 0) > C.cash) return toast('Kasan buna yetmiyor.'); S.snag = null; FIX[t.k](t); squareUp(); play('tap'); save(); }
+let dropSure = 0;
+function drawAlert(n) { // para bitti ya da bir aksilik var
+  const e = $('alert'), out = S.halt && n !== 'ready', t = out ? null : S.snag, dry = out && S.sold >= myFlats(); e.hidden = !out && !t || !!S.quake; if (e.hidden) return;
+  if (!out && e.dataset.k !== 'para' && $('trait').dataset.tone !== 'bad') $('trait').hidden = true; if (out) $('trait').hidden = true;
+  const need = out ? (C.owe || 0) + restartCash() : 0, sure = Date.now() < dropSure, key = out ? `para${money(need)}${dry}${sure}${!got('gorev')}${!got('banka')}` : t.k + t.text; if (e.dataset.key === key) return; e.dataset.key = key; e.dataset.tone = out ? 'bad' : 'warn';
+  e.innerHTML = out ? `${icon('coin')}<div class="grow"><p><strong>Kasa boş, iş durdu.</strong> Yeniden başlamak için ${money(Math.max(.1, need))} biriktir${C.owe > 0 ? `, ${money(C.owe)} bekleyen ödeme dahil` : ''}. ${dry ? 'Satacak yer kalmadı.' : 'Satış sürüyor.'}</p><div class="pair">${!got('gorev') ? '' : '<button data-go="gorev">Görev yap</button>'}${!got('banka') ? '' : '<button data-go="banka">Kredi çek</button>'}${dry && !S.story ? `<button data-go="birak" class="soft">${sure ? 'Emin misin?' : 'Projeyi bırak'}</button>` : ''}</div></div>` : `${icon(t.icon)}<div class="grow"><p>${t.text}</p><div class="pair"><button data-go="coz">${t.btn}</button></div></div>`;
+  e.querySelectorAll('button').forEach(b => b.onclick = () => ({gorev: () => showHub('gorev'), banka: () => { showHub('ana'); openRoom('banka'); }, coz: fixSnag, birak: () => { if (Date.now() > dropSure) { dropSure = Date.now() + 5000; return; } dropSure = 0; finishProject('iflas'); }})[b.dataset.go]());
+}
+function drawSpend(n) { // harcanan, tahmin ve satış tek satırda
+  const e = $('spend'), out = S.out ?? 0; e.hidden = n === 'ready' && !S.sold && !S.tender || out < .05; if (e.hidden) return; const g = guess(), now = Math.min(100, out / g.cost[0] * 100);
+  const t = `<span>Harcanan <b>${kisa(out)}</b> / ${kisa(g.cost[0])} mn</span><span>${S.tender ? 'Hakediş' : 'Satıştan'} <b>${kisa(S.inn ?? 0)}</b> mn</span><span class="${midOf(g.net) < 0 ? 'bad' : 'good'}">${midOf(g.net) < 0 ? 'Zarar' : 'Kâr'} <b>~${kisa(Math.abs(midOf(g.net)))}</b> mn</span>`; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; } }
 
 /* ================= HER BİNANIN KENDİ DERDİ: şantiye panelinde tek satır, tek düğme ================= */
 /* step: geçen süre, speed: işin hızı, view: [yazı, gösterge 0-1, renk, düğme]; başka şantiyedeyken ekip kendi idare eder */
@@ -666,14 +748,11 @@ function advance(dt) {
   const n = stepName();
   if (S.queue.length || S.quake) return;
   if (!S.turbo) buyers(dt); if (n === 'ready') return;
-  if (C.cash < debtLimit()) {
-    if (jobs.every(j => j.sold >= j.mine.length || j.tier === 'kapali')) finishProject('iflas');
-    else toast('Kredi doldu, işçi durdu. Daire satman lazım.', true);
-    return;
-  }
+  if (siteBroke()) return;
+  if (S.hold > S.week) { S.week += dt / WEEK_SEC; return; } // nakliye ya da kaza bekleniyor
   if (waitingFor(n)) { S.week += dt / WEEK_SEC; return; } // malzeme gelmeden iş yürümez
-  const weeks = dt / WEEK_SEC, d = Math.min(weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
-  S.week += weeks; S.prog += d; pay(stepCost(n) * d); troubleStep(weeks, n);
+  const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
+  S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); snagStep();
   if (S.prog < 1 - 1e-9) return;
   S.step++; S.prog = 0; if (onScreen()) play('floor'); if (S.tender) payWork();
   const next = stepName(); let card = S.cards[next];
@@ -719,12 +798,13 @@ function finishProject(kind, keep = false) { // keep: satılmayanlar kiraya veri
   if (kind === 'saglam' || kind === 'catlak') { C.done++; if (S.own) C.ownDone = (C.ownDone ?? 0) + 1; (C.built[S.place] ??= []).push(S.id); ((C.looks ??= {})[S.place] ??= [])[C.built[S.place].length - 1] = S.look; ((C.facts ??= {})[S.place] ??= [])[C.built[S.place].length - 1] = {w: C.week, net: S.net, all: flatsOf(P), mine: myFlats(), ok: kind === 'saglam' ? 1 : 0, tender: S.tender?.who, home: S.home}; }
   const profit = S.net, shown = onScreen(); C.profit += profit; jobs = jobs.filter(j => j !== S);
   let setback = '';
-  if (C.cash < Math.min(0, debtLimit()) && (C.homes.length || C.land.length)) { // önce eldeki evler ve arsalar satılır
-    C.cash += homesValue() * .8 + landWorth() * .8; C.homes = []; C.inbox = []; C.land = []; setback = 'Borcu kapatmak için elindeki evleri ve arsaları sattın.';
+  squareUp(); const heavy = () => C.owe > DUTY_UNIT[C.office - 1] * 4 && !jobs.length;
+  if (heavy() && (C.homes.length || C.land.length)) { // önce eldeki evler ve arsalar satılır
+    C.cash += homesValue() * .8 + landWorth() * .8; C.homes = []; C.inbox = []; C.land = []; setback = 'Bekleyen ödemeyi kapatmak için elindeki evleri ve arsaları sattın.'; squareUp();
   }
-  if (C.cash < Math.min(0, debtLimit())) {
+  if (heavy()) {
     setback = C.office > 1 ? 'Borcu kapatmak için ofisini sattın, bir seviye geri düştün.' : 'Borcun silindi, küçük bir sermayeyle yeniden başlıyorsun.';
-    C.office = Math.max(1, C.office - 1); C.cash = START_CASH; C.staff = {}; C.who = {}; C.loan = 0; if (C.loans.length || ownWorth()) setback += ' Banka evini ve araçlarını aldı, kredi notun düştü.'; C.loans = []; C.credit = Math.min(C.credit, 20); C.own = newOwn();
+    C.office = Math.max(1, C.office - 1); C.cash = START_CASH; C.owe = 0; C.staff = {}; C.who = {}; C.loan = 0; if (C.loans.length || ownWorth()) setback += ' Banka evini ve araçlarını aldı, kredi notun düştü.'; C.loans = []; C.credit = Math.min(C.credit, 20); C.own = newOwn();
   }
   S.result = {kind, left, keep, worth, profit, setback, taskNote}; S.mode = 'end'; S.quake = 0; S.raining = false; S.endT = 0; save();
   if (!shown) { S.mode = 'hub'; say(END[kind][0].toLocaleLowerCase('tr') + '.'); if (inHub) showHub(); return; }
@@ -753,13 +833,12 @@ const HIRE = [4, 30, 150], WAGE = [0, .02, .08, .28], OFFICE_RUN = [0, .05, .24,
 const staff = k => C.staff[k] ?? 0; const keepsOf = (k, per) => Math.max(.1, 1 - skill(k) * per); // çalışanın düşürdüğü gider
 const expense = () => OFFICE_RUN[C.office - 1] * keepsOf('muhasebe', .15) + wages() + adsCost() + ownCost();
 const rentIncome = () => rentWeekly() * (eco() === ECONOMY.durgun ? .85 : 1);
-const working = j => j.mode === 'play' && !j.queue.length && j.step < j.P.floors + (j.old ? 4 : 3);
+const working = j => j.mode === 'play' && !j.queue.length && !j.halt && j.step < j.P.floors + (j.old ? 4 : 3);
 function companyTime(weeks) { // takvim her zaman ilerler, yalnız karar anlarında bekler
   if (!flowing() || !weeks) return; const before = C.week, flow = rentIncome() - expense(), idle = !jobs.some(working);
-  C.week += weeks; calendarTime(before); dutyTime(weeks); if (!idle || flow > 0 || C.cash > 0) C.cash += flow * weeks; // boş beklerken gider kasayı eksiye düşürmez
+  C.week += weeks; calendarTime(before); dutyTime(weeks); C.cash = Math.max(0, C.cash + flow * weeks); squareUp(); // gider kasayı eksiye düşürmez
   homeTime(weeks); landTime(weeks); marketTime(weeks); loanTime(); C.rushIn -= weeks * Math.min(2, interest()); if (C.rushIn < 0) { C.rushIn = 34 + Math.random() * 34; if (C.done) rush(); }
   if (C.rep > START_REP && !idle) C.rep -= .03 * weeks; // adın zamanla unutulur
-  if (C.cash < 0 && jobs.length) C.cash *= 1 + .008 * weeks * eco().int * keepsOf('muhasebe', .25);
   if (C.week > C.ecoUntil) {
     C.eco = pickOne(Object.keys(ECONOMY).filter(k => k !== C.eco)); C.ecoUntil = C.week + 60 + Math.random() * 60; toast(eco().text);
   }
@@ -1623,7 +1702,7 @@ let turboSure = 0;
 const inJob = (j, f) => { const keep = S; S = j; try { return f(); } finally { S = keep; } };
 function startTurbo() {
   const n = turboGold(); if (purse.gold < n) { openStore('altin'); return toast(`${n} altın gerekiyor, sende ${purse.gold} var.`); }
-  if (C.cash - costLeft() < debtLimit()) return toast(`Kalan maliyet ${money(costLeft())}, kasan yetmiyor. Önce daire sat.`);
+  if (C.cash < costLeft() || C.owe > 0) return toast(`Kalan maliyet ${money(costLeft())}, kasan yetmiyor. Önce daire sat.`);
   if (Date.now() > turboSure) { turboSure = Date.now() + 5000; return; } turboSure = 0; addGold(-n); S.turbo = 1; play('goal'); save();
 }
 $('turbo').onclick = startTurbo;
@@ -1745,7 +1824,7 @@ function mosaicGame() {
 }
 /* --- şantiyeye bağlantı: her aşamada bir kez, istersen --- */
 const stageKind = n => n === 'dig' ? 'dig' : n === 'found' ? 'pour' : n === 'finish' ? 'paint' : n[0] === 'f' ? 'crane' : null;
-const handJob = n => S.mode === 'play' && !S.queue.length && !S.quake && !S.turbo && !S.hand?.[n] && S.prog < .85 && C.cash >= debtLimit() && !waitingFor(n) ? stageKind(n) : null, HANDS = {dig: 'Kepçeyi sen kullan', pour: 'Betonu sen dök', crane: 'Vinci sen kullan', paint: 'Cepheyi sen boya'};
+const handJob = n => S.mode === 'play' && !S.queue.length && !S.quake && !S.turbo && !S.hand?.[n] && S.prog < .85 && !S.halt && !(S.hold > S.week) && !waitingFor(n) ? stageKind(n) : null, HANDS = {dig: 'Kepçeyi sen kullan', pour: 'Betonu sen dök', crane: 'Vinci sen kullan', paint: 'Cepheyi sen boya'};
 function startHand() {
   const j = S, n = stepName(), k = handJob(n); if (!k) return; const color = hex(j.look.color), m = {dig: digGame, pour: pourGame, crane: () => craneGame(+n.slice(1)), paint: () => paintGame(color)}[k]();
   m.done = score => { const st = score > .86 ? 3 : score > .6 ? 2 : score > .3 ? 1 : 0, keep = S; S = j; (j.hand ??= {})[n] = st + 1; const d = Math.min([0, .2, .4, .65][st], .97 - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [st ? `Bu aşama %${Math.round(d * 100)} ilerledi.` : 'Bu sefer olmadı, ekip kaldığı yerden sürdürüyor.'];
@@ -1855,7 +1934,7 @@ function seize(l) { // üst üste ödenmeyen taksitlerde banka malını satar
   const h = C.homes.find(h => h.empty + h.rented > 0), i = C.own.items.reduce((b, k) => !b || GOODS[k].cost > GOODS[b].cost ? k : b, null); let got, what;
   if (h) { got = h.value * .8; what = homeName(h) + ', 1 daire'; h.empty ? h.empty-- : h.rented--; if (!h.empty && !h.rented) C.homes = C.homes.filter(x => x !== h); }
   else if (i) { got = GOODS[i].cost * .6; what = GOODS[i].name; C.own.items = C.own.items.filter(x => x !== i); }
-  else { got = Math.min(l.left, l.pay * 3); C.cash -= got; what = null; }
+  else { got = Math.min(l.left, l.pay * 3, C.cash); C.cash -= got; what = null; }
   C.cash += Math.max(0, got - l.left); l.left = Math.max(0, l.left - got); C.rep = Math.max(5, C.rep - 4);
   toast(what ? `Haciz geldi, banka sattı: ${what}.` : 'Banka gecikmiş taksitleri kasadan çekti.'); if (l.left < .001) C.loans = C.loans.filter(x => x !== l);
 }
@@ -2170,7 +2249,7 @@ function talk(list, done) {
     if (!rest.length) return done();
     let [who, text, opts] = rest.shift(); const c = CAST[who], say = x => typeof x === 'function' ? x() : x; text = say(text);
     while (!opts && rest[0]?.[0] === who && (text + say(rest[0][1])).length < 200) { const n = rest.shift(); text += ' ' + say(n[1]); opts = n[2]; }
-    sheet(`<div class="talk ${c ? '' : 'told'}">${portrait(who)}<div>${c ? `<strong>${c.name}</strong>` : ''}<p>${typeof text === 'function' ? text() : text}</p></div></div>${opts ? opts.map(([t], i) => option('say' + i, t, '')).join('') : '<button class="main" id="say">Devam</button>'}`);
+    sheet(`<div class="talk ${c ? '' : 'told'}">${portrait(who)}<div>${c ? `<strong>${c.name}</strong>` : ''}<p>${typeof text === 'function' ? text() : text}</p></div></div>${opts ? (no => opts.map(([t], i) => option('say' + i, t, no[i] ? 'Kasan buna yetmiyor.' : '', [], no[i])).join(''))(poorFor(opts.map(([t]) => priceIn(t)))) : '<button class="main" id="say">Devam</button>'}`);
     if (!opts) { $('say').onclick = go; return; }
     opts.forEach(([, f], i) => $('say' + i).onclick = () => { rest = [...(f() ?? []), ...rest]; go(); });
   };
@@ -2689,7 +2768,8 @@ function showCard() {
   if (id === 'tasarim') return showDesign();
   if (id === 'hikaye') return talk(SCENES[S.scene](), () => { S.queue.shift(); showCard(); save(); });
   const [h, p, opts] = (CARDS[id] ?? EVENTS[id].q)();
-  sheet(`<h2>${h}</h2>${p ? `<p>${p}</p>` : ''}` + opts.map(([t, d, tags, , off], i) => option('opt' + i, t, d, tags, off)).join(''));
+  const poor = poorFor(opts.map(o => Math.max(0, ...o[2].map(x => /^−/.test(x) ? priceIn(x) : 0))));
+  sheet(`<h2>${h}</h2>${p ? `<p>${p}</p>` : ''}` + opts.map(([t, d, tags, , off], i) => option('opt' + i, t, poor[i] && !off ? 'Kasan buna yetmiyor.' : d, tags, off || poor[i])).join(''));
   opts.forEach((o, i) => $('opt' + i).onclick = () => { S.queue.shift(); S.raining = false; toast(o[3]()); showCard(); save(); });
 }
 const papers = list => `<div class="papers">${list.map(n => `<div class="paper">${n}<i>ONAY</i></div>`).join('')}</div>`;
@@ -2713,6 +2793,7 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
   ${tog('siteIns', 'Şantiye sigortası', `${supOf('sigorta').name}, fırtına hasarının %${supOf('sigorta').cover * 100}’${supOf('sigorta').cover < 1 ? 'si' : 'ü'}`, SITE_INS * supOf('sigorta').fee)}
   ${tog('trust', 'Bina tamamlama sigortası', `Alıcı güvenir, fiyat %${String(supOf('sigorta').trust * 100).replace('.', ',')} artar`, TRUST_INS * supOf('sigorta').fee)}
   <button class="tog" id="design">${icon('office')}<span style="flex:1"><strong>Binayı tasarla</strong><span>${extraList().filter(([k]) => S.look[k]).map(([, e]) => e[0]).join(', ') || 'Çizim, renk, ' + extraList().slice(0, 3).map(([, e]) => e[0].toLocaleLowerCase('tr')).join(', ')}</span></span><b>Aç</b></button>
+  <h3 style="margin:4px 0 8px">Bu iş ne getirir?</h3><div class="guess" id="guess"></div><p class="note" id="guessN" style="margin:0 0 10px"></p>
   <div id="papers" hidden>${papers(PERMITS)}</div>
   <button class="tog" id="orders">${icon('truck')}<span style="flex:1"><strong>Malzeme siparişi</strong><span id="orderNote"></span></span><b id="orderZ"></b></button>
   <button class="main" id="apply"></button>`);
@@ -2722,14 +2803,16 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
   $('orders').onclick = () => { depot.to = S.place; depot.tab = 'mal'; openRoom('tedarik'); };
   const paint = () => {
     const q = orderFor(S.place), sum = orderSum(q, proj().cost), away = [...new Set(q.filter(x => x.away).map(x => townOf(x.f.place)[1]))]; $('orderNote').textContent = `${away.length ? `Gelen iller: ${away.slice(0, 3).join(', ')}` : 'Hepsi aynı ilden'}, teslimat ${cash2(sum.fee)}${sum.late > .1 ? `. İnşaat ${hours(sum.late)} malzeme bekler` : ''}`; $('orderZ').textContent = cash2(sum.goods + sum.fee);
-    const f = proj().floors, over = f - S.permit, k = (MATERIAL[S.material][1] - 1) * proj().cost * .73;
+    const f = proj().floors, extraF = f - S.permit, k = (MATERIAL[S.material][1] - 1) * proj().cost * .73;
     $('floorN').textContent = f; $('less').disabled = f <= lo; $('more').disabled = f >= hi;
-    $('floorNote').textContent = over > 0 ? `İzin ${S.permit} kat, ${over} kat kaçak. Yakalanma ihtimali %${Math.round(catchChance() * 100)}.` : `Belediye izni ${S.permit} kat.`; $('floorNote').className = over > 0 ? 'bad' : '';
+    $('floorNote').textContent = extraF > 0 ? `İzin ${S.permit} kat, ${extraF} kat kaçak. Yakalanma ihtimali %${Math.round(catchChance() * 100)}.` : `Belediye izni ${S.permit} kat.`; $('floorNote').className = extraF > 0 ? 'bad' : '';
     $('floorSum').textContent = S.tender ? `Kurum ${money(S.tender.z)} ödeyecek, maliyet ${money(proj().cost)}` : `${S.own ? 'Hepsi senin:' : 'Sana'} ${myFlats()} ${unit()}, maliyet ${money(proj().cost)}`;
     $('matNote').textContent = k ? `maliyet ${k < 0 ? '−' : '+'}${money(Math.abs(k))}${k < 0 ? ', bina zayıflar' : ', bina güçlenir'}` : 'projeye uygun';
     document.querySelectorAll('#card [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.material));
     for (const id of ['siteIns', 'trust']) $(id).setAttribute('aria-pressed', S[id]);
-    $('apply').textContent = `Belediyeye başvur: ${money(total())}`;
+    const mk0 = S.mk, over = keys => q.filter(x => keys.includes(x.f.m)).reduce((t, x) => t + MATS[x.f.m].share * (x.total - 1), 0); S.mk = {a: 1 + over(['beton', 'demir', 'tugla']) / .73, b: 1 + over(['cam', 'seramik']) / .22}; const g = guess(undefined, total()); S.mk = mk0; $('guess').innerHTML = guessBox(g);
+    const have = C.cash - total(), part = clamp(have / g.left); $('guessN').textContent = `${S.tender ? 'Kurum iş ilerledikçe öder.' : 'Erken satarsan gelir düşer, bina bitince artar.'} ${part >= 1 ? 'Kasan bütün işe yetiyor.' : `Kasan işin %${Math.floor(part * 100)} kadarına yetiyor, para biterse iş durur.`} Zam, kaza ya da gecikme maliyeti artırabilir.`;
+    const no = C.cash < total() && !S.story; $('apply').disabled = no; $('apply').textContent = no ? `Başvuru ${money(total())}, kasan yetmiyor` : `Belediyeye başvur: ${money(total())}`;
   };
   document.querySelectorAll('#card [data-m]').forEach(b => b.onclick = () => { S.material = b.dataset.m; paint(); });
   for (const id of ['siteIns', 'trust']) $(id).onclick = () => { S[id] = !S[id]; paint(); };
@@ -2809,7 +2892,7 @@ function tabHome() {
   <div style="margin:8px 0">${open.slice(0, 3).map(i => `<div class="step">${icon('star')}<span style="flex:1">${GOALS[i][0]}</span><b>${money(GOALS[i][2])}</b></div>`).join('')}</div>` : ''}
   <h3 style="margin-top:14px">Ayarlar</h3><small class="note">Ses</small><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div><small class="note" style="margin-top:10px">Görüntü kalitesi</small><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div>
   <small class="note" style="margin-bottom:10px">Yüksek ayarda köşe gölgeleri ve gece ışıkları açılır. Telefon ısınırsa ya da takılırsa düşür.</small>
-  <button class="plain" id="teach" style="margin-bottom:10px">Eğitimi yeniden göster</button><h3>Kaydını koru</h3><small class="note" style="margin-bottom:8px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</small><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button><p class="note" style="margin-top:10px;text-align:center">Sürüm 28 Aralık, 23.30</p>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}`, true);
+  <button class="plain" id="teach" style="margin-bottom:10px">Eğitimi yeniden göster</button><h3>Kaydını koru</h3><small class="note" style="margin-bottom:8px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</small><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button><p class="note" style="margin-top:10px;text-align:center">Sürüm 29 Aralık, 00.11</p>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}`, true);
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
@@ -2831,7 +2914,7 @@ function openJob(j) { // şantiyeye git
 function jobState(j) { // satırda yazan durum ve düğme
   const keep = S; S = j; const n = stepName(), left = myFlats() - j.sold, ready = n === 'ready';
   const v = {
-    label: j.mode === 'teslim' ? 'Tapular bekliyor' : j.queue.length ? 'Senden karar bekliyor' : ready ? 'Teste hazır' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Yıkım', dig: 'Kazı', found: 'Temel', finish: 'Cephe'}[n] ?? `${+n.slice(1) + 1}. kat`,
+    label: j.mode === 'teslim' ? 'Tapular bekliyor' : j.queue.length ? 'Senden karar bekliyor' : ready ? 'Teste hazır' : j.halt ? 'Kasa boş, durdu' : j.hold > j.week ? j.why ?? 'Bekliyor' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Yıkım', dig: 'Kazı', found: 'Temel', finish: 'Cephe'}[n] ?? `${+n.slice(1) + 1}. kat`,
     done: Math.round(overall() * 100), sale: j.mode === 'play' && !j.queue.length && !!j.lead,
   };
   v.button = v.sale ? `Sat<br>${money(j.lead.z)}` : j.queue.length ? 'Karar ver' : ready ? 'Teste gir' : 'Git';
@@ -2871,7 +2954,7 @@ function tabJobs() {
   <h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var.${storyLock() ? '' : ` İnşaat başlatmak ${WORK_ENERGY.insaat} enerji.`}`} ${here().name}, ${CITIES[C.city].name}</p>
   <div class="cards">${list.map(([P, i]) => `<button class="job ${open(P) ? '' : 'off'}" data-i="${i}" ${open(P) && !full ? '' : 'disabled'}><div class="pic"><img alt="" data-photo="${i}"></div>
     ${open(P) ? '' : `<span class="pin">${icon('lock')}${P.office > C.office ? OFFICES[C.office].name : 'Deniz kıyısı ister'}</span>`}
-    <strong>${P.name}</strong><small>${P.floors} kat, ${flatsOf(P)} ${unitOf(P).toLocaleLowerCase('tr')}</small><em>Maliyet ${money(P.cost)}</em><small>${unitOf(P)} fiyatı ${money(P.price)}</small>${troubleOf(i) ? `<small class="woe">${TROUBLES[troubleOf(i)].card}</small>` : ''}</button>`).join('')}</div>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}`, true);
+    <strong>${P.name}</strong><small>${P.floors} kat, ${flatsOf(P)} ${unitOf(P).toLocaleLowerCase('tr')}</small><em>Maliyet ${money(P.cost)}</em><small>Yarısı senin olursa gelir ~${money(quickNet(P)[0])}</small><small class="${quickNet(P)[1] < 0 ? 'minus' : 'plus'}">Tahmini ${quickNet(P)[1] < 0 ? 'zarar' : 'kâr'} ${money(Math.abs(quickNet(P)[1]))}</small>${troubleOf(i) ? `<small class="woe">${TROUBLES[troubleOf(i)].card}</small>` : ''}</button>`).join('')}</div>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}`, true);
   document.querySelectorAll('.job:not([disabled])').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; S = newProject(+b.dataset.i, null, true); jobs.push(S); showCard(); save(); });
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; const o = offers[+b.dataset.o]; C.offers = C.offers.filter(x => x !== o); if (!C.offers.length) C.offersUntil = 0; S = newProject(o.p, o.i, true); jobs.push(S); showCard(); save(); });
   wireRuns(); wireStory(); wireBridge();
@@ -2934,7 +3017,7 @@ const END = {
   saglam: ['Bina teslim edildi', 'Tapular dağıtıldı, ışıklar yandı.'],
   catlak: ['Bina hasarlı', 'Ayakta kaldı ama duvarları çatladı. Onarım masrafı senden.'],
   muhurlu: ['Bina mühürlendi', 'İskân verilmedi. Kimse taşınmamıştı, zarar gören yok. Alıcılar parasını geri aldı.'],
-  iflas: ['İnşaat yarım kaldı', 'Satacak yer kalmadı, kredi doldu.'],
+  iflas: ['İnşaat yarım kaldı', 'Kasa boşaldı, projeyi bıraktın.'],
 };
 const TIPS = ['Ev alırken yapı ruhsatını ve iskân belgesini gör.', 'Ev alırken zemin etüdü ve beton deney raporunu iste.', 'Ev alırken zemin katta kesilmiş kolon var mı, sor.', 'Ev alırken tapunun kat mülkiyetli olup olmadığına bak.'];
 function showEnd() {
@@ -2952,7 +3035,7 @@ const set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
 function drawUI(dt) {
   shownCash += (C.cash - shownCash) * Math.min(1, dt * 6); const jump = C.cash - (SES.cash ?? C.cash); SES.cash = C.cash; if (Math.abs(jump) > .35) play(jump > 0 ? 'coin' : 'spend');
   const hub = inHub, n = stepName(), ready = n === 'ready', left = myFlats() - S.sold;
-  set('cash', money(shownCash)); $('cash').classList.toggle('minus', shownCash < -.05);
+  set('cash', money(shownCash)); $('cash').classList.toggle('minus', C.owe > 0); set('cashL', C.owe > .05 ? `Ödenecek ${kisa(C.owe)}` : 'Kasa');
   set('rep', String(Math.round(C.rep)));
   set('weekL', hub ? 'Ofis' : 'Gün'); set('week', hub ? `${C.office}/${OFFICES.length}` : `${Math.floor(S.week / DAY) + 1}/${Math.ceil(planWeeks() / DAY)}`);
   set('flatsL', hub ? 'Teslim' : S.tender ? 'Hakediş' : 'Satılan'); set('flats', hub ? String(C.done) : S.tender ? `%${Math.round(S.tender.paid / S.tender.z * 100)}` : `${S.sold}/${myFlats()}`);
@@ -2960,15 +3043,15 @@ function drawUI(dt) {
   if (C.story && room === 'ilan' && shop.pick) C.story.ad = 1; drawWallet(); if (hub) { drawTiles(); drawJobs(); drawDuties(); if (C.story) drawStory(); }
   drawRoom();
   if (S.mode !== 'play') return;
-  set('stageName', S.quake ? 'Deprem testi' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) + 1}. kat`);
-  set('debt', C.cash < 0 ? 'Kredi işliyor' : !ready && crewSpeed() < .9 ? `Ekip eksik, %${Math.round((1 - crewSpeed()) * 100)} yavaş` : ready && !S.quake && left ? `${left} ${unit()} kaldı` : '');
+  set('stageName', S.quake ? 'Deprem testi' : S.halt && !ready ? 'İş durdu' : S.hold > S.week && !ready ? S.why ?? 'Bekleniyor' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) + 1}. kat`);
+  set('debt', S.halt && !ready ? 'Kasa boş' : S.hold > S.week && !ready ? span(S.hold - S.week) : !ready && crewSpeed() < .9 ? `Ekip eksik, %${Math.round((1 - crewSpeed()) * 100)} yavaş` : ready && !S.quake && left ? `${left} ${unit()} kaldı` : '');
   $('bar').firstElementChild.style.width = (ready ? 100 : S.prog * 100) + '%';
   const l = S.lead, open = left > 0 && !S.quake, quiet = (S.lt ?? 0) - (S.since ?? 0) > 9;
   $('sell').disabled = !l || !!S.quake; $('haggle').hidden = !l || !!l.firm || !open; $('sell').hidden = !open && !S.quake && ready;
   set('sell', S.quake ? 'Sallanıyor…' : S.tender ? 'Kat bittikçe hakediş yatıyor' : !left ? 'Hepsi satıldı' : l ? `Sat: ${money(l.z)}` : S.tier === 'kapali' ? 'Kiraya saklıyorsun' : quiet ? 'Arayan yok' : 'Alıcı bekleniyor…');
   set('leadT', !open ? '' : l ? `${l.who} ${l.k} ${unit()} için teklif verdi.` : quiet && S.tier !== 'kapali' ? 'Fiyatı düşür ya da ilan paketini yükselt.' : ''); $('leadT').hidden = !$('leadT').textContent;
   $('tier').hidden = !open; if ($('tier').dataset.v !== S.tier) { $('tier').dataset.v = S.tier; $('tier').innerHTML = Object.entries(TIERS).map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === S.tier}">${t[0]}</button>`).join(''); }
-  $('test').hidden = !(ready && !S.quake); drawTrouble(n); drawTurbo(n); drawHand(n);
+  $('test').hidden = !(ready && !S.quake); drawTrouble(n); drawAlert(n); drawSpend(n); drawTurbo(n); drawHand(n);
 }
 const startQuake = () => { S.quake = .001; play('quake'); };
 $('test').onclick = startQuake;
@@ -2996,7 +3079,7 @@ function showTitle() {
 $('found').onsubmit = e => { e.preventDefault(); enter({C: {...newCompany(), name: $('firm').value.trim() || 'Temel Yapı'}}, true); };
 function enter(v, first = false) { // kayıttan ya da yeni şirketle oyuna gir, kaldığı ekrana dön
   mode = v.C.story ? 'hikaye' : 'serbest'; openGuide(first); if (v.C.story) moveStory(v.C.story); tourAt = null; crowd = []; desk = []; hideRoom();
-  v = migrate(v); C = {...newCompany(), ...v.C}; C.own = oldOwn(v.C.own); for (const l of C.loans) l.bank ??= 'cinar'; tod = .05; shownCash = C.cash; stampDone = null;
+  v = migrate(v); C = {...newCompany(), ...v.C}; C.own = oldOwn(v.C.own); for (const l of C.loans) l.bank ??= 'cinar'; tod = .05; C.cash = Math.max(0, C.cash); C.owe ??= 0; shownCash = C.cash; stampDone = null;
   if (!v.C.won) checkGoals(true); // eski kayıtta tamamlanmış hedefler ödülsüz işaretlenir
   if (v.C.rent?.n) { C.homes = [{no: ++C.homeNo, name: 'Eski kiralıklar', place: '', unit: 'daire', value: v.C.rent.value / v.C.rent.n, empty: 0, rented: v.C.rent.n, mode: 'kira'}]; } delete C.rent; delete v.C.rent;
   jobs = v.jobs ?? (['play', 'teslim'].includes(v.S?.mode) && v.S.P ? [v.S] : []);
@@ -3448,11 +3531,19 @@ const site = group();
 /* bina: her kare S durumundan çizilir */
 const bldg = group(), BRICK = new T.Color(0xc8693f), PAINT = PROJECTS.map(P => new T.Color(P.paint)), HOLE = new T.Color(0x2b2622), GLASS = new T.Color(0x4f8db3);
 const colXZ = []; for (const x of [-4.6, -1.6, 1.6, 4.6]) for (const z of [-3.1, 0, 3.1]) colXZ.push([x, z]);
-function label(text, bg, fg, w = 256, h = 72) { // yazılı tabela dokusu
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `700 ${h * .66}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h * .54, w * .92);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.MeshBasicMaterial({map: t, side: T.DoubleSide});
+const allLabels = new Set();
+function label(text, bg, fg, w = 256, h = 72) { // yazılı tabela dokusu: üç kat çözünürlük, yazı tipi gelince yeniden çizilir
+  const k = Math.min(3, 1400 / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d');
+  const draw = () => { const W = c.width, H = c.height, e = H * .055; x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = fg; x.globalAlpha = .9; x.lineWidth = e; x.strokeRect(e * 1.4, e * 1.4, W - e * 2.8, H - e * 2.8); x.globalAlpha = 1; x.fillStyle = fg; x.font = `800 ${H * .6}px "Plus Jakarta Sans", Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H * .54, W * .86); };
+  draw(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (text.trim()) allLabels.add(() => { draw(); t.needsUpdate = true; }); return new T.MeshBasicMaterial({map: t, side: T.DoubleSide});
 }
+document.fonts?.load('800 40px "Plus Jakarta Sans"', 'SATILIK Ğİ').then(() => { for (const f of allLabels) f(); }).catch(() => {});
+function badge(bg, fg, path) { // uzaktan bakınca yazı yerine sade işaret
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = fg; x.beginPath(); x.roundRect(4, 4, 120, 120, 34); x.fill(); x.fillStyle = bg; x.beginPath(); x.roundRect(13, 13, 102, 102, 27); x.fill(); x.strokeStyle = x.fillStyle = fg; x.lineWidth = 17; x.lineCap = x.lineJoin = 'round'; path(x);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return new T.MeshBasicMaterial({map: t, side: T.DoubleSide, transparent: true, alphaTest: .4});
+}
+const tick3 = x => { x.beginPath(); x.moveTo(39, 67); x.lineTo(57, 85); x.lineTo(90, 47); x.stroke(); }, dot3 = x => { x.beginPath(); x.arc(64, 64, 20, 0, 7); x.fill(); };
+const soldBadge = badge('#d2352b', '#ffffff', tick3), saleBadge = badge('#ffd43b', '#1c2430', dot3), rentBadge = badge('#2166b0', '#ffffff', dot3);
 const signGeo = new T.PlaneGeometry(2.5, .72), soldSign = label('SATILDI', '#d2352b', '#ffffff'), saleSign = label('SATILIK', '#ffd43b', '#1c2430'), rentSign = label('KİRALIK', '#2166b0', '#ffffff');
 const rod = new T.CylinderGeometry(.035, .035, 1, 5).translate(0, .5, 0), post = new T.BoxGeometry(.5, 1, .5).translate(0, .5, 0);
 const neonM = mat(0xdff4ff, {emissive: 0x48c8ff, emissiveIntensity: 0}), frameM = mat(0xffffff), accentM = mat(0xff6a13), railM = mat(0xbfe0ee, {transparent: true, opacity: .55});
@@ -3905,11 +3996,21 @@ const corner = group(street), stopG = group(corner), railG = group(corner);
   stopG.position.set(-6.4, .1, 11.3); for (const x of [-1.7, 1.7]) for (const z of [-.6, .5]) box(stopG, M.dark, .09, 2.5, .09, x, 1.25, z); box(stopG, blue, 4, .16, 1.7, 0, 2.55, 0); box(stopG, gl, 3.4, 1.8, .06, 0, 1.35, -.6); box(stopG, gl, .06, 1.8, 1, 1.7, 1.35, -.05); box(stopG, M.trunk, 2.5, .12, .5, -.1, .62, -.3); for (const x of [-1, .8]) box(stopG, M.dark, .1, .6, .4, x, .3, -.3); box(stopG, M.dark, .09, 3.2, .09, -2.6, 1.6, .5); const d = new T.Mesh(new T.CylinderGeometry(.5, .5, .1, 24).rotateX(Math.PI / 2), blue); d.position.set(-2.6, 3.2, .5); stopG.add(d); box(stopG, M.white, .5, .3, .13, -2.6, 3.22, .5);
   railG.position.set(6.6, .1, 11.3); for (const z of [-.8, .8]) box(railG, M.conc, 4.2, .95, .18, 0, .48, z); box(railG, M.conc, .18, .95, 1.7, 2.1, .48, 0); box(railG, M.deep, 3.9, .06, 1.5, 0, .05, 0); for (let i = 0; i < 6; i++) box(railG, M.conc, .5, .09, 1.45, -1.7 + i * .55, .1 - i * .008, 0); for (const z of [-.8, .8]) box(railG, M.steel, 4.2, .07, .07, 0, 1.2, z); box(railG, M.dark, .14, 4, .14, -2.5, 2, .8); box(railG, red, 1.35, 1.35, .22, -2.5, 4.3, .8); for (const s of [1, -1]) { for (const x of [-.36, .36]) box(railG, M.white, .15, .8, .05, -2.5 + x, 4.3, .8 + s * .13); for (const x of [-.17, .17]) { const m = box(railG, M.white, .14, .6, .05, -2.5 + x, 4.4, .8 + s * .13); m.rotation.z = x > 0 ? -.55 : .55; } } }
 function drawCorner() { const e = S.spotNo && S.mode !== 'demo' && S.mode !== 'photo' && S.place ? envOf(S.spotNo, S.place, S.setting) : null; stopG.visible = !!e && e.d.durak <= 350; railG.visible = !!e && !e.tram && (e.d.ray ?? 9e3) <= 700; }
+/* --- binanın üstündeki satış etiketi: ekran yazısı olduğu için her uzaklıkta net okunur --- */
+const tagAt = new T.Vector3();
+function drawTag() {
+  const e = $('saleTag'), on = !inHub && !mini && ['play', 'teslim'].includes(S.mode) && !S.queue.length && !S.quake && !S.tender && !$('dock').hidden && $('room').hidden && $('map-view').hidden && myFlats() > 0 && S.step >= steps().indexOf('f0') + 1; e.hidden = !on; if (!on) return;
+  const left = myFlats() - S.sold, n = steps().indexOf('f0'), up = Math.min(proj().floors, S.step - n) * FH, r = gl.domElement.getBoundingClientRect(); tagAt.set(0, up + (S.step > steps().indexOf('finish') ? 4.2 : 1.2), 0).project(cam);
+  const x = clamp((tagAt.x + 1) / 2 * r.width, 100, r.width - 100), top = ($('hudRow').getBoundingClientRect().bottom || 220) + 44, y = clamp((1 - tagAt.y) / 2 * r.height, top, r.height * .6);
+  e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+  const t = `${left ? `<span class="${S.tier === 'kapali' ? 'kira' : 'sat'}"><b>${left}</b>${S.tier === 'kapali' ? 'Kiralık' : 'Satılık'}</span>` : ''}${S.sold ? `<span class="tamam"><b>${left ? S.sold : ''}</b>${left ? 'Satıldı' : 'Hepsi satıldı'}</span>` : ''}`; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; }
+}
+const signFar = () => 2.5 / (2 * Math.tan(cam.fov * Math.PI / 360) * view.dist) * innerHeight < 74; // tabela ekranda 74 pikselden darsa yazı okunmaz
 function drawScene(t, dt) {
   const list = steps(), at = i => i < S.step ? 1 : i === S.step ? S.prog : 0, preview = ['tasarim', 'dosya'].includes(S.queue[0]), P = n => preview ? 1 : at(list.indexOf(n)), {floors, balcony, style, size: base = [1, 1]} = proj(), look = S.look, size = [base[0] * look.wide, base[1] * look.deep], roofKind = style ? '' : look.catihavuz ? 'duz' : look.roof, focus = inHub ? (tab === 'ofis' ? 'ofis' : 'arsa') : S.queue[0] === 'bekle' ? 'belediye' : 'arsa', taper = i => style === 'gok' ? sky22(i, look.taper) : 1, PC = lookColor.set(S.look.color);
   drawCorner();
   const passed = S.mode === 'demo' || S.mode === 'photo' || S.result?.kind === 'saglam', H = floors * FH;
-  const now = stepName(), working = S.mode === 'play' && !S.queue.length && C.cash >= debtLimit() && now !== 'ready', finish = P('finish');
+  const now = stepName(), working = S.mode === 'play' && !S.queue.length && !S.halt && !(S.hold > S.week) && now !== 'ready', finish = P('finish');
 
   /* gün döngüsü */
   if (S.mode === 'demo') tod = .585;
@@ -3966,7 +4067,7 @@ function drawScene(t, dt) {
       const id = flatAt(proj(), i, j), seat = (id * 37) % flatsOf(proj()); // ışıklar karışık sırayla yanar
       m.visible = p > .97 && id >= 0; m.color.copy(HOLE).lerp(GLASS, f); m.emissiveIntensity = seat < lit && !dark.has(id) ? .12 + night * .95 : 0;
       const sg = L.signs[j], isSold = !S.result && sold.has(id); sg.visible = p > .97 && !preview && S.mode !== 'photo' && S.mode !== 'demo' && (isSold || forSale.has(id)) && !(style === 'villa' && i); // tabela: satıldı, satılık ya da kiralık
-      if (sg.visible) { sg.material = isSold ? soldSign : home?.mode === 'kira' ? rentSign : saleSign; if (home?.mode === 'bos') sg.visible = false; }
+      if (sg.visible) { const far = signFar(); sg.material = isSold ? far ? soldBadge : soldSign : home?.mode === 'kira' || S.tier === 'kapali' ? far ? rentBadge : rentSign : far ? saleBadge : saleSign; sg.scale.set(far ? .36 : 1, far ? 1.25 : 1, 1); sg.position.y = far ? 1.72 : 1.35; if (home?.mode === 'bos') sg.visible = false; }
     });
   });
   frameM.color.set(look.frame); accentM.color.set(look.accent);
@@ -4452,12 +4553,12 @@ function tick(dt) {
     for (const j of [...jobs]) { const keep = S; S = j; if (j.turbo && !tip) for (let k = 0; k < 30 && jobs.includes(j) && !j.queue.length && stepName() !== 'ready'; k++) advance(dt * .5); else advance(g); if (stepName() === 'ready') delete j.turbo; if (S === j) S = keep; }
     drawClock();
   }
-  runPapers(dt);
+  squareUp(); runPapers(dt);
   if (S.quake) { S.quake += dt; if (S.quake > 6) afterQuake(); }
   if (S.result) { const was = S.endT, wait = S.result.kind === 'saglam' ? 4 : 1.8; S.endT += dt; if (S.mode === 'end' && was < wait && S.endT >= wait) showEnd(); }
   if (S.mode !== 'demo') drawUI(dt);
   drawGuide(dt);
-  room === 'hayat' ? drawLife(time, dt) : drawScene(time, dt);
+  room === 'hayat' ? drawLife(time, dt) : drawScene(time, dt); drawTag();
 }
 let broken = 0, slow = 0, tired = 0;
 function loop(now) { // tek bir hata oyunu durdurmasın
