@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Bin Düğüm</title>
+<meta name="claude:search" content="Bin Düğüm (Thousand Knots), a playable mobile puzzle game in Turkish and English. The player taps coloured yarn balls to send them to a wooden loom, which weaves a kilim from the bottom up, stitch by stitch. Wrong order jams the pegs, knotted balls open only after a neighbour is used, and tied balls come down together. A home screen shows a cosy weaving room that players furnish with a window, lamp, sofa, plants and cats earned by finishing kilims, a continue button and a gallery of one hundred and sixteen motifs to collect: thirty-six from Anatolia, then kilims inspired by Iran, Central Asia, the Andes, the Caucasus and the Balkans, each with its own colours. A new kilim of the day appears every day with a streak counter, and weaving it opens the gates to new worlds. Losing a level costs one of five lives, which refill over time. Players can also draw their own symmetrical kilim and send it to a friend as a playable level by link or code. A flow puzzle or colour sort game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--wall:#14595a;--dark:#0b3a3c;--wood:#a8673a;--ink:#23211f;--paper:#fff6e6;--red:#d8412f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--wall);color:#fff;font:500 16px/1.4 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;position:relative}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lives{display:flex;justify-content:center;align-items:center;gap:5px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.lives svg{width:24px;height:24px}
+.lives span{margin-left:6px}
+</style></head><body><div id="app">
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--top)) 16px 6px}
+h1{font-size:clamp(18px,5.6vw,23px);font-weight:800;line-height:1.1;margin:0}
+header div{flex:1}header small{font-size:14px}
+.tool{position:relative;width:46px;height:46px;border-radius:14px;background:var(--dark);display:grid;place-items:center}
+.tool:disabled{opacity:.45;cursor:default}
+.tool svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#undo b{position:absolute;top:-5px;right:-5px;min-width:21px;border-radius:11px;background:var(--red);font-size:13px;line-height:21px}
+.sound[aria-pressed=false] .on,.sound[aria-pressed=true] .off{display:none}
+</style>
+<header><div><h1 id="name"></h1><small id="level"></small></div>
+<button id="undo" class="tool" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/></svg><b>3</b></button>
+<button class="tool sound" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button id="toHome" class="tool" aria-label="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.5M6.5 10v9.5h11V10M10 19.5V14h4v5.5"/></svg></button></header>
+
+<style>
+#loom{flex:1;min-height:0;margin:0 16px;position:relative}
+#loom canvas{position:absolute;inset:0;width:100%;height:100%}
+#threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+<div id="loom"><canvas id="rug" role="img" aria-label="Tezgâhtaki kilim"></canvas></div>
+
+<style>
+#hint{display:flex;align-items:center;gap:8px;padding:0 16px;height:44px}
+#fast,#joker{flex:none;display:grid;grid-template-columns:auto auto;place-content:center;align-items:center;gap:0 4px;height:42px;min-width:56px;padding:0 9px;line-height:1.15;border-radius:12px;background:var(--dark);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+#fast svg,#joker svg{width:18px;height:18px;fill:#ffc933}#hint small{grid-row:2;grid-column:1/-1;text-align:center;font-size:12px}#fast.on{background:#ffc933;color:#23211f}#fast.on svg{fill:#23211f}
+#tip{flex:1;margin:0;text-align:center;display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1.3;text-wrap:balance}
+@media (max-width:380px){#hint{gap:5px;padding:0 12px}#tip{font-size:13px;line-height:1.15}}
+#pegs{display:flex;justify-content:center;gap:10px;margin:0 16px;padding:9px;border-radius:18px;background:var(--wood);box-shadow:inset 0 -5px 0 #0003}
+.peg{flex:0 1 52px;aspect-ratio:1;border-radius:50%;background:#0003;position:relative}
+.queue .ball{opacity:.5;transform:scale(.82)}
+.peg .ball{transition:opacity .15s,transform .15s}
+.ball{display:block;width:100%;aspect-ratio:1;position:relative}
+.ball svg{display:block;width:100%;height:100%}
+.ball b{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;-webkit-text-stroke:4px #23211f;paint-order:stroke fill}
+.ball .two{grid-template-columns:1fr 1fr;font-size:16px}.ball .two i{font-style:normal}.col .ball:disabled .two{font-size:13px}
+.ball.sealed b{padding-bottom:34%}
+.jam{animation:jam .35s 2}.no{animation:jam .3s}
+@keyframes jam{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<div id="hint"><button id="joker" hidden><small>Joker</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5 1.400 7.300L12 17.900l-6.500 3.600 1.400-7.300-5.400-5 7.300-.9z"/></svg><span></span></button><p id="tip" role="status"></p><button id="fast" hidden><small>Hız</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z"/></svg><span></span></button></div>
+<div id="pegs"></div>
+
+<style>
+#gotIt{position:absolute;left:16px;right:16px;bottom:max(16px,var(--bottom));min-height:54px;border-radius:17px;background:var(--red);font-weight:800;font-size:19px;box-shadow:0 5px 0 #97281b}
+.point{animation:point .5s infinite alternate;border-radius:50%;box-shadow:0 0 0 4px #fff}
+@keyframes point{to{transform:scale(1.12)}}
+#rack{margin-bottom:var(--bottom);position:relative;display:grid;grid-template-columns:repeat(4,64px);justify-content:center;gap:16px;height:200px;padding-top:10px}
+.col{display:flex;flex-direction:column;align-items:center}
+#cords{position:absolute;top:0;left:50%;width:304px;height:200px;margin-left:-152px;pointer-events:none}
+.col .ball{width:64px;transition:transform .12s}
+.col .ball:active{transform:scale(.92)}
+.col .ball:disabled{width:42px;margin-top:4px;cursor:default;opacity:.82}
+.col .ball:disabled b{font-size:15px}
+.col small{font-size:13px;font-weight:700;margin-top:2px}
+</style>
+<div id="rack"></div>
+<button id="gotIt" hidden>Anladım, deneyeyim</button>
+
+<style>
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 20px max(20px,var(--bottom));text-align:center}
+h2{font-size:29px;font-weight:800;line-height:1.1;margin:0 0 5px}
+#sheet p{margin:0 0 14px}#sheet .lives{margin:-4px 0 14px}
+#skip{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:#ead9bb;font-weight:700}
+#back{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:var(--wall);color:#fff;font-weight:700}
+#go{width:100%;min-height:56px;border-radius:17px;background:var(--red);color:#fff;font-weight:800;font-size:20px;box-shadow:0 5px 0 #97281b}
+</style>
+<div id="sheet" hidden><h2 id="head"></h2><p id="text"></p><div class="lives"></div><button id="skip"></button><button id="back"></button><button id="go"></button></div>
+<canvas id="threads"></canvas>
+
+<style>
+#home{position:absolute;inset:0;isolation:isolate;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink)}
+#home::before{content:"";position:sticky;display:block;top:0;z-index:2;height:var(--top);margin-bottom:calc(-1*var(--top));background:#14595a;opacity:0;transition:opacity .2s}
+#home.down::before{opacity:1}
+#room{height:calc(100% - 150px);min-height:500px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#1b6c6a,#14595a);color:#fff}
+#room::before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffe9b02e 0 26%,#0000 26.2% 33%,#ffe9b024 33.2% 52%,#0000 52.2%)}
+#room>*{position:relative}
+#room .sound{position:absolute;top:calc(14px + var(--top));right:16px;z-index:1}
+#logo{z-index:1;pointer-events:none;margin:calc(20px + var(--top)) 0 0;line-height:0}#logo canvas{max-width:min(212px,calc(100vw - 178px));max-height:104px}
+#scene,#bigScene{flex:1;min-height:0;width:100%;overflow:visible;display:block}
+#scene{margin-top:-6px;cursor:pointer}
+.breathe{transform-box:fill-box;transform-origin:bottom;animation:breathe 3.6s ease-in-out infinite}
+.fresh{transform-box:fill-box;transform-origin:50% 80%;animation:fresh .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fresh{from{transform:scale(.4);opacity:0}}
+#lang{position:absolute;top:calc(68px + var(--top));right:16px;z-index:1;font-weight:800;font-size:16px}
+#toRoom,#toStore{position:absolute;left:16px;z-index:1;width:58px;height:54px;gap:0;font-weight:700;font-size:13px;line-height:1;padding:7px 0 6px}
+#toRoom{top:calc(14px + var(--top))}#toStore{top:calc(78px + var(--top));background:#eeb02f;color:var(--ink)}#toStore svg{stroke:var(--ink)}
+#toStore b{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:9px;background:var(--red);border:3px solid #fff6e6}
+#toRoom b{position:absolute;top:-6px;right:-6px;min-width:22px;border-radius:11px;background:var(--red);font-size:13px;line-height:22px}
+@keyframes breathe{50%{transform:scaleY(1.035)}}
+#deck{width:100%;background:#7d4727;padding:2px 20px 22px;flex:none}
+#deck .lives{height:36px}
+#start{width:100%;min-height:66px;border-radius:19px;background:var(--red);color:#fff;font-weight:800;font-size:22px;line-height:1.15;box-shadow:0 5px 0 #97281b}
+#design{width:100%;min-height:48px;margin-top:14px;border-radius:16px;background:#fff6e6;color:var(--ink);font-weight:700}
+#start small{display:block;font-size:14px;font-weight:500}
+#start:active{transform:translateY(4px);box-shadow:0 1px 0 #97281b}
+#shop{padding:16px 16px max(28px,var(--bottom))}
+#shop h2{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;margin:0 4px 16px}
+#shop h2 span{font-size:17px}
+#gallery,#mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+#gallery button,#mine button{font-weight:700;font-size:14px;line-height:1.25;border-top:8px solid var(--wood);border-radius:4px}
+#gallery button:disabled{cursor:default;color:#77694f}
+#gallery canvas,#mine canvas{display:block;width:86%;margin:0 auto 6px}
+#gallery .next{color:#b52f20}
+#gallery h3{grid-column:1/-1;display:flex;justify-content:space-between;margin:8px 4px 0;font-size:18px}#gallery h3:first-child{margin-top:0}#gallery h3 span{font-size:15px}
+</style>
+<main id="home">
+<section id="room">
+<button class="tool sound" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button class="tool" id="toRoom" aria-label="Odam"><svg viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v7H3zM5 18v2M19 18v2"/></svg>Odam<b></b></button>
+<button class="tool" id="toStore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg>Mağaza<b></b></button>
+<button class="tool" id="lang"></button>
+<h2 id="logo"><canvas role="img" aria-label="Bin Düğüm"></canvas></h2>
+<svg id="scene" viewBox="0 0 390 350" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Dokuma odan"></svg>
+<div id="deck"><div class="lives"></div><button id="start"></button><button id="design">Kendi kilimini tasarla</button></div>
+</section>
+<style>
+#daily{display:grid;grid-template-columns:82px minmax(0,1fr);gap:4px 16px;align-items:center;padding:16px 18px;background:#eeb02f}
+#daily canvas{width:82px;grid-row:1/4;filter:drop-shadow(3px 4px 0 #0003)}
+#daily h2{font-size:22px;margin:0}
+#daily p{margin:0;font-size:15px;line-height:1.3}
+#daily p b{display:block}
+#week{display:flex;gap:5px;grid-column:1/-1;margin-top:10px}
+#week i{flex:1;height:34px;display:grid;place-items:center;border-radius:9px;background:#fff6e680;font-style:normal;font-weight:700;font-size:15px}
+#week .today{box-shadow:inset 0 0 0 3px var(--ink)}
+#week .on{background:var(--wall);color:#fff}
+#dailyGo{justify-self:start;background:var(--ink);color:#fff;border-radius:13px;min-height:44px;padding:0 26px;font-weight:700;margin-top:4px}
+</style>
+<section id="daily"><canvas id="dailyRug" role="img" aria-label="Bugünün deseni"></canvas><h2>Günün kilimi</h2><p><b id="dailyDate"></b><span id="dailyText"></span><b id="dailyGate"></b></p><button id="dailyGo">Doku</button><div id="week" role="img"></div></section>
+<section id="shop"><h2>Kilimlerim <span id="progress"></span></h2><div id="gallery"></div>
+<style>
+#shop h2+p{margin:-10px 4px 16px}
+#mine{margin-bottom:22px}#shop h2.own{margin-top:34px}
+#shop form{display:grid;grid-template-columns:1fr auto;gap:8px}
+#shop label{grid-column:1/-1;font-weight:700}
+input{font:500 16px Rubik,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid #cdb68e;border-radius:13px;min-height:48px;padding:0 13px;width:100%}
+input:focus-visible{outline:3px solid var(--wall)}
+#shop form button{background:var(--ink);color:#fff;border-radius:13px;padding:0 22px;font-weight:700}
+#codeMsg{grid-column:1/-1;margin:0;color:#b52f20;font-weight:700}
+</style>
+<h2 class="own">Kendi tasarımların</h2><p id="noMine">Henüz kilim tasarlamadın.</p><div id="mine"></div>
+<form id="codeForm"><label for="code">Arkadaşından kilim mi geldi?</label><input id="code" placeholder="Link veya kodu yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Aç</button><p id="codeMsg" role="status"></p></form>
+</section>
+</main>
+
+<style>
+#studio{position:absolute;inset:0;background:var(--wall);display:flex;flex-direction:column}
+#studio h2{flex:1;margin:0;font-size:23px;text-align:left}
+#board{flex:1;min-height:0;margin:4px 16px;position:relative}
+#board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 16px}
+#tools button{min-height:46px;border-radius:13px;background:var(--dark);font-weight:700;font-size:15px}
+#tools button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#tools button:disabled{opacity:.45;cursor:default}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 16px;padding:9px;border-radius:18px;background:var(--wood)}
+#palette button{border-radius:50%;padding:3px;max-width:54px;width:100%;justify-self:center}
+#palette button[aria-pressed=true]{background:#fff}
+#palette svg{display:block;width:100%}
+#studioMsg{margin:0;text-align:center;font-weight:700;font-size:15px;min-height:24px}
+#save{display:block;margin:2px 16px max(18px,var(--bottom));min-height:58px;border-radius:17px;background:var(--red);font-weight:800;font-size:20px;box-shadow:0 5px 0 #97281b;flex:none}
+</style>
+<section id="studio" hidden>
+<header><h2>Kilimini tasarla</h2><button class="tool" id="closeStudio" aria-label="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.500M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/></svg></button></header>
+<div id="board"><canvas id="draft" role="img" aria-label="Kilim çizim alanı"></canvas></div>
+<p id="studioMsg" role="status"></p>
+<div id="tools"><button id="back1">Geri al</button><button id="fill" aria-pressed="false">Doldur</button><button id="mirror" aria-pressed="true">4 yön</button><button id="shuffle">Rastgele</button></div>
+<div id="palette"></div>
+<button id="save">Bölüme çevir</button>
+</section>
+
+<style>
+#decor{position:absolute;inset:0;background:linear-gradient(#1b6c6a,#14595a);display:flex;flex-direction:column;overflow:hidden}
+#decor h2{flex:1;margin:0;font-size:23px}
+#decor header{position:relative;z-index:1}
+#shelfPanel{position:relative;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:16px 0 max(18px,var(--bottom));flex:none}
+#tabs,#options{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+#tabs button{flex:none;min-height:44px;padding:0 15px;border-radius:14px;background:#ead9bb;font-weight:700;font-size:15px;position:relative}
+#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#tabs .locked{opacity:.55}
+#tabs .new::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+#decorMsg{margin:10px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.3;min-height:20px}
+#options button{flex:1 1 0;border-radius:16px;padding:5px 5px 8px;background:#ead9bb;font-weight:700;font-size:14px;line-height:1.2}
+#options button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--red)}
+#options button:disabled{opacity:.6;cursor:default}
+#options svg{display:block;width:100%;height:92px;margin-bottom:6px;border-radius:12px;background:#1b6c6a}
+#options.wall button{flex:0 0 86px}
+#options.wall canvas{display:block;height:84px;margin:4px auto 6px}
+#options button{min-height:112px}
+#weaveOn{display:block;width:calc(100% - 32px);margin:14px 16px 0;min-height:54px;border-radius:17px;background:var(--red);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 0 #97281b}
+</style>
+<section id="decor" hidden>
+<header><h2>Odam</h2><button class="tool" id="closeDecor" aria-label="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4l8 7.5M6.5 10v9.5h11V10M10 19.5V14h4v5.5"/></svg></button></header>
+<svg id="bigScene" viewBox="0 0 390 350" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Dokuma odan"></svg>
+<div id="shelfPanel"><div id="tabs"></div><p id="decorMsg" role="status"></p><div id="options"></div><button id="weaveOn">Dokumaya devam et</button></div>
+</section>
+
+<style>
+#store{position:absolute;inset:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+#store header{background:var(--wood);color:#fff}#store header h2{flex:1;margin:0;font-size:25px}#store .tool{background:#0003}
+#awning{flex:none;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78' height='34'%3E%3Cpath fill='%23d8412f' d='M0 0h39v17a19.500 17 0 0 1-39 0z'/%3E%3Cpath fill='%23fffdf6' d='M39 0h39v17a19.500 17 0 0 1-39 0z'/%3E%3C/svg%3E") 50% 0/78px 34px repeat-x;filter:drop-shadow(0 3px 0 #0002)}
+#stock{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px;display:grid;gap:12px;align-content:start}
+#owned{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#owned span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:#ead9bb;font-weight:700;font-size:15px}#owned svg{width:20px;height:20px}
+.ware{display:grid;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:12px;border-radius:20px;background:#fff;box-shadow:0 4px 0 #e3d1ac}
+.ware>svg{grid-row:1/3;width:74px;height:74px}.ware h3{margin:0;font-size:18px;line-height:1.15;align-self:end}.ware p{margin:0;grid-column:2;align-self:start;font-size:14px;line-height:1.3}
+.ware button{grid-column:3;grid-row:1/3;min-width:92px;min-height:48px;padding:0 12px;border-radius:15px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 #97281b;white-space:nowrap}
+.ware button:disabled{background:#d9c69f;color:#5f5238;box-shadow:none;cursor:default}
+.ware.big{background:#eeb02f;box-shadow:0 5px 0 #b98314;grid-template-columns:104px minmax(0,1fr);padding:16px}.ware.big>svg{width:104px;height:104px;grid-row:1/4}.ware.big h3{font-size:22px}.ware.big p{font-size:15px}
+.ware.big button{grid-column:2;grid-row:3;margin-top:8px;font-size:18px}
+#freebie{margin:2px 4px 0;text-align:center;font-size:14px;line-height:1.4}
+#legal{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0;font-weight:700;font-size:14px}#legal>*{min-height:44px;display:flex;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#storeMsg{flex:none;margin:0;padding:12px 16px max(14px,var(--bottom));background:var(--ink);color:#fff;text-align:center;font-weight:700;font-size:15px;line-height:1.3}
+#storeMsg:empty{display:none}
+@media (max-width:350px){.ware{grid-template-columns:58px minmax(0,1fr) auto;gap:2px 9px}.ware>svg{width:58px;height:58px}.ware button{min-width:80px;font-size:15px;padding:0 9px}}
+</style>
+<section id="store" hidden>
+<header><h2>Mağaza</h2><button class="tool" id="closeStore" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div id="awning"></div>
+<div id="stock"><div id="owned"></div><div id="wares" style="display:contents"></div><p id="freebie">Oynayarak da kazanırsın: her günün kilimi 1 hızlı dokuma, her 10 kilim 1 joker.</p>
+<p id="legal" hidden><button id="restore">Satın alımları geri yükle</button><a target="_blank" href="https://faikdegirmenci.github.io/bin-dugum/gizlilik.html">Gizlilik</a><a target="_blank" href="https://faikdegirmenci.github.io/bin-dugum/destek.html">Destek</a></p></div>
+<p id="storeMsg" role="status"></p>
+</section>
+
+<style>
+#card{position:absolute;inset:0;background:color-mix(in srgb,var(--dark) 94%,transparent);display:grid;place-items:center;padding:calc(16px + var(--top)) 16px calc(16px + var(--bottom));overflow-y:auto}
+#card>div{background:var(--paper);color:var(--ink);border-radius:26px;padding:22px 20px;width:100%;max-width:400px;text-align:center}
+#card canvas{display:block;height:min(34vh,270px);margin:0 auto 14px}
+#card p{margin:0 0 12px}
+#cardMsg{font-weight:700;min-height:22px;margin-top:8px!important}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#actions button{min-height:50px;border-radius:16px;font-weight:700;background:#ead9bb}
+#actions button:first-child,#actions button:nth-child(even):last-child{grid-column:1/-1}
+#actions button:first-child{background:var(--red);color:#fff;font-weight:800;font-size:19px;min-height:56px}
+</style>
+<section id="card" hidden><div><canvas id="cardRug"></canvas><h2 id="cardHead"></h2><p id="cardText"></p><div class="lives"></div><input id="link" readonly aria-label="Kilim linki"><p id="cardMsg" role="status"></p><div id="actions"></div></div></section>
+</div>
+
+<script>
+{
+const {native} = window; // telefon uygulamasında titreşim ve hatırlatma, tarayıcıda yoktur
+const $ = id => document.getElementById(id);
+const TEST = false; // test sürümünde ilk 12 kilim bitmiş, bütün bölümler açık
+
+// ---------- Ayarlar ----------
+const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, v) => { try { localStorage.setItem(key, v); } catch {} };
+
+// ---------- Dil ----------
+// Koddaki Türkçe yazı aynı zamanda anahtardır: t('Geri al') İngilizcede 'Undo' döner. Yeni dil = WORDS içine yeni bir tablo.
+// Tabloda karşılığı olmayan yazı Türkçe kalır. Tekil/çoğul gerekiyorsa karşılık bir işlev olabilir.
+const WORDS = {tr:{}, en:{
+  // Düğmeler ve ana sayfa
+  'Geri al':'Undo', 'Ses':'Sound', 'Ana sayfa':'Home', 'Odam':'Room', 'Dil: Türkçe':'Language: English', 'Bin Düğüm':'Thousand Knots', 'Günün kilimi hazır':'Today’s kilim is ready',
+  'Tezgâhtaki kilim':'Kilim on the loom', 'Dokuma odan':'Your weaving room', 'Bugünün deseni':'Pattern of the day',
+  'Kendi kilimini tasarla':'Design your own kilim', 'Dokumaya başla':'Start weaving', 'Devam et':'Continue', 'Yeniden doku':'Weave again',
+  'Kilimlerim':'My kilims', 'Sıradaki':'Up next', 'Kilitli':'Locked', 'Dene':'Try',
+  // Bölüm
+  'Bölüm':'Level', 'Oyuncu tasarımı':'Player design', 'Yeni yumak':'New yarn', 'Anladım, deneyeyim':'Got it, let me try', 'Anladım':'Got it',
+  'Yumağa dokun, halkalı ilmekler dokunsun':'Tap a yarn ball to weave the ringed stitches',
+  'Üç askın var: sıradaki rengi önceden planla':'You have three pegs: plan the next colour',
+  'Düğümlü yumak, yanındaki alınınca çözülür':'A knotted ball opens when you take its neighbour',
+  'İki renkli yumak, iki rengi de bitmeden inmez':'A two-colour ball stays until both colours are used',
+  'Önce boncuğa giden ipleri seç':'First pick the yarns that lead to the bead',
+  'Düğüm':'Knot', 'Düğümlü yumak kilitli durur. Yanındaki yumak alınınca çözülür.':'A knotted ball is locked. It opens when you take the ball next to it.',
+  'İki renk':'Two colours', 'Önce sol, sonra sağ rengi dokur. İkisi de bitmeden askıdan inmez.':'It weaves the left colour, then the right. It stays on the peg until both are used.',
+  'Nazar boncuğu':'Evil eye bead', 'Boncuklu yumaklar mühürlüdür. Kilimdeki boncuk dokununca hepsi açılır.':'Balls with a bead are sealed. Weave the bead in the kilim and they all open.',
+  'Bağlı yumaklar':'Tied yarns', 'İkisi de en öne gelince birlikte iner. İki boş askı ister.':'They come down together once both are in front. They need two free pegs.',
+  'Bağlı yumaklar için iki askıyı boş tut':'Keep two pegs free for tied yarns', 'Bağlı yumaklar iki boş askı ister':'Tied yarns need two free pegs',
+  'Bağlı: eşi de en öne gelince ikisi birlikte iner':'Tied: both come down once its partner is in front', 'bağlı':'tied',
+  'Tek boş askı kaldı, bağlı yumaklar iki askı ister.':'Only one peg is free, and tied yarns need two.',
+  'Mühürlü: önce kilimdeki boncuğu dokut':'Sealed: weave the bead in the kilim first',
+  'Önce yanındaki yumağı al, düğüm çözülsün':'Take the ball next to it to undo the knot',
+  'Boncuk dokundu, mühürler açıldı':'Bead woven, the seals are open',
+  '{0} yumak':'{0} yarn ball', '{0} ilmek':'{0} stitches', '{0} ve {1}':'{0} and {1}', 'düğümlü':'knotted', 'boncuk mühürlü':'sealed by the bead',
+  'kırmızı':'red', 'lacivert':'navy', 'hardal':'mustard', 'krem':'cream', 'yeşil':'green', 'kahve':'brown', 'mor':'purple', 'turkuaz':'turquoise', 'turuncu':'orange', 'pembe':'pink',
+  // Bölüm sonu
+  '{0} tamam':'{0} finished', 'Sonraki kilim':'Next kilim', 'Baştan oyna':'Play from the start', 'Odama koy':'Put it in my room',
+  'Odan için yeni parça açıldı: {0}':'New for your room: {0}', 'Sıradaki oda parçası: {0}, {1} kilim sonra.':(p, n) => `Next for your room: ${p}, in ${n} kilim${n > 1 ? 's' : ''}.`,
+  'Tezgâh tıkandı':'The loom is jammed', 'Tekrar dene':'Try again', 'Son hamleyi geri al ({0})':'Undo last move ({0})',
+  'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.':'The pegs are full and no yarn fits the next stitch.',
+  'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.':'The remaining balls are sealed and no yarn can reach the bead.',
+  'Hızlı dokuma açık, {0} kaldı':'Fast weaving on, {0} left', 'Hızlı dokuma, {0} tane var':'Fast weaving, you have {0}', '10 dakika hız için bir daha dokun':'Tap again for 10 fast minutes', 'Hızlı dokuma başladı':'Fast weaving started',
+  'Hızlı dokuman bitti':'No fast weaving left', 'Her günün kilimi 1 tane kazandırır.':'Each daily kilim gives you 1.', 
+  'İki yardımcın var':'You have two helpers', 'Hız düğmesi ipleri 10 dakika hızlı dokutur. Joker düğmesi takıldığın kilimi geçirir. Şu an {0} hızlı dokuman, {1} jokerin var.':'The Fast button makes yarn weave quickly for 10 minutes. The Skip button moves you past a kilim you are stuck on. In your bag now: {0} × fast weaving, {1} × skip.',
+  'Bu kilimi geç ({0} joker)':'Skip this kilim ({0} left)', 'Emin misin? 1 joker gidecek':'Are you sure? This uses 1 skip', 'Jokerin bitti':'No skips left', 'Dokuduğun her 10 kilim 1 joker kazandırır.':'Every 10 kilims you weave give you 1 skip.', 
+  'Sıraya girdi, öncekiler durunca dokunur':'In line, it starts when the others stop', '1 joker kazandın.':'You earned 1 skip.', '1 hızlı dokuma kazandın.':'You earned 1 fast weaving.', 'Atladın':'Skipped',
+  'Joker':'Skip', 'Hız':'Fast', 'Joker, {0} tane var':'Skips, you have {0}', 'Joker, sıradaki kilimi geçirir':'A skip moves you past your next kilim', 'Geçmek için bir daha dokun, 1 joker gider':'Tap again to use 1 skip',
+  'Satın alımları geri yükle':'Restore purchases', 'Gizlilik':'Privacy', 'Destek':'Support', 'Sınırsız canın geri geldi.':'Your unlimited lives are back.', 'Bu Apple hesabında kalıcı bir ürün yok.':'There is nothing to restore on this Apple account.',
+  'Mağazaya ulaşılamadı. İnternetini kontrol edip yeniden dene.':'Could not reach the store. Check your connection and try again.', 'Onay bekleniyor. Gelince ürünün kendiliğinden eklenecek.':'Waiting for approval. Your item will be added once it is approved.',
+  'Mağaza':'Shop', 'Oynayarak da kazanırsın: her günün kilimi 1 hızlı dokuma, her 10 kilim 1 joker.':'You can earn them by playing too: each daily kilim gives 1 fast weaving, every 10 kilims give 1 skip.',
+  'Dokumacı paketi':'Weaver’s pack', '10 joker ve 10 hızlı dokuma. Ayrı almaktan ucuz.':'10 skips and 10 fast weavings. Cheaper than buying separately.', '5 joker':'5 skips', 'Takıldığın kilimi geçirir':'Moves you past a kilim you are stuck on',
+  '5 hızlı dokuma':'5 fast weavings', 'Her biri 10 dakika sürer':'Each lasts 10 minutes', 'Sınırsız can':'Unlimited lives', 'Bir kez al, canın hiç bitmesin':'Buy once and never run out', 'Sende var':'Owned', 'joker':'skips', 'hızlı dokuma':'fast weavings',
+  'Satış App Store sürümünde açılacak. Şu an para alınmıyor.':'Sales open in the App Store version. No money is taken now.', '{0} eklendi.':'{0} added.',
+  '1 can gitti.':'You lost 1 life.', '1 can gitti, hamleyi geri alırsan döner.':'You lost 1 life. Undo the move to get it back.',
+  'Kilimin dokundu':'Your kilim is woven', 'Şimdi bir arkadaşın denesin.':'Now let a friend try it.', 'Arkadaşına gönder':'Send to a friend',
+  'Kilim tamam':'Kilim finished', 'Sıra sende: sen de bir kilim tasarla.':'Your turn: design a kilim yourself.', 'Kilimini tasarla':'Design your kilim',
+  // Canlar
+  '{0} can':'{0} lives', 'Yeni can {0}':'New life {0}', 'Artık canların var':'You now have lives',
+  'Kaybedince 1 can gider, kazanınca gitmez. Her 30 dakikada 1 can dolar. Günün kilimi ve kendi tasarımların can istemez.':'Losing costs 1 life, winning costs none. You get 1 back every 30 minutes. The daily kilim and your own designs are free.',
+  'Canların bitti':'Out of lives', 'Bekle dolsun ya da can istemeyen bir kilim doku.':'Wait for a new one, or weave a kilim that needs no lives.',
+  
+  'Yeni canın geldi':'You have a new life', 'Kaldığın bölümü yeniden deneyebilirsin.':'You can try the level again.', 'Dokumaya devam et':'Keep weaving',
+  // Günün kilimi ve kapılar
+  'Günün kilimi':'Daily kilim', 'Doku':'Weave', 'Tekrar doku':'Weave again', 'Bugünkü tamam, yarın yenisi gelir':'Done for today, a new one comes tomorrow',
+  'Herkese aynı gün aynı kilim':'The same kilim for everyone today', '{0} günlük serin var, sürdür':'Keep your {0}-day streak going',
+  'Bu hafta {0} gün dokundu':n => `Woven on ${n} day${n === 1 ? '' : 's'} this week`,
+  '{0} gün üst üste dokudun.':'{0} days in a row.', 'Serin başladı.':'Your streak has started.', 'Yarın yenisi gelir.':'A new one comes tomorrow.', 'Bölümlere devam et':'Back to the levels',
+  '{0} kapısı için {1} kilim daha':'{0} gate: {1} more to go', '{0} kapısı, günün kilimi {1} / {2}':'{0} gate, daily kilims {1} / {2}',
+  '{0} kapısı: {1} / {2}.':'{0} gate: {1} / {2}.', '{0} kapısı açıldı!':'The {0} gate is open!', '{0} kapısı kapalı':'The {0} gate is closed',
+  'Bu kapı {0} günün kilimiyle açılır. Şimdiye kadar {1} tane dokudun.':'This gate opens after {0} daily kilims. You have woven {1} so far.',
+  'Bugünün kilimini doku':'Weave today’s kilim',
+  // Dünyalar
+  'Yeni dünya: {0}':'New world: {0}', 'İlk ilmekler':'First stitches', 'İran':'Iran', 'Orta Asya':'Central Asia', 'And Dağları':'Andes', 'Kafkasya':'Caucasus', 'Balkanlar':'Balkans',
+  'Bahçeler, serviler ve göçebelerin aslanlı dokumaları.':'Gardens, cypresses and the lion weavings of the nomads.',
+  'Bozkırın yurtları, atları ve keçe desenleri. Yeni rengin: turuncu.':'Yurts, horses and felt patterns of the steppe. Your new colour: orange.',
+  'Lamalar, kondorlar ve dağ gölleri. Yeni rengin: pembe.':'Llamas, condors and mountain lakes. Your new colour: pink.',
+  'Taş kuleler, kardelenler ve kıvrılan ejderler. Yeni yumağın: bağlı yumaklar.':'Stone towers, snowdrops and curling dragons. Your new yarn: tied yarns.',
+  'Taş köprüler, leylekler ve maskeli şenlikler. Bütün yumak türleri bir arada.':'Stone bridges, storks and masked festivals. Every kind of yarn together.',
+  // Tasarım ve paylaşma
+  'Kendi tasarımların':'Your designs', 'Henüz kilim tasarlamadın.':'You have not designed a kilim yet.', 'Tasarım {0}':'Design {0}',
+  'Kendi kilimin':'Your kilim', 'Gelen kilim':'A friend’s kilim', 'Arkadaşından kilim mi geldi?':'Did a friend send you a kilim?',
+  'Link veya kodu yapıştır':'Paste the link or code', 'Aç':'Open', 'Bu kod okunamadı, linkin tamamını yapıştır':'Could not read this code, paste the whole link',
+  'Kilim çizim alanı':'Kilim drawing area', 'Doldur':'Fill', '4 yön':'4-way', 'Rastgele':'Random', 'Bölüme çevir':'Turn into a level', 'Kilim linki':'Kilim link',
+  'Parmağınla çiz, desen kendini aynalar':'Draw with your finger, the pattern mirrors itself', 'En az 3 renk kullan':'Use at least 3 colours',
+  'Kilimin hazır':'Your kilim is ready', 'Linki gönder, arkadaşın senin kilimini dokusun.':'Send the link and let a friend weave your kilim.',
+  'Linki kopyala':'Copy link', 'Kopyalandı':'Copied', 'Kopyalanamadı, seçili linki elle kopyala':'Could not copy, copy the selected link yourself',
+  'Kendin doku':'Weave it', 'Düzenle':'Edit', 'Sil':'Delete', 'Emin misin?':'Are you sure?', 'Kapat':'Close',
+  'Sana bir kilim geldi':'You got a kilim', 'Bir arkadaşın bunu senin için tasarladı.':'A friend designed this one for you.',
+  // Oda
+  'Duvar':'Wall', 'Duvara hangi kilimi asalım?':'Which kilim goes on the wall?', 'İlk kilimini bitirince duvara asabilirsin':'Finish your first kilim to hang it here',
+  '{0} kilim daha bitirince açılır':n => `Finish ${n} more kilim${n > 1 ? 's' : ''} to unlock`,
+  'Yeni parça! Birini seç, hemen yerine konsun':'New item! Pick one to place it', 'Dilediğin zaman değiştirebilirsin':'You can change it any time',
+  'Artık bir odan var! Kilimlerin parça açtı, birini seç':'You have a room now! Your kilims unlocked an item, pick one',
+  'Kedi':'Cat', 'Sarman':'Ginger', 'Gri':'Grey', 'Smokin':'Tuxedo', 'Yavru kedi':'Kitten',
+  'Pencere':'Window', 'Yayla':'Highlands', 'Köyde gece':'Village night', 'Deniz':'Sea',
+  'Lamba':'Lamp', 'Gaz lambası':'Oil lamp', 'Mozaik':'Mosaic', 'Bakır avize':'Copper',
+  'Saksı':'Plant', 'Sardunya':'Geranium', 'Kaktüs':'Cactus', 'Kauçuk':'Rubber plant',
+  'Yer kilimi':'Floor rug', 'Ateş':'Fire', 'Çayır':'Meadow', 'Akşam':'Dusk',
+  'Sedir':'Divan', 'Nar kırmızısı':'Pomegranate', 'Gece mavisi':'Midnight', 'Zeytin':'Olive',
+  'Raf':'Shelf', 'Bakırlar':'Copperware', 'Kitaplar':'Books', 'Çiniler':'Ceramics',
+  'Sehpa':'Table', 'Çay':'Tea', 'Kahve':'Coffee', 'Meyve':'Fruit',
+  // Anadolu kilimleri
+  'Göz':'Eye', 'Nazardan koruduğuna inanılan motif.':'Believed to protect against the evil eye.',
+  'Koçboynuzu':'Ram’s horn', 'Gücü ve bereketi anlatır.':'Stands for strength and plenty.',
+  'Su yolu':'Running water', 'Suyun ve yaşamın akışını anlatır.':'The flow of water and of life.',
+  'Sandıklı':'Bridal chest', 'Çeyiz sandığını ve yuva kurmayı anlatır.':'The dowry chest and the wish for a home.',
+  'Hayat ağacı':'Tree of life', 'Yaşamın sürekliliğini anlatır.':'Life that goes on and on.',
+  'Bereket':'Fertility', 'Bolluğu ve bereketi simgeler.':'A symbol of plenty.',
+  'Kuş':'Bird', 'İyi haberi ve uğuru anlatır.':'Brings good news and good luck.',
+  'Elibelinde':'Hands on hips', 'Anneliği ve doğurganlığı simgeler.':'A symbol of motherhood.',
+  'Çengel':'Hook', 'Nazara karşı koruduğuna inanılır.':'Believed to keep the evil eye away.',
+  'Pıtrak':'Burdock', 'Bolluğu anlatır, dikenleri nazarı uzak tutar.':'Stands for plenty, its burrs keep bad looks away.',
+  'Muska':'Amulet', 'Adını koruyucu muskadan alır.':'Named after a protective charm.',
+  'Yıldız':'Star', 'Mutluluğun simgesi.':'A symbol of happiness.',
+  'Küpe':'Earring', 'Geleneksel düğün armağanıdır, evliliği anlatır.':'A traditional wedding gift that stands for marriage.',
+  'Tarak':'Comb', 'Evliliği ve doğumu koruduğuna inanılır.':'Believed to protect marriage and birth.',
+  'Akrep':'Scorpion', 'Akrepten korunmak için dokunurdu.':'Woven to keep scorpions away.',
+  'Yılan':'Snake', 'Kıvrılan iki yılan, ortada bir direk.':'Two winding snakes and a pole between them.',
+  'Kandil':'Oil lamp', 'Geceyi aydınlatan yağ kandili.':'The little lamp that lights the night.',
+  'Lale':'Tulip', 'Anadolu bahçelerinin eski çiçeği.':'An old flower of Anatolian gardens.',
+  'Kurt izi':'Wolf’s track', 'Sürüyü kurttan korumak için dokunurdu.':'Woven to protect the flock from wolves.',
+  'Deve':'Camel', 'Göç yollarının yük taşıyıcısı.':'It carried the load on migration routes.',
+  'Karanfil':'Carnation', 'Dişli yapraklarıyla Osmanlı süslemelerinin gözdesi.':'A favourite of Ottoman art, with toothed petals.',
+  'Bukağı':'Fetter', 'Aile bağını ve bağlılığı simgeler.':'A symbol of family ties.',
+  'Saçbağı':'Hair band', 'Gelinlerin saçına taktığı bağdan gelir.':'From the band brides wear in their hair.',
+  'Güneş':'Sun', 'Sekiz koldan ışık saçar.':'It shines on eight arms.',
+  'Nar':'Pomegranate', 'Tane tane bereket.':'Plenty, seed by seed.',
+  'Balık':'Fish', 'Birbirine doğru yüzen balıklar.':'Fish swimming towards each other.',
+  'Geyik':'Deer', 'Ağacın iki yanında karşılıklı iki geyik.':'Two deer facing each other across a tree.',
+  'Başak':'Wheat', 'Hasat vaktinin altın rengi.':'The gold of harvest time.',
+  'Turna':'Crane', 'Göçün habercisi, uzun bacaklı kuş.':'The long-legged bird that announces migration.',
+  'İnsan':'Human', 'Kollarını göğe açmış bir insan.':'A person with arms open to the sky.',
+  'Petek':'Honeycomb', 'Arıların ördüğü altıgenler.':'Hexagons built by bees.',
+  'Dağ':'Mountain', 'Karlı tepeler, önünde yayla.':'Snowy peaks behind a green plateau.',
+  'Kartal':'Eagle', 'Gücü anlatan çift başlı kartal.':'A two-headed eagle that stands for power.',
+  'Kelebek':'Butterfly', 'Kanatları birbirinin aynası.':'Its wings mirror each other.',
+  'Tavus':'Peacock', 'Kuyruğundaki her tüyde bir göz.':'An eye on every tail feather.',
+  'Halay':'Halay dance', 'El ele tutuşmuş, düğün halayı.':'Hand in hand in a wedding dance.',
+  // İran kilimleri
+  'Servi':'Cypress', 'Dayanıklılığın ağacı.':'The tree of endurance.',
+  'Sürahi':'Rosewater flask', 'Gül suyu konan uzun boyunlu şişe.':'A long-necked bottle for rosewater.',
+  'Boteh':'Boteh', 'Dünyanın şal deseni diye tanıdığı damla.':'The drop the world knows as paisley.',
+  'Gül':'Rose', 'İran bahçelerinin baş çiçeği.':'The first flower of Persian gardens.',
+  'Çarbağ':'Four gardens', 'Su yollarının dörde böldüğü bahçe.':'A garden divided in four by water.',
+  'Bülbül':'Nightingale', 'Şiirlerde hep güle şarkı söyler.':'In the poems it always sings to the rose.',
+  'Aslan':'Lion', 'Kaşkay dokumalarının en sevilen hayvanı.':'The best-loved animal of Qashqai weavings.',
+  'Rüzgâr kulesi':'Wind tower', 'Yezd evlerini rüzgârla serinletir.':'It cools the houses of Yazd with the wind.',
+  'Madalyon':'Medallion', 'Ortada göbek, köşelerde onun çeyrekleri.':'A centre medallion with its quarters in the corners.',
+  'Kafes':'Trellis', 'Güllerin tırmandığı bahçe kafesi.':'A garden trellis where roses climb.',
+  'Mahi':'Mahi', 'Farsça balık: havuzun çevresinde yüzen yapraklar.':'Persian for fish: leaves swimming around a pool.',
+  'Nevruz':'Nowruz', 'Bahar sofrasında yeşillik ve balık durur.':'Green sprouts and a fish bowl on the spring table.',
+  'Keçi':'Goat', 'Dağ göçebelerinin uzun boynuzlu yoldaşı.':'The long-horned friend of mountain nomads.',
+  'Simurg':'Simurgh', 'Efsanelerin bilge kuşu.':'The wise bird of legends.',
+  'Kervansaray':'Caravanserai', 'Çöl gecesinde yolcuya açık kapı.':'A door open to travellers in the desert night.',
+  'Kubbe':'Dome', 'Turkuaz çinileri uzaktan yol gösterir.':'Its turquoise tiles show the way from afar.',
+  // Orta Asya kilimleri
+  'Yurt':'Yurt', 'Keçeden ev, katlanıp göçe katılır.':'A felt house that folds up and travels.',
+  'Kalpak':'Kalpak', 'Kırgızların beyaz keçe başlığı.':'The white felt hat of the Kyrgyz.',
+  'Göl':'Turkmen gul', 'Türkmen halılarının sekizgen damgası.':'The octagonal emblem of Turkmen carpets.',
+  'Pamuk':'Cotton', 'Özbek tabaklarını da süsleyen bitki.':'A plant that also decorates Uzbek plates.',
+  'At':'Horse', 'Bozkırın hızı, eyeri nakışlı.':'The speed of the steppe, with a patterned saddle.',
+  'İkat':'Ikat', 'İpi dokumadan önce boyanır, kenarları dalgalanır.':'The yarn is dyed before weaving, so the edges ripple.',
+  'Suzani':'Suzani', 'Özbek çeyiz işlemesinin iri çiçeği.':'The big flower of Uzbek dowry embroidery.',
+  'Semerkant':'Samarkand', 'İpek Yolu kentinin taç kapısı.':'The grand gate of a Silk Road city.',
+  'Şırdak':'Shyrdak', 'Kırgız keçesinin iç içe kıvrımları.':'The nested curls of Kyrgyz felt.',
+  'Kavun':'Melon', 'Türkmenlerin adına bayram yaptığı meyve.':'The fruit Turkmens celebrate with a festival.',
+  'Dombra':'Dombra', 'İki telli bozkır sazı.':'The two-stringed lute of the steppe.',
+  'Arkar':'Argali', 'Kıvrık boynuzlu dev yaban koyunu.':'A giant wild sheep with curling horns.',
+  'Kar leoparı':'Snow leopard', 'Yüksek dağların sessiz kedisi.':'The silent cat of the high mountains.',
+  'Şahin':'Falcon', 'Bozkır avcısının kanatlı yoldaşı.':'The winged partner of steppe hunters.',
+  'Tündük':'Tunduk', 'Yurdun tepe penceresi, Kırgız bayrağında da durur.':'The roof window of a yurt, also on the Kyrgyz flag.',
+  'Çift hörgüç':'Two humps', 'Soğuğa dayanıklı Baktriya devesi.':'The Bactrian camel, made for the cold.',
+  // And kilimleri
+  'Lama':'Llama', 'Dağ yollarının yük taşıyıcısı.':'It carries the load on mountain paths.',
+  'Çulyo':'Chullo', 'Kulaklıklı And beresi.':'The Andean hat with ear flaps.',
+  'Mısır':'Corn', 'And sofrasının ekmeği.':'The bread of the Andean table.',
+  'Kurbağa':'Frog', 'Yağmurun habercisi sayılır.':'Said to announce the rain.',
+  'Sinekkuşu':'Hummingbird', 'And dokumalarında çoğu kez çift gezer.':'It often comes in pairs on Andean weavings.',
+  'Pan flüt':'Pan flute', 'Dağ rüzgârı gibi ses verir.':'It sounds like the mountain wind.',
+  'Kondor':'Condor', 'And göğünün en geniş kanadı.':'The widest wings in the Andean sky.',
+  'Taraça':'Terraces', 'Dağ yamacına basamak basamak tarla.':'Fields cut into the mountain, step by step.',
+  'Çakana':'Chakana', 'Basamaklı And haçı.':'The stepped cross of the Andes.',
+  'Totora':'Reed boat', 'Titikaka Gölü kıyısında sazdan örülen kayık.':'Woven from reeds on the shores of Lake Titicaca.',
+  'Dağ gölü':'Mountain lake', 'Keçuva dilinde qocha, göl.':'Qocha is Quechua for lake.',
+  'Puma':'Puma', 'And dağlarının güçlü kedisi.':'The strong cat of the Andes.',
+  'Şenlik':'Festival', 'Bayram günü örtüsü, bantları sırayla dokunur.':'A feast-day cloth, woven band by band.',
+  'Kipu':'Quipu', 'İnkalar hesabı düğümlü iplerle tutardı.':'The Incas kept records in knotted cords.',
+  'İnti':'Inti', 'Keçuva dilinde güneş.':'Quechua for sun.',
+  'Basamak':'Steps', 'Dokumalarda sık görülen basamaklı zikzak.':'The stepped zigzag seen on many weavings.',
+  // Kafkas kilimleri
+  'Kazak':'Kazak rug', 'Kafkas halılarının tek büyük madalyonlu türü.':'A Caucasian rug type with one large medallion.',
+  'Taş kule':'Stone tower', 'Kafkas köylerinde ailelerin sığındığı kule.':'A tower where village families took shelter.',
+  'Üzüm':'Grapes', 'Bağcılığın en eski yurtlarından biri Kafkasya.':'The Caucasus is one of the oldest homes of the vine.',
+  'Ejder':'Dragon', 'Kafkas dokumalarında S biçiminde kıvrılır.':'It curls into an S on Caucasian weavings.',
+  'Semaver':'Samovar', 'Çay sohbetinin kaynayan baş köşesi.':'The bubbling heart of every tea table.',
+  'Elbruz':'Elbrus', 'Kafkasların çift zirveli doruğu.':'The twin-peaked summit of the Caucasus.',
+  'Kardelen':'Snowdrop', 'Karı delip baharı haber verir.':'It breaks through the snow to announce spring.',
+  'Akordeon':'Accordion', 'Düğünlerin nefes nefese çalgısı.':'The breathless music of weddings.',
+  'Yengeç':'Crab', 'Kafkas halı kenarlarının kıskaçlı deseni.':'A clawed pattern from Caucasian rug borders.',
+  'Arı':'Bee', 'Dağ çiçeklerinden bal toplar.':'It gathers honey from mountain flowers.',
+  'Dağ köyü':'Mountain village', 'Bir evin damı üsttekinin avlusudur.':'One home’s roof is the next one’s courtyard.',
+  'Alev':'Flame', 'Topraktan çıkıp yıllarca sönmeyen ateş.':'A fire from the ground that burns for years.',
+  'Koşan köpek':'Running dog', 'Halı kenarlarında dolanan kancalı dalga.':'The hooked wave that runs around rug borders.',
+  'Çoban köpeği':'Shepherd dog', 'Sürünün iri, tüylü ve sadık bekçisi.':'The big, furry, loyal guard of the flock.',
+  'Dansçı':'Dancer', 'Lezginkada ayaklar yere değmez gibidir.':'In the lezginka, feet hardly touch the ground.',
+  'Fok':'Seal', 'Yalnızca Hazar Denizi’nde yaşayan küçük fok.':'A small seal found only in the Caspian Sea.',
+  // Balkan kilimleri
+  'Kaplumbağa':'Turtle', 'Evini sırtında taşıyan ağırbaşlı yolcu.':'A calm traveller with a home on its back.',
+  'Taş köprü':'Stone bridge', 'Mostar’daki gibi tek kemerli Balkan köprüsü.':'A single-arch Balkan bridge like the one in Mostar.',
+  'Horoz':'Rooster', 'Köyün hiç şaşmayan saati.':'The village clock that is never late.',
+  'Biber':'Peppers', 'Güz gelince balkonlara dizilir, közlenir.':'Strung on balconies and roasted in autumn.',
+  'Marteniçka':'Martenitsa', 'Mart ayında bileğe takılan kırmızı beyaz püskül.':'Red and white tassels worn in March.',
+  'Ayçiçeği':'Sunflower', 'Yazın tarlalar boyu güneşe döner.':'Whole fields of it turn to the summer sun.',
+  'Karakaçka':'Karakachka', 'Çiprovtsi dokumalarının kara gözlü gelini.':'The black-eyed bride of Chiprovtsi weavings.',
+  'Ayı':'Bear', 'Balkan ormanlarının bala düşkün sakini.':'The honey lover of the Balkan forests.',
+  'Gayda':'Bagpipe', 'Tulumu şişince bütün köy horoya durur.':'When its bag fills, the whole village joins the horo.',
+  'Leylek':'Stork', 'Her bahar aynı bacaya döner.':'It returns to the same chimney every spring.',
+  'Ahududu':'Raspberry', 'Yaz ortasında dağ yamaçlarını kızartır.':'It turns the hillsides red in midsummer.',
+  'Su değirmeni':'Watermill', 'Dere aktıkça taşı döner, un öğütür.':'As the stream runs, it grinds the flour.',
+  'Kirpi':'Hedgehog', 'Dokunma, dikenli! Bahçenin böcek avcısı.':'Prickly! The bug hunter of the garden.',
+  'Çarık':'Opanak', 'Burnu kıvrık, nakışlı halk oyunu ayakkabısı.':'A folk dance shoe with a curled toe.',
+  'Kukeri':'Kukeri', 'Çanlarıyla kışı kovan maskeli şenlik.':'Masked dancers whose bells chase winter away.',
+  'Lavanta':'Lavender', 'Adriyatik adalarını mora boyar.':'It paints the Adriatic islands purple.'
+}};
+let lang = load('kilim-lang') || navigator.language.slice(0, 2);
+if (!WORDS[lang]) lang = 'en';
+function t(text, ...args) {
+  const word = WORDS[lang][text] ?? text;
+  return typeof word === 'function' ? word(...args) : word.replace(/\{(\d)\}/g, (_, i) => args[i]);
+}
+// Sayfadaki durağan yazılar: Türkçesi bir kez toplanır, dil değişince yeniden yazılır
+const LABELS = [];
+for (const walk = document.createTreeWalker($('app'), NodeFilter.SHOW_TEXT, n => n.parentNode.nodeName !== 'STYLE' && /\p{L}/u.test(n.data) ? 1 : 2); walk.nextNode();) {
+  const node = walk.currentNode, text = node.data.trim(), raw = node.data;
+  LABELS.push(() => node.data = raw.replace(text, t(text)));
+}
+for (const attr of ['aria-label', 'placeholder']) $('app').querySelectorAll(`[${attr}]`).forEach(el => { const text = el.getAttribute(attr); LABELS.push(() => el.setAttribute(attr, t(text))); });
+function setLang(next) {
+  lang = next; document.documentElement.lang = lang;
+  LABELS.forEach(write => write());
+  $('lang').textContent = lang.toUpperCase(); $('lang').setAttribute('aria-label', t('Dil: Türkçe'));
+}
+setLang(lang);
+$('lang').onclick = () => {
+  const all = Object.keys(WORDS); setLang(all[(all.indexOf(lang) + 1) % all.length]);
+  save('kilim-lang', lang); goHome();
+};
+
+const W = 15, H = 17, COLS = 4, STITCH_MS = 90, FAST_MS = 40, UNDOS = 2, DEMO_ROWS = 12;
+const YARN = {k:['#c2342b','kırmızı'], l:['#24457a','lacivert'], s:['#eeb02f','hardal'], b:['#fbf0d9','krem'], y:['#3c8f5f','yeşil'], t:['#8a4a26','kahve'], m:['#7a3b86','mor'], g:['#35a6a8','turkuaz'], o:['#e67a2b','turuncu'], p:['#dd5a93','pembe']};
+
+// ---------- Motifler: sol yarı yazılır, sağı aynalanır ----------
+const art = rows => (c, r) => rows[r][c < 8 ? c : 14 - c];
+const flip = rows => [...rows, ...rows.slice(0, -1).reverse()];
+const far = (c, r) => [Math.abs(c - 7), Math.abs(r - 8)]; // merkeze uzaklık
+// pegs: askı, knots: düğümlü, duals: iki renkli, seals: boncuklu yumak, bead: boncuğun yeri, ties: bağlı çift, seed: dizilim
+// (botla seçildi: uyan renge basıp geçen zorlanır, plan yapan kazanır)
+const RUGS = [
+  {name:'Göz', note:'Nazardan koruduğuna inanılan motif.', pegs:4, knots:0, seed:10, at:(c, r) => {
+    const [x, y] = far(c, r), d = x + y;
+    return x === 7 || y === 8 ? 'l' : d < 2 ? 'l' : d < 4 ? 'b' : d < 7 ? 'k' : d < 9 ? 's' : 'k'; }},
+  {name:'Koçboynuzu', note:'Gücü ve bereketi anlatır.', pegs:3, knots:0, seed:3, at:art(flip([
+    'llllllll','lkkkkkkk','lkbbbbkk','lbbkkbbk','lbkkkkbb','lbkbbkbb','lbkkbkbb','lbbbbkbs','lkkkkkss']))},
+  {name:'Su yolu', note:'Suyun ve yaşamın akışını anlatır.', pegs:4, knots:5, seed:350, at:(c, r) =>
+    'llbyybs'[(r + Math.abs(far(c, r)[0] - 4)) % 7]},
+  {name:'Sandıklı', note:'Çeyiz sandığını ve yuva kurmayı anlatır.', pegs:3, knots:0, seed:3, at:(c, r) => {
+    if (r === 0 || r === 16) return 'b';
+    const m = Math.max(Math.abs(c % 5 - 2), Math.abs((r - 1) % 5 - 2));
+    return m === 2 ? 'l' : m === 0 ? 's' : (Math.floor(c/5) + Math.floor((r - 1)/5)) % 2 ? 'y' : 'k'; }},
+  {name:'Hayat ağacı', note:'Yaşamın sürekliliğini anlatır.', pegs:3, knots:0, seed:7, at:art([
+    'ssssssss','sllllllk','slllllyy','slllkylt','sllllyyt','sllkyllt','slllyylt','sllllyyt','slkylllt','sllyyllt','slllyyyt','skyllllt','slyyyllt','slllyyyt','sllllllt','sltttttt','ssssssss'])},
+  {name:'Bereket', note:'Bolluğu ve bereketi simgeler.', pegs:3, knots:3, seed:21, at:(c, r) => {
+    const x = far(c, r)[0], d = x + Math.abs(r % 8 - 4);
+    return x === 7 ? 't' : d < 2 ? 's' : d < 4 ? 'k' : d < 5 ? 'b' : d < 8 ? 'y' : 's'; }},
+  {name:'Kuş', note:'İyi haberi ve uğuru anlatır.', pegs:3, knots:3, seed:21, at:art([
+    'llllllll','lbbbbbbb','lbbbkkby','lbbkkksy','lbbbkkby','lbbbkkby','lkbbkkby','lkkbkkby','lkkkkkby','lbkttkby','lbkkkkby','lbbkkkby','lbbbsbby','lbbbsbby','lbbsssby','lyyyyyyy','llllllll'])},
+  {name:'Elibelinde', note:'Anneliği ve doğurganlığı simgeler.', pegs:3, knots:3, seed:390, at:art([
+    'llllllll','lkkkkkkb','lkkkkkbb','lkkkkkkb','lkbbbbbb','lkbkkkkb','lkbbkkbb','lkkbbkbb','lkkkbbbb','lkkkkkbs','lkkkkbss','lkkkbssy','lkkbssyy','lkbssyys','lkbbbbbb','lkkkkkkk','llllllll'])},
+  {name:'Çengel', note:'Nazara karşı koruduğuna inanılır.', pegs:3, knots:7, seed:20, at:art(flip([
+    'yyyyyyyy','ybbbbbbb','ybkkkbbb','ybkbbbkk','ybkbkbkb','ybkkkbkk','ybbbbbkl','ybkkkkkl','ybklllls']))},
+  {name:'Pıtrak', note:'Bolluğu anlatır, dikenleri nazarı uzak tutar.', pegs:3, knots:7, seed:20, at:art(flip([
+    'ssssssss','skkkkkkk','skkbkkkb','skkkbkbb','skbkbbbl','skkbbbll','skkkbbls','skbbblss','sbbbblsk']))},
+  {name:'Muska', note:'Adını koruyucu muskadan alır.', pegs:3, knots:7, seed:6, at:(c, r) => {
+    const [x, y] = far(c, r);
+    return x === 7 ? 't' : x < y - 3 ? 's' : x < y ? 'k' : x === y ? 'b' : x > y + 3 ? 'y' : 'l'; }},
+  {name:'Yıldız', note:'Mutluluğun simgesi.', pegs:3, knots:5, seed:22, at:(c, r) => {
+    const [x, y] = far(c, r), m = Math.max(x, y), d = x + y;
+    return x === 7 || y === 8 ? 's' : m < 2 ? 's' : m < 3 || d < 4 ? 'l' : m < 5 || d < 7 ? 'b' : d % 4 ? 'k' : 'y'; }},
+  {name:'Küpe', note:'Geleneksel düğün armağanıdır, evliliği anlatır.', pegs:4, knots:0, duals:4, seed:166, at:art([
+    'ssssssss','slllllbb','sllllbll','sllllbll','slllllbb','slllkkkk','sllkkbbb','slkkbbgg','slkbbggs','slkkbbgg','sllkkbbb','slllkkkk','sllblblb','sllblblb','sllslsls','slllllll','ssssssss'])},
+  {name:'Tarak', note:'Evliliği ve doğumu koruduğuna inanılır.', pegs:3, knots:0, duals:4, seed:339, at:art(flip([
+    'yyyyyyyy','ybkbkbkb','ybkbkbkb','ybkbkbkb','ybkbkbkb','ybkkkkkk','ybbkkkkk','ybsbbkks','ybssbkss']))},
+  {name:'Akrep', note:'Akrepten korunmak için dokunurdu.', pegs:3, knots:3, duals:6, seed:316, at:art([
+    'llllllll','lsssssss','lskksssk','lskskssk','lsskkskk','lssskkbk','lskkkkkk','lskssskk','lskkkkkk','lskssskk','lskkkkkk','lskssskk','lssssssk','lssssssk','lssskkkk','lssskssk','llllllll'])},
+  {name:'Yılan', note:'Kıvrılan iki yılan, ortada bir direk.', pegs:3, knots:2, duals:4, seed:381, at:art([
+    'gggggggg','gbbkkkbs','gbbkskbs','gbbkkbbs','gbkkbbbs','gbkkbbbs','gbbkkbbs','gbbbkkbs','gbbbbkks','gbbbbkks','gbbbkkbs','gbbkkbbs','gbkkbbbs','gbkkbbbs','gbbkkbbs','gbbbbkbs','gggggggg'])},
+  {name:'Kandil', note:'Geceyi aydınlatan yağ kandili.', pegs:4, knots:0, duals:6, seed:380, at:art([
+    'ssssssss','sllllllb','sllllllb','slllllbl','sllllbll','slllbllk','slllblkk','slllblks','sllsssss','sllsgggg','slllsggb','slllsggg','sllllsgg','sllllsss','sllllllb','sllllllk','ssssssss'])},
+  {name:'Lale', note:'Anadolu bahçelerinin eski çiçeği.', pegs:3, knots:5, duals:6, seed:362, at:art([
+    'yyyyyyyy','ybbbbbbb','ybbkbbbk','ybbkkbkk','ybbkkkkk','ybbkksss','ybbkkskk','ybbkkkkk','ybbbkkkk','ybbbbkkk','ybbbbbby','ybybbbby','ybyybbby','ybyyybby','ybbyyyby','ybbbyyyy','yyyyyyyy'])},
+  {name:'Kurt izi', note:'Sürüyü kurttan korumak için dokunurdu.', pegs:3, knots:0, duals:6, seed:145, at:(c, r) => {
+    if (r === 0 || r === 16) return 't';
+    const tile = ['k.k.k','k.k.k','.kkk.','..k..','.....'][(r - 1) % 5], n = Math.floor(c/5) % 2 + Math.floor((r - 1)/5);
+    return tile[c % 5] === '.' ? 'b' : n % 2 ? 'l' : 'k'; }},
+  {name:'Deve', note:'Göç yollarının yük taşıyıcısı.', pegs:3, knots:5, duals:6, seed:306, at:art([
+    'tttttttt','tsssssss','tsssskky','tssssksy','tskkskby','tkkkkksy','tkbkbksy','tkkkkksy','tksssksy','tksssksy','tksssksy','tyyyyyyy','tkkkkkkk','tlblblbl','tkkkkkkk','tsssssss','tttttttt'])},
+  {name:'Karanfil', note:'Dişli yapraklarıyla Osmanlı süslemelerinin gözdesi.', pegs:4, knots:5, duals:6, seed:321, at:art([
+    'bbbbbbbb','blllllll','blklklkl','blkkkkkk','blkbkbkb','bllkkkkk','blllkbkb','bllllkkk','bllllyyy','bllllyyy','blllllly','blyllllyl'.slice(0,7)+'y','blyyllly','bllyylly','blllyyyy','blllllly','bbbbbbbb'])},
+  {name:'Bukağı', note:'Aile bağını ve bağlılığı simgeler.', pegs:3, knots:0, duals:4, seed:314, at:art(flip([
+    'tttttttt','tbbbbbbb','tbllllll','tblkkkkk','tblkkbbb','tbllkbgg','tbbllkbb','tbbbllkk','tbbbbblk']))},
+  {name:'Saçbağı', note:'Gelinlerin saçına taktığı bağdan gelir.', pegs:3, knots:5, duals:8, seed:78, at:(c, r) => {
+    const x = far(c, r)[0], w = Math.abs(r % 8 - 4);
+    return x === 7 ? 't' : x === 6 ? 'b' : x === w ? 'b' : x === 4 - w ? 's' : x < 5 ? 'l' : 'k'; }},
+  {name:'Güneş', note:'Sekiz koldan ışık saçar.', pegs:3, knots:3, duals:4, seed:37, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x, y);
+    return x === 7 || y === 8 ? 't' : d < 1.6 ? 'k' : d < 3.3 ? 's' : d < 4.3 ? 'k' : x === 0 || y === 0 || x === y ? 's' : d < 6 ? 'g' : 'l'; }},
+  {name:'Nar', note:'Tane tane bereket.', pegs:4, knots:0, seals:3, bead:[7,9], seed:114, at:art([
+    'tttttttt','tssssksk','tssssskk','tssskkkk','tsskkkkk','tskkkbbb','tskkbbmb','tskkbmbm','tskkbbmb','tskkbmbm','tskkbbmb','tskkkbbm','tsskkkbb','tssskkkk','tsyysskk','tssyyyyy','tttttttt'])},
+  {name:'Balık', note:'Birbirine doğru yüzen balıklar.', pegs:4, knots:5, duals:3, seals:3, bead:[7,6], seed:223, at:art([
+    'llllllll','lggggggb','lkggkkgb','lkkkkkkb','lkkkklkb','lkkkkkkb','lkggkkgb','lggggggb','lbgbgbgb','lggggggb','lsggssgb','lssssssb','lsssslsb','lssssssb','lsggssgb','lggggggb','llllllll'])},
+  {name:'Geyik', note:'Ağacın iki yanında karşılıklı iki geyik.', pegs:3, knots:0, duals:5, seals:3, bead:[7,7], seed:219, at:art([
+    'bbbbbbbb','byyyyyyy','byybybys','byybbbys','byyybyys','byyyttts','byyyttys','byyyttys','btttttys','btbtbtys','btttttys','btyyytys','btyyytys','btyyytys','bsssssss','bkskskss','bbbbbbbb'])},
+  {name:'Başak', note:'Hasat vaktinin altın rengi.', pegs:4, knots:0, duals:3, seals:2, bead:[7,10], seed:308, at:(c, r) => {
+    const x = far(c, r)[0];
+    return x === 7 || r === 0 || r === 16 ? 's' : x === 0 ? (r > 1 ? 'y' : 's') : r < 12 && x < 5 && r + x > 2 ? ((r + x) % 3 ? 's' : 't') : r > 11 && x === 16 - r ? 'y' : 'k'; }},
+  {name:'Turna', note:'Göçün habercisi, uzun bacaklı kuş.', pegs:3, knots:3, seals:2, bead:[7,7], seed:255, at:art([
+    'ssssssss','sllllkkg','slllbbsg','slllbllg','slllbllg','sllbbllg','slbbbllg','sbbbbllg','sbbbbllg','skbbbllg','skkbbllg','slllbllg','slllbllg','slllbllg','sllbbllg','sggggggg','ssssssss'])},
+  {name:'İnsan', note:'Kollarını göğe açmış bir insan.', pegs:3, knots:5, duals:3, seals:4, bead:[7,7], seed:310, at:art([
+    'bbbbbbbb','byyyyttt','byyyytbb','bkyyyyyb','bykyykkk','byykkkks','byyykkss','byyykkkk','byyyssss','byyyllll','byylllll','byylslls','byllllll','bylslsls','byyyykky','byyyykky','bbbbbbbb'])},
+  {name:'Petek', note:'Arıların ördüğü altıgenler.', pegs:3, knots:3, duals:2, seals:4, bead:[7,8], seed:233, at:(c, r) => {
+    const x = far(c, r)[0], m = Math.min(...[[0,8],[8,8],[4,2],[4,14]].map(([a, b]) => Math.max(Math.abs(x - a), Math.abs(x - a)/2 + Math.abs(r - b))));
+    return m < 1.2 ? 'b' : m < 3.2 ? 's' : x > 5 && Math.abs(r - 8) > 3 ? 'k' : 't'; }},
+  {name:'Dağ', note:'Karlı tepeler, önünde yayla.', pegs:3, knots:5, duals:5, seals:2, bead:[7,9], seed:331, at:(c, r) => {
+    const x = far(c, r)[0];
+    return x === 7 || r === 0 || r === 16 ? 't' : r > 12 ? (r === 14 && x % 2 ? 'k' : 'y') : x > 4 && r >= 10 + Math.abs(x - 6) ? 'l' : r >= 3 + x ? (r < 6 && x + r < 7 ? 'b' : 'm') : 's'; }},
+  {name:'Kartal', note:'Gücü anlatan çift başlı kartal.', pegs:3, knots:5, duals:5, seals:4, bead:[7,5], seed:88, at:art([
+    'tttttttt','tbbbbkkb','tbbbskkb','tbkbbbkk','tbkkbbkk','tbkkkkkk','tbkkkkls','tbkkkkll','tbkbkkls','tbkbkbkl','tbbbkbkk','tbbbbbkk','tbbbsskk','tbbbbkkk','tbbbkkkk','tbbbkbkb','tttttttt'])},
+  {name:'Kelebek', note:'Kanatları birbirinin aynası.', pegs:3, knots:5, duals:5, seals:3, bead:[7,11], seed:48, at:art([
+    'bbbbbbbb','bggggkgg','bgggggkg','bgmmgggt','bmmmmggt','bmsmmmgt','bmsssmmt','bmmsmmmt','bgmmmmmt','bgggmmmt','bggkkkkt','bgkksskt','bgkkskkt','bgkkkkgt','bggkkggt','bggggggg','bbbbbbbb'])},
+  {name:'Tavus', note:'Kuyruğundaki her tüyde bir göz.', pegs:3, knots:3, duals:5, seals:3, bead:[7,10], seed:254, at:(c, r) => {
+    const x = far(c, r)[0], y = 13 - r, d = Math.hypot(x, y), feather = Math.floor(Math.atan2(x, y)/Math.PI*11 + .5) % 2;
+    if (x === 7 || r === 0 || r === 16) return 's';
+    if (r > 13) return x < 2 && r === 14 ? 's' : 'k';
+    if (r === 7 && x === 0) return 's';
+    if (x === 0 && r > 5 || x < 2 && r > 9) return 'l';
+    return d > 10.4 ? 'm' : d > 9.4 ? 'y' : feather && (d > 6.3 && d < 8.5 || d > 3.4 && d < 4.8) ? 's' : 'g'; }},
+  {name:'Halay', note:'El ele tutuşmuş, düğün halayı.', pegs:3, knots:5, duals:5, seals:3, bead:[7,6], seed:331, at:art([
+    'tttttttt','ssssssss','sskkksll','ssbbbsbb','sssbsssb','sskkksll','kkkkkkll','sskkksll','ssbbbsbb','sskkksll','skkkkkll','skkkkkll','ssksksls','ssksksls','yyyyyyyy','tytytyty','tttttttt'])},
+  // İran
+  {name:'Servi', note:'Dayanıklılığın ağacı.', pegs:4, knots:2, duals:6, seed:385, at:art([
+    'ssssssss','skkkkkky','skkkkkyy','skkkkkyg','skkkkyyy','skskkygy','sbsbkyyg','skskyygy','skgkyyyg','skkkyygy','skskyyyy','sbsbkyyg','skskkkyy','skgkkkkt','skgkkktt','sggggggg','ssssssss'])},
+  {name:'Sürahi', note:'Gül suyu konan uzun boyunlu şişe.', pegs:3, knots:0, duals:3, seals:2, bead:[7,9], seed:41, at:art([
+    'llllllll','lsssssss','lssssssk','lssssssg','lssssssg','lsyssssg','lssysskb','lsyssssg','lssysssg','lsyyssgg','lssysggb','lsyyggbk','lssyggkk','lsssggbk','lssssggb','lssssttt','llllllll'])},
+  {name:'Boteh', note:'Dünyanın şal deseni diye tanıdığı damla.', pegs:3, knots:3, duals:3, seed:76, at:art([
+    'kkkkkkkk','kbbbbbbb','kbbbbllb','kbbbllbb','kbbllbbb','kbllsllb','kblsgslb','klsgkgsl','klgkkkgl','klsgkgsl','kblsgslb','kbblllbb','kbbbbbbb','kbkbkbkb','kkbkbkbk','kbbbbbbb','kkkkkkkk'])},
+  {name:'Gül', note:'İran bahçelerinin baş çiçeği.', pegs:3, knots:0, duals:5, seals:2, bead:[7,8], seed:324, at:art([
+    'gggggggg','gbbbbbbb','gbbbbkkk','gbbbkkmm','gbbkkmkk','gbbkmkks','gbbkmkkm','gbbkkmmk','gbbbkkkk','gbbbbkky','gbbbbbby','gbyybbby','gbbyyyby','gbbbyyyy','gbbbbbyy','gbbbbbby','gggggggg'])},
+  {name:'Çarbağ', note:'Su yollarının dörde böldüğü bahçe.', pegs:4, knots:0, duals:5, seals:2, bead:[7,8], seed:46, at:art(flip([
+    'ssssssss','skkykkbg','skyyykbg','skyyykbg','skktkkbg','skkkkkbg','skskskbg','sbbbbbgl','sgggggll']))},
+  {name:'Bülbül', note:'Şiirlerde hep güle şarkı söyler.', pegs:3, knots:2, duals:3, seals:2, bead:[7,7], seed:194, at:art([
+    'ssssssss','slllllll','sllllllk','sllllkkm','slllllkk','slltttly','slltltsy','slttttly','slttbbly','sttkbbly','sttttbly','sttlttly','stllylly','syyyyyyy','sllyylly','slllllly','ssssssss'])},
+  {name:'Aslan', note:'Kaşkay dokumalarının en sevilen hayvanı.', pegs:3, knots:3, duals:3, seals:3, bead:[7,10], seed:164, at:art([
+    'llllllll','lbbbbbbb','lbbkkkkk','lbkkkkkk','lbkkssss','lkksssss','lkksblss','lkksssss','lkksssst','lkkssstt','lkksssst','lkksstst','lbkkssss','lbkkkkkk','lbbkkkkk','lbbbbbbb','llllllll'])},
+  {name:'Rüzgâr kulesi', note:'Yezd evlerini rüzgârla serinletir.', pegs:3, knots:2, duals:6, seed:7, at:art([
+    'llllllll','lggggggg','lgtttttt','lggsssss','lggslsls','lggslsls','lggslsls','lggsssss','lggttttt','lgggssss','lgggssss','lgggsstt','lbbbbbbb','lbkkbbtt','lbkkbtll','lbbbbtll','llllllll'])},
+  {name:'Madalyon', note:'Ortada göbek, köşelerde onun çeyrekleri.', pegs:3, knots:0, seals:2, bead:[7,11], seed:67, at:(c, r) => {
+    const [x, y] = far(c, r), d = x*1.2 + y, e = 15 - x - y;
+    return x === 7 || y === 8 ? 't' : d < 1.5 ? 's' : d < 3.5 ? 'k' : d < 5 ? 'b' : d < 7.8 ? 'l' : d < 9 ? 's' : e < 5 ? 'l' : e < 6 ? 'b' : 'k'; }},
+  {name:'Kafes', note:'Güllerin tırmandığı bahçe kafesi.', pegs:3, knots:0, duals:5, seals:3, bead:[7,9], seed:297, at:(c, r) => {
+    const x = far(c, r)[0], u = (x + r) % 8, v = (r - x + 8) % 8, m = Math.max(Math.abs(u - 4), Math.abs(v - 4));
+    return x === 7 ? 't' : m > 2 ? 'b' : m < 1 ? 's' : m === 1 ? 'k' : 'y'; }},
+  {name:'Mahi', note:'Farsça balık: havuzun çevresinde yüzen yapraklar.', pegs:3, knots:5, duals:6, seals:2, bead:[7,9], seed:167, at:art(flip([
+    'kkkkkkkk','klllllss','kllsssls','klssblls','klssllll','klsllllb','klllllbk','kblllbks','kgblbksg']))},
+  {name:'Nevruz', note:'Bahar sofrasında yeşillik ve balık durur.', pegs:4, knots:5, seed:378, at:art([
+    'kkkkkkkk','kbbbbbbb','kbbbbyby','kbbybbyy','kbbbyyyy','kbbbgggg','kbbggggg','kbgggggg','kbgsgssg','kbgssslg','kbgsgssg','kbgggggg','kbbggggg','kbbbgggg','kbtttttt','kbbbbbbb','kkkkkkkk'])},
+  {name:'Keçi', note:'Dağ göçebelerinin uzun boynuzlu yoldaşı.', pegs:3, knots:0, duals:5, seals:3, bead:[7,11], seed:302, at:art([
+    'tttttttt','tsssssss','tssllssy','tslsslsy','tslsskky','tsssskky','tkssskss','tkkkkksy','tkkbkksy','tkkkkksy','tksssksy','tksssksy','tksssksy','tyyyyyyy','tytytyty','tyyyyyyy','tttttttt'])},
+  {name:'Simurg', note:'Efsanelerin bilge kuşu.', pegs:3, knots:3, duals:6, seed:37, at:art([
+    'tttttttt','tllllsls','tlllllss','tlllllkk','tkllllbs','tkkllkkk','tskkkkkk','tsskkskk','tgsskksk','tlgsskks','tllggskk','tlllggkk','tllllksk','tlllkgsk','tllkgksg','tlkgklks','tttttttt'])},
+  {name:'Kervansaray', note:'Çöl gecesinde yolcuya açık kapı.', pegs:3, knots:5, duals:3, seals:3, bead:[7,11], seed:136, at:art([
+    'bbbbbbbb','blllllll','blblllbl','blllllll','bllsssss','bllsgggg','bllsgbgb','bsssgggg','bsssssss','bsgssttt','bsgsttll','bsssttll','bsgsttll','bsgsttlk','bsssttkk','btttttkk','bbbbbbbb'])},
+  {name:'Kubbe', note:'Turkuaz çinileri uzaktan yol gösterir.', pegs:3, knots:5, duals:6, seals:2, bead:[7,11], seed:174, at:art([
+    'bbbbbbbb','blllllls','bllllllg','bllllggg','blllgglg','bllgglgg','bllglggl','bllggggg','blllgggg','bsssssss','bsgsgsgs','bsssssss','bsgssttt','bssstttl','bsgsttll','bssstlll','bbbbbbbb'])},
+  // Orta Asya
+  {name:'Yurt', note:'Keçeden ev, katlanıp göçe katılır.', pegs:4, knots:3, duals:5, seals:4, bead:[7,10], seed:376, at:art([
+    'tttttttt','tggggggg','tggggggg','tgggggkk','tgggbbbb','tggbbkbb','tgbbkbkb','tbbbbbbb','tkkkkkkk','tbbbbttt','tbkbbtoo','tkbkbtok','tbkbbtoo','tbbbbtoo','tkkkktoo','tyyyyyyy','tttttttt'])},
+  {name:'Kalpak', note:'Kırgızların beyaz keçe başlığı.', pegs:3, knots:5, duals:3, seals:3, bead:[7,10], seed:358, at:art([
+    'kkkkkkkk','kooooool','koooooob','koooobbb','koooobbb','kooobbbl','kooobbll','kooobllb','koobbbll','koobblbl','koobbbbl','kobbllbb','kbsbsbsb','kollllll','koolllll','kooooooo','kkkkkkkk'])},
+  {name:'Göl', note:'Türkmen halılarının sekizgen damgası.', pegs:3, knots:0, duals:3, seals:3, bead:[7,11], seed:156, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.max(x, y*.9, (x + y)*.72);
+    return x === 7 || y === 8 ? 'b' : d < 1.2 ? 'b' : d < 3.4 ? (c < 7 === r < 8 ? 'l' : 'o') : d < 4.4 ? 'b' : d < 5.6 ? 'l' : x > 4 && y > 5 && (x + y) % 2 ? 'o' : 'k'; }},
+  {name:'Pamuk', note:'Özbek tabaklarını da süsleyen bitki.', pegs:3, knots:3, seals:4, bead:[7,9], seed:101, at:art([
+    'kkkkkkkk','kggggggg','kggggbbg','kgggbbbb','kggbbbbb','kgbbbgbb','kgbbbbgb','kggbbbbb','kgttbbbt','kggtttbt','kgggttty','kgyggtty','kgyyyggy','kggyyyyy','kggggyyy','kggggggy','kkkkkkkk'])},
+  {name:'At', note:'Bozkırın hızı, eyeri nakışlı.', pegs:3, knots:2, duals:3, seed:79, at:art([
+    'kkkkkkkk','kbbbbbbo','kbbbltbo','kbblltto','kbblttto','kbbltbbo','kbbltbbo','klttttbo','kltkktbo','klttttbo','kltbbtbo','kbtbbtbo','kbtbbtbo','kyyyyyyy','kykykyky','kyyyyyyy','kkkkkkkk'])},
+  {name:'İkat', note:'İpi dokumadan önce boyanır, kenarları dalgalanır.', pegs:3, knots:5, duals:3, seals:3, bead:[7,11], seed:200, at:(c, r) => {
+    const [x, y] = far(c, r), d = x + y*.62 + (r % 2 ? .9 : 0);
+    return x === 7 ? 'y' : d < 1.4 ? 'b' : d < 2.8 ? 'k' : d < 4.3 ? 's' : d < 5.7 ? 'b' : d < 7.2 ? 'm' : d < 8.8 ? 'o' : 'y'; }},
+  {name:'Suzani', note:'Özbek çeyiz işlemesinin iri çiçeği.', pegs:3, knots:2, seals:3, bead:[7,11], seed:148, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x, y), a = Math.atan2(x, y), e = 15 - x - y;
+    return x === 7 || y === 8 ? 'l' : d < 1.3 ? 'l' : d < 2.7 ? 'o' : d < 4.6 ? (Math.cos(8*a) > -.1 ? 'k' : 'b') : d < 6 ? 'k' : e < 6 && e > 3 ? 'y' : 'b'; }},
+  {name:'Semerkant', note:'İpek Yolu kentinin taç kapısı.', pegs:3, knots:0, seed:192, at:art([
+    'ssssssss','slllllll','slllllll','sgglllll','sooggggg','sbbgoooo','soogoggg','sbbgogtt','soogogtt','sbbgottt','soogottt','sbbgottl','soogotll','sbbgotll','soogotll','syyyyyyy','ssssssss'])},
+  {name:'Şırdak', note:'Kırgız keçesinin iç içe kıvrımları.', pegs:3, knots:2, duals:3, seals:4, bead:[7,10], seed:235, at:art(flip([
+    'oooooooo','oyyyyyyb','oybbbyyb','oybyybyb','oybybbyb','oybyyyyb','oyybbbbb','oyyyyybb','obbbbbbk']))},
+  {name:'Kavun', note:'Türkmenlerin adına bayram yaptığı meyve.', pegs:3, knots:5, seals:3, bead:[7,11], seed:236, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x/6.6, y/7.6);
+    return x === 7 || y === 8 ? 'k' : d < .3 ? (r % 2 ? 's' : 't') : d < .66 ? 'o' : d < .84 ? 'b' : d < 1.02 ? 'y' : 'l'; }},
+  {name:'Dombra', note:'İki telli bozkır sazı.', pegs:3, knots:2, duals:6, seals:2, bead:[7,6], seed:115, at:art([
+    'ssssssss','sllllltt','sllllktb','slbllltb','sllllktb','sllllltb','slbllltb','sllllltb','slllloob','slllooob','sllooott','sllooott','sllooooo','sllotttt','sllloooo','slllllll','ssssssss'])},
+  {name:'Arkar', note:'Kıvrık boynuzlu dev yaban koyunu.', pegs:3, knots:0, duals:5, seed:110, at:art([
+    'gggggggg','gsssssss','gssttttb','gsttssbb','gttsssbb','gtsstsbb','gtststlb','gttsttbb','gsttsobb','gssssobb','gssssbbb','gssssbkb','gsssssbb','gssssooo','gsssoooo','gssooooo','gggggggg'])},
+  {name:'Kar leoparı', note:'Yüksek dağların sessiz kedisi.', pegs:4, knots:3, duals:6, seals:4, bead:[7,10], seed:341, at:art([
+    'gggggggg','glllllll','glbbllll','glbkbbbb','glbbbtbt','glbtbbtb','glbbbbbb','glbyylbb','glbbbbbb','glbbbbkk','glbtbbbk','glbbbtbt','gllbtbbb','gllbbbbb','glllbbbb','glllllll','gggggggg'])},
+  {name:'Şahin', note:'Bozkır avcısının kanatlı yoldaşı.', pegs:3, knots:2, duals:5, seed:75, at:art([
+    'oooooooo','oggggggg','oggggttt','oggggtst','oggggtts','ogggtbbb','oggttbtb','oggttbbb','ogtttbtb','ogtttbbb','ogtttbtb','oggttbbb','oggtttbb','oggggtss','okkkkkkk','oggggttt','oooooooo'])},
+  {name:'Tündük', note:'Yurdun tepe penceresi, Kırgız bayrağında da durur.', pegs:3, knots:3, duals:5, seals:4, bead:[7,6], seed:5, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x, y), u = Math.abs(c + r) % 3, v = Math.abs(c - r + 30) % 3;
+    return x === 7 || y === 8 ? 'o' : d < 4.7 ? (u === 0 || v === 2 ? 'k' : 'b') : d < 6.5 ? 's' : 'l'; }},
+  {name:'Çift hörgüç', note:'Soğuğa dayanıklı Baktriya devesi.', pegs:3, knots:5, duals:6, seed:264, at:(c, r) => [
+    'lllllllllllllll','lsssssssssssssl','lsssssssssskksl','lsssssssssskksl','lstttsssssssssl','ltlttsstssstssl','lstttstttstttsl','lssttstttstttsl','lssttttkkktttsl','lssstttkbkttttl','lssstttttttttsl','lssststssststsl','lssststssststsl','lssststssststsl','loooooooooooool','lololololololol','lllllllllllllll'][r][c]},
+  // And
+  {name:'Lama', note:'Dağ yollarının yük taşıyıcısı.', pegs:3, knots:0, duals:5, seed:175, at:art([
+    'mmmmmmmm','mppppppp','mpppbpbg','mpppbbbg','mpppblbg','mpppbbbg','mpppbbpg','mbppbbpg','mbbbbbpg','mbogobpg','mbgogbpg','mbbbbbpg','mbpppbpg','mbpppbpg','mggggggg','mgygygyg','mmmmmmmm'])},
+  {name:'Çulyo', note:'Kulaklıklı And beresi.', pegs:4, knots:2, duals:6, seed:258, at:art([
+    'gggggggg','gllllllp','glllllpp','gllllkkk','glllkkbk','gllkkbkb','gllkkkkk','glssssss','glsmsmsm','glssssss','glkkkkkk','glkbkkbk','glkkklll','glkbklll','gllkllll','gllpllll','gggggggg'])},
+  {name:'Mısır', note:'And sofrasının ekmeği.', pegs:3, knots:0, duals:5, seals:3, bead:[7,10], seed:219, at:art([
+    'gggggggg','gmmmmmmo','gmmmmmos','gmmmmsbs','gmmmsbsb','gmmmbsbs','gmymsbsb','gmyybsbs','gmyysbsb','gmyyysbs','gmmyyysb','gmmyyyys','gmmmyyyy','gmmmmyyy','gmmmmmyy','gmmmmmmy','gggggggg'])},
+  {name:'Kurbağa', note:'Yağmurun habercisi sayılır.', pegs:3, knots:0, duals:6, seals:2, bead:[7,7], seed:12, at:art([
+    'ssssssss','sbbbbbbb','sbbbbyyb','sbbbylyy','sbbbyyyy','sbbbbyyy','sybbyyoy','syyyyyyy','sbbbyoyy','sbbbyyyo','sbbbyyyy','sbyyyyoy','sbybbyyy','sbyybbbb','sbbyybbb','sggggggg','ssssssss'])},
+  {name:'Sinekkuşu', note:'And dokumalarında çoğu kez çift gezer.', pegs:3, knots:0, duals:3, seals:3, bead:[7,11], seed:209, at:art([
+    'gggggggg','gbbbbbbb','gbbbbbbp','gbbbbbps','gbbbbbbp','gbbyyllp','gmbpybby','gmmyybby','gmmmyyby','gbmmyyby','gbbyyyby','gbyybbby','gyybbbby','gbbbbbyy','gbbbyyyy','gbbbbbby','gggggggg'])},
+  {name:'Pan flüt', note:'Dağ rüzgârı gibi ses verir.', pegs:4, knots:0, duals:5, seals:2, bead:[7,10], seed:76, at:(c, r) => {
+    const [x, y] = far(c, r);
+    return x === 7 || y === 8 ? 'o' : r < 3 || r > 14 - x || x === 6 ? 'm' : r === 3 ? 'b' : r === 6 || r === 7 ? ((x + r) % 2 ? 'k' : 'p') : x % 2 ? 's' : 't'; }},
+  {name:'Kondor', note:'And göğünün en geniş kanadı.', pegs:3, knots:0, duals:6, seals:4, bead:[7,6], seed:209, at:art([
+    'kkkkkkkk','kooooooo','kooooook','kooooopp','kooooobb','kllooobb','klllllll','klllllll','kllbllll','kblbblll','kbobobll','koooooll','koooolll','koooblbl','kooooooo','kooooooo','kkkkkkkk'])},
+  {name:'Taraça', note:'Dağ yamacına basamak basamak tarla.', pegs:4, knots:0, duals:3, seed:381, at:(c, r) => {
+    const x = far(c, r)[0], n = Math.floor((r - 5)/2);
+    return x === 7 || r === 0 || r === 16 ? 'b' : r < 5 ? (r > x + 1 ? 'g' : r === 2 && x > 4 ? 's' : 'l') : x > n + 2 ? 'g' : x === 0 ? 's' : r % 2 ? 'yoypyo'[n] : 't'; }},
+  {name:'Çakana', note:'Basamaklı And haçı.', pegs:3, knots:0, duals:5, seals:4, bead:[7,9], seed:264, at:(c, r) => {
+    const [x, y] = far(c, r), step = k => x <= 6 - k && y <= 2 - k || x <= 4 - k && y <= 4 - k || x <= 2 - k && y <= 6 - k;
+    return x === 7 || y === 8 ? 'p' : x < 2 && y < 2 ? 's' : step(1) ? 'm' : step(0) ? 'o' : (x + y) % 5 ? 'g' : 'b'; }},
+  {name:'Totora', note:'Titikaka Gölü kıyısında sazdan örülen kayık.', pegs:3, knots:2, seals:3, bead:[7,5], seed:317, at:art([
+    'llllllll','lppppppp','lppppppt','lpppppbt','lppppbbt','lpppbbbt','lsppbbbt','lsspbbbt','lssppppt','lgssssss','lgsstsst','lggsssss','lggggggg','lgbggbgg','lggggggg','lggbggbg','llllllll'])},
+  {name:'Dağ gölü', note:'Keçuva dilinde qocha, göl.', pegs:4, knots:3, duals:6, seals:2, bead:[7,10], seed:69, at:(c, r) => {
+    const x = far(c, r)[0], d = x*.9 + Math.abs(r % 8 - 4);
+    return x === 7 ? 'm' : d < 1.5 ? 'b' : d < 3.2 ? 'g' : d < 4.8 ? 'l' : d < 5.8 ? 's' : 'p'; }},
+  {name:'Puma', note:'And dağlarının güçlü kedisi.', pegs:3, knots:2, duals:5, seals:3, bead:[7,10], seed:107, at:art([
+    'kkkkkkkk','kggggggg','kgoogggg','kgoooggg','kgoppooo','kgoooooo','kgoooooo','kgoblooo','kgoobboo','kgoooobb','kgooobbt','kggoobbb','kgggoobt','kggggooo','kggggggo','kggggggg','kkkkkkkk'])},
+  {name:'Şenlik', note:'Bayram günü örtüsü, bantları sırayla dokunur.', pegs:4, knots:0, duals:3, seed:134, at:art([
+    'pppppppp','oooooooo','obobobob','gggggggg','mmbmmmbm','mbsbmbsb','mmbmmmbm','gggggggg','pppbpppb','pbbbpbbb','pbpbpbpb','gggggggg','mbmbmbmb','bmbmbmbm','ssssssss','spspspsp','pppppppp'])},
+  {name:'Kipu', note:'İnkalar hesabı düğümlü iplerle tutardı.', pegs:3, knots:0, duals:3, seals:2, bead:[7,7], seed:68, at:(c, r) => {
+    const x = far(c, r)[0], n = x/2;
+    return x === 7 || r === 0 || r === 16 ? 'm' : r === 1 ? 'b' : r === 2 ? 't' : x % 2 || r > [15,13,14,11][n] ? 'b' : (r*3 + x*5) % 7 === 0 ? 's' : 'pgok'[n]; }},
+  {name:'İnti', note:'Keçuva dilinde güneş.', pegs:3, knots:2, duals:6, seals:4, bead:[7,7], seed:355, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x, y), a = Math.atan2(x, y);
+    return x === 7 || y === 8 ? 'g' : x === 2 && r === 7 ? 'l' : x < 2 && r === 10 ? 'k' : x === 0 && r === 8 ? 'o' : d < 3.7 ? 's' : d < 4.7 ? 'o' : d < 7.3 && Math.cos(12*a) > .1 ? 's' : 'm'; }},
+  {name:'Basamak', note:'Dokumalarda sık görülen basamaklı zikzak.', pegs:3, knots:0, duals:5, seals:2, bead:[7,9], seed:362, at:(c, r) =>
+    'mobp'[Math.floor((r + 2*Math.floor((far(c, r)[0] + 1)/2))/3) % 4]},
+  // Kafkas
+  {name:'Kazak', note:'Kafkas halılarının tek büyük madalyonlu türü.', pegs:4, knots:3, duals:3, seed:237, at:art(flip([
+    'kkkkkkkk','kbbbbbbb','kbkkbkkk','kbkbbkll','kbbbklls','kbkkllss','kbkllssy','kbklssyb','kbklsyby']))},
+  {name:'Taş kule', note:'Kafkas köylerinde ailelerin sığındığı kule.', pegs:3, knots:0, ties:2, seed:394, at:art([
+    'gggggggg','glllllll','gllllllk','glllllkk','gllllkkk','glllbbbb','glllblbl','glllbbbb','gblllsss','gbbllssl','gbbblsss','gybbbsss','gyybbssl','gyyybsss','gyyyysss','gyyyysst','gggggggg'])},
+  {name:'Ejder', note:'Kafkas dokumalarında S biçiminde kıvrılır.', pegs:3, knots:2, ties:1, seed:70, at:(c, r) => [
+    'ttttttttttttttt','tlllllllllllllt','tllsssssssssllt','tlssssssssssslt','tlssllllllsbslt','tlssllllllssklt','tlssllllllllllt','tlssssssssslllt','tllsksksksksllt','tlllssssssssslt','tllllllllllsslt','tlkssllllllsslt','tlsbsllllllsslt','tlssssssssssslt','tllsssssssssllt','tlllllllllllllt','ttttttttttttttt'][r][c]},
+  {name:'Üzüm', note:'Bağcılığın en eski yurtlarından biri Kafkasya.', pegs:3, knots:0, ties:1, seed:297, at:art([
+    'ssssssss','sbbbbbbt','sbbbbyyt','sbyyyyyt','sbbyyyyy','sbbmpmmp','sbbmmmpm','sbbpmmmm','sbbbmpmm','sbbbmmmp','sbbbbmpm','sbbbbmmm','sbbbbbmp','sbbbbbmm','sbbbbbbm','sbbbbbbb','ssssssss'])},
+  {name:'Semaver', note:'Çay sohbetinin kaynayan baş köşesi.', pegs:3, knots:2, duals:2, ties:1, seed:278, at:art([
+    'llllllll','lbbbbbbk','lbbbbkkk','lbbbbbkk','lbbbssss','lbbbbsss','lbsbssss','lbttsssk','lbtbsssk','lbttssss','lbbbssss','lbbbbsst','lbbbbbst','lbbbbsss','lbbbssss','lggggggg','llllllll'])},
+  {name:'Elbruz', note:'Kafkasların çift zirveli doruğu.', pegs:3, knots:0, duals:2, ties:4, seed:96, at:art([
+    'oooooooo','olllllss','olllllss','ollbllls','olbbblll','olbbbbll','olbbbbbl','obbgbbbb','obbggbgb','obgggggg','oggmggmg','oggmmgmm','ogmmmmmm','oyymmyym','oyyyyyyy','oyysyyys','oooooooo'])},
+  {name:'Kardelen', note:'Karı delip baharı haber verir.', pegs:3, knots:0, duals:5, seals:3, bead:[7,8], ties:4, seed:254, at:art([
+    'mmmmmmmm','mlllllll','mllllyyy','mlllylly','mllyylly','mllbblly','mlbbbbly','mlbbbbly','mlbyybly','mllbblly','mlllllly','mllyllly','mllyylyy','mlllyyyy','mbblyyyy','mbbbbbyy','mmmmmmmm'])},
+  {name:'Akordeon', note:'Düğünlerin nefes nefese çalgısı.', pegs:3, knots:5, duals:5, seals:2, bead:[7,8], ties:3, seed:32, at:art([
+    'yyyyyyyy','ysssssss','ysssssss','yskkssss','yskkblbl','ykkkblbl','ykbkblbl','ykkkblbl','ykbkblbl','ykkkblbl','ykbkblbl','ykkkblbl','yskkblbl','yskkssss','ysssssss','yttttttt','yyyyyyyy'])},
+  {name:'Yengeç', note:'Kafkas halı kenarlarının kıskaçlı deseni.', pegs:3, knots:5, ties:2, seed:261, at:art(flip([
+    'llllllll','lkkkkkkk','lkbbbkkk','lkbkbkkk','lkbkkbks','lkbbkbss','lkkbbsss','lkkkssyy','lbbsssyb']))},
+  {name:'Arı', note:'Dağ çiçeklerinden bal toplar.', pegs:3, knots:0, ties:2, seed:39, at:art([
+    'yyyyyyyy','ygggglgg','yggggglg','ygggglll','ygggglsl','ygbbglll','ybbbbsss','ybbbblll','ybbbbsss','yggbblll','ygbbgsss','ygggglll','ygggggss','ygpggggl','ypspgggg','ygpggggg','yyyyyyyy'])},
+  {name:'Dağ köyü', note:'Bir evin damı üsttekinin avlusudur.', pegs:4, knots:0, duals:2, ties:3, seed:312, at:(c, r) => {
+    const x = far(c, r)[0];
+    if (r < 4) return r > 1 + x/3 ? 'b' : 'g';
+    const n = Math.floor((r - 4)/3), q = (r - 4) % 3, i = c + n % 2*2, u = i % 5;
+    return q === 0 ? 't' : q === 1 && u === 2 ? 'l' : 'soky'[(Math.floor(i/5) + n*2) % 4]; }},
+  {name:'Alev', note:'Topraktan çıkıp yıllarca sönmeyen ateş.', pegs:3, knots:2, duals:5, seals:2, bead:[7,7], ties:2, seed:268, at:art([
+    'mmmmmmmm','mllllllk','mllllllk','mllkllkk','mllkllko','mllkkkko','mlkkkkoo','mlkkokos','mlkkooos','mlkoooss','mlkoossb','mlkoossb','mllkosbb','mllkkosb','mttttttt','mlttlttl','mmmmmmmm'])},
+  {name:'Koşan köpek', note:'Halı kenarlarında dolanan kancalı dalga.', pegs:3, knots:2, ties:3, seed:342, at:(c, r) => {
+    if (r === 0 || r === 16) return 't';
+    const n = Math.floor((r - 1)/5), hook = ['.....','.###.','.#.#.','.#...','#####'][(r - 1) % 5][c % 5] === '#';
+    return ['kb','ls','yb'][n][hook ? 1 : 0]; }},
+  {name:'Çoban köpeği', note:'Sürünün iri, tüylü ve sadık bekçisi.', pegs:3, knots:3, ties:4, seed:347, at:art([
+    'gggggggg','gyyyyyyy','gyttyyyy','gytttbbb','gyttbbbb','gyttbbbb','gytbblbb','gyybbbbb','gyybbbbl','gyybbbll','gyyybbbl','gyyybbkk','gyyybbbk','gyykkkkk','gyybbbbs','gybbbbbb','gggggggg'])},
+  {name:'Dansçı', note:'Lezginkada ayaklar yere değmez gibidir.', pegs:3, knots:5, duals:2, seals:2, bead:[7,11], ties:4, seed:347, at:art([
+    'ssssssss','slllllll','slllllgg','slblllgt','slbllltb','sllkllbb','sllkkklk','sllllkkk','slllllkk','slllllss','slllllkk','sllllkkk','sllllkbk','slllkkkk','slllkbkb','sllkkkkk','ssssssss'])},
+  {name:'Fok', note:'Yalnızca Hazar Denizi’nde yaşayan küçük fok.', pegs:3, knots:2, duals:2, ties:4, seed:106, at:art([
+    'llllllll','lggggggg','lggggttt','lgggtttt','lggttttt','lggtbltt','lggtlltt','lggttttt','lggttbbl','lggtbbbl','lgggtbbb','lggttttt','lgtttttt','lgtttttt','lttotttt','lbbbbbbb','llllllll'])},
+  // Balkan
+  {name:'Kaplumbağa', note:'Evini sırtında taşıyan ağırbaşlı yolcu.', pegs:3, knots:0, duals:2, seals:3, bead:[7,7], ties:1, seed:327, at:art([
+    'kkkkkkkk','ksssssyy','ksssssyl','ksyysstt','ksyytttt','ksttoott','kstoobbt','kstobbtt','kstobttb','kstobbtt','kstoobbt','ksttoott','ksyytttt','ksyysstt','kssssssy','kssssssy','kkkkkkkk'])},
+  {name:'Taş köprü', note:'Mostar’daki gibi tek kemerli Balkan köprüsü.', pegs:4, knots:3, duals:3, ties:2, seed:123, at:art([
+    'tttttttt','tlllllll','tlssllll','tlssllll','tllllllb','tllllbbb','tkllbbbb','tkkbbbbb','tbbbbbll','tbbbblll','tbbbllll','tybbllll','tyybgggg','tyyggggg','tyggbggb','tggggggg','tttttttt'])},
+  {name:'Horoz', note:'Köyün hiç şaşmayan saati.', pegs:3, knots:3, duals:2, ties:3, seed:31, at:(c, r) => [
+    'yyyyyyyyyyyyyyy','ybbbbbbbbbbbbby','ybbkbkbbbbbbbby','ybbkkkbbbbyybby','ybbooobbbyylyby','ybolooobbbylbby','yssooobbbyllbby','ybkoooobbllmbby','ybkboooooommbby','ybbbookkoombbby','ybbbokkkkoobbby','ybbbbokkkobbbby','ybbbboooobbbbby','ybbbbbsbsbbbbby','ybbbbssbssbbbby','ygggggggggggggy','yyyyyyyyyyyyyyy'][r][c]},
+  {name:'Biber', note:'Güz gelince balkonlara dizilir, közlenir.', pegs:3, knots:0, ties:1, seed:328, at:art([
+    'gggggggg','gttttttt','gbbybbby','gbyyybyy','gbkkkbkk','gbkbkbkb','gbkkkbkk','gbkkkbkk','gbbkkbkk','gbbkkbbk','gbbbkbbk','gbbbbbbk','gbbbbbbb','gbbsssss','gbsssoss','gbbsssss','gggggggg'])},
+  {name:'Marteniçka', note:'Mart ayında bileğe takılan kırmızı beyaz püskül.', pegs:3, knots:5, duals:5, seals:3, bead:[7,10], ties:1, seed:273, at:(c, r) => {
+    const v = art(['yyyyyyyy','yggggggk','ygggggkb','yggggkbg','ygggkbgg','yggkbggg','ygkkkggg','ygbbbggg','ykkkkkgg','ykkkkkgg','ykkkkkgg','ykkkkkgg','ykkkkkgg','ykgkgkgg','yggggggg','yggggggg','yyyyyyyy'])(c, r);
+    return c > 7 && {k:'b', b:'k'}[v] || v; }},
+  {name:'Ayçiçeği', note:'Yazın tarlalar boyu güneşe döner.', pegs:3, knots:0, duals:3, ties:1, seed:159, at:(c, r) => {
+    const x = Math.abs(c - 7), y = Math.abs(r - 7), d = Math.hypot(x, y);
+    return x === 7 || r === 0 || r === 16 ? 'l' : d < 2.9 ? ((x + y) % 2 ? 'k' : 't') : d < 4.3 ? 'o' : d < 6.4 && !(d > 5 && (x + y*2) % 3 === 0) ? 's' : r > 12 && (x === 0 || r === 14 && x < 5 || r === 13 && x > 2 && x < 5) ? 'y' : 'g'; }},
+  {name:'Karakaçka', note:'Çiprovtsi dokumalarının kara gözlü gelini.', pegs:3, knots:3, ties:1, seed:342, at:art([
+    'kkkkkkkk','ksssssss','ksssssll','ksssslll','kssssslb','kssssssl','kssllsss','ksllllss','klllklll','ksllllkk','kssllsll','ksssssll','kssssllk','ksssllkk','kssllkkb','kssllkbb','kkkkkkkk'])},
+  {name:'Ayı', note:'Balkan ormanlarının bala düşkün sakini.', pegs:3, knots:5, duals:5, ties:2, seed:154, at:art([
+    'oooooooo','oyyyyyyy','oyttyyyy','ottttyyy','otbttttt','oytttttt','oytttttt','oyttlttt','oyttlttt','oyttttbb','oytttbbl','oytttbbl','oyyttbbb','oyyyttbk','oyyyyttt','oyyyyyyy','oooooooo'])},
+  {name:'Gayda', note:'Tulumu şişince bütün köy horoya durur.', pegs:3, knots:0, ties:3, seed:145, at:art([
+    'yyyyyyyy','ygtggggg','ygttgggg','yggbgggg','yggttggg','ygggtggg','ygggttkk','yggkkkkk','ygkkskks','ygkkkkkk','ygkkskks','yggkkkkk','ygggkkkt','yggggggt','yggggggb','ygggggtt','yyyyyyyy'])},
+  {name:'Leylek', note:'Her bahar aynı bacaya döner.', pegs:3, knots:2, ties:1, seed:397, at:(c, r) => [
+    'ggggggggggggggg','gpppppppppppppg','gpppbbbppppsspg','gppbblbppppsspg','gkkkbbbpppppppg','gppppbbpppppppg','gppppbbbppppppg','gppppbbbbbbpppg','gppppbbbbbbblpg','gpppppbbbblllpg','gppppppbblllppg','gppppppkpkppppg','gppppppkpkppppg','gppttttttttttpg','gpppttttttttppg','gppppoooooopppg','ggggggggggggggg'][r][c]},
+  {name:'Ahududu', note:'Yaz ortasında dağ yamaçlarını kızartır.', pegs:3, knots:3, duals:2, ties:3, seed:87, at:art([
+    'mmmmmmmm','mbbbbbby','mbbbbbby','mbbyyyyy','mbbbyyyy','mbbppyyp','mbpkppyk','mbpppkpp','mbkpppkp','mbppkppk','mbbpppkp','mbbkpppp','mbbbpkpp','mbbbbppk','mbbbbbpp','mbbbbbbb','mmmmmmmm'])},
+  {name:'Su değirmeni', note:'Dere aktıkça taşı döner, un öğütür.', pegs:3, knots:2, duals:5, ties:3, seed:4, at:(c, r) => {
+    const [x, y] = far(c, r), d = Math.hypot(x, y);
+    return r > 13 ? (x % 4 === 1 && r === 15 ? 'b' : 'l') : d < 1.5 ? 's' : d > 6.7 ? 'y' : d > 5.2 ? ((x + y) % 3 ? 't' : 'o') : x === 0 || y === 0 || x === y ? 't' : 'g'; }},
+  {name:'Kirpi', note:'Dokunma, dikenli! Bahçenin böcek avcısı.', pegs:3, knots:3, seals:2, bead:[7,9], ties:3, seed:236, at:art([
+    'yyyyyyyy','ysssssss','yssssltl','ysslttlt','yssttltt','ysltlttt','ysttttlt','ylttltbb','ytltbbbb','yttbblbb','yltbblbb','yttbbbbl','yltbpbbl','ysttbbbk','ysstbbbb','yggggggg','yyyyyyyy'])},
+  {name:'Çarık', note:'Burnu kıvrık, nakışlı halk oyunu ayakkabısı.', pegs:4, knots:5, duals:2, seals:3, bead:[7,9], ties:4, seed:365, at:art([
+    'llllllll','lggggggg','lgggbbbg','lgggkkkg','lgggbkbg','lgggkbkg','lgggbkbg','lgggkkkg','lttgbbbg','ltgttttg','ltttottg','lttttttg','lgtttttg','lsssssss','lkskskss','lsssssss','llllllll'])},
+  {name:'Kukeri', note:'Çanlarıyla kışı kovan maskeli şenlik.', pegs:3, knots:2, duals:2, ties:2, seed:394, at:art([
+    'llllllll','lbggggss','lbbggggs','lgbbgkkk','lggbkkkk','lggtkkkk','lgttbbkk','lgttblkk','lgttbbks','lgttkkks','lgttkbbb','lgttbkbk','lgtttkkk','lgotottt','lggttttt','lggsgsgs','llllllll'])},
+  {name:'Lavanta', note:'Adriyatik adalarını mora boyar.', pegs:3, knots:5, duals:2, ties:4, seed:74, at:art([
+    'ssssssss','sbbbbbbm','sbbbbbmm','sbbmbbpm','sbmmmbmm','sbpmpbmp','sbmmmbmm','sbmpmbpm','sbmmmbmm','sbbybbby','sbbybyby','sbbyybyy','sbbbyyyy','sbbboooo','sbbbbyyy','sbbbyyyy','ssssssss'])}
+];
+
+// ---------- Oyun mantığı (çizimden bağımsız) ----------
+// Kural: bir ilmek ancak altındaki ilmek dokunduysa dokunabilir. done[c] = o sütunda dokunan ilmek sayısı
+// turn: şu an dokuyan hamle. Daha sonra alınan yumak, öncekiler durana kadar askıda bekler; böylece erken dokunmak çözümü bozmaz
+const G = {rug:null, done:[], pegs:[], rack:[], state:'play', undos:0, past:[], turn:0};
+const waits = s => s.turn > G.turn;
+const next = (at, done, c) => done[c] < H ? at(c, H - 1 - done[c]) : null;
+const isWoven = (done, [c, r]) => done[c] >= H - r;
+const findSpot = (at, done, color) => {
+  let best = -1;
+  for (let c = 0; c < W; c++) if (next(at, done, c) === color && (best < 0 || done[c] < done[best])) best = c;
+  return best;
+};
+const random = seed => () => (seed = seed*16807 % 2147483647) / 2147483647;
+
+const isFree = s => s && !s.knot && !s.seal;
+// Biten yumak askıdan iner, iki renkli olan ikinci rengine geçer
+const stillOn = s => s.n || s.next && Object.assign(s, s.next, {next:null});
+const unseal = rack => rack.forEach(k => k.forEach(s => s.seal = false));
+
+// Dokunulan yumakla birlikte inecek sütunlar; alınamıyorsa boş. Bağlı yumaklar ikisi de öne gelince birlikte iner.
+function group(rack, col) {
+  const s = rack[col][0];
+  if (!isFree(s)) return [];
+  if (!s.tie) return [col];
+  const pair = rack.flatMap((k, c) => k[0]?.tie === s.tie ? [c] : []);
+  return pair.length === 2 ? pair : [];
+}
+// Sütunun en öndeki yumağını, bağlıysa eşiyle birlikte alır. Düğüm, bitişik sütundan yumak alınınca çözülür.
+function take(rack, col) {
+  const front = c => rack[c]?.[0], cols = group(rack, col);
+  if (!cols.length) return null;
+  const taken = cols.map(c => ({...rack[c].shift(), tie:0}));
+  for (const c of cols.flatMap(c => [c - 1, c + 1])) if (front(c)) front(c).knot = false;
+  // Komşusu kalmayan düğüm de çözülür; hiç serbest yumak yoksa hepsi çözülür
+  rack.forEach((k, c) => { if (k[0] && !front(c - 1) && !front(c + 1)) k[0].knot = false; });
+  if (!rack.some((_, c) => group(rack, c).length)) rack.forEach(k => k[0] && (k[0].knot = false));
+  return taken;
+}
+const copy = rack => rack.map(k => k.map(s => ({...s})));
+
+// Bilinen çözüm hâlâ oynanabiliyor mu? openAt: boncuğun dokunduğu hamle
+function follows(rack, order, openAt) {
+  const trial = copy(rack);
+  return order.every((c, i) => { if (i === openAt) unseal(trial); return take(trial, c); });
+}
+// Düğümleri tek tek ekler, bilinen çözümü bozanı geri alır
+function addKnots(rack, order, count, rnd, openAt) {
+  const spots = rack.flat().map(s => [rnd(), s]).sort((a, b) => a[0] - b[0]);
+  for (const [, s] of spots) {
+    if (!count) return;
+    if (s.seal || s.tie) continue;
+    s.knot = true;
+    if (follows(rack, order, openAt)) count--; else s.knot = false;
+  }
+}
+// Çözümde boncuktan sonra alınan yumakları mühürler, sütunun önüne yakın olanlardan başlar
+function addSeals(rack, late, count, rnd) {
+  const depth = s => Math.max(...rack.map(k => k.indexOf(s)));
+  late.map(s => [depth(s) + rnd(), s]).sort((a, b) => a[0] - b[0]).slice(0, count).forEach(([, s]) => s.seal = true);
+}
+
+// Yumakları, bölümü baştan sona çözerek üretir. Üretim sırası her zaman geçerli bir çözümdür.
+// Askıdaki ipler dokuyabildiği kadar dokur: oyundaki gibi her tur her yumak bir ilmek atar
+function settle(at, done, active) {
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const s of active) {
+      const c = s.n ? findSpot(at, done, s.color) : -1;
+      if (c >= 0) { done[c]++; s.n--; moved = true; }
+    }
+    active = active.filter(stillOn);
+  }
+  return active;
+}
+// start: gösterimde kilimin kaç sırası hazır dokunmuş. rack.order çözümün sütun sırasıdır.
+function makeRack({at, pegs, knots, seed:first, duals = 0, seals = 0, ties = 0, bead, start = 0}) {
+  for (let seed = first*1009 + 11, end = seed + 300; seed < end; seed++) {
+    const rnd = random(seed), done = Array(W).fill(start), left = {}, rack = Array.from({length:COLS}, () => []), order = [], balls = [];
+    let twins = duals, pairs = ties, openAt;
+    for (let c = 0; c < W; c++) for (let r = 0; r < H - start; r++) left[at(c,r)] = (left[at(c,r)] || 0) + 1;
+    let active = [];
+    while (true) {
+      active = settle(at, done, active);
+      if (bead && openAt === undefined && isWoven(done, bead)) openAt = order.length;
+      if (done.every(d => d === H)) {
+        if (seals) addSeals(rack, balls.slice(openAt).flat().filter(s => !s.tie), seals, rnd);
+        addKnots(rack, order, knots, rnd, openAt);
+        return Object.assign(rack, {order});
+      }
+      if (active.length === pegs) break; // bu sıra tıkandı, yeni tohumla dene
+      const colors = [...new Set(done.map((_,c) => next(at, done, c)).filter(q => left[q]))];
+      if (!colors.length) break; // sıradaki rengin kalan ipi, askıdaki bir yumağın ikinci yarısında
+      const color = colors[Math.floor(rnd()*colors.length)];
+      const cut = color => { // o renkten bir yumaklık ip ayırır
+        let n = Math.min(left[color], 6 + Math.floor(rnd()*8));
+        if (left[color] - n < 4) n = left[color];
+        left[color] -= n;
+        return {color, n};
+      };
+      const s = cut(color);
+      if (twins && rnd() < .45) {
+        const others = Object.keys(left).filter(q => q !== color && left[q]);
+        if (others.length) { s.next = cut(others[Math.floor(rnd()*others.length)]); twins--; }
+      }
+      const shortest = Math.min(...rack.map(k => k.length)), options = rack.filter(k => k.length < shortest + 2);
+      const put = (s, col) => { active.push({...s}); const b = {...s, knot:false, seal:false}; rack[col].push(b); return b; };
+      // Bağlı yumaklar: iki askı boşken yan yana iki sütuna aynı hamlede konur
+      if (pairs && !s.next && active.length + 2 <= pegs && rnd() < .4) {
+        const sides = [0,1,2].filter(c => options.includes(rack[c]) && options.includes(rack[c + 1])), others = Object.keys(left).filter(q => q !== color && left[q]);
+        if (sides.length && others.length) {
+          const col = sides[Math.floor(rnd()*sides.length)], mate = cut(others[Math.floor(rnd()*others.length)]);
+          s.tie = mate.tie = pairs--;
+          balls.push([put(s, col), put(mate, col + 1)]); order.push(col);
+          continue;
+        }
+      }
+      const col = rack.indexOf(options[Math.floor(rnd()*options.length)]);
+      balls.push(put(s, col)); order.push(col);
+    }
+  }
+}
+function reset(rug) { Object.assign(G, {rug, done:Array(W).fill(0), pegs:[], rack:makeRack(rug), state:'play', undos:UNDOS, past:[], turn:0}); }
+function canPick(col) { const n = group(G.rack, col).length; return n > 0 && G.pegs.length + n <= G.rug.pegs; }
+function pick(col) {
+  if (G.state !== 'play' || !canPick(col)) return false;
+  G.past.push(JSON.stringify({done:G.done, pegs:G.pegs, rack:G.rack, turn:G.turn})); G.pegs.push(...take(G.rack, col).map(s => ({...s, turn:G.past.length})));
+  return true;
+}
+function undo() {
+  if (!G.undos || !G.past.length || G.state === 'win') return false;
+  Object.assign(G, JSON.parse(G.past.pop()), {state:'play', undos:G.undos - 1});
+  return true;
+}
+// Her yumak bir ilmek atar; atılan ilmekleri döndürür
+function weave() {
+  const at = G.rug.at, stitches = [];
+  G.pegs.forEach((s, peg) => {
+    const c = findSpot(at, G.done, s.color);
+    if (c < 0 || !s.n || waits(s)) return;
+    stitches.push({c, r:H - 1 - G.done[c], peg, color:s.color});
+    G.done[c]++; s.n--;
+  });
+  G.pegs = G.pegs.filter(stillOn);
+  const {bead} = G.rug;
+  if (bead && stitches.some(s => s.c === bead[0] && s.r === bead[1])) { unseal(G.rack); stitches.opened = true; }
+  if (G.done.every(d => d === H)) G.state = 'win';
+  else if (!stitches.length && G.pegs.some(waits)) { G.turn = Math.min(...G.pegs.filter(waits).map(s => s.turn)); return weave(); }
+  else if (!stitches.length && !G.rack.some((_, c) => canPick(c))) G.state = 'jam';
+  return stitches;
+}
+
+// ---------- Oyuncunun kilimi ----------
+// cells: sol yarının 8x17 ilmeği, satır satır. Kod: 6 tabanındaki desenin 36 tabanında yazılışı.
+const COLORS = 'klsbyt', HALF = 8*H;
+const encode = cells => { let n = 1n; for (const c of cells) n = n*6n + BigInt(COLORS.indexOf(c)); return n.toString(36); };
+function decode(text) {
+  const code = (text.trim().match(/(?:#?k-)?([0-9a-z]{60,72})$/) || [])[1];
+  if (!code) return null;
+  let n = 0n;
+  for (const ch of code) n = n*36n + BigInt(parseInt(ch, 36));
+  const digits = n.toString(6);
+  return digits.length === HALF + 1 && digits[0] === '1' ? [...digits.slice(1)].map(d => COLORS[d]) : null;
+}
+const asRug = (cells, name = '') => ({name, code:encode(cells), seed:1, at:(c, r) => cells[r*8 + (c < 8 ? c : 14 - c)]});
+
+// Dikkatli bir oyuncunun kazanma oranı. Tohum sabit: aynı kod her telefonda aynı bölümü verir.
+function odds(rug, runs = 60) {
+  const now = {...G}, rnd = random(7);
+  let wins = 0;
+  for (let i = 0; i < runs; i++) {
+    reset(rug);
+    while (G.state === 'play') {
+      const free = G.rack.flatMap((_, c) => canPick(c) ? [c] : []);
+      const fits = free.filter(c => findSpot(rug.at, G.done, G.rack[c][0].color) >= 0), from = fits.length ? fits : free;
+      pick(from[Math.floor(rnd()*from.length)]);
+      while (G.state === 'play' && weave().length);
+    }
+    if (G.state === 'win') wins++;
+  }
+  Object.assign(G, now);
+  return wins/runs;
+}
+// Refleksle oynayanın kazanma oranı low ile high arasına düşen ilk ayarı seçer, yoksa en yakınını
+function balance(rug, low, high) {
+  let best = null;
+  for (const [pegs, knots, seed] of [[3,5,1],[3,5,2],[3,2,1],[3,2,2],[4,6,1],[4,6,2],[4,3,1],[4,0,1],[5,4,1],[5,0,1],[6,0,1]]) {
+    Object.assign(rug, {pegs, knots, seed});
+    if (!makeRack(rug)) continue;
+    const p = odds(rug), miss = Math.max(low - p, p - high, 0);
+    if (!best || miss < best.miss) best = {miss, pegs, knots, seed};
+    if (!miss) break;
+  }
+  return Object.assign(rug, {pegs:best.pegs, knots:best.knots, seed:best.seed});
+}
+const ownRug = (cells, name) => balance(asRug(cells, name), .28, .6);
+
+// ---------- Çizim ----------
+const rug = $('rug'), k = rug.getContext('2d'), threads = $('threads'), tk = threads.getContext('2d');
+let cell, ox, oy, flying = [], off = 0; // off: 0 tezgâhta, 1 kilim tezgâhtan indi
+
+function stitch(ctx, x, y, s, color) {
+  ctx.fillStyle = color; ctx.fillRect(x, y, s + .5, s + .5);
+  ctx.lineWidth = Math.max(1, s*.09);
+  for (let i = 0; i < 3; i++) {
+    const t = y + s*(i + .5)/3;
+    ctx.strokeStyle = i % 2 ? '#0002' : '#fff3';
+    ctx.beginPath(); ctx.moveTo(x, t - s*.1); ctx.lineTo(x + s/2, t + s*.1); ctx.lineTo(x + s, t - s*.1); ctx.stroke();
+  }
+}
+function drawBead(ctx, x, y, r) { // nazar boncuğu
+  for (const [size, color] of [[1.16,'#fff6e6'],[1,'#1b4fae'],[.66,'#ffffff'],[.45,'#58b7ea'],[.22,'#14181f']]) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r*size, 0, 7); ctx.fill();
+  }
+}
+function drawRug() {
+  const at = G.rug.at, w = cell*W, h = cell*H, beam = cell*.8;
+  k.clearRect(0, 0, rug.width, rug.height);
+  k.globalAlpha = 1 - off;
+  k.fillStyle = loomShade; k.fillRect(ox - beam*.4, oy, w + beam*.8, h);
+  k.fillStyle = '#f3e3c3'; // çözgü ipleri
+  for (let i = 0; i < W*2; i++) k.fillRect(ox + (i + .3)*cell/2, oy, cell*.13, h);
+  k.globalAlpha = 1;
+  if (off) for (let i = 0; i < W*2; i++) k.fillRect(ox + (i + .3)*cell/2, oy - cell*.8*off, cell*.16, h + cell*1.6*off); // saçak
+  for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) {
+    const x = ox + c*cell, y = oy + r*cell, color = YARN[at(c,r)][0], up = H - 1 - r - G.done[c];
+    if (up < 0) { stitch(k, x, y, cell, color); continue; }
+    const size = up ? .5 : .86, m = cell*(1 - size)/2; // sıradaki ilmek büyük görünür
+    k.globalAlpha = up ? .72 : 1; k.fillStyle = color;
+    k.beginPath(); k.arc(x + cell/2, y + cell/2, cell*size/2, 0, 7); k.fill(); k.globalAlpha = 1;
+    if (!up) { k.strokeStyle = '#fff'; k.lineWidth = cell*.09; k.stroke(); }
+  }
+  if (G.rug.bead) drawBead(k, ox + (G.rug.bead[0] + .5)*cell, oy + (G.rug.bead[1] + .5)*cell, cell*.8);
+  k.globalAlpha = 1 - off;
+  const wood = (x, y, w, h) => { k.fillStyle = '#a8673a'; k.fillRect(x, y, w, h); k.fillStyle = '#c98552'; k.fillRect(x, y, w > h ? w : w*.35, w > h ? h*.35 : h); };
+  wood(ox - beam*1.4, oy - beam, beam, h + beam*2); wood(ox + w + beam*.4, oy - beam, beam, h + beam*2);
+  wood(ox - beam*1.8, oy - beam, w + beam*3.6, beam); wood(ox - beam*1.8, oy + h, w + beam*3.6, beam);
+  k.globalAlpha = 1;
+}
+function resize() {
+  const dpr = Math.min(devicePixelRatio, 2);
+  for (const c of [rug, threads]) { c.width = c.clientWidth*dpr; c.height = c.clientHeight*dpr; }
+  cell = Math.min(rug.width/(W + 3), rug.height/(H + 1.8));
+  ox = (rug.width - cell*W)/2; oy = (rug.height - cell*H)/2;
+  drawRug();
+}
+// İki renkli yumakta sol yarı ilk, sağ yarı ikinci renktir
+const yarn = (color, second) => `<circle cx="32" cy="32" r="30" fill="${YARN[color][0]}"/>${second ? `<path d="M32 2A30 30 0 0 1 32 62z" fill="${YARN[second][0]}"/>` : ''}<path d="M4 40A30 30 0 0 0 60 40A34 34 0 0 1 4 40" fill="#0003"/>
+  <g fill="none" stroke-width="2.4"><path stroke="#0003" d="M8 18Q34 14 58 34M4 27Q30 24 52 52M5 37Q26 35 41 60"/><path stroke="#fff5" d="M18 6Q12 30 26 60M30 3Q22 28 38 60M44 5Q34 24 50 54"/></g>${second ? '<path stroke="#fff6e6" stroke-width="4" d="M32 2V62"/>' : ''}`;
+const KNOT = '<g fill="none" stroke-linecap="round"><path stroke="#23211f" stroke-width="12" d="M10 12L54 52M54 12L10 52"/><path stroke="#e9cf9c" stroke-width="8" d="M10 12L54 52M54 12L10 52"/><path stroke="#a8804a" stroke-width="2" stroke-dasharray="3 5" d="M10 12L54 52M54 12L10 52"/></g>';
+// Mühürlü yumağın üstünde kilimdeki boncuğun aynısı durur
+const SEAL = '<circle cx="32" cy="32" r="30" fill="#0b3a3c" opacity=".2"/><path stroke="#fff6e6" stroke-width="7" d="M3 46Q32 56 61 46" fill="none"/><g transform="translate(32 49)"><circle r="14.5" fill="#fff6e6"/><circle r="12.5" fill="#1b4fae"/><circle r="8" fill="#fff"/><circle r="5.5" fill="#58b7ea"/><circle r="2.7" fill="#14181f"/></g>';
+// Bağlı yumakları birleştiren kırmızı beyaz kordon
+const cord = d => `<g fill="none"><path stroke="#23211f" stroke-width="11" d="${d}"/><path stroke="#fff6e6" stroke-width="7" d="${d}"/><path stroke="#d8412f" stroke-width="7" stroke-dasharray="5 6" d="${d}"/></g>`;
+const count = s => s.next ? `<b class="two"><i>${s.n}</i><i>${s.next.n}</i></b>` : `<b>${s.n}</b>`;
+const both = (a, b) => b ? t('{0} ve {1}', a, b) : a;
+const spoken = s => [t('{0} yumak', both(t(YARN[s.color][1]), s.next && t(YARN[s.next.color][1]))), t('{0} ilmek', both(s.n, s.next?.n)), s.knot && t('düğümlü'), s.tie && t('bağlı'), s.seal && t('boncuk mühürlü')].filter(Boolean).join(', ');
+const ball = (s, tag, attrs = '') => `<${tag} class="ball${s.seal ? ' sealed' : ''}" ${attrs} aria-label="${spoken(s)}"><svg viewBox="0 0 64 64" aria-hidden="true">${yarn(s.color, s.next?.color)}${s.knot ? KNOT : ''}${s.tie ? cord('M2 32Q32 62 62 32') : ''}${s.seal ? SEAL : ''}</svg>${count(s)}</${tag}>`;
+
+function drawPegs() {
+  $('pegs').innerHTML = Array.from({length:G.rug.pegs}, (_, i) => `<div class="peg${G.pegs[i] && waits(G.pegs[i]) && busy ? ' queue' : ''}">${G.pegs[i] ? ball(G.pegs[i], 'div', 'role="img"') : ''}</div>`).join('');
+}
+// Yan yana sütunlardaki iki eşin arası; üçüncüden derindeki yumak "+n" yazısının hizasında sayılır
+function drawCords() {
+  const y = j => [42, 99, 145, 180][Math.min(j, 3)];
+  return `<svg id="cords" viewBox="0 0 304 200" aria-hidden="true">${G.rack.slice(0, -1).flatMap((col, i) => col.map((s, j) => {
+    const mate = s.tie ? G.rack[i + 1].findIndex(q => q.tie === s.tie) : -1;
+    return mate < 0 || Math.min(j, mate) > 2 ? '' : cord(`M${32 + i*80} ${y(j)}L${112 + i*80} ${y(mate)}`);
+  })).join('')}</svg>`;
+}
+function drawRack() {
+  $('rack').innerHTML = drawCords() + G.rack.map((col, i) => `<div class="col">${col.slice(0, 3).map((s, j) => ball(s, 'button', j ? 'disabled' : `data-col="${i}"`)).join('')}${col.length > 3 ? `<small>+${col.length - 3}</small>` : ''}</div>`).join('');
+  $('undo').disabled = demo || !G.undos || !G.past.length || G.state === 'win';
+  $('undo').querySelector('b').textContent = G.undos;
+}
+const drawAll = () => { drawPegs(); drawRack(); drawRug(); };
+function drawThreads(dt) {
+  tk.clearRect(0, 0, threads.width, threads.height);
+  flying = flying.filter(f => (f.life -= dt) > 0);
+  tk.lineWidth = 5; tk.lineCap = 'round';
+  for (const f of flying) {
+    tk.globalAlpha = Math.min(1, f.life/90); tk.strokeStyle = f.color;
+    tk.beginPath(); tk.moveTo(f.x0, f.y0); tk.quadraticCurveTo(f.x0, (f.y0 + f.y1)/2, f.x1, f.y1); tk.stroke();
+  }
+  tk.globalAlpha = 1;
+}
+function throwThreads(stitches) {
+  const dpr = threads.width/threads.clientWidth, base = threads.getBoundingClientRect(), loom = rug.getBoundingClientRect();
+  for (const s of stitches) {
+    const p = $('pegs').children[s.peg].getBoundingClientRect();
+    flying.push({color:YARN[s.color][0], life:pace + 85, x0:(p.x + p.width/2 - base.x)*dpr, y0:(p.y + 12 - base.y)*dpr,
+      x1:(loom.x - base.x)*dpr + ox + (s.c + .5)*cell, y1:(loom.y - base.y)*dpr + oy + (s.r + .5)*cell});
+  }
+}
+
+// ---------- Akış ----------
+// Biten kilimler adıyla saklanır, böylece sıralama değişince ilerleme bozulmaz. 'kilim-open' ilk sürümün kaydı.
+const finished = new Set((load('kilim-done') || ['Göz','Koçboynuzu','Yıldız','Hayat ağacı','Elibelinde'].slice(0, +load('kilim-open') || 0).join()).split(',').filter(Boolean));
+if (TEST) RUGS.slice(0, 12).forEach(g => finished.add(g.name));
+const skipped = new Set((load('kilim-skip') || '').split(',').filter(Boolean)); // jokerle geçilen, henüz dokunmamış kilimler
+function firstOpen() { // hepsi bittiyse -1, yalnızca atlananlar kaldıysa ilk atlanan
+  const i = RUGS.findIndex(g => !finished.has(g.name) && !skipped.has(g.name));
+  return i < 0 ? RUGS.findIndex(g => !finished.has(g.name)) : i;
+}
+
+// ---------- Ses ----------
+let audio, soundOn = load('kilim-sound') !== '0', lastNote = 0;
+const SCALE = [0,2,4,7,9,12,14,16,19,21,24];
+function note(step, at = 0, len = .25, vol = .07) {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle'; o.frequency.value = 262*2**(step/12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const wakeAudio = () => { try { audio ||= new AudioContext(); if (audio.state !== 'running') audio.resume(); } catch {} };
+addEventListener('pointerup', wakeAudio);
+
+const TIPS = ['Yumağa dokun, halkalı ilmekler dokunsun', 'Üç askın var: sıradaki rengi önceden planla', 'Düğümlü yumak, yanındaki alınınca çözülür'];
+TIPS[12] = 'İki renkli yumak, iki rengi de bitmeden inmez'; TIPS[24] = 'Önce boncuğa giden ipleri seç'; TIPS[85] = 'Bağlı yumaklar için iki askıyı boş tut';
+
+// ---------- Bölümler ve dünyalar ----------
+// from: ilk kilimin sırası. text'i olanlar yeni bir dünyadır, girişte tanıtılır ve kendi duvar rengini getirir.
+// days: dünyanın kapısını açan toplam günün kilimi sayısı.
+const CHAPTERS = [
+  {from:0, name:'İlk ilmekler'}, {from:12, name:'İki renk'}, {from:24, name:'Nazar boncuğu'},
+  {from:36, name:'İran', days:3, wall:'#2d3a6e', deep:'#1a2247', text:'Bahçeler, serviler ve göçebelerin aslanlı dokumaları.'},
+  {from:52, name:'Orta Asya', days:6, wall:'#40562b', deep:'#25341a', text:'Bozkırın yurtları, atları ve keçe desenleri. Yeni rengin: turuncu.'},
+  {from:68, name:'And Dağları', days:9, wall:'#6a2b56', deep:'#3f1833', text:'Lamalar, kondorlar ve dağ gölleri. Yeni rengin: pembe.'},
+  {from:84, name:'Kafkasya', days:12, wall:'#6e2a2e', deep:'#40161a', text:'Taş kuleler, kardelenler ve kıvrılan ejderler. Yeni yumağın: bağlı yumaklar.'},
+  {from:100, name:'Balkanlar', days:15, wall:'#3b4a5c', deep:'#222c39', text:'Taş köprüler, leylekler ve maskeli şenlikler. Bütün yumak türleri bir arada.'}
+];
+const chapterOf = rug => CHAPTERS.filter(q => q.from <= RUGS.indexOf(rug)).pop() || CHAPTERS[0];
+const partOf = world => RUGS.slice(world.from, CHAPTERS[CHAPTERS.indexOf(world) + 1]?.from);
+const isShut = world => world.days > dailyDone.size && !partOf(world).some(g => finished.has(g.name)); // başlanmış dünya kapanmaz
+let loomShade;
+function paintWall({wall = '#14595a', deep = '#0b3a3c'}) {
+  document.documentElement.style.setProperty('--wall', wall);
+  document.documentElement.style.setProperty('--dark', deep);
+  loomShade = deep;
+}
+function welcome(rug) {
+  const world = chapterOf(rug);
+  if (!world.text || RUGS[world.from] !== rug || seen.has(world.from) || finished.has(rug.name)) return;
+  seen.add(world.from); save('kilim-seen', [...seen].join());
+  showCard(rug, t('Yeni dünya: {0}', t(world.name)), t(world.text), '', [[t('Dokumaya başla'), () => $('card').hidden = true]]);
+}
+
+function showGate(world) {
+  const today = dailyDone.has(dayNo());
+  showCard(RUGS[world.from], t('{0} kapısı kapalı', t(world.name)), t('Bu kapı {0} günün kilimiyle açılır. Şimdiye kadar {1} tane dokudun.', world.days, dailyDone.size) + (today ? ' ' + t('Yarın yenisi gelir.') : ''), '', [
+    ...(today ? [] : [[t('Bugünün kilimini doku'), () => enter(dailyRug())]]),
+    [t('Ana sayfa'), goHome],
+    ...(TEST ? [['Kapıyı aç (test)', () => { for (let d = 1; dailyDone.size < world.days; d++) dailyDone.add(d); enter(RUGS[world.from]); }]] : [])]);
+}
+
+// ---------- Canlar ----------
+// Kaybedince 1 can gider, 30 dakikada 1 can dolar. Yalnızca hepsinin dolacağı an saklanır, sayı ondan hesaplanır.
+const LIVES = 5, REFILL = 30*60e3, FREE_LEVELS = 12;
+const HEART = '<path d="M32 57C9 41 4 31 4 20a14 14 0 0 1 28-5 14 14 0 0 1 28 5c0 11-5 21-28 37z"';
+let fullAt = +load('kilim-lives') || 0, waitingFor = null; // waitingFor: can bekleyen bölüm
+if (fullAt > Date.now() + LIVES*REFILL) save('kilim-lives', fullAt = Date.now() + LIVES*REFILL); // telefonun saati geri alındıysa
+const refillLeft = () => Math.min(Math.max(0, fullAt - Date.now()), LIVES*REFILL);
+const lives = () => LIVES - Math.ceil(refillLeft()/REFILL);
+const costs = rug => !bag.endless && RUGS.indexOf(rug) >= FREE_LEVELS && !finished.has(rug.name);
+function addLives(n) { fullAt = Date.now() + refillLeft() - n*REFILL; save('kilim-lives', fullAt); drawLives(); }
+function drawLives() {
+  const n = lives(), rug = waitingFor, s = Math.ceil(((refillLeft() - 1) % REFILL + 1)/1000);
+  const html = Array.from({length:LIVES}, (_, i) => `<svg viewBox="0 0 64 64" aria-hidden="true">${HEART} ${i < n ? 'fill="#d8412f" stroke="#fff6e6" stroke-width="4"' : 'fill="#0002" stroke="#cdb68e" stroke-width="4"'}/></svg>`).join('')
+    + `<span>${n < LIVES ? t('Yeni can {0}', `${Math.floor(s/60)}:${String(s % 60).padStart(2, 0)}`) : t('{0} can', n)}</span>`;
+  document.querySelectorAll('.lives').forEach(el => el.innerHTML = html);
+  if (rug && n && !$('card').hidden) lifeCard(rug, t('Yeni canın geldi'), t('Kaldığın bölümü yeniden deneyebilirsin.'), [[t('Dokumaya devam et'), () => enter(rug)], [t('Ana sayfa'), goHome]]);
+}
+setInterval(drawLives, 1000);
+function lifeCard(rug, head, text, actions) {
+  showCard(rug, head, text, '', actions);
+  $('card').querySelector('.lives').hidden = false;
+}
+function meetLives(rug) { // ilk canlı bölümde bir kez
+  lifeCard(rug, t('Artık canların var'), t('Kaybedince 1 can gider, kazanınca gitmez. Her 30 dakikada 1 can dolar. Günün kilimi ve kendi tasarımların can istemez.'), [
+    [t('Anladım'), () => { $('card').hidden = true; welcome(rug); }]]);
+  addLives(0);
+}
+function outOfLives(rug) {
+  lifeCard(rug, t('Canların bitti'), t('Bekle dolsun ya da can istemeyen bir kilim doku.'), [
+    ...(dailyDone.has(dayNo()) ? [] : [[t('Günün kilimi'), () => enter(dailyRug())]]),
+    [t('Mağaza'), () => openStore(() => enter(rug))], [t('Ana sayfa'), goHome]]);
+  waitingFor = rug;
+}
+
+// ---------- Yardımcılar ----------
+// Hızlı dokuma 10 dakika sürer, günün kilimi 1 tane kazandırır. Joker takılınan kilimi geçirir, her 10 kilimde 1 tane gelir.
+// Mağaza sürümünde satın alınanlar da give() ile eklenir.
+const FAST_FOR = 10*60e3, JOKER_EVERY = 10, BAG_FROM = TEST ? 0 : 3; // BAG_FROM: kaç kilimden sonra tanıtılır
+let bag = {fast:TEST ? 5 : 1, joker:TEST ? 5 : Math.min(3, 1 + Math.floor(finished.size/JOKER_EVERY)), until:0, met:false, endless:0, shop:false}; // endless: sınırsız can, shop: mağazayı gördü mü
+try { bag = {...bag, ...JSON.parse(load('kilim-canta'))}; } catch {}
+const saveBag = () => save('kilim-canta', JSON.stringify(bag));
+const fastLeft = () => Math.min(Math.max(0, bag.until - Date.now()), FAST_FOR);
+function give(what, n = 1) { bag[what] += n; saveBag(); drawFast(); }
+const clock = ms => { const s = Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s % 60).padStart(2, 0)}`; };
+let sure = 0, sureJoker = 0; // yanlış dokunuş harcamasın diye ikinci dokunuş bu ana kadar beklenir
+function drawFast() {
+  const left = fastLeft(), text = left ? clock(left) : bag.fast;
+  $('joker').hidden = $('fast').hidden = demo || !bag.met; $('fast').classList.toggle('on', left > 0);
+  $('fast').lastChild.textContent = text; $('joker').lastChild.textContent = bag.joker; $('joker').setAttribute('aria-label', t('Joker, {0} tane var', bag.joker));
+  $('fast').setAttribute('aria-label', left ? t('Hızlı dokuma açık, {0} kaldı', text) : t('Hızlı dokuma, {0} tane var', text));
+}
+setInterval(drawFast, 1000);
+$('fast').onclick = () => {
+  if (G.state !== 'play') return;
+  if (fastLeft()) $('tip').textContent = t('Hızlı dokuma açık, {0} kaldı', clock(fastLeft()));
+  else if (!bag.fast) noFast();
+  else if (Date.now() > sure) { sure = Date.now() + 4000; $('tip').textContent = t('10 dakika hız için bir daha dokun'); }
+  else { sure = 0; bag.until = Date.now() + FAST_FOR; give('fast', -1); $('tip').textContent = t('Hızlı dokuma başladı'); [7,12,16].forEach((n, i) => note(n, i*.07, .35, .07)); }
+};
+$('joker').onclick = () => { // tıkanmadan da kullanılır, yanlış dokunuş harcamasın diye iki kez sorar
+  const {rug, state} = G, say = text => $('tip').textContent = t(text);
+  if (state !== 'play') return;
+  if (!canSkip(rug)) say('Joker, sıradaki kilimi geçirir');
+  else if (!bag.joker) noJoker(rug);
+  else if (Date.now() > sureJoker) { sureJoker = Date.now() + 4000; say('Geçmek için bir daha dokun, 1 joker gider'); }
+  else { sureJoker = 0; give('joker', -1); skip(rug); }
+};
+function noFast() {
+  const {rug} = G;
+  showCard(rug, t('Hızlı dokuman bitti'), t('Her günün kilimi 1 tane kazandırır.'), '', [
+    [t('Dokumaya devam et'), () => enter(rug)],
+    ...(rug.day || dailyDone.has(dayNo()) ? [] : [[t('Günün kilimi'), () => enter(dailyRug())]]),
+    [t('Mağaza'), () => openStore(() => enter(rug))]]);
+}
+function meetBag(rug) { // iki yardımcı bir kez tanıtılır
+  showCard(rug, t('İki yardımcın var'), t('Hız düğmesi ipleri 10 dakika hızlı dokutur. Joker düğmesi takıldığın kilimi geçirir. Şu an {0} hızlı dokuman, {1} jokerin var.', bag.fast, bag.joker), '', [
+    [t('Anladım'), () => { bag.met = true; saveBag(); drawFast(); $('card').hidden = true; greet(rug); }]]);
+}
+
+// ---------- Mağaza ----------
+// Satışı telefon uygulaması yapar (src/native.js). Tarayıcıda satış yoktur, test sürümünde bedava eklenir.
+// Buradaki fiyatlar yalnız tarayıcıda görünür, uygulamada Apple'ın o ülke için verdiği fiyat yazar
+const SMALL = {tr:'59,99 TL', en:'$0.99'}, LARGE = {tr:'199,99 TL', en:'$2.99'};
+const STAR = '<path d="M32 6l7.800 16.400 18 2.300-13.200 12.400 3.400 17.900L32 46.200 16 55l3.400-17.900L6.200 24.700l18-2.300z" fill="#eeb02f" stroke="#23211f" stroke-width="3.500" stroke-linejoin="round"/>';
+const BOLT = '<path d="M37 4L12 37h16l-4 23 28-34H35z" fill="#ffc933" stroke="#23211f" stroke-width="3.500" stroke-linejoin="round"/>';
+const icon = (art, box = '0 0 64 64') => `<svg viewBox="${box}" aria-hidden="true">${art}</svg>`;
+const tiny = (art, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${art}</g>`;
+const WARES = [
+  {id:'paket', big:true, name:'Dokumacı paketi', text:'10 joker ve 10 hızlı dokuma. Ayrı almaktan ucuz.', gives:{joker:10, fast:10}, price:LARGE, box:'0 0 140 128',
+    art:`${tiny(yarn('k'), 14, 34, .8)}${tiny(yarn('l'), 72, 32, .85)}${tiny(STAR, 38, 2, .95)}${tiny(BOLT, 82, 2, .78)}<path fill="#c98f4e" d="M10 70h120l-13 50q-2 7-9 7H32q-7 0-9-7z"/><path fill="none" stroke="#8b5727" stroke-width="3" d="M15 88h110M20 105h100M36 72l7 53M58 72l3 53M82 72l-3 53M104 72l-7 53"/><rect x="5" y="62" width="130" height="13" rx="6" fill="#a56d34"/>`},
+  {id:'joker', name:'5 joker', text:'Takıldığın kilimi geçirir', gives:{joker:5}, price:SMALL, art:`${tiny(STAR, 0, 16, .55)}${tiny(STAR, 29, 16, .55)}${tiny(STAR, 11, -2, .66)}`, box:'-2 0 68 56'},
+  {id:'hiz', name:'5 hızlı dokuma', text:'Her biri 10 dakika sürer', gives:{fast:5}, price:SMALL, art:`${yarn('g')}${tiny(BOLT, 13, 6, .62)}`},
+  {id:'can', name:'Sınırsız can', text:'Bir kez al, canın hiç bitmesin', gives:{endless:1}, price:LARGE, art:`${HEART} fill="#d8412f" stroke="#23211f" stroke-width="3.500"/><path d="M32 29c-5-7-14-7-14 0s9 7 14 0 14-7 14 0-9 7-14 0z" fill="none" stroke="#fff6e6" stroke-width="4.500"/>`}
+];
+let leaveStore = null; // mağazadan çıkınca dönülecek yer
+function openStore(back = goHome) {
+  leaveStore = back; waitingFor = null; bag.shop = true; saveBag();
+  $('card').hidden = $('sheet').hidden = true; $('store').hidden = false; tell(''); drawStore(); $('stock').scrollTop = 0; if (native) loadPrices();
+}
+const price = w => native ? native.store.prices[w.id] : w.price[lang] || w.price.en;
+function drawStore() {
+  $('owned').innerHTML = [[STAR, bag.joker, 'joker'], [BOLT, bag.fast, 'hızlı dokuma']].map(([art, n, name]) => `<span>${icon(art)}${n} ${t(name)}</span>`).join('') + (bag.endless ? `<span>${icon(HEART + ' fill="#d8412f"/>')}∞</span>` : '');
+  $('wares').innerHTML = WARES.map(w => { const had = w.gives.endless && bag.endless; return `<div class="ware${w.big ? ' big' : ''}">${icon(w.art, w.box)}<h3>${t(w.name)}</h3><p>${t(w.text)}</p><button data-id="${w.id}" ${had || !price(w) ? 'disabled' : ''}>${had ? t('Sende var') : price(w) || '…'}</button></div>`; }).join('');
+}
+const tell = (text, ...args) => $('storeMsg').textContent = text && t(text, ...args);
+function deliver(id) { // alınan ürünü çantaya koyar
+  const {name, gives} = WARES.find(w => w.id === id);
+  for (const what in gives) give(what, gives[what]);
+  tell('{0} eklendi.', t(name)); drawStore();
+}
+const OFFLINE = 'Mağazaya ulaşılamadı. İnternetini kontrol edip yeniden dene.';
+$('wares').onclick = async e => {
+  const id = e.target.closest('button')?.dataset.id;
+  if (!id) return;
+  if (TEST) { deliver(id); $('storeMsg').textContent += ' (Test, para alınmadı)'; }
+  else if (!native) return tell('Satış App Store sürümünde açılacak. Şu an para alınmıyor.');
+  else {
+    $('wares').inert = true; tell('');
+    try {
+      const state = await native.store.buy(id);
+      if (state === 'pending') tell('Onay bekleniyor. Gelince ürünün kendiliğinden eklenecek.');
+      if (state !== 'bought') return;
+    } catch { return tell(OFFLINE); } finally { $('wares').inert = false; }
+  }
+  [0,7,12,16].forEach((n, i) => note(n, i*.08, .4, .08));
+};
+$('restore').onclick = async () => {
+  try { tell(await native.store.restore() ? 'Sınırsız canın geri geldi.' : 'Bu Apple hesabında kalıcı bir ürün yok.'); drawStore(); } catch { tell(OFFLINE); }
+};
+const loadPrices = () => native.store.loadPrices(WARES.map(w => w.id)).catch(() => tell(OFFLINE));
+if (native) {
+  $('legal').hidden = false;
+  native.store.start({give: deliver, draw: drawStore, own(has) {
+    if (has === !!bag.endless) return;
+    bag.endless = has ? 1 : 0; saveBag(); drawStore(); if (atHome()) goHome(); // kalpler gizlensin ya da görünsün
+  }}).catch(() => {}); // çevrimdışı açılış: sonraki açılışta yeniden denenir
+}
+$('toStore').onclick = () => openStore(); $('closeStore').onclick = () => { $('store').hidden = true; leaveStore(); };
+
+const canSkip = rug => bag.met && RUGS.includes(rug) && !finished.has(rug.name) && !skipped.has(rug.name);
+function offerSkip(rug) { // tıkanınca çıkan joker düğmesi
+  const b = $('skip'); b.hidden = !canSkip(rug); b.textContent = t('Bu kilimi geç ({0} joker)', bag.joker);
+  b.onclick = () => { if (!bag.joker) return noJoker(rug); b.textContent = t('Emin misin? 1 joker gidecek'); b.onclick = () => { give('joker', -1); skip(rug); }; };
+}
+function noJoker(rug) {
+  showCard(rug, t('Jokerin bitti'), t('Dokuduğun her 10 kilim 1 joker kazandırır.'), '', [
+    [t(G.state === 'jam' ? 'Tekrar dene' : 'Devam et'), () => enter(rug)], [t('Mağaza'), () => openStore(() => { if (!bag.joker) return noJoker(rug); if (G.state !== 'jam') return enter(rug); $('sheet').hidden = false; offerSkip(rug); })], [t('Ana sayfa'), goHome]]);
+}
+function skip(rug) {
+  if (G.rug === rug && G.state === 'jam' && costs(rug)) addLives(1); // geçilen kilim can götürmez
+  skipped.add(rug.name); save('kilim-skip', [...skipped].join());
+  [0,7,12].forEach((n, i) => note(n, i*.09, .4, .08));
+  enter(RUGS[firstOpen()]);
+}
+
+// ---------- Yeni parça tanıtımı ----------
+// Yeni bir yumak türü ilk geldiği bölümden önce, kilimin son sıralarını kendi kendine dokuyarak gösterilir
+const INTROS = {
+  2: {name:'Düğüm', text:'Düğümlü yumak kilitli durur. Yanındaki yumak alınınca çözülür.', pegs:4, knots:3, seed:372},
+  12: {name:'İki renk', text:'Önce sol, sonra sağ rengi dokur. İkisi de bitmeden askıdan inmez.', pegs:4, knots:0, duals:3, seed:17},
+  24: {name:'Nazar boncuğu', text:'Boncuklu yumaklar mühürlüdür. Kilimdeki boncuk dokununca hepsi açılır.', pegs:4, knots:0, seals:3, bead:[7,3], seed:50},
+  85: {name:'Bağlı yumaklar', text:'İkisi de en öne gelince birlikte iner. İki boş askı ister.', pegs:4, knots:0, ties:2, seed:149}
+};
+const seen = new Set((load('kilim-seen') || '').split(',').filter(Boolean).map(Number));
+let demo = null;
+function intro(key) {
+  const piece = INTROS[key]; paintWall(chapterOf(RUGS[key]));
+  reset({...RUGS[key], duals:0, seals:0, ties:0, bead:null, ...piece, start:DEMO_ROWS}); G.done.fill(DEMO_ROWS);
+  demo = {key, order:[...G.rack.order], rest:18}; flying = []; off = 0;
+  $('name').textContent = t(piece.name); $('level').textContent = t('Yeni yumak');
+  $('tip').textContent = t(piece.text); $('sheet').hidden = true; $('gotIt').hidden = false; drawFast();
+  drawAll();
+}
+// Dokuma durunca sıradaki yumağı önce parlatır, sonra alır
+function demoStep() {
+  if (!demo.order.length || demo.rest-- > 0) return;
+  const b = document.querySelector(`[data-col="${demo.order[0]}"]`);
+  if (demo.rest > -14) { b.classList.add('point'); return; }
+  pick(demo.order.shift()); demo.rest = 6; note(-5, 0, .15); drawPegs(); drawRack();
+}
+$('gotIt').onclick = () => { const {key} = demo; seen.add(key); save('kilim-seen', [...seen].join()); play(RUGS[key]); };
+
+function drawHead() {
+  const {rug, past} = G, lv = RUGS.indexOf(rug), chapter = chapterOf(rug);
+  paintWall(chapter);
+  $('name').textContent = t(rug.name);
+  $('level').textContent = rug.day ? dayText(rug.day) : lv < 0 ? t('Oyuncu tasarımı') : `${chapter.text ? t(chapter.name) + ',' : t('Bölüm')} ${lv + 1} / ${RUGS.length}`;
+  $('tip').textContent = past.length ? '' : t(TIPS[lv] || ''); drawFast();
+}
+function play(rug) {
+  const lv = RUGS.indexOf(rug);
+  if (INTROS[lv] && !seen.has(lv) && !finished.has(rug.name)) return intro(lv);
+  demo = null; $('gotIt').hidden = true;
+  reset(rug); flying = []; off = 0;
+  drawHead(); $('sheet').hidden = true; $('pegs').classList.remove('jam');
+  drawAll();
+}
+function showSheet(head, text, label, action, backLabel, backAction) {
+  $('sheet').querySelector('.lives').hidden = $('skip').hidden = true;
+  $('head').textContent = head; $('text').textContent = text;
+  $('go').textContent = label; $('go').onclick = action;
+  $('back').textContent = backLabel; $('back').onclick = backAction;
+  $('sheet').hidden = false;
+}
+
+// ---------- Ana sayfa ----------
+const TITLE = {tr:['BİN','DÜĞÜM'], en:['THOUSAND','KNOTS']};
+const GLYPHS = {
+  A:['.##.','#..#','####','#..#','#..#'], B:['###.','#..#','###.','#..#','###.'], D:['###.','#..#','#..#','#..#','###.'], G:['.###','#...','#.##','#..#','.###'],
+  H:['#..#','#..#','####','#..#','#..#'], I:['#','#','#','#','#'], K:['#..#','#.#.','##..','#.#.','#..#'], M:['#...#','##.##','#.#.#','#...#','#...#'],
+  N:['#..#','##.#','#.##','#..#','#..#'], O:['.##.','#..#','#..#','#..#','.##.'], S:['.###','#...','.##.','...#','###.'], T:['###','.#.','.#.','.#.','.#.'], U:['#..#','#..#','#..#','#..#','.##.']};
+const MARKS = {İ:['I','#'], Ü:['U','#..#'], Ğ:['G','.##.']}; // harfin gövdesi ve üstündeki işaret
+// Logo ilmek ilmek dokunur, harflerin üstündeki işaretler sarıdır
+function drawLogo() {
+  const s = 24, cv = $('logo').firstChild, x = cv.getContext('2d');
+  const lines = TITLE[lang].map(word => [...word].map(ch => { const [body, mark] = MARKS[ch] || [ch]; return {mark, rows:GLYPHS[body]}; }));
+  const width = line => line.reduce((n, g) => n + g.rows[0].length + 1, -1), cols = Math.max(...lines.map(width)), top = line => line.some(g => g.mark) ? 2 : 0;
+  cv.width = cols*s; cv.height = lines.reduce((n, line) => n + top(line) + 6, -1)*s;
+  let r = 0;
+  for (const line of lines) {
+    let c = (cols - width(line))/2;
+    for (const {mark, rows} of line) {
+      const put = (row, y, color) => [...row].forEach((q, i) => q === '#' && stitch(x, (c + i)*s, y*s, s, YARN[color][0]));
+      if (mark) put(mark, r, 's');
+      rows.forEach((row, i) => put(row, r + top(line) + i, 'b'));
+      c += rows[0].length + 1;
+    }
+    r += top(line) + 6;
+  }
+}
+// Saçaklı kilim; bitmemiş olanda yalnızca çözgü ipleri görünür
+function drawKilim(cv, g, s, woven = true) {
+  const i = RUGS.indexOf(g);
+  const x = cv.getContext('2d'), f = s*.8;
+  cv.width = W*s; cv.height = H*s + f*2;
+  x.fillStyle = woven ? '#f3e3c3' : '#d3bd92';
+  for (let n = 0; n < W*2; n++) x.fillRect((n + .3)*s/2, 0, s*.16, cv.height);
+  if (woven) {
+    for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
+    if (g.bead) drawBead(x, (g.bead[0] + .5)*s, f + (g.bead[1] + .5)*s, s*.8);
+    return;
+  }
+  x.fillStyle = '#d3bd92'; x.fillRect(0, cv.height - f*2.5, cv.width, f*1.5);
+  x.font = `800 ${s*5}px Rubik,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = s*1.6; x.strokeStyle = '#fff6e6'; x.strokeText(i + 1, cv.width/2, cv.height*.46);
+  x.fillStyle = '#77694f'; x.fillText(i + 1, cv.width/2, cv.height*.46);
+}
+// Askı çubuğuna takılı kilim
+function drawPoster(g) {
+  const cv = document.createElement('canvas'), rod = 24, s = 22;
+  const kilim = document.createElement('canvas'); drawKilim(kilim, g, s);
+  cv.width = kilim.width + 90; cv.height = kilim.height + rod + 50;
+  const x = cv.getContext('2d'), mid = cv.width/2;
+  x.strokeStyle = '#e9cf9c'; x.lineWidth = 6; x.beginPath(); x.moveTo(40, 62); x.lineTo(mid, 8); x.lineTo(cv.width - 40, 62); x.stroke();
+  x.drawImage(kilim, 45, 50 + rod/2);
+  x.fillStyle = '#a8673a'; x.fillRect(8, 50, cv.width - 16, rod); x.fillStyle = '#c98552'; x.fillRect(8, 50, cv.width - 16, rod*.35);
+  for (const c of [12, cv.width - 12]) { x.fillStyle = '#c98552'; x.beginPath(); x.arc(c, 50 + rod/2, 12 + rod*.2, 0, 7); x.fill(); }
+  return cv;
+}
+const atHome = () => !$('home').hidden && ['studio','card','decor','store'].every(id => $(id).hidden); // ana sayfanın üstü açık mı
+function goHome() {
+  paintWall({}); drawLogo();
+  const next = firstOpen(), lv = Math.max(0, next), world = chapterOf(RUGS[lv]);
+  $('start').innerHTML = `${t(finished.size ? next < 0 ? 'Yeniden doku' : 'Devam et' : 'Dokumaya başla')}<small>${isShut(world) ? t('{0} kapısı, günün kilimi {1} / {2}', t(world.name), dailyDone.size, world.days) : `${t('Bölüm')} ${lv + 1}, ${t(RUGS[lv].name)}`}</small>`;
+  $('start').onclick = () => enter(RUGS[lv]);
+  $('deck').querySelector('.lives').hidden = !costs(RUGS[lv]); drawLives();
+  $('progress').textContent = `${finished.size} / ${RUGS.length}`;
+  $('gallery').innerHTML = RUGS.map((g, i) => {
+    const done = finished.has(g.name), world = CHAPTERS.find(q => q.from === i), part = world && partOf(world);
+    return (world ? `<h3>${t(world.name)}<span>${isShut(world) ? `${t('Günün kilimi')} ${dailyDone.size} / ${world.days}` : `${part.filter(q => finished.has(q.name)).length} / ${part.length}`}</span></h3>` : '') + `<button data-i="${i}" class="${i === next ? 'next' : ''}" ${done || i === next || skipped.has(g.name) || TEST ? '' : 'disabled'}><canvas></canvas>${t(done ? g.name : i === next ? 'Sıradaki' : skipped.has(g.name) ? 'Atladın' : TEST ? 'Dene' : 'Kilitli')}</button>`;
+  }).join('');
+  $('gallery').querySelectorAll('canvas').forEach((cv, i) => drawKilim(cv, RUGS[i], 12, finished.has(RUGS[i].name)));
+  drawDaily(); drawMine(); drawScene('scene');
+  const count = waiting().length;
+  $('toRoom').lastChild.textContent = count; $('toRoom').lastChild.hidden = !count;
+  $('toStore').lastChild.hidden = bag.shop || !bag.met;
+  $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
+  $('home').hidden = false; $('home').scrollTop = 0;
+}
+// Yarım kalan bölüm kaldığı yerden sürer
+function enter(rug) {
+  if (isShut(chapterOf(rug))) return showGate(chapterOf(rug));
+  if (costs(rug) && !lives()) return outOfLives(rug);
+  $('home').hidden = $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
+  if (demo || G.rug !== rug || G.state !== 'play') play(rug);
+  else { drawHead(); drawRack(); }
+  drawRug();
+  greet(rug);
+}
+function greet(rug) { // bir kez gösterilen tanıtımlar, sırayla
+  if (!bag.met && finished.size >= BAG_FROM) meetBag(rug);
+  else if (costs(rug) && load('kilim-lives') === null) meetLives(rug); else welcome(rug);
+}
+$('gallery').onclick = e => { const b = e.target.closest('button'); if (b) enter(RUGS[b.dataset.i]); };
+$('toHome').onclick = goHome;
+
+// ---------- Günün kilimi ----------
+// Desen ve dizilim tarihten türetilir, sunucu olmadan herkese aynı bölüm gelir
+const dayNo = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5;
+const dayText = day => new Date(day*864e5).toLocaleDateString(lang, {day:'numeric', month:'long', weekday:'long', timeZone:'UTC'});
+const dailyCells = day => randomCells(random(day*1000003 % 2147483646 + 1));
+const dailyDone = new Set((load('kilim-daily') || '').split(',').filter(Boolean).map(Number)); // tamamlanan günler
+let daily = null;
+function dailyRug() {
+  const day = dayNo();
+  if (daily?.day !== day) daily = balance({...asRug(dailyCells(day), 'Günün kilimi'), day}, .22, .5);
+  return daily;
+}
+function streak() {
+  let day = dayNo(), n = 0;
+  if (!dailyDone.has(day)) day--; // bugün henüz dokunmadıysa seri bozulmuş sayılmaz
+  while (dailyDone.has(day - n)) n++;
+  return n;
+}
+function drawDaily() {
+  const day = dayNo(), done = dailyDone.has(day), n = streak(), gate = CHAPTERS.find(isShut), monday = day - (day + 3) % 7;
+  drawKilim($('dailyRug'), asRug(dailyCells(day)), 12);
+  $('dailyDate').textContent = dayText(day);
+  $('dailyText').textContent = done ? t('Bugünkü tamam, yarın yenisi gelir') : n ? t('{0} günlük serin var, sürdür', n) : t('Herkese aynı gün aynı kilim');
+  $('dailyGate').textContent = gate ? t('{0} kapısı için {1} kilim daha', t(gate.name), gate.days - dailyDone.size) : '';
+  $('dailyGo').textContent = t(done ? 'Tekrar doku' : 'Doku');
+  $('week').innerHTML = [0,1,2,3,4,5,6].map(i => `<i class="${dailyDone.has(monday + i) ? 'on' : ''} ${monday + i === day ? 'today' : ''}">${new Date((monday + i)*864e5).toLocaleDateString(lang, {weekday:'narrow', timeZone:'UTC'})}</i>`).join('');
+  $('week').setAttribute('aria-label', t('Bu hafta {0} gün dokundu', [0,1,2,3,4,5,6].filter(i => dailyDone.has(monday + i)).length));
+}
+$('dailyGo').onclick = () => enter(dailyRug());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('home').hidden) drawDaily(); }); // gece yarısı geçince
+
+// ---------- Paylaşma ----------
+const PAGE = 'https://faikdegirmenci.github.io/bin-dugum/';
+const mine = (load('kilim-mine') || '').split(',').filter(decode); // tasarlanan kilimlerin kodları
+const saveMine = () => save('kilim-mine', mine.join());
+
+function showCard(rug, head, text, link, actions) {
+  drawKilim($('cardRug'), rug, 16); waitingFor = null; $('card').querySelector('.lives').hidden = true;
+  $('cardHead').textContent = head; $('cardText').textContent = text; $('cardMsg').textContent = '';
+  $('link').hidden = !link; $('link').value = link;
+  $('actions').replaceChildren(...actions.map(([label, run]) => {
+    const b = document.createElement('button'); b.textContent = label; b.onclick = () => run(b); return b;
+  }));
+  $('card').hidden = false; $('card').scrollTop = 0;
+}
+function showMine(rug) {
+  const link = `${PAGE}#k-${rug.code}`;
+  showCard(rug, t('Kilimin hazır'), t('Linki gönder, arkadaşın senin kilimini dokusun.'), link, [
+    [t('Linki kopyala'), async () => {
+      try { await navigator.clipboard.writeText(link); $('cardMsg').textContent = t('Kopyalandı'); }
+      catch { $('link').focus(); $('link').select(); $('cardMsg').textContent = t('Kopyalanamadı, seçili linki elle kopyala'); }
+    }],
+    [t('Kendin doku'), () => enter(rug)],
+    [t('Düzenle'), () => { setDraft(decode(rug.code)); openStudio(); }],
+    [t('Sil'), b => { if (b.textContent === t('Sil')) { b.textContent = t('Emin misin?'); return; } mine.splice(mine.indexOf(rug.code), 1); saveMine(); goHome(); }],
+    [t('Kapat'), goHome]]);
+}
+function openCode(text) {
+  const cells = decode(text);
+  if (!cells) return false;
+  const rug = ownRug(cells, 'Gelen kilim');
+  showCard(rug, t('Sana bir kilim geldi'), t('Bir arkadaşın bunu senin için tasarladı.'), '', [
+    [t('Dokumaya başla'), () => enter(rug)], [t('Ana sayfa'), goHome]]);
+  return true;
+}
+function openGift() { if (location.hash.startsWith('#k-')) openCode(location.hash); }
+function drawMine() {
+  $('noMine').hidden = mine.length > 0;
+  $('mine').innerHTML = mine.map((_, i) => `<button data-i="${i}"><canvas></canvas>${t('Tasarım {0}', i + 1)}</button>`).join('');
+  $('mine').querySelectorAll('canvas').forEach((cv, i) => drawKilim(cv, asRug(decode(mine[i])), 12));
+}
+$('mine').onclick = e => { const b = e.target.closest('button'); if (b) showMine(ownRug(decode(mine[b.dataset.i]), 'Kendi kilimin')); };
+$('codeForm').onsubmit = e => {
+  e.preventDefault();
+  $('codeMsg').textContent = openCode($('code').value) ? '' : t('Bu kod okunamadı, linkin tamamını yapıştır');
+};
+
+const deco = (color, x, y, size) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 64 64">${yarn(color)}</svg>`;
+// ---------- Oda ----------
+// Parçalar 390x350'lik sahneye çizilir, zemin y=262'de başlar. at: kaç kilimde açılır, box: seçim kartında görünen kesit
+const cat = (body, patch, line = '#4a3327') => `<g class="breathe"><path fill="${body}" d="M240 108q-6-46 48-50 62-3 64 34 1 18-18 18h-78q-14 0-16-2z"/><path fill="${patch}" d="M290 58q26-2 42 10-8 16-22 14t-20-24zM262 64q12-6 20-6 2 16-8 20t-12-14z"/>
+  <path fill="none" stroke="${patch}" stroke-width="13" stroke-linecap="round" d="M345 98q-20 16-60 10"/>
+  <path fill="${body}" d="M236 78l-1-19 15 9q8-2 16 0l14-9 1 20q6 24-22 26-28-1-23-27z"/><path fill="${patch}" d="M236 78l-1-19 15 9q-4 8-14 10z"/>
+  <path fill="none" stroke="${line}" stroke-width="2.4" stroke-linecap="round" d="M243 87q4 4 8 0M264 87q4 4 8 0M254 95q3 3 7 0"/><path fill="#d8705c" d="M254 91h7l-3.5 3.5z"/></g>`;
+const COATS = [['#f3dfbd','#d98a45'], ['#aab1b8','#6d7680'], ['#2f2c31','#f3efe6','#e9d9a8']];
+const shade = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*.13}" fill="#0003"/>`;
+const pot = (color, dark) => `${shade(352, 301, 26)}<path fill="${color}" d="M331 266h42l-6 34h-30z"/><path fill="${dark}" d="M356 266h17l-6 34h-10z"/><rect x="327" y="259" width="50" height="10" rx="3" fill="${color}"/>`;
+const glow = y => `<circle cx="334" cy="${y}" r="58" fill="#ffd98a" opacity=".13"/><circle cx="334" cy="${y}" r="34" fill="#ffd98a" opacity=".18"/>`;
+const dots = (list, r, color) => list.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
+
+const ROOM = [
+  {id:'cat', name:'Kedi', at:1, base:0, box:[232,264,122,72], options:['Sarman','Gri','Smokin'], draw:v =>
+    `${shade(294, 328, 57)}<g transform="translate(20 226) scale(.92)"><path fill="none" stroke="#eeb02f" stroke-width="3" stroke-linecap="round" d="M196 108q24 12 38-1t30 6"/>${deco('s', 166, 76, 36)}${cat(...COATS[v])}</g>`},
+  {id:'window', name:'Pencere', at:3, box:[2,34,98,122], options:['Yayla','Köyde gece','Deniz'], draw:v => `<rect x="14" y="42" width="74" height="104" rx="3" fill="#8a4a26"/>${[
+    '<path fill="#a9dcea" d="M21 49h60v90H21z"/><circle cx="66" cy="66" r="8" fill="#ffe08a"/><path fill="#7d90c9" d="M21 122l20-38 15 24 9-12 16 26z"/><path fill="#fff" d="M41 84l-8 15 5-2 4 4 6-4z"/><path fill="#5da35f" d="M21 113q18-10 34-3t26-4v33H21z"/><path fill="#3c8f5f" d="M21 127q28-11 60 1v11H21z"/><path fill="#fffdf6" d="M34 120h7v5h-7zM60 118h7v5h-7z"/>',
+    `<path fill="#1c2c5a" d="M21 49h60v90H21z"/><circle cx="66" cy="66" r="9" fill="#fff1c4"/><circle cx="70" cy="63" r="8" fill="#1c2c5a"/>${dots([[29,58],[41,66],[34,80],[60,84],[74,88],[47,54]], 1.3, '#fff1c4')}<path fill="#0f1c3f" d="M21 118q22-16 38-6t22-4v31H21z"/><path fill="#33456f" d="M30 112l9-8 9 8v13H30zM56 116l8-7 8 7v12H56z"/><path fill="#ffc933" d="M36 116h6v5h-6zM61 119h5v5h-5z"/>`,
+    '<path fill="#ffd9a8" d="M21 49h60v48H21z"/><circle cx="38" cy="92" r="11" fill="#ff9d5c"/><path fill="#2f93a8" d="M21 93h60v46H21z"/><path stroke="#fff" stroke-width="1.6" opacity=".6" d="M26 104h16M50 112h22M28 124h20M58 130h16"/><path fill="#fffdf6" d="M62 70v28h15z"/><path fill="#f0dcc0" d="M59 76v22H48z"/><path fill="#c2342b" d="M46 100h33l-6 8H52z"/>'][v]}
+    <path stroke="#8a4a26" stroke-width="4" d="M51 49v90M21 90h60"/><path fill="#c98552" d="M14 42h74v4H14z"/><rect x="8" y="143" width="86" height="8" rx="2" fill="#a8673a"/>`},
+  {id:'lamp', name:'Lamba', at:6, box:[274,6,120,120], options:['Gaz lambası','Mozaik','Bakır avize'], draw:v => [
+    `${glow(66)}<path stroke="#3b2a20" stroke-width="2.5" fill="none" d="M334-400V26M316 92V52q18-44 36 0v40"/><path fill="#fff3cf" opacity=".9" d="M324 90q-10-16 2-28l2-18h12l2 18q12 12 2 28z"/><path fill="#ff9d3c" d="M334 60q9 12 0 24-9-12 0-24z"/><path fill="#ffe08a" d="M334 70q5 7 0 13-5-6 0-13z"/><path fill="#c98f3e" d="M312 90h44l-4 14h-36z"/><rect x="322" y="38" width="24" height="7" rx="3" fill="#c98f3e"/>`,
+    `${glow(70)}<path stroke="#3b2a20" stroke-width="2.5" d="M334-400V38"/><path fill="#c98f3e" d="M326 36h16l4 10h-24z"/><circle cx="334" cy="70" r="26" fill="#fff3cf"/>${[[0,'#c2342b'],[1,'#35a6a8'],[2,'#eeb02f'],[3,'#7a3b86']].map(([i, c]) => `<path fill="${c}" d="M${316 + i*12} 58l6 12-6 12-6-12z"/>`).join('')}<path fill="#24457a" d="M322 49l5 9-6 3zM346 49l-5 9 6 3zM322 91l5-9-6-3zM346 91l-5-9 6-3z"/><path fill="#c98f3e" d="M326 94h16l-4 6h-8z"/><circle cx="334" cy="104" r="3.5" fill="#c98f3e"/>`,
+    `${glow(76)}<path stroke="#3b2a20" stroke-width="2.5" d="M334-400V34"/><circle cx="334" cy="80" r="11" fill="#fff3cf"/><path fill="#c96f3b" d="M296 80q4-44 38-46 34 2 38 46z"/><path fill="#e39a62" d="M304 74q6-32 28-35-10 12-14 35z"/><path fill="#a4532a" d="M294 77h80v7h-80z"/>`][v]},
+  {id:'plant', name:'Saksı', at:9, box:[306,186,90,124], options:['Sardunya','Kaktüs','Kauçuk'], draw:v => [
+    `<path stroke="#3c8f5f" stroke-width="4" fill="none" d="M352 262q-4-24-20-38M352 262v-48M352 262q4-22 18-34"/>${dots([[334,246],[346,240],[360,246],[370,250],[340,256],[354,254],[366,240],[330,234]], 9, '#3c8f5f')}${dots([[346,248],[362,252],[336,240]], 6, '#5bb07a')}${[[330,220],[352,208],[372,224]].map(([x, y]) => dots([[x-6,y],[x+6,y],[x,y-6],[x,y+5]], 6, '#d8402f') + dots([[x,y]], 4, '#ff8a75')).join('')}${pot('#c96f3b','#a4532a')}`,
+    `<path fill="none" stroke="#3c8f5f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M352 238h-20v-20M352 248h19v-24"/><rect x="341" y="196" width="22" height="70" rx="11" fill="#4ba16c"/><path stroke="#2f7a4d" stroke-width="2" d="M348 206v54M356 206v54"/><path stroke="#fff6e6" stroke-width="1.5" d="M344 212h-3M344 228h-3M363 220h3M363 236h3M330 222h-3M373 232h3"/>${dots([[347,196],[357,196],[352,191]], 5, '#ff7fa0')}${dots([[352,196]], 3, '#ffe08a')}${pot('#fff3dc','#e3cfa8')}`,
+    `<path stroke="#6b4a2a" stroke-width="5" d="M352 264v-50"/>${[[352,214,0],[340,226,-50],[365,228,48],[336,246,-72],[369,247,70],[347,212,-22],[359,216,24]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${a})"><path fill="${i % 2 ? '#2f7a4d' : '#3c8f5f'}" d="M0 8q-15-16 0-38 15 22 0 38z"/><path stroke="#8fd0a6" stroke-width="1.5" d="M0 6v-30"/></g>`).join('')}${pot('#24457a','#1a335c')}`][v]},
+  {id:'rug', name:'Yer kilimi', at:13, box:[70,276,260,74], options:['Ateş','Çayır','Akşam'], draw:v => {
+    const [a, b, c, d] = [['#c2342b','#24457a','#eeb02f','#fbf0d9'], ['#3c8f5f','#8a4a26','#fbf0d9','#eeb02f'], ['#7a3b86','#24457a','#35a6a8','#fbf0d9']][v];
+    const left = y => 120 - (y - 290)*.62, right = y => 272 + (y - 290)*.62;
+    const band = (y, h, color) => `<path fill="${color}" d="M${left(y)} ${y}H${right(y)}L${right(y + h)} ${y + h}H${left(y + h)}z"/>`;
+    const teeth = (y, h, color, n) => Array.from({length:n}, (_, i) => { const w = (right(y) - left(y))/n, x = left(y) + (i + .5)*w; return `<path fill="${color}" d="M${x} ${y}l${w*.38} ${h/2}-${w*.38} ${h/2}-${w*.38}-${h/2}z"/>`; }).join('');
+    const fringe = Array.from({length:14}, (_, i) => { const y = 292 + i*3.8; return `M${left(y)} ${y}h-7M${right(y)} ${y}h7`; }).join('');
+    return `<path stroke="#f3e3c3" stroke-width="1.8" d="${fringe}"/>${band(290, 6, b)}${band(296, 3, c)}${band(299, 9, a)}${teeth(299, 9, d, 15)}${band(308, 4, c)}${band(312, 14, b)}${teeth(312, 14, c, 11)}${band(326, 4, d)}${band(330, 10, a)}${teeth(330, 10, c, 15)}${band(340, 5, b)}`; }},
+  {id:'sofa', name:'Sedir', at:18, box:[80,196,230,98], options:['Nar kırmızısı','Gece mavisi','Zeytin'], draw:v => {
+    const [a, dark, b, c] = [['#c2342b','#97261f','#eeb02f','#fbf0d9'], ['#24457a','#19325a','#35a6a8','#fbf0d9'], ['#6f8a3c','#53692b','#eeb02f','#c2342b']][v];
+    const cushion = (x, color, mark) => `<rect x="${x}" y="204" width="60" height="42" rx="10" fill="${color}"/><path fill="${mark}" d="M${x + 30} 210l14 14-14 14-14-14z"/><path fill="${color}" d="M${x + 30} 218l6 6-6 6-6-6z"/>`;
+    return `${shade(195, 288, 112)}<path fill="#6b3a1e" d="M94 260h202v24h-10l-4-8H108l-4 8H94z"/><path fill="#8a4a26" d="M94 258h202v9H94z"/>${cushion(98, b, a)}${cushion(165, c, a)}${cushion(232, b, a)}<rect x="88" y="236" width="214" height="26" rx="8" fill="${a}"/><path fill="${dark}" d="M88 250h214v5q0 7-8 7H96q-8 0-8-7z"/>${Array.from({length:17}, (_, i) => `<path fill="${i % 2 ? b : c}" d="M${93 + i*12.2} 248l6 6 6-6z"/>`).join('')}`; }},
+  {id:'shelf', name:'Raf', at:23, box:[282,130,106,74], options:['Bakırlar','Kitaplar','Çiniler'], draw:v => `<path fill="#6b3a1e" d="M298 192h7v12zM368 192h7l-7 12z"/>${[
+    '<path fill="#c96f3b" d="M298 186q-8-16 4-26v-10h12v10q12 10 4 26z"/><path fill="none" stroke="#c96f3b" stroke-width="3.5" d="M314 154q14 2 6 20"/><path fill="#e39a62" d="M302 164q-5 8-2 18h4q-3-10 1-18z"/><circle cx="344" cy="170" r="16" fill="#a4532a"/><circle cx="344" cy="170" r="11" fill="#c96f3b"/><circle cx="344" cy="170" r="4" fill="#e39a62"/><path fill="#d98a45" d="M364 186v-14h14v14z"/><path fill="#a4532a" d="M362 170h18v4h-18z"/>',
+    '<path fill="#c2342b" d="M294 152h10v34h-10z"/><path fill="#eeb02f" d="M305 146h9v40h-9z"/><path fill="#24457a" d="M315 150h12v36h-12z"/><path fill="#3c8f5f" d="M328 156h8v30h-8z"/><path fill="#7a3b86" d="M339 187l10-34 9 3-10 34z"/><path fill="#fff6e6" d="M296 158h6v3h-6zM307 153h5v3h-5zM317 158h8v3h-8z"/><path fill="#c98f3e" d="M362 158h18v28h-18z"/><path fill="#a9dcea" d="M365 161h12v22h-12z"/><path fill="#5da35f" d="M365 176l5-6 7 8v5h-12z"/>',
+    `${[[306,170],[372,172]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#fffdf6"/><circle cx="${x}" cy="${y}" r="12" fill="#1b4fae"/><circle cx="${x}" cy="${y}" r="9" fill="#fffdf6"/>${dots([[x,y-5],[x,y+5],[x-5,y],[x+5,y]], 2.6, '#35a6a8')}${dots([[x,y]], 2.6, '#c2342b')}`).join('')}<path fill="#fffdf6" d="M330 186q-7-12 3-20v-6h12v6q10 8 3 20z"/><path fill="#1b4fae" d="M329 174h20v4h-20z"/><path stroke="#3c8f5f" stroke-width="2" d="M339 160v-12"/><path fill="#d8402f" d="M333 138l3 4 3-6 3 6 3-4v8q-6 8-12 0z"/>`][v]}<rect x="286" y="186" width="98" height="7" rx="2" fill="#a8673a"/>`},
+  {id:'table', name:'Sehpa', at:29, box:[88,240,100,90], options:['Çay','Kahve','Meyve'], draw:v => `${shade(136, 326, 36)}<path stroke="#6b3a1e" stroke-width="6" stroke-linecap="round" d="M114 296l-6 28M158 296l6 28M136 298v27"/><ellipse cx="136" cy="297" rx="40" ry="10" fill="#6b3a1e"/><ellipse cx="136" cy="293" rx="40" ry="10" fill="#c96f3b"/><ellipse cx="136" cy="292" rx="33" ry="7" fill="#e39a62"/>${[
+    `<path fill="#c2342b" d="M112 290q-4-14 4-20h20q8 6 4 20z"/><path fill="none" stroke="#c2342b" stroke-width="3.5" d="M139 274q12-2 14-10M113 274q-10 2-5 12"/><path fill="#fff6e6" d="M118 268h16v-4h-16zM118 278l4 4 4-4 4 4 4-4v-3h-16z"/><circle cx="126" cy="262" r="2.5" fill="#24457a"/><ellipse cx="156" cy="293" rx="9" ry="2.5" fill="#fffdf6"/><path fill="#b3401f" d="M151 276q4 6 1 9 0 6 4 6t4-6q-3-3 1-9z"/><path fill="#fff" opacity=".55" d="M150 272h12v5h-12z"/>`,
+    '<path fill="#c98f3e" d="M110 290q-5-10 2-18h16q7 8 2 18z"/><path fill="#6b3a1e" d="M111 272h18l-2 4h-14z"/><path stroke="#3b2a20" stroke-width="4" stroke-linecap="round" d="M130 276l20-14"/><ellipse cx="154" cy="294" rx="13" ry="3.5" fill="#fffdf6"/><path fill="#fffdf6" d="M145 280h18q0 12-9 12t-9-12z"/><path fill="#1b4fae" d="M146 284h16l-1 3h-14z"/><path fill="none" stroke="#fffdf6" stroke-width="2.5" d="M163 282q6 1 0 7"/><ellipse cx="154" cy="280" rx="9" ry="2" fill="#4a2a18"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6" d="M151 274q-4-5 0-9t0-8"/>',
+    `${dots([[122,274],[136,270],[150,275]], 10, '#c2342b')}<path fill="#c2342b" d="M133 262l1-5 2 3 2-3 1 5z"/>${dots([[129,278],[143,279]], 8, '#eeb02f')}${dots([[156,282],[161,287],[153,289],[159,293],[164,281]], 4.5, '#7a3b86')}<path fill="#1b4fae" d="M106 280h54q-4 14-18 14h-18q-14 0-18-14z"/><path fill="#fffdf6" d="M108 283h50l-1 3h-48z"/>`][v]}`},
+  {id:'kitten', name:'Yavru kedi', at:36, box:[218,206,60,42], options:['Sarman','Gri','Smokin'], draw:v => `<g transform="translate(124 194) scale(.42)">${cat(...COATS[v])}</g>`}
+];
+const LAYERS = ['window','wall','shelf','lamp','sofa','kitten','plant','rug','table','basket','cat'];
+let room = {};
+try { room = JSON.parse(load('kilim-room')) || {}; } catch {}
+const isOpen = p => finished.size >= p.at;
+const waiting = () => ROOM.filter(p => isOpen(p) && room[p.id] === undefined); // açılmış ama yeri boş parçalar
+const kilimsToGo = p => p.at - finished.size;
+
+// Duvara asılabilen kilimler: bitenler ve oyuncunun kendi tasarımları
+const wallChoices = () => [...RUGS.filter(g => finished.has(g.name)).map(g => ({key:g.name, g})), ...mine.map((code, i) => ({key:code, g:asRug(decode(code), t('Tasarım {0}', i + 1))}))];
+let wallPicture = {};
+function wallImage() {
+  const list = wallChoices(), latest = [...finished].pop();
+  const {key, g} = list.find(q => q.key === room.wall) || list.find(q => q.key === latest) || {key:'', g:RUGS[0]};
+  if (wallPicture.key !== key) wallPicture = {key, url:drawPoster(g).toDataURL()};
+  return wallPicture.url;
+}
+const BASKET = `${shade(54, 330, 44)}<g transform="translate(-4 250) scale(.72)">${deco('l', 34, 30, 44)}${deco('b', 86, 28, 44)}${deco('k', 58, 16, 50)}<path fill="#c98f4e" d="M28 66h104l-11 42q-2 6-8 6H47q-6 0-8-6z"/><path fill="#a56d34" d="M100 66h32l-11 42q-2 6-8 6H94z"/><path fill="none" stroke="#8b5727" stroke-width="3" d="M32 80h96M36 94h88M50 68l5 44M70 68l2 44M90 68l-2 44M110 68l-5 44"/><rect x="24" y="60" width="112" height="10" rx="5" fill="#dba765"/></g>`;
+function drawScene(id, fresh) {
+  const layer = name => {
+    if (name === 'wall') return `<rect x="142" y="38" width="122" height="152" fill="#0002"/><image href="${wallImage()}" x="115" y="6" width="160" height="184"/>`;
+    if (name === 'basket') return BASKET;
+    const p = ROOM.find(q => q.id === name), v = room[name] ?? p.base;
+    return v === undefined || !isOpen(p) && p.base === undefined ? '' : p.draw(v);
+  };
+  $(id).innerHTML = `<path fill="#7d4727" d="M-900 262h2200v700h-2200z"/><path fill="#5f3219" d="M-900 256h2200v8h-2200z"/><path stroke="#6b3a1e" stroke-width="2" d="M-900 290h2200M-900 322h2200M40 264v26M170 264v26M300 264v26M430 264v26M100 290v32M240 290v32M370 290v32"/>` +
+    LAYERS.map(n => `<g class="${n === fresh ? 'fresh' : ''}">${layer(n)}</g>`).join('');
+}
+
+// Oda düzenleme ekranı
+let part = 'wall';
+function openDecor(id, text) {
+  part = id;
+  $('home').hidden = false; $('studio').hidden = $('card').hidden = $('sheet').hidden = true; $('decor').hidden = false;
+  drawDecor(); if (text) $('decorMsg').textContent = text;
+}
+function drawDecor(fresh) {
+  const tabs = [{id:'wall', name:'Duvar', at:0}, ...ROOM], p = tabs.find(q => q.id === part), ready = isOpen(p);
+  drawScene('bigScene', fresh);
+  $('tabs').innerHTML = tabs.map(q => `<button data-id="${q.id}" aria-pressed="${q.id === part}" class="${isOpen(q) ? '' : 'locked'} ${waiting().includes(q) ? 'new' : ''}">${t(q.name)}</button>`).join('');
+  $('options').className = part;
+  $('options').innerHTML = part === 'wall'
+    ? wallChoices().map(({key, g}) => `<button data-v="${key}" aria-pressed="${key === (wallPicture.key || '')}"><canvas></canvas>${t(g.name)}</button>`).join('')
+    : p.options.map((name, v) => `<button data-v="${v}" aria-pressed="${ready && v === (room[part] ?? p.base)}" ${ready ? '' : 'disabled'}><svg viewBox="${p.box.join(' ')}" aria-hidden="true">${p.draw(v)}</svg>${t(name)}</button>`).join('');
+  if (part === 'wall') wallChoices().forEach(({g}, i) => drawKilim($('options').children[i].firstChild, g, 10));
+  $('decorMsg').textContent = !ready ? t('{0} kilim daha bitirince açılır', kilimsToGo(p))
+    : t(part === 'wall' ? wallChoices().length ? 'Duvara hangi kilimi asalım?' : 'İlk kilimini bitirince duvara asabilirsin' : room[part] === undefined ? 'Yeni parça! Birini seç, hemen yerine konsun' : 'Dilediğin zaman değiştirebilirsin');
+  $('tabs').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest', inline:'center'});
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { part = b.dataset.id; drawDecor(); } };
+$('options').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  room[part] = part === 'wall' ? b.dataset.v : +b.dataset.v;
+  save('kilim-room', JSON.stringify(room));
+  [7,12,16].forEach((n, i) => note(n, i*.07, .35, .07));
+  const x = $('options').scrollLeft; drawDecor(part); $('options').scrollLeft = x;
+};
+$('toRoom').onclick = $('scene').onclick = () => openDecor(waiting()[0]?.id || 'wall');
+$('closeDecor').onclick = goHome;
+$('weaveOn').onclick = () => enter(RUGS[Math.max(0, firstOpen())]);
+
+// ---------- Tasarım stüdyosu ----------
+const draft = $('draft'), dk = draft.getContext('2d');
+let cells, history = [], color = 'k', last = null, ds, dx, dy;
+
+// Halkalı, zikzaklı ya da madalyonlu simetrik bir başlangıç deseni
+function randomCells(random01 = Math.random) {
+  const rnd = n => Math.floor(random01()*n), bag = [...COLORS], pal = [];
+  while (bag.length) pal.push(bag.splice(rnd(bag.length), 1)[0]);
+  const n = 4 + rnd(2), kind = rnd(5), wide = 1 + rnd(2);
+  return Array.from({length:HALF}, (_, i) => {
+    const x = 7 - i % 8, r = Math.floor(i/8), y = Math.abs(r - 8);
+    if (x === 7 || y === 8) return pal[0];
+    const d = [x + y, Math.max(x, y) + (x === y), x + Math.abs(r % 8 - 4), r + Math.abs(x % 6 - 3), Math.min(x + y, 2*Math.max(x, y))][kind];
+    return pal[Math.floor(d/wide) % n];
+  });
+}
+function setDraft(next) { cells = next; history = []; }
+function drawDraft() {
+  const dpr = Math.min(devicePixelRatio, 2);
+  draft.width = draft.clientWidth*dpr; draft.height = draft.clientHeight*dpr;
+  ds = Math.min(draft.width/W, draft.height/(H + 1.6));
+  dx = (draft.width - ds*W)/2; dy = (draft.height - ds*H)/2;
+  dk.fillStyle = '#f3e3c3';
+  for (let i = 0; i < W*2; i++) dk.fillRect(dx + (i + .3)*ds/2, dy - ds*.8, ds*.16, ds*(H + 1.6));
+  for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(dk, dx + c*ds, dy + r*ds, ds, YARN[cells[r*8 + (c < 8 ? c : 14 - c)]][0]);
+  $('back1').disabled = !history.length;
+  save('kilim-draft', encode(cells));
+}
+const cellAt = e => {
+  const b = draft.getBoundingClientRect(), k = draft.width/b.width;
+  const c = Math.floor(((e.clientX - b.x)*k - dx)/ds), r = Math.floor(((e.clientY - b.y)*k - dy)/ds);
+  return c < 0 || c >= W || r < 0 || r >= H ? null : [c < 8 ? c : 14 - c, r];
+};
+const isOn = id => $(id).getAttribute('aria-pressed') === 'true';
+function paint(c, r) {
+  cells[r*8 + c] = color;
+  if (isOn('mirror')) cells[(H - 1 - r)*8 + c] = color;
+}
+function flood(c, r) {
+  const from = cells[r*8 + c], todo = [[c, r]], seen = new Set();
+  while (todo.length) {
+    const [x, y] = todo.pop(), k = y*8 + x;
+    if (x < 0 || x > 7 || y < 0 || y >= H || seen.has(k) || cells[k] !== from) continue;
+    seen.add(k); todo.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  }
+  seen.forEach(k => paint(k % 8, Math.floor(k/8)));
+}
+const remember = () => { history.push([...cells]); if (history.length > 60) history.shift(); $('studioMsg').textContent = ''; };
+draft.addEventListener('pointerdown', e => {
+  const p = cellAt(e);
+  if (!p) return;
+  remember();
+  if (isOn('fill')) flood(...p); else { paint(...p); last = [e.clientX, e.clientY]; draft.setPointerCapture(e.pointerId); }
+  drawDraft();
+});
+draft.addEventListener('pointermove', e => {
+  if (!last) return;
+  const [x, y] = last, n = Math.ceil(Math.hypot(e.clientX - x, e.clientY - y)/6); // hızlı çizimde boşluk kalmasın
+  for (let i = 1; i <= n; i++) { const p = cellAt({clientX:x + (e.clientX - x)*i/n, clientY:y + (e.clientY - y)*i/n}); if (p) paint(...p); }
+  last = [e.clientX, e.clientY]; drawDraft();
+});
+for (const n of ['pointerup','pointercancel']) draft.addEventListener(n, () => last = null);
+for (const id of ['fill','mirror']) $(id).onclick = () => $(id).setAttribute('aria-pressed', !isOn(id));
+$('back1').onclick = () => { if (history.length) { cells = history.pop(); drawDraft(); } };
+$('shuffle').onclick = () => { remember(); cells = randomCells(); drawDraft(); };
+function drawPalette() {
+  $('palette').innerHTML = [...COLORS].map(c => `<button data-c="${c}" aria-label="${t(YARN[c][1])}" aria-pressed="${c === color}"><svg viewBox="0 0 64 64" aria-hidden="true">${yarn(c)}</svg></button>`).join('');
+}
+$('palette').onclick = e => { const b = e.target.closest('button'); if (b) { color = b.dataset.c; drawPalette(); } };
+function openStudio() {
+  $('home').hidden = false; $('card').hidden = $('sheet').hidden = $('decor').hidden = true; $('studio').hidden = false;
+  $('studioMsg').textContent = t('Parmağınla çiz, desen kendini aynalar');
+  drawPalette(); drawDraft();
+}
+$('save').onclick = () => {
+  if (new Set(cells).size < 3) { $('studioMsg').textContent = t('En az 3 renk kullan'); return; }
+  const code = encode(cells);
+  if (!mine.includes(code)) { mine.push(code); saveMine(); }
+  goHome(); showMine(ownRug([...cells], 'Kendi kilimin'));
+};
+$('design').onclick = openStudio; $('closeStudio').onclick = goHome;
+setDraft(decode(load('kilim-draft') || '') || randomCells());
+
+function finish() {
+  const {rug, state} = G;
+  drawRack();
+  if (state === 'jam') {
+    native?.jam(); $('pegs').classList.add('jam'); note(-12, 0, .4); note(-17, .16, .5);
+    if (costs(rug)) addLives(-1);
+    return setTimeout(() => {
+      if (G.state !== 'jam') return;
+      showSheet(t('Tezgâh tıkandı'), t(G.pegs.length === rug.pegs ? 'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.' : G.rack.some((_, c) => group(G.rack, c).length) ? 'Tek boş askı kaldı, bağlı yumaklar iki askı ister.' : 'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.') + (costs(rug) ? ' ' + t(G.undos ? '1 can gitti, hamleyi geri alırsan döner.' : '1 can gitti.') : ''), t('Tekrar dene'), () => enter(rug),
+        ...(G.undos ? [t('Son hamleyi geri al ({0})', G.undos), undoMove] : [t('Ana sayfa'), goHome]));
+      $('sheet').querySelector('.lives').hidden = !costs(rug); offerSkip(rug);
+    }, 750);
+  }
+  native?.win();
+  const own = !RUGS.includes(rug), isNew = !own && !finished.has(rug.name);
+  if (!own) { finished.add(rug.name); save('kilim-done', [...finished].join()); if (skipped.delete(rug.name)) save('kilim-skip', [...skipped].join()); }
+  const prize = isNew && finished.size % JOKER_EVERY === 0 ? 'joker' : rug.day && !dailyDone.has(rug.day) ? 'fast' : '';
+  if (prize) give(prize);
+  const won = prize && ' ' + t(prize === 'joker' ? '1 joker kazandın.' : '1 hızlı dokuma kazandın.');
+  const gate = CHAPTERS.find(isShut);
+  if (rug.day) { dailyDone.add(rug.day); save('kilim-daily', [...dailyDone].join()); native?.remindDaily(t('Günün kilimi hazır'), t('{0} günlük serin var, sürdür', streak())); }
+  [0,4,7,12,16].forEach((n, i) => note(n, i*.11, .6, .09));
+  const start = performance.now(), next = firstOpen();
+  requestAnimationFrame(function drop(now) {
+    if (G.state !== 'win') return;
+    off = Math.max(0, Math.min(1, (now - start)/700)); drawRug();
+    if (off < 1) requestAnimationFrame(drop);
+  });
+  setTimeout(() => {
+    const gift = isNew && ROOM.find(p => p.at === finished.size), later = ROOM.find(p => !isOpen(p));
+    const done = t('{0} tamam', t(rug.name)), home = [t('Ana sayfa'), goHome];
+    if (gift) showSheet(done, t('Odan için yeni parça açıldı: {0}', t(gift.name)) + won, t('Odama koy'), () => openDecor(gift.id), t(next < 0 ? 'Ana sayfa' : 'Sonraki kilim'), next < 0 ? goHome : () => enter(RUGS[next]));
+    else if (!own) showSheet(done, t(rug.note) + (later ? ' ' + t('Sıradaki oda parçası: {0}, {1} kilim sonra.', t(later.name), kilimsToGo(later)) : '') + won, t(next < 0 ? 'Baştan oyna' : 'Sonraki kilim'), () => enter(RUGS[Math.max(0, next)]), ...home);
+    else if (rug.day) showSheet(done, `${streak() > 1 ? t('{0} gün üst üste dokudun.', streak()) : t('Serin başladı.')} ${!gate ? t('Yarın yenisi gelir.') : t(isShut(gate) ? '{0} kapısı: {1} / {2}.' : '{0} kapısı açıldı!', t(gate.name), dailyDone.size, gate.days)}${won}`, t('Bölümlere devam et'), () => enter(RUGS[Math.max(0, next)]), ...home);
+    else if (mine.includes(rug.code)) showSheet(t('Kilimin dokundu'), t('Şimdi bir arkadaşın denesin.'), t('Arkadaşına gönder'), () => { goHome(); showMine(rug); }, ...home);
+    else showSheet(t('Kilim tamam'), t('Sıra sende: sen de bir kilim tasarla.'), t('Kilimini tasarla'), openStudio, ...home);
+  }, 1300);
+}
+function undoMove() {
+  const refund = G.state === 'jam' && costs(G.rug);
+  if (!undo()) return;
+  if (refund) addLives(1);
+  $('sheet').hidden = true; $('pegs').classList.remove('jam'); flying = []; note(-5); drawAll();
+}
+$('undo').onclick = undoMove;
+const soundButtons = document.querySelectorAll('.sound');
+const showSound = () => soundButtons.forEach(b => b.setAttribute('aria-pressed', soundOn));
+soundButtons.forEach(b => b.onclick = () => { soundOn = !soundOn; showSound(); save('kilim-sound', soundOn ? 1 : 0); });
+showSound();
+$('rack').onclick = e => {
+  const b = e.target.closest('[data-col]');
+  if (!b || demo) return;
+  if (pick(+b.dataset.col)) { native?.tap(); $('tip').textContent = busy ? t(IN_LINE) : ''; note(-5, 0, .15); drawPegs(); drawRack(); }
+  else if (!isFree(G.rack[b.dataset.col][0]) || G.rack[b.dataset.col][0].tie) {
+    const s = G.rack[b.dataset.col][0];
+    $('tip').textContent = t(s.seal ? 'Mühürlü: önce kilimdeki boncuğu dokut' : s.knot ? 'Önce yanındaki yumağı al, düğüm çözülsün'
+      : group(G.rack, b.dataset.col).length ? 'Bağlı yumaklar iki boş askı ister' : 'Bağlı: eşi de en öne gelince ikisi birlikte iner');
+    b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+  }
+};
+let busy = false; // tezgâh şu an dokuyor mu
+const IN_LINE = 'Sıraya girdi, öncekiler durunca dokunur';
+let then = 0, wait = 0, pace = FAST_MS; // pace: iki ilmek arası. Alınacak yumak kalmayınca bekletmemek için hızlanır
+function loop(now) {
+  const dt = Math.min(60, now - then); then = now;
+  if (G.state === 'play' && ['sheet','home','studio','card','decor','store'].every(id => $(id).hidden) && (wait -= dt) <= 0) {
+    wait = pace = demo || fastLeft() || !G.rack.some(col => col.length) ? FAST_MS : STITCH_MS;
+    const look = () => G.pegs.map(s => s.color + waits(s)).join(), before = look(), stitches = weave(); busy = stitches.length > 0;
+    if (stitches.length) {
+      throwThreads(stitches); drawRug();
+      if (now - lastNote > 90) { // dokudukça ses incelir
+        lastNote = now;
+        note(SCALE[Math.floor(G.done.reduce((a, b) => a + b)/(W*H + 1)*SCALE.length)], 0, .18, .045);
+      }
+      if (look() !== before) { drawPegs(); if ($('tip').textContent === t(IN_LINE) && !G.pegs.some(waits)) $('tip').textContent = ''; }
+      else G.pegs.forEach((s, i) => $('pegs').children[i].querySelector('i, b:not(.two)').textContent = s.n);
+      if (stitches.opened) { drawRack(); [12,16,19].forEach((n, i) => note(n, i*.08, .4, .08)); if (!demo) $('tip').textContent = t('Boncuk dokundu, mühürler açıldı'); }
+    } else if (demo) demoStep();
+    if (G.state !== 'play') demo ? setTimeout(() => demo && intro(demo.key), 1300) : finish();
+  }
+  drawThreads(dt);
+  requestAnimationFrame(loop);
+}
+window.kilim = {openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
+play(RUGS[Math.max(0, firstOpen())]);
+$('home').onscroll = () => $('home').classList.toggle('down', $('home').scrollTop > 8); // saat ve pilin arkası okunaklı kalsın
+goHome(); openGift();
+// Oda ilk kez geldiğinde, önceden bitirilmiş kilimlerin açtığı parçalar tanıtılır
+if ($('card').hidden && finished.size && !load('kilim-room')) {
+  openDecor(waiting()[0].id, t('Artık bir odan var! Kilimlerin parça açtı, birini seç'));
+  save('kilim-room', '{}');
+}
+addEventListener('hashchange', openGift);
+document.fonts?.ready.then(() => { if (atHome()) goHome(); });
+addEventListener('resize', () => { resize(); if (!$('studio').hidden) drawDraft(); }); resize();
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
