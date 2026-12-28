@@ -84,6 +84,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 <div id="shade"></div>
 <div id="win"></div>
+<button id="pgP" aria-label="Önceki sayfa"></button><button id="pgN" aria-label="Sonraki sayfa"></button>
 <div id="gone" role="dialog" aria-label="Sen yokken olanlar" hidden></div>
 <div id="saleTag" hidden></div>
 <div id="hud" hidden>
@@ -543,6 +544,55 @@ body.few{--hr:-8px}.homeR:not(:has(.grp)){display:none!important}
 
 #land text{fill:#0c1628!important}.bank.off,.bank[disabled],.panel.bank.off{background:#152540!important}
 .road path{fill:#30466d;stroke:#152540}.road .lorry path{fill:#fff;stroke:#0c1628}.mapCard path{stroke:#152540}
+.stepNav,.stepNext{display:none}
+#pgP,#pgN{display:none}
+@media (orientation:landscape) and (max-height:560px){
+/* aşağı kaydırma yok: içerik sütunlara dizilir, fazlası yana gider */
+#room,body.life #room,.hub:not([data-tab=ana]) #sheet .panel,body:not(.hub) #sheet .panel{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+#room{padding-bottom:10px!important;padding-right:calc(var(--sr) + 36px)!important}.hub:not([data-tab=ana]) #sheet .panel{padding-right:calc(var(--sr) + 36px)!important}
+#room>div>.row:first-child>h2{height:24px!important;line-height:24px!important}#room>div>.row:first-child+p{position:fixed!important;z-index:8;left:calc(var(--rail) + 68px);top:33px;margin:0!important;font-size:12px!important;line-height:18px;max-width:calc(100vw - var(--rail) - var(--stw,300px) - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.tabbed #room>div>.row:first-child+p{left:calc(var(--rail) + 14px)}body.life #room>div>.row:first-child,body.life #room>div>.row:first-child+p{display:none!important}body.life .goods .pic{height:92px!important}
+#card>*{column-span:none!important}#room>div,#room>.adPage{display:block!important;height:100%;max-width:none!important;columns:300px!important;column-gap:12px!important;column-fill:auto!important}body.life #room>div{columns:260px!important}
+#room *{column-span:none!important}#adList,#yardBody,#estBody,#shopBody{columns:auto!important;display:block!important}
+.hub:not([data-tab=ana]) #sheet .panel{height:100%!important;padding-bottom:10px!important;display:block!important;columns:300px!important;column-gap:14px!important;column-fill:auto!important}.hub[data-tab=insaat] #sheet .panel{columns:215px!important}
+.panel,.opt,.duty,.job,.run,.home,.ad,.bank,.team,.step,.member,.branch,.quest,.goneJob,.bridge,.score,.note,.tour,.state,.bridgeCard,.league div,.wealth,.goods>*,.pack{break-inside:avoid;-webkit-box-decoration-break:clone;box-decoration-break:clone}h2,h3{break-after:avoid}
+#room .panel{margin-bottom:10px!important}#room .chips,.hub .chips{flex-wrap:wrap!important;overflow:visible!important;margin:0 0 10px!important;padding:0!important;gap:6px!important}.chips button{min-height:38px!important;padding:0 12px!important;font-size:13px!important}
+.hub:not([data-tab=ana]) #card .cards{display:block!important;margin:0!important;padding:0!important}.hub #card .job{width:100%!important;margin:0 0 10px!important}.hub #card .job .pic{height:96px!important}.hub[data-tab=insaat] #card>h2{font-size:17px}.hub #card .duty{padding:9px 0}
+.hub:not([data-tab=ana]) #runs{display:block!important}.hub:not([data-tab=ana]) #runs .run{display:flex!important;gap:8px;margin-bottom:8px;padding:7px!important}.hub:not([data-tab=ana]) #runs .open{flex:1;min-width:0;grid-template-columns:40px minmax(0,1fr)!important}.hub:not([data-tab=ana]) #runs img{width:40px;height:40px}.hub:not([data-tab=ana]) #runs strong{font-size:13px}.hub:not([data-tab=ana]) #runs small{font-size:11.5px}.hub:not([data-tab=ana]) #runs .act{width:auto;min-width:0;min-height:38px;padding:0 10px;font-size:12.5px}
+.state{flex-wrap:wrap}.bridgeCard{margin:0 0 10px!important}.bridgeCard svg{width:74px!important}
+/* ilan sayfası: solda büyük resim, satın alma üst satırda */
+.adPage>.gallery{position:static!important;margin:0!important}.adPage .gallery .pic{height:calc(100dvh - 74px)!important}.adPage>.dots{display:none!important}.adPage>.adTop{break-before:column}
+.adPage>.buyBar{position:fixed!important;z-index:8;left:calc(var(--rail) + 66px)!important;top:8px!important;bottom:auto!important;right:auto!important;width:auto!important;max-width:calc(100vw - var(--rail) - var(--stw,300px) - 96px);height:44px;margin:0!important;padding:0 0 0 6px!important;background:none!important;box-shadow:none!important;border:0!important;display:flex;gap:7px;align-items:center}.adPage>.buyBar small{font-size:10.5px;white-space:nowrap}.adPage>.buyBar b{font-size:15px;white-space:nowrap}.adPage>.buyBar button{min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap;width:auto}
+/* karar kartları: sığmayan kısım yan sayfaya geçer */
+body:not(.hub) #sheet .panel{display:block!important;height:100%!important;columns:1!important;column-gap:26px!important;column-fill:auto!important;padding:12px 13px!important}body:not(.hub) #card h2{font-size:20px!important;margin-bottom:6px}body:not(.hub) #card>p{font-size:14px;margin-bottom:8px}body:not(.hub) #card .opt{padding:9px 12px!important;margin-bottom:7px!important;min-height:0!important}body:not(.hub) #card .opt strong{font-size:15px}body:not(.hub) #card .opt small{font-size:12.5px}body:not(.hub) #card .opt em{font-size:12.5px}body:not(.hub) #card .main,body:not(.hub) #card .plain{min-height:44px!important}
+body[data-q=arsa]:not(.hub),body[data-q=dosya]:not(.hub),body[data-q=tasarim]:not(.hub){--pw:58vw}
+body[data-q=arsa]:not(.hub) #sheet .panel{columns:2!important;column-gap:12px!important}body[data-q=arsa] #card .opt:not(.opt~.opt){break-before:column}body[data-q=arsa] #card .opt{padding:7px 11px!important;margin-bottom:6px!important}body[data-q=arsa] #card .opt strong{font-size:14px!important}body[data-q=arsa] #card .opt small{display:none}body[data-q=arsa] #card .opt:disabled small{display:block}body[data-q=arsa] #card .opt em{font-size:12px!important;margin-top:2px}body[data-q=arsa] #card h2{font-size:18px!important;margin-bottom:3px}body[data-q=arsa] #card>p{font-size:13px!important;margin-bottom:5px!important}body[data-q=arsa] .where{margin:0 0 5px!important}body[data-q=arsa] .sunny{font-size:12.5px!important;margin:0 0 6px!important}body[data-q=arsa] .sunny i{width:12px;height:12px}body[data-q=arsa] .nears{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important;break-inside:avoid;margin:0!important}body[data-q=arsa] .nears span{padding:4px 6px!important;font-size:11.5px;gap:6px!important;line-height:1.15}body[data-q=arsa] .nears svg{width:24px;height:24px}body[data-q=arsa] #card .wish{font-size:12px!important;margin:0!important}
+/* proje dosyası: üç adım, düğme hep altta */
+body[data-q=dosya]:not(.hub) #sheet .panel{columns:auto!important;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:9px 14px}body[data-q=dosya]:not(.hub) #card>h2{margin:4px 0 0!important;white-space:nowrap}body[data-q=dosya] #card>.need{display:none}
+.stepNav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stepNav button{min-height:32px;border-radius:10px;background:#0f1c33;color:var(--soft);font-size:13px;font-weight:700}.stepNav button[aria-pressed=true]{background:#35507d;color:#fff}
+.stp{display:none}.stp.on{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(42px,1fr);gap:7px 10px;min-height:0}.stp.on>.stepNext,.stp.on>#apply{display:block;grid-column:1/-1;grid-row:4;align-self:end;width:100%;min-height:42px!important;margin:0!important}
+.stp .floors{grid-column:1/-1;margin:0!important;padding:7px 10px!important}.stp .floors button{height:42px!important;min-height:0!important}.stp>p{margin:0!important;font-size:13px;align-self:end}.stp .seg{margin:0!important}.stp .seg button{min-height:32px}.stp h3{display:none}.stp .tog{margin:0!important;padding:8px 10px!important;min-height:0!important;border:0!important;background:var(--tint)!important;border-radius:14px!important;display:grid!important;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center}.stp .tog>span{grid-column:2/-1}.stp .tog>b{grid-column:2;font-size:13px}.stp .tog>.sw{grid-column:3}.stp .tog span span{font-size:11.5px;line-height:1.25}.stp #design{grid-column:2;grid-row:2/4;align-content:center}.stp #orders{grid-column:1/-1}
+.stp .guess{grid-column:1/-1;padding:2px 12px;margin:0}.stp .guess span{padding:5px 0}.stp #guessN{grid-column:1/-1;font-size:12px!important;line-height:1.35}.stp #papers{grid-column:1/-1}.stp:has(#papers:not([hidden])) :is(.guess,#guessN){display:none}
+/* tasarım: seçim kartları */
+body[data-q=tasarim]:not(.hub) #sheet .panel{columns:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:space-between}body[data-q=tasarim] #card>h2{grid-column:1/-1;margin:0!important;font-size:16px!important}body[data-q=tasarim] .swatches{grid-column:1/-1;margin:0!important;gap:7px}body[data-q=tasarim] .swatches button{height:26px!important;min-height:0!important}body[data-q=tasarim] #card .tog{margin:0!important;padding:7px 9px!important;min-height:0!important;border:1.5px solid transparent!important;background:var(--tint)!important;border-radius:14px!important;display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:3px 6px}body[data-q=tasarim] #card .tog[aria-pressed=true]{border-color:#f0a23c!important;background:#3a3326!important}body[data-q=tasarim] #card .tog>span{grid-column:1/-1}body[data-q=tasarim] #card .tog strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-q=tasarim] #card .tog span span{font-size:11.5px;color:#5fd39b}body[data-q=tasarim] .dsc{display:none}body[data-q=tasarim] #card .tog b{font-size:12.5px}body[data-q=tasarim] #card>.plain{margin:0!important;min-height:0!important;font-size:13px}body[data-q=tasarim] #card>.main{grid-column:1/-1;margin:0!important;min-height:42px!important}
+body[data-q=dosya] #card .tog .sw,body[data-q=tasarim] #card .tog .sw{display:none!important}body[data-q=dosya] #card .tog,body[data-q=tasarim] #card .tog{position:relative;border:1.5px solid transparent!important;min-height:max-content!important;height:auto!important}body[data-q=dosya] #card .tog[aria-pressed=true]{border-color:#f0a23c!important;background:#3a3326!important}body[data-q=dosya] #card .tog[aria-pressed]::after,body[data-q=tasarim] #card .tog[aria-pressed]::after{content:"";position:absolute;right:8px;top:8px;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #5b7299}body[data-q=dosya] #card .tog[aria-pressed=true]::after,body[data-q=tasarim] #card .tog[aria-pressed=true]::after{content:"✓";background:#f0a23c;color:#1c1405;box-shadow:none;font-size:11px;font-weight:800;display:grid;place-items:center}
+body[data-q=tasarim] #card .tog{display:block!important;text-align:left}body[data-q=tasarim] #card .tog strong{padding-right:20px;display:block}body[data-q=tasarim] #card .tog b{position:absolute;right:9px;bottom:7px;font-size:12px}
+.stp .tog strong{padding-right:20px;display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stp .tog span span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stp #orders{grid-template-columns:auto 1fr auto!important}.stp #orders>span{grid-column:2}.stp #orders>b{grid-column:3}.stp #design>b{display:none}
+body[data-q=arsa] .nears b,body[data-q=arsa] .nears strong,body[data-q=arsa] .nears span>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-q=arsa] .nears span{height:38px;overflow:hidden}
+#adList .ad{margin-bottom:8px!important}#adList .ad strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:14px}#adList .ad .adOpen{min-height:0!important;height:122px}#adList .ad .txt{padding:8px 10px!important;gap:1px}#adList .ad small{font-size:12px;line-height:1.25}#adList .ad .pic{height:122px}
+.member{padding:8px 0!important}.member .face{width:50px!important;height:50px!important}.member{grid-template-columns:50px 1fr!important}.member button{min-height:36px!important;margin-top:4px!important;padding:0 14px;font-size:13px}
+#room .bank{padding:10px 12px!important}#room .bank .logo{width:40px;height:40px;border-radius:12px}#room .bank .logo svg{width:24px;height:24px}.bank{grid-template-columns:40px 1fr!important;margin-bottom:8px!important}
+body:not(.hub) #card .opt strong,body:not(.hub) #card .opt em,body:not(.hub) #card .opt small{line-height:1.18!important}body:not(.hub) #card .opt em{margin-top:2px!important}body[data-q=arsa] #card .opt{padding:6px 11px!important;margin-bottom:5px!important}body[data-q=arsa] #card .opt em{font-size:11.5px!important;margin-right:7px!important}
+body:not(.hub) #card .papers{gap:7px;margin:4px 0 8px!important}body:not(.hub) #card .paper{height:62px!important;min-height:0!important;font-size:11.5px;padding:6px 7px!important;overflow:hidden}body:not(.hub) #card>.note{font-size:11.5px!important;margin:5px 0 0!important;line-height:1.3}body:not(.hub) #card>.plain{margin-top:7px!important;min-height:38px!important}body:not(.hub) #card #again~.note{display:none}body:not(.hub) #card .score{margin:0 0 8px!important}body:not(.hub) #card .score>div{padding:7px 9px!important}body:not(.hub) #card .score b{font-size:15px!important}body:not(.hub) #card ul{margin:2px 0 8px!important;font-size:12.5px;line-height:1.3;padding-left:18px}
+body[data-q=tasarim] #card .tog span span{font-size:10.5px!important}body[data-q=tasarim] #card .tog b{font-size:11.5px!important}
+body:not(.hub) #card .opt{margin-top:0!important}body:not(.hub) #card>p{font-size:13px!important;line-height:1.35;margin-bottom:6px!important}body:not(.hub) #card>.main{margin-top:4px!important;min-height:42px!important;padding-top:6px;padding-bottom:6px}body:not(.hub) #card #give~.note{display:none}body:not(.hub) #card .paper{line-height:1.15}
+body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min-height:38px!important;margin:0!important}body:not(.hub) #card .score{margin-bottom:5px!important}body[data-q=denetim] #card .opt{padding:7px 11px!important}body[data-q=denetim] #card h2{font-size:17px!important}body[data-q=denetim] #card>p,body[data-q=denetim] #card .opt small{font-size:12px!important}
+/* giriş: iki mod yan yana */
+#title{padding-top:14px!important}#title h1{font-size:34px!important}#title header p{margin-top:3px!important;font-size:14px!important}#title>.panel{position:static!important;transform:none!important;width:100%!important;max-width:760px;margin:0 auto;max-height:calc(100dvh - 88px)!important;overflow:hidden!important}#title #menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}#title .modeCard{margin:0!important;height:100%}#title .modeCard .how{font-size:12.5px;line-height:1.35}
+#gone .panel{overflow:hidden;max-height:96vh}
+/* yan sayfa okları */
+#pgP,#pgN{position:fixed;z-index:9;width:30px;height:62px;border-radius:12px;background:#e8500ae6;place-items:center;top:calc(58px + (100dvh - 66px)/2 - 29px)}#pgP::before,#pgN::before{content:"";width:11px;height:11px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateX(3px) rotate(45deg)}#pgN::before{transform:translateX(-3px) rotate(225deg)}#pgP.on,#pgN.on{display:grid}
+}
+.bank:not(.x){background:#152540!important}.bank strong{color:var(--ink)!important}
 </style>
 
 <script type="module">
@@ -2971,6 +3021,7 @@ function toast(t, once) {
 const cls = t => /^\+/.test(t) ? 'good' : /^−/.test(t) ? 'bad' : '';
 const option = (id, t, d, tags = [], off) => `<button class="opt" id="${id}" ${off ? 'disabled' : ''}><strong>${t}</strong>${d ? `<small>${d}</small>` : ''}${tags.map(x => x.replace(/^\+(\d+) itibar/, (_, n) => `+${repGain(+n)} itibar`)).filter(x => x !== '+0 itibar').map(x => `<em class="${cls(x)}">${x}</em>`).join('')}</button>`;
 function sheet(html, hub = false) {
+  document.body.dataset.q = hub || inHub ? '' : S.queue[0] ?? ''; setTimeout(() => { if (wideView()) $('card').scrollLeft = hub ? $('card').scrollLeft : 0; });
   $('card').innerHTML = (hub && SUBS.includes(tab) ? `<button class="crumb" id="crumb">${icon('back')}Ana sayfa</button>` : '') + html; if ($('crumb')) $('crumb').onclick = () => showHub('ana');
   $('sheet').hidden = false; $('dock').hidden = true; $('nav').hidden = !hub;
   document.body.classList.toggle('hub', hub); $('card').scrollTop = 0;
@@ -3003,16 +3054,22 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
   const [lo, hi] = floorRange();
   const task = S.task ?? null;
   sheet(`<h2>Proje dosyası</h2>${task !== null ? `<p class="need">${TASKS[task].t}: ${taskNeeds(TASKS[task])}</p>` : ''}
+  <div class="stepNav">${['Bina', 'Güvence', 'Özet'].map((t, i) => `<button data-st="${i}">${i + 1}. ${t}</button>`).join('')}</div><section class="stp">
   <div class="floors"><span><strong>Kat sayısı</strong><small id="floorNote"></small><small id="floorSum"></small></span><button id="less" aria-label="Kat azalt">−</button><b class="n" id="floorN"></b><button id="more" aria-label="Kat artır">+</button></div>
   <p>Beton ve demir: <strong id="matNote"></strong></p>
   <div class="seg">${Object.entries(MATERIAL).map(([k, [t]]) => `<button data-m="${k}">${t}</button>`).join('')}</div>
+  <button class="tog" id="design">${icon('office')}<span style="flex:1"><strong>Binayı tasarla</strong><span>${extraList().filter(([k]) => S.look[k]).map(([, e]) => e[0]).join(', ') || 'Çizim, renk, ' + extraList().slice(0, 3).map(([, e]) => e[0].toLocaleLowerCase('tr')).join(', ')}</span></span><b>Aç</b></button>
+  <button class="main stepNext">İleri</button></section>
+  <section class="stp">
   ${tog('siteIns', 'Şantiye sigortası', `${supOf('sigorta').name}, fırtına hasarının %${supOf('sigorta').cover * 100}’${supOf('sigorta').cover < 1 ? 'si' : 'ü'}`, SITE_INS * supOf('sigorta').fee)}
   ${tog('trust', 'Bina tamamlama sigortası', `Alıcı güvenir, fiyat %${String(supOf('sigorta').trust * 100).replace('.', ',')} artar`, TRUST_INS * supOf('sigorta').fee)}
-  <button class="tog" id="design">${icon('office')}<span style="flex:1"><strong>Binayı tasarla</strong><span>${extraList().filter(([k]) => S.look[k]).map(([, e]) => e[0]).join(', ') || 'Çizim, renk, ' + extraList().slice(0, 3).map(([, e]) => e[0].toLocaleLowerCase('tr')).join(', ')}</span></span><b>Aç</b></button>
+  <button class="tog" id="orders">${icon('truck')}<span style="flex:1"><strong>Malzeme siparişi</strong><span id="orderNote"></span></span><b id="orderZ"></b></button>
+  <button class="main stepNext">İleri</button></section>
+  <section class="stp">
   <h3 style="margin:4px 0 8px">Bu iş ne getirir?</h3><div class="guess" id="guess"></div><p class="note" id="guessN" style="margin:0 0 10px"></p>
   <div id="papers" hidden>${papers(PERMITS)}</div>
-  <button class="tog" id="orders">${icon('truck')}<span style="flex:1"><strong>Malzeme siparişi</strong><span id="orderNote"></span></span><b id="orderZ"></b></button>
-  <button class="main" id="apply"></button>`);
+  <button class="main" id="apply"></button></section>`);
+  const goStep = i => { S.dossier = i; document.querySelectorAll('.stp').forEach((e, k) => e.classList.toggle('on', k === i)); document.querySelectorAll('[data-st]').forEach((e, k) => e.setAttribute('aria-pressed', k === i)); }; goStep(S.dossier ?? 0); document.querySelectorAll('[data-st]').forEach(e => e.onclick = () => goStep(+e.dataset.st)); document.querySelectorAll('.stepNext').forEach((e, k) => e.onclick = () => goStep(k + 1));
   const step = d => { setFloors(clamp(proj().floors + d, lo, hi)); paint(); }; $('less').onclick = () => step(-1); $('more').onclick = () => step(1);
   if (S.tender) $('trust').style.display = $('design').style.display = 'none'; // alıcı yok, fiyatı artıran seçenekler boşa gider
   $('design').onclick = () => { S.queue.unshift('tasarim'); showCard(); };
@@ -3046,7 +3103,7 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
 function showDesign() { // arsada binanın bitmiş hâli canlı görünür
   const c = proj().cost;
   sheet(`<h2>Binayı tasarla: ${proj().name}</h2><div class="swatches">${[...new Set([S.look.color, proj().paint, ...COLORS])].slice(0, 7).map(x => `<button data-c="${x}" aria-label="Cephe rengi" style="background:#${x.toString(16).padStart(6, '0')}"></button>`).join('')}</div>
-  ${extraList().map(([k, [t, d, z, p]]) => `<button class="tog" id="x-${k}"><span style="flex:1"><strong>${t}</strong><span>${d}, fiyat +%${String(p * 100).replace('.', ',')}</span></span><b>${money(c * z)}</b><i class="sw"></i></button>`).join('')}
+  ${extraList().map(([k, [t, d, z, p]]) => `<button class="tog" id="x-${k}"><span style="flex:1"><strong>${t}</strong><span><i class="dsc" style="font-style:normal">${d}, </i>fiyat +%${String(p * 100).replace('.', ',')}</span></span><b>${money(c * z)}</b><i class="sw"></i></button>`).join('')}
   <button class="plain" id="redraw" style="margin:4px 0 10px">Başka çizim göster</button>
   <button class="main" id="okay">Böyle yapılsın</button>`);
   $('redraw').onclick = () => { const kept = Object.fromEntries(extraList().map(([k]) => [k, !!S.look[k]])); S.look = {...newLook(proj()), ...kept, floors: proj().floors}; paint(); };
@@ -3131,7 +3188,7 @@ function roomSet() {
   <div class="panel"><h3>Ses</h3><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div>
   <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Telefon ısınırsa ya da takılırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
   <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
-  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 02.07</p></div>`; $('roomBack').onclick = closeRoom;
+  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 02.29</p></div>`; $('roomBack').onclick = closeRoom;
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} hideRoom(); return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
@@ -3187,11 +3244,11 @@ function tabJobs() {
   const offers = C.offers.filter(o => !TASKS[o.i].sea || hasSea());
   sheet(`${tale}${runsHtml()}
   <p class="state"><b class="${C.eco}">Piyasa: ${eco().name}</b><span>Günlük kira ${monthly(rentIncome())}, gider ${monthly(expense())}</span></p>
-  ${got('yeni') ? `${bridgeCard()}${offers.length && C.done ? `<h2>Özel işler</h2>${offers.map((o, k) => { const t = TASKS[o.i], P = offer(PROJECTS[o.p]); return `<button class="opt" data-o="${k}" ${full ? 'disabled' : ''}><strong>${t.t}</strong><small>${t.who}: ${t.d}</small><small>${PROJECTS[o.p].name}. Şart: ${taskNeeds(t)}</small><em class="good">Prim ${money(P.cost * t.k)}</em></button>`; }).join('')}` : ''}
+  ${got('yeni') ? `
   <h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var. İnşaat başlatmak ${WORK_ENERGY.insaat} enerji.`} ${here().name}, ${CITIES[C.city].name}</p>
   <div class="cards">${list.map(([P, i]) => `<button class="job ${open(P) ? '' : 'off'}" data-i="${i}" ${open(P) && !full ? '' : 'disabled'}><div class="pic"><img alt="" data-photo="${i}"></div>
     ${open(P) ? '' : `<span class="pin">${icon('lock')}${P.office > C.office ? OFFICES[C.office].name : 'Deniz kıyısı ister'}</span>`}
-    <strong>${P.name}</strong><small>${P.floors} kat, ${flatsOf(P)} ${unitOf(P).toLocaleLowerCase('tr')}</small><em>Maliyet ${money(P.cost)}</em><small>Yarısı senin olursa gelir ~${money(quickNet(P)[0])}</small><small class="${quickNet(P)[1] < 0 ? 'minus' : 'plus'}">Tahmini ${quickNet(P)[1] < 0 ? 'zarar' : 'kâr'} ${money(Math.abs(quickNet(P)[1]))}</small>${troubleOf(i) ? `<small class="woe">${TROUBLES[troubleOf(i)].card}</small>` : ''}</button>`).join('')}</div>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}`, true);
+    <strong>${P.name}</strong><small>${P.floors} kat, ${flatsOf(P)} ${unitOf(P).toLocaleLowerCase('tr')}</small><em>Maliyet ${money(P.cost)}</em><small>Yarısı senin olursa gelir ~${money(quickNet(P)[0])}</small><small class="${quickNet(P)[1] < 0 ? 'minus' : 'plus'}">Tahmini ${quickNet(P)[1] < 0 ? 'zarar' : 'kâr'} ${money(Math.abs(quickNet(P)[1]))}</small>${troubleOf(i) ? `<small class="woe">${TROUBLES[troubleOf(i)].card}</small>` : ''}</button>`).join('')}</div>${bridgeCard()}${offers.length && C.done ? `<h2>Özel işler</h2>${offers.map((o, k) => { const t = TASKS[o.i], P = offer(PROJECTS[o.p]); return `<button class="opt" data-o="${k}" ${full ? 'disabled' : ''}><strong>${t.t}</strong><small>${t.who}: ${t.d}</small><small>${PROJECTS[o.p].name}. Şart: ${taskNeeds(t)}</small><em class="good">Prim ${money(P.cost * t.k)}</em></button>`; }).join('')}` : ''}` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}`, true);
   document.querySelectorAll('.job:not([disabled])').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; S = newProject(+b.dataset.i, null, true); jobs.push(S); showCard(); save(); });
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; const o = offers[+b.dataset.o]; C.offers = C.offers.filter(x => x !== o); if (!C.offers.length) C.offersUntil = 0; S = newProject(o.p, o.i, true); jobs.push(S); showCard(); save(); });
   wireRuns(); wireStory(); wireBridge();
@@ -4746,6 +4803,26 @@ function drawLife(t, dt) {
 }
 
 const wideMedia = matchMedia('(orientation:landscape) and (max-height:560px)'); function wideView() { return wideMedia.matches; }
+/* --- yatayda aşağı değil yana: sütun sütun ilerler, oklar ve parmak aynı işi yapar --- */
+const sideBox = () => !wideView() || mini || !$('title').hidden || !$('chapter').hidden || !$('map-view').hidden ? null : !$('room').hidden ? $('room') : !$('sheet').hidden && !(inHub && tab === 'ana') ? $('card') : null;
+for (const id of ['room', 'card']) { // eski kod dikey konumu saklar, yatayda aynı satırlar yatay konumu saklasın
+  const e = $(id), d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop'); Object.defineProperty(e, 'scrollTop', {configurable: true, get() { return wideView() ? this.scrollLeft : d.get.call(this); }, set(v) { if (wideView()) { this.scrollLeft = v; d.set.call(this, 0); } else d.set.call(this, v); }});
+  e.addEventListener('wheel', x => { if (wideView() && !x.deltaX) e.scrollLeft += x.deltaY; }, {passive: true});
+  let wait; const settle2 = () => { clearTimeout(wait); wait = setTimeout(() => { if (!wideView() || fingerOn || sideBox() !== e) return; const s = colStep(e), to = Math.min(e.scrollWidth - e.clientWidth, Math.round(e.scrollLeft / s) * s); if (Math.abs(to - e.scrollLeft) > 3 && e.scrollLeft < e.scrollWidth - e.clientWidth - 3) e.scrollTo({left: to, behavior: 'smooth'}); }, 160); };
+  e.addEventListener('scroll', settle2, {passive: true}); e.addEventListener('touchend', () => { fingerOn = false; settle2(); }, {passive: true}); e.addEventListener('touchstart', () => { fingerOn = true; }, {passive: true});
+}
+let fingerOn = false, pagerSig = '';
+function colStep(e) { // bir sütunun genişliği, arası dahil
+  const f = e.id === 'room' ? e.firstElementChild ?? e : e, c = getComputedStyle(f), gap = parseFloat(c.columnGap) || 0, inner = f.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), want = parseFloat(c.columnWidth), n = c.columnCount !== 'auto' ? +c.columnCount : Math.max(1, Math.floor((inner + gap) / ((want || inner) + gap)));
+  return (inner + gap) / n;
+}
+const safeR = () => inHub ? Math.max(0, parseFloat(getComputedStyle($('stats')).right) - 14) : 0;
+function turnPage(k) { const e = sideBox(); if (!e) return; const s = colStep(e), n = Math.max(1, Math.round(e.clientWidth / s) - (e.clientWidth / s > 1.6 ? 0 : 0)); e.scrollTo({left: (Math.round(e.scrollLeft / s) + k * Math.max(1, Math.floor(n))) * s, behavior: 'smooth'}); }
+$('pgP').onclick = () => turnPage(-1); $('pgN').onclick = () => turnPage(1);
+function drawPager() {
+  const e = sideBox(), max = e ? e.scrollWidth - e.clientWidth : 0, r = e?.getBoundingClientRect(), p = max > 24 && e.scrollLeft > 12, n = max > 24 && e.scrollLeft < max - 12, sig = `${p}${n}${r?.left}${r?.right}`; if (sig === pagerSig) return; pagerSig = sig;
+  $('pgP').classList.toggle('on', p); $('pgN').classList.toggle('on', n); if (r) { $('pgP').style.left = r.left + 3 + 'px'; $('pgN').style.left = Math.min(innerWidth, r.right) - 32 - safeR() + 'px'; }
+}
 function freeView() { document.body.classList.toggle('free', !$('title').hidden || !$('chapter').hidden || !$('map-view').hidden); }
 function resize() { gl.setPixelRatio(Math.min(devicePixelRatio, GFX[gfx.level].dpr)); gl.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -4797,7 +4874,7 @@ function tick(dt) {
     for (const j of [...jobs]) { const keep = S; S = j; if (j.turbo && !tip) for (let k = 0; k < 30 && jobs.includes(j) && !j.queue.length && stepName() !== 'ready'; k++) advance(dt * .5); else advance(g); if (stepName() === 'ready') delete j.turbo; if (S === j) S = keep; }
     drawClock();
   }
-  freeView(); squareUp(); runPapers(dt);
+  freeView(); drawPager(); squareUp(); runPapers(dt);
   if (S.quake) { S.quake += dt; if (S.quake > 6) afterQuake(); }
   if (S.result) { const was = S.endT, wait = S.result.kind === 'saglam' ? 4 : 1.8; S.endT += dt; if (S.mode === 'end' && was < wait && S.endT >= wait) showEnd(); }
   if (S.mode !== 'demo') drawUI(dt);
