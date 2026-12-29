@@ -641,6 +641,8 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 #dock .panel>#trait,#dock .panel>#alert{padding:3px 10px!important;margin-bottom:5px}#dock .panel>#trait button{min-height:30px!important}#dock .panel>#deal{margin-bottom:5px}#dock #deal button{height:38px!important}#dock .panel>.seg,#dock .seg{margin-bottom:5px!important}#dock .panel{padding:8px 13px!important}#dock #acts button{min-height:38px!important;padding-top:4px;padding-bottom:4px}
 #room #shopBody:not(:has(#adKinds)){height:calc(100% - 46px);margin-top:46px}#room:has(#shopBody):not(:has(#adKinds))::before{height:100px}
 }
+#card .tog b.net{text-align:right;font-size:15px;line-height:1.25;color:#7be0ac}#card .tog b.net.bad{color:#ff9d86}#card .tog b.net small{display:block;font-size:12px;font-weight:500;color:var(--soft)}#sumX{margin:0 0 8px;font-size:14px;color:var(--soft)}#sumX b{color:#7be0ac}#sumX b.bad{color:#ff9d86}#card .tog .need1{color:#ffce8a}
+@media (orientation:landscape) and (max-height:560px){body[data-q=tasarim] #card>h2{grid-column:1/2!important;white-space:nowrap}body[data-q=tasarim] #card>#sumX{grid-column:2/-1;margin:0!important;text-align:right;align-self:center;font-size:13px}body[data-q=tasarim] #card .tog b.net{position:static!important;display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-size:13px!important}body[data-q=tasarim] #card .tog b.net small{order:-1;font-size:11px}body[data-q=tasarim] #card .tog span span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-q=tasarim] #card .tog{width:100%!important;padding:4px 9px 5px!important}body[data-q=tasarim] .swatches button{height:22px!important}body[data-q=tasarim] #card .tog b.net{margin-top:0;line-height:1.2;white-space:nowrap}body[data-q=tasarim] #card .tog strong{line-height:1.2}body[data-q=tasarim] #card .tog span span{line-height:1.3}body[data-q=tasarim] #card{overflow:hidden}body[data-q=tasarim]:not(.hub) #sheet .panel{column-gap:8px!important}body[data-q=tasarim] #card .tog b.net{font-size:12.5px!important}body[data-q=tasarim] #card .tog b.net small{font-size:10.5px}body[data-q=tasarim] #card .tog span span:not(.need1){color:var(--soft)!important}}
 </style>
 
 <script type="module">
@@ -720,8 +722,33 @@ function setFloors(f) { // kat değişince daire payı, olay katları ve maliyet
   S.mine = S.tender ? [] : S.own ? all : all.filter(i => !owner.has(i)); // kaçak katların hepsi müteahhide kalır
   S.cards = {['f' + Math.floor(f / 2)]: S.event, finish: 'denetim'}; if (S.storm) S.storm = 'f' + Math.floor(f * .7); S.look.floors = f;
 }
+/* ekin değeri yere göre değişir: 1 normal, .45 altı masrafını zor çıkarır. Yeni başlayan inşaatlarda geçerli */
+const fits = new Map(), fitOf = k => { if (!S.exFit || !S.place) return [1, '']; const key = [k, S.place, S.setting, S.spotNo].join(); if (!fits.has(key)) { if (fits.size > 400) fits.clear(); fits.set(key, fitCalc(k)); } return fits.get(key); };
+function fitCalc(k) {
+  const [c, q] = placeOf(S.place), r = CITIES[c].region, m = district(c, q).m, set = S.setting, e = S.spotNo ? envOf(S.spotNo, S.place, set) : {d: {}, face: ['']}, near = (x, z) => e.d[x] > 0 && e.d[x] < z, warm = r === 'Akdeniz' || r === 'Ege', cold = r === 'Karadeniz' || r === 'Doğu Anadolu', city = set === 'merkez', out = set === 'kir', sea = set === 'sahil', faceN = e.face[0].startsWith('Kuzey'), faceS = e.face[0].startsWith('Güney');
+  const pool = [[warm, .35, 'Sıcak iklimde aranır'], [sea && !cold, .2, 'Sahilde aranır'], [cold, -.75, 'Serin iklimde az kullanılır']], car = [[city, .4, 'Merkezde yer bulmak zor'], [near('ray', 450), -.55, 'Metro yakın, araba az'], [out, -.65, 'Sokakta park yeri bol']];
+  const rules = {
+    havuz: pool, catihavuz: pool, garaj: car, otopark: car,
+    peyzaj: [[city, .4, 'Merkezde yeşil az'], [out, -.65, 'Çevresi zaten yeşil'], [near('park', 300), -.6, 'Park zaten yakın']],
+    cocuk: [[near('okul', 700), .4, 'Okul yakın, aile çok'], [near('park', 400), -.65, 'Park zaten yakın'], [near('uni', 900), -.4, 'Çevre öğrenci dolu']],
+    gunes: [[(warm || r === 'Güneydoğu') && !faceN, .35, 'Güneşi bol yer'], [r === 'Karadeniz', -.65, 'Hava çoğunlukla kapalı'], [faceS, .2, 'Güneye bakıyor'], [faceN, -.6, 'Kuzeye bakıyor']],
+    spor: [[near('uni', 1200), .4, 'Üniversite yakın'], [near('okul', 600), .25, 'Okul yakın'], [near('park', 400), -.6, 'Park zaten yakın']],
+    guvenlik: [[m >= 1, .4, 'Pahalı semtte aranır'], [m < .55, -.65, 'Sakin yer, gerek görülmez']],
+    kis: [[cold || r === 'İç Anadolu', .35, 'Kışı uzun, aranır'], [warm || r === 'Güneydoğu', -.65, 'Kışı kısa, az kullanılır']],
+    iskele: [[warm, .3, 'Tekne sahibi çok'], [r === 'Karadeniz', -.6, 'Deniz dalgalı']],
+    ekran: [[city || set === 'cadde', .35, 'Önünden çok kişi geçer'], [out || set === 'yamac', -.65, 'Önünden az kişi geçer']],
+    sinema: [[warm || r === 'Güneydoğu', .35, 'Yazı uzun'], [cold, -.65, 'Hava çoğunlukla serin']],
+    lobi: [[m >= 1, .35, 'Pahalı semtte aranır'], [m < .55, -.6, 'Bu semtte fiyat önemli']],
+    isik: [[sea || city, .35, 'Uzaktan görünür'], [out, -.65, 'Gece gören az']],
+    helipad: [[m >= 1.1, .35, 'Zengin alıcı çok'], [m < .65, -.65, 'Bu şehirde alıcısı az']],
+    tas: [[sea || set === 'yamac' || out, .3, 'Manzaraya yakışır'], [city, -.6, 'Merkezde cam cephe aranır']],
+  }[k].filter(x => x[0]);
+  const f = clamp(1 + rules.reduce((s, x) => s + x[1], 0), .2, 1.6), top = rules.filter(x => (x[1] < 0) === (f < 1)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]; return [f, top?.[2] ?? ''];
+}
+const extraNet = k => { const [a, b] = priceBand(), e = EXTRAS[k]; return (myFlats() - S.sold) * priceBase() / (1 + extrasSum(3)) * e[3] * fitOf(k)[0] * (a + b) / 2 - proj().cost * e[2]; }; // ekler toplanarak eklenir, biri ötekini değiştirmez
+const signed = z => `${z < 0 ? '−' : '+'}${money(Math.abs(z))}`;
 const extraList = () => (PROJECTS[S.id].extras ?? []).map(k => [k, EXTRAS[k]]);
-const extrasSum = k => Object.entries(EXTRAS).reduce((s, [id, e]) => s + (S.look[id] ? e[k] : 0), 0);
+const extrasSum = k => Object.entries(EXTRAS).reduce((s, [id, e]) => s + (S.look[id] ? e[k] * (k === 3 ? fitOf(id)[0] : 1) : 0), 0);
 const PERMITS = ['Arsa tapusu', 'Zemin etüdü', 'Proje onayı', 'Yapı ruhsatı'], HANDOVER = ['İskân belgesi', 'Kat mülkiyeti tapusu', 'DASK poliçesi'];
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -783,7 +810,7 @@ function newProject(id, task = null, real = false, lot = null) { // real: oyuncu
   const event = real ? pickEvent(city) : 'usta'; cards['f' + Math.floor(P.floors / 2)] = event; cards.finish = 'denetim';
   const flats = flatsOf(P), owner = new Set(shuffle([...Array(flats).keys()]).slice(0, Math.floor(flats / 2)));
   return {
-    id, spotNo, m2, task, old: !!lot?.risk || (task !== null && !!TASKS[task].old), risk: !!lot?.risk, buzz: 1, caught: false, base, permit, event, illegal: 0, won: false, P, look: {...newLook(P), floors: permit}, setting, sea: setting === 'sahil', tier: 'normal', lead: null, place: placeKey(), mode: 'play', strength: 100, week: 0, step: 0, prog: 0, sold: 0, coolUntil: 0, clock: 0, market: 1, marketAt: 0,
+    id, spotNo, m2, task, old: !!lot?.risk || (task !== null && !!TASKS[task].old), risk: !!lot?.risk, buzz: 1, exFit: 1, caught: false, base, permit, event, illegal: 0, won: false, P, look: {...newLook(P), floors: permit}, setting, sea: setting === 'sahil', tier: 'normal', lead: null, place: placeKey(), mode: 'play', strength: 100, week: 0, step: 0, prog: 0, sold: 0, coolUntil: 0, clock: 0, market: 1, marketAt: 0,
     material: 'proje', siteIns: false, trust: false, papers: null, storm: Math.random() < city.storm ? 'f' + Math.floor(P.floors * .7) : '',
     mine: [...Array(flats).keys()].filter(i => (lot && !lot.share) || !owner.has(i)), own: !!lot && !lot.share, sup: {...C.sup}, cards, flaws: [], queue: lot && !lot.share ? ['dosya'] : ['arsa', 'dosya'],
     raining: false, quake: 0, result: null, endT: 0, net: 0,
@@ -3189,14 +3216,15 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
 }
 function showDesign() { // arsada binanın bitmiş hâli canlı görünür
   const c = proj().cost;
-  sheet(`<h2>Binayı tasarla: ${proj().name}</h2><div class="swatches">${[...new Set([S.look.color, proj().paint, ...COLORS])].slice(0, 7).map(x => `<button data-c="${x}" aria-label="Cephe rengi" style="background:#${x.toString(16).padStart(6, '0')}"></button>`).join('')}</div>
-  ${extraList().map(([k, [t, d, z, p]]) => `<button class="tog" id="x-${k}"><span style="flex:1"><strong>${t}</strong><span><i class="dsc" style="font-style:normal">${d}, </i>fiyat +%${String(p * 100).replace('.', ',')}</span></span><b>${money(c * z)}</b><i class="sw"></i></button>`).join('')}
+  sheet(`<h2>Binayı tasarla: ${proj().name}</h2><p id="sumX"></p><div class="swatches">${[...new Set([S.look.color, proj().paint, ...COLORS])].slice(0, 7).map(x => `<button data-c="${x}" aria-label="Cephe rengi" style="background:#${x.toString(16).padStart(6, '0')}"></button>`).join('')}</div>
+  ${extraList().map(([k, [t, d, z]]) => { const net = extraNet(k), why = fitOf(k)[1], must = S.task !== null && TASKS[S.task]?.extras?.includes(k); return `<button class="tog" id="x-${k}"><span style="flex:1"><strong>${t}</strong><span class="${must ? 'need1' : ''}">${must ? 'Müşteri şart koştu' : why || d}</span></span><b class="net ${net < 0 ? 'bad' : ''}">${signed(net)}<small>Masraf ${money(c * z)}</small></b><i class="sw"></i></button>`; }).join('')}
   <button class="plain" id="redraw" style="margin:4px 0 10px">Başka çizim göster</button>
   <button class="main" id="okay">Böyle yapılsın</button>`);
   $('redraw').onclick = () => { const kept = Object.fromEntries(extraList().map(([k]) => [k, !!S.look[k]])); S.look = {...newLook(proj()), ...kept, floors: proj().floors}; paint(); };
   const paint = () => {
     document.querySelectorAll('.swatches button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === S.look.color));
     for (const [k] of extraList()) $('x-' + k).setAttribute('aria-pressed', !!S.look[k]);
+    const on = extraList().filter(([k]) => S.look[k]), sum = on.reduce((s, [k]) => s + extraNet(k), 0); $('sumX').innerHTML = on.length ? `${on.length} ek, masraf ${cash2(on.reduce((s, [, e]) => s + c * e[2], 0))}, tahmini ${sum < 0 ? 'zarar' : 'kâr'} <b class="${sum < 0 ? 'bad' : ''}">${cash2(Math.abs(sum))}</b>` : 'Yeşil ek kazandırır, kırmızı zarar yazar.';
   };
   document.querySelectorAll('.swatches button').forEach(b => b.onclick = () => { S.look.color = +b.dataset.c; paint(); });
   for (const [k] of extraList()) $('x-' + k).onclick = () => { S.look[k] = !S.look[k]; paint(); };
@@ -3276,7 +3304,7 @@ function roomSet() {
   <div class="panel"><h3>Ses</h3><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div>
   <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Telefon ısınırsa ya da takılırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
   <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
-  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 03.24</p></div>`; $('roomBack').onclick = closeRoom;
+  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 11.04</p></div>`; $('roomBack').onclick = closeRoom;
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} hideRoom(); return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
