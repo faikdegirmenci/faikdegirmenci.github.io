@@ -1,17 +1,17 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=0196add2';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, GOZ} from './temel.js?v=0196add2';
-import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js?v=0196add2';
-import {Plot, BC, FH, DEEP} from './santiye.js?v=0196add2';
-import {dress, makeSky, ORMAN} from './bolge.js?v=0196add2';
-import {isler, IS} from './isler.js?v=0196add2';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=0196add2';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=d0f796cc';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, GOZ} from './temel.js?v=d0f796cc';
+import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js?v=d0f796cc';
+import {Plot, BC, FH, DEEP} from './santiye.js?v=d0f796cc';
+import {dress, makeSky, ORMAN} from './bolge.js?v=d0f796cc';
+import {isler, IS} from './isler.js?v=d0f796cc';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=d0f796cc';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
 
 /* --- görüntü --- */
-const URLP = new URLSearchParams(location.search), kenar = (load('gorsel') ?? 0) === 0 && URLP.get('aa') !== '0', cizici = $('c').getContext('webgl2', {alpha: false, antialias: kenar, depth: true, stencil: false, powerPreference: 'high-performance', desynchronized: URLP.get('ds') === '1'}), gl = new T.WebGLRenderer({canvas: $('c'), context: cizici ?? undefined, antialias: kenar, powerPreference: 'high-performance'}); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .78;
+const URLP = new URLSearchParams(location.search), kenar = (load('gorsel') ?? 0) === 0 && URLP.get('aa') !== '0', cizici = $('c').getContext('webgl2', {alpha: false, antialias: kenar, depth: true, stencil: false, powerPreference: 'high-performance', desynchronized: /Windows/.test(navigator.userAgent) && URLP.get('ds') !== '0'}), gl = new T.WebGLRenderer({canvas: $('c'), context: cizici ?? undefined, antialias: kenar, powerPreference: 'high-performance'}); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .78;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .08, 1200), world = makeTown(scene, gl); let quality = load('gorsel') ?? 0; scene.add(cam);
 let olcek = 1; const size = () => { gl.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt([1.1e6, 1.4e6, 2.6e6][quality] * olcek / (innerWidth * innerHeight)))); gl.setSize(innerWidth, innerHeight, false); EF?.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); fitDevice(); }; addEventListener('resize', size);
 let EF = null, AO = null;
@@ -201,7 +201,7 @@ function street(dt) {
 /* --- döngü --- */
 let last = 0, acc = 0; const at = new T.Vector3();
 function step(dt) {
-  time += dt; GOZ.copy(cam.position); world.kahve(dt, me); ORMAN.forEach(f => f(cam.position)); if (!PC?.ready) return; acc += dt; if (dev || acc > .1) { PC.frame(acc); acc = 0; if (dev && toMap && shown && PC.here().city !== shown) closeDev(); }
+  time += dt; GOZ.copy(cam.position); world.kahve(dt, job ? {x: 900, z: 900} : me); ORMAN.forEach(f => f(cam.position)); if (!PC?.ready) return; acc += dt; if (dev || acc > .1) { PC.frame(acc); acc = 0; if (dev && toMap && shown && PC.here().city !== shown) closeDev(); }
   if (on) { if (free()) { if (mode === 'walk') { if (!dlg) walk(dt); visitors(dt); } else if (mode === 'drive') driving(dt); if (job) runTask(dt); } else if (mode === 'drive') hum('motor', .05); street(dt); hud(dt); }
   dust(dt); EL.adim(dt); const shake = PC.jobs.some(j => j.quake); camera(dt); if (jolt > 0) { cam.position.y += Math.sin(time * 60) * .09 * jolt * jolt; cam.position.x += Math.sin(time * 47) * .06 * jolt * jolt; } if (shake) { cam.position.x += Math.sin(time * 41) * .05; cam.position.y += Math.sin(time * 53) * .04; } if (quest) { arrow.visible = !job; arrow.position.set(quest[0], 3.4 + Math.sin(time * 3) * .25, quest[1]); arrow.rotation.y = time * 1.6; } else arrow.visible = false;
   if (skin) { wetG = lerp(wetG, hava ? hava === 'kar' ? .6 : 1 : 0, Math.min(1, dt * .8)); world.api.wet = wetG; { const y = hava === 'yagmur' ? wetG : 0; M.asphalt.roughness = .93 - y * .62; M.asphalt.color.setHex(0x85888d).multiplyScalar(1 - y * .55); M.paving.color.setHex(0xd8d4cb).multiplyScalar(1 - y * .35); M.asphalt.envMapIntensity = 1 - y * .35; } const roof = blocked(cam.position.x, cam.position.z, cam.position.y + .3, cam.position.y + 9, .1); weather(hava, cam, dt, roof); hum('yagmur', on && hava === 'yagmur' ? roof ? .025 : .06 : 0); } world.light(window.SAAT ?? PC.hour(), at.set(me.x, 0, me.z), time); if (skin) skin.fac.emissiveIntensity = world.api.night * .8; if (tag3 && sayT > 0) { tag3.getWorldPosition(W); W.y += 2.15; W.project(cam); const e = $('soz'); let q = tag3; while (q.parent) q = q.parent; const vis = q === scene && W.z < 1 && Math.abs(W.x) < 1 && Math.abs(W.y) < 1; e.style.visibility = vis || q !== scene ? '' : 'hidden'; if (q !== scene) sayT = 0; e.style.left = clamp(vis ? (W.x + 1) / 2 : .5, .13, .87) * 100 + '%'; e.style.top = (vis ? (1 - W.y) / 2 : .7) * 100 + '%'; }
@@ -226,5 +226,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=0196add2'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=d0f796cc'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }

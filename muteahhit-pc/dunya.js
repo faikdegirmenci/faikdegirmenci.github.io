@@ -1,7 +1,7 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {gokYap} from './gok.js?v=0196add2';
-import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=0196add2';
-import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele} from './temel.js?v=0196add2';
+import {gokYap} from './gok.js?v=d0f796cc';
+import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=d0f796cc';
+import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=d0f796cc';
 export const XS = [-140, -104, -51, -17, 17, 51, 104, 140], EAST = [236, 272], LOTS = [...XS.map(x => ({x, z: 27, s: 1})), ...XS.map(x => ({x, z: -27, s: -1})), ...EAST.map(x => ({x, z: 27, s: 1, east: 1})), ...EAST.map(x => ({x, z: -27, s: -1, east: 1}))], HOME = 2, OFFICE = 4;
 export const PLOT_IDS = [3, 1, 11, 5, 13, 9, 7, 14, 0, 16, 18, 17, 19], PIT = {x0: -13.5, x1: 3.5, z0: -4, z1: 11}; // çukurun açılabileceği alan, arsanın kendi ölçüsünde
 export const toW = (L, x, z) => [L.x + L.s * x, L.z + L.s * z], toL = (L, x, z) => [(x - L.x) * L.s, (z - L.z) * L.s];
@@ -92,7 +92,6 @@ export function car(color = 0xc23a2e, kind = 'oto') {
   for (const s of [-1, 1]) { kut(far, .42, .13, .12, s * (P.w / 2 - .3), yl, on - .1, s * .28); kut(stop, .34, .15, .1, s * (P.w / 2 - .27), ys, ark + .05, -s * .22); kut(boya, .2, .13, .1, s * (P.w / 2 + .07), P.c.at(-1)[1] + .1, P.c.at(-1)[0] - .32); kut(cam, .16, .1, .02, s * (P.w / 2 + .07), P.c.at(-1)[1] + .1, P.c.at(-1)[0] - .375); for (const z of [-.45, .5]) if (kind !== 'pikap') kut(krom, .03, .035, .17, s * (P.w / 2 - .012), .88, z - .2); for (const z of [-.98, -.02, .93]) if (kind !== 'pikap') { const o = new T.Mesh(new T.BoxGeometry(.012, .56, .012), kara); o.position.set(s * (P.w / 2 - .012), .68, z); g.add(o); } }
   kut(kara, P.w * .5, .13, .06, 0, yl - .02, on + .035); kut(kara, P.w * .78, .14, .08, 0, .4, on + .015); kut(kara, P.w * .7, .16, .08, 0, .4, ark - .015); const pl = sign([['34 TY 061', 74]], {w: 330, h: 76, bg: '#f7f7f4', fg: '#111'}); for (const [z, ry] of [[on + .075, 0], [ark - .075, Math.PI]]) { const o = board(.5, .115, pl); o.position.set(0, ry ? .6 : .42, z); o.rotation.y = ry; g.add(o); }
   if (kind === 'pikap') { bx(g, kara, P.w - .3, .05, 1.85, 0, .82, -1.72); const ic = colorMat(0x1a1c20, {roughness: .9}); bx(g, ic, P.w - .36, .02, 1.7, 0, 1.146, -1.76); }
-  for (const z of [zb, zf]) for (const s of [-1, 1]) { const h = new T.Group(); h.position.set(s * (P.w / 2 - .13), rr, z); h.rotation.y = Math.PI / 2; const t = JANT.clone(); t.scale.set(rr, rr, .23); const d = new T.Group(); d.add(t); h.add(d); g.add(h); W.push([h, z]); }
-  birlestir(g, W.map(w => w[0]));
-  g.userData.roll = (d, steer = 0) => { for (const [h, z] of W) { h.children[0].rotation.z -= d / rr; h.rotation.y = Math.PI / 2 + (z > 0 ? steer : 0); } }; return g;
+  for (const z of [zb, zf]) for (const s of [-1, 1]) W.push([s * (P.w / 2 - .13), rr, z, z > 0]);
+  birlestir(g); g.userData.roll = tekerler(g, JANT, W, rr, {eksen: 'z', olcek: [rr, rr, .23]}); return g;
 }

@@ -1,9 +1,9 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, SOLID, wheelGeo, koy} from './temel.js?v=0196add2';
-import {LOTS, PIT, toW, toL, wall} from './dunya.js?v=0196add2';
-import {excavator} from './kepce.js?v=0196add2';
-import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=0196add2';
-import {agacAl} from './orman.js?v=0196add2';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, SOLID, wheelGeo, koy} from './temel.js?v=d0f796cc';
+import {LOTS, PIT, toW, toL, wall} from './dunya.js?v=d0f796cc';
+import {excavator} from './kepce.js?v=d0f796cc';
+import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=d0f796cc';
+import {agacAl} from './orman.js?v=d0f796cc';
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
 export const dims = P => ({w: 14, d: 11, n: P.floors, style: P.style, hip: P.style === 'villa' || P.style === 'yali'});
 const inDig = (x, z) => x > DIG.x0 && x < DIG.x1 && z > DIG.z0 && z < DIG.z1;
