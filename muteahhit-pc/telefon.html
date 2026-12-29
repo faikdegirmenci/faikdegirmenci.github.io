@@ -5073,7 +5073,7 @@ window.PC = {
   canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
   offers: () => PROJECTS.map((P, i) => i).filter(i => PROJECTS[i].office <= C.office && PROJECTS[i].style !== 'yali'),
   begin(i, plot) { if (jobs.length >= jobLimit() || !useEnergy('insaat')) return false; pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },
-  ads: () => { if (!market().ads.length) fillMarket(); return market().ads.filter(a => a.t === 'arsa' || a.t === 'riskli').map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', who: d.who, dist: d.dist}; }); },
+  ads: () => { if (!market().ads.length) fillMarket(); return market().ads.filter(a => (a.t === 'arsa' || a.t === 'riskli') && placeOf(a.place)[0] === C.city).map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', who: d.who, dist: d.dist}; }); },
   open(what, arg) {
     pcOut();
     if (what === 'job') return openJob(arg); if (what === 'map') return showMap(); if (what === 'hub') return showHub(arg);
@@ -5090,6 +5090,8 @@ window.PC = {
   calm(j, s) { const t = j.tr; if (t?.k === 'gurultu') { t.p = clamp(t.p + (s > 1 ? .5 : s > 0 ? .25 : s < 0 ? -.2 : .05)); if (s > 1) t.ban = 0; } if (s) inS(j, () => rep(s > 1 ? 2 : s < 0 ? -2 : 0)); save(); },
   bridge() { const l = Object.keys(C.bridge ?? {}).map(Number); if (!l.length) return null; const i = Math.max(...l), L = BRIDGES[i]; return {i, n: l.length, name: L.n, gap: L.gap, deck: bridgeBase(L).deck, beams: C.bridgeWork?.[i] ?? []}; },
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
+  here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
+  goTo(c, q) { C.city = c; C.quarter = q; save(); },
   skip(h) { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } save(); },
 };
 boot((() => { try { return JSON.parse(localStorage.getItem('muteahhitpc-3')); } catch { return null; } })());
