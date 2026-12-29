@@ -18,6 +18,10 @@ button:disabled{opacity:.4;cursor:default}
 #top,#bottom{z-index:1}#top.room{background:linear-gradient(#13203fc0 45%,#13203f00)}#bottom.room #reset{background:#13203fe0;color:#fff}#top.over{background:linear-gradient(#2c6fe8 86%,#2c6fe800)}#bottom.over{background:linear-gradient(#2c6fe800,#2c6fe8 14%)}
 #top{top:0}#bottom{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #top button,#bottom button{pointer-events:auto}
+body.masa #top,body.masa #top.over{background:linear-gradient(rgb(var(--hud)/.78) 30%,rgb(var(--hud)/0))}body.masa #bottom,body.masa #bottom.over{background:linear-gradient(rgb(var(--hud)/0),rgb(var(--hud)/.74) 34%)}body.masa .tool,body.masa #reset{background:var(--tool);color:#fff}
+.lens{display:none}body.masa .lens{display:block;position:fixed;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}body.masa.near .lens{display:none}
+#lensT{top:0;height:150px;-webkit-mask-image:linear-gradient(#000 45%,#0000);mask-image:linear-gradient(#000 45%,#0000)}#lensB{bottom:0;height:150px;-webkit-mask-image:linear-gradient(#0000,#000 60%);mask-image:linear-gradient(#0000,#000 60%)}
+#beam{display:none}body.masa #beam.on{display:block;position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(118deg,#0000 12%,rgb(var(--ray)/.13) 20%,#0000 31%,#0000 36%,rgb(var(--ray)/.10) 44%,#0000 58%);-webkit-mask-image:linear-gradient(125deg,#000,#0000 78%);mask-image:linear-gradient(125deg,#000,#0000 78%)}
 #bar{display:flex;align-items:center;gap:8px}
 h1{flex:1;margin:0;font-size:24px;font-weight:800;line-height:1.1}
 h1 small{display:block;font-size:14px;font-weight:500}
@@ -102,6 +106,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 <button class="tool" id="toLevels" aria-label="Bölümler"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM14.500 14.500h5v5h-5z"/></svg></button>
 <button class="tool" id="sound" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
 <div id="line"><p id="msg" role="status"></p><button id="zoom" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.800 10.500h5.400"/><path class="plus" d="M10.500 7.800v5.400"/></svg><span></span></button><button id="fast" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z"/></svg><span></span></button></div><span id="stars" hidden></span></div>
+<div class="lens" id="lensT"></div><div class="lens" id="lensB"></div><div id="beam"></div>
 <div id="tags"></div>
 <div id="hand" hidden><svg viewBox="0 0 48 48"><path fill="#fff" stroke="#13203f" stroke-width="2.600" stroke-linejoin="round" d="M12 5c2.200-1.200 4.600-.300 5.800 1.800l6.200 10.800c1.400-1.600 3.700-1.500 4.900.3 1.500-1.200 3.700-.800 4.600.9 1.600-.900 3.600-.100 4.400 1.600l3.600 8.200c1.700 4.200-.1 9-4.200 10.900l-6.100 2.900c-3.300 1.500-7 1-9.900-1.200L9.600 32.500c-1.600-1.400-1.800-3.700-.5-5.300 1.300-1.500 3.500-1.800 5.200-.7l3.300 2.200L10.400 11c-1.200-2.100-.5-4.800 1.600-6z"/></svg></div>
 <div id="bottom"><div id="turns"></div><div id="row"><button id="reset">Sıfırla</button><button id="push">Zinciri it</button></div></div>
@@ -325,12 +330,16 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const canvas = renderer.domElement, scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, .5, 90);
 scene.background = new T.Color(0x2563d9);
-scene.add(new T.HemisphereLight(0xffffff, 0x7f9fe0, .6));
+const sky = new T.HemisphereLight(0xffffff, 0x7f9fe0, .6); scene.add(sky);
 const sun = new T.DirectionalLight(0xfff2d8, .55);
 sun.position.set(-5, 11, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, {left:-6, right:6, top:7, bottom:-7}); sun.shadow.radius = 3;
 scene.add(sun);
-const flat = color => new T.MeshLambertMaterial({color});
+const flat = color => desk ? new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(), roughness:.36, metalness:.05}) : new T.MeshLambertMaterial({color});
+const skin = o => { if (!desk) return new T.MeshLambertMaterial(o); const {emissiveMap, emissive, ...rest} = o; if (rest.map) { rest.map = rest.map.clone(); rest.map.own = true; rest.map.encoding = T.sRGBEncoding; rest.map.needsUpdate = true; } const m = new T.MeshStandardMaterial({roughness:.34, ...rest}); if (o.color) m.color.convertSRGBToLinear(); if (o.emissiveMap) { m.emissiveMap = m.map; m.emissive.setScalar(.22); } else if (emissive) m.emissive.set(emissive).convertSRGBToLinear(); return m; };
+// On masa: her on bölüm bir masada geçer. Yüzey, eşya ve gölge resimleri Blender'da hazırlandı, masa/ klasöründen gerektikçe iner
+const MASA = [{"ad": "Çalışma odası", "sun": [1.22, 1.02, 0.77], "amb": [0.25, 0.25, 0.28], "shade": 0.6, "bg": "#140a05", "hud": "#160b05", "tool": "#5b3a24", "env": "data:image/webp;base64,UklGRhgCAABXRUJQVlA4IAwCAAAwFwCdASoAAYAAPikUiEKhoSER7mUoGAKEtLdwt9DjM/7n+mBHOuyVJDdmrQACLQqYvcOV0wGnV39ItDhLrIRafKQPpqZ+t3Sqzkf5Ni72vckhKnyroFtMGckFFi3AD2I/Bgk6RwwGtPjPS34u0xmkXIlSP9icGYSGxyhO4mBmsQGLpJ7JdcoRgZyBLqJDp9llaTk20OSadk8QkZJTlVZXGRnaWlppHLqWUXUsoupZRdRZOyneqrydlO9VXk7Kd6qukAD+/vNTiSoHOCwPqCHGie895TMyteyXrnQyovLsgBT/v/9MerfpYANj7bP/I5x/giINjv4za79Zt1jsy/p9Lo72iP7fVSq+Cq09tmuh/+1YFWtFtA1w+aquh99b90uR7Ri2HytOxln+rNg8g4PzI2XoZ+48EWnsbjYm/G1L7OVPqfZQ5TXqkTgA/SAeYICMsGouIN56Gkz/c1xdz50fSJbMfY4PuAZtHtquaE/0B/P/pp96aLCc+zfVH2H/L2+ILL9r7fUtbmebrDRv4xruMa11J9OyCRm33kaj9HwRiW6FIGZbo3YPohxQ1jqO+/DZS18h5CWeMb3h4a+Q/otVnkvGA2vebTX/38e7EHP2rDfHLrGb/+C2yLeAHbcYpca2+n0Z23MhhYsNtWurXd8vRwm09YqWRHyZYbmi7mN11EX2scmbLnM1PIAAAA==", "mini": "data:image/webp;base64,UklGRgYCAABXRUJQVlA4IPoBAABQEACdASpCAHgAPrVOnksnJDAirBmb0gAWiWds7a3cOz+4DVAEQIwBDSSQ1/AT2KXAQgEfcl4ZaXdEBN8RpgPSxBeMlmn8lYXfqmCQZQnBpIKvFHwgXlCgtHSDU6NbeyFThA5qtIpTfIqqjgq+qJ6C/Q/ExYOaU1wfLQzaJB7qtqtlAb7/R8CP1+gAAP7zffK9G7GEuIxhKJG4Fl7rkQkz8qVO5DDQw3B5+IRZXGowyfo0VbVgJVZrLxiNuWZ/k0sxEdFKqUhl/vGLwAOrabOQwGwvuuoXJmWzu1El2UI6FJeuxNBAk1l2vIV94TlkoMGxWour3qY7e7duX0JeLnoxWJMAW9Mu17keJ3zOpOskcqLhtAh4VYFI/2b/rfoiQ6nMZ5x+r3V2Hh5xYXwE2B8pnMZJvg911Xk9gl7ckP4FFryMEl/G4hCWJg4WduxxRFESa/BOu28HvHcIcsymxHrl+CcPnKLOdPSFYHxj/vRvLujdu9fV3r5KLu6gQ3rbhromcYw3Bp10izBHf0CVl8QofZWbuOAByfSoeQijP18gw8/24RX60yWqQUbpPmHTmvuXJq5oZphAIWG5BDlhTUtcXV94Pg372siCdGV9ahuskRHG+kOEJ7ZrqsAjNmyDEIG2/tu9E0vSpEg4BCl4Ia6UCju9vgdwAAAAAA==", "base": "#6a422b", "beam": 0}, {"ad": "Mutfak", "sun": [1.62, 1.42, 1.12], "amb": [0.42, 0.46, 0.52], "shade": 0.5, "bg": "#0b0c0e", "hud": "#0b0d10", "tool": "#3c424c", "env": "data:image/webp;base64,UklGRuYBAABXRUJQVlA4INoBAABQFgCdASoAAYAAPikSh0KhoQo2KjwMAUJaW7hcbFzW+uawDb6s77UEjJEfmLWkeuyYQ99LtCw7CFS7ITIZxgJNIkYBcCHey0fGe3rZwpOLMSL1h2HVo3/4jf/Sk/yNnThuqVAVYHIDCgrXjz2TJOrjxO2vDP4Xiyo9YYT0+rmyEj/Lg93kUTEvGjpNl5HpvfIYelq6jrQLznJnjEZCH6cp8vPiN0pL1adCacV5u8SzvtQSMkSMA44Y1eZoAP7+s4/wZbbFQS36RuAgv0ayVpha4JPJsqJm/fDs1qYsVUaNxFYS1DDJbVR4UTVi77nwTQTBDVrYqxXR2NNpDaYw8nTXlj2m1Q01lGWi+nUnmPhLBA3olCxAyXf1q8/RbhdYhgUZWxqcItST6CpGUG48pls0ENngFWEBVauvLTbwV1xOEymJhwJ6zfPRZzhcsdt8diHxiKqvpSJh3VdHWtUNXIKS2GW41l1jcy+885ss9xy++6nJNb+xRmaZH6yffApTd0WueCTrn1sAGTZ9tOhVKCCf5yI9ysEtkFPZUhUTOXlnfFuzggAAH/hPILmtLknk6PLLUOPF7wHDPbQVX3fpL7v0l936S+79JdFHzuIAAAAGnYgU+jZopkhAAAA=", "mini": "data:image/webp;base64,UklGRk4CAABXRUJQVlA4IEICAAAQEQCdASpCAHgAPrVOoEwnKCMqqbasSVAWiWkA1IwIgoHciE3NK6vlkk6KgTIKxhIODT8zKfloKVNa85KLcDbHRPpEDJptrLAC3d0ag8P3okl9X6ovE5leoPlG4oE+Ji/ed+hSBGw+IL2qtGZIhXX+UBM+TQ4M9X/PjNVF6dJiV6VJU/Ll87REY+BDtEIu28AAAP7o3UI1A1xSykvSwblw5MA5rFDiZx2VXsI+Ipv5tI8bnXXjRBZKUaEpxbZ1e/SOvhMI3NotMYa16n49FHDbIoNXwvIZ/GH+PnaVK3URYkto/qopgVRyPReYxgGVO1afzM6xiEDBsR5ve1g5EGVfgDz27O89AzlvPt6rwo/XTeuNTw3TS/TM97rTYspIK2e1ABrvLupjIJCatYBY/ApwDHTifX1xiQoQRZKwxAP2Bz4chggBRC0LY0EdRnA/c9sAZidtF32FKVfZYVyWyG71Grt/WFMDTyvMn+gDbZ6X6pCAWqWOl37YReS0Y+eLk4mKeIImafA+FzEmgADMcoZbi/s3j0dPGZU48l4jQJD8HfJ3ArDRjnpCJncYP3Gz3F/FULcXlirSVTT61/AVml8g92YyZUt5IFFW0osuk0IefH9KeNCbhEFUcjNIT2g74iOzOwU/Evu4LBBl21GJ7bsdmXPhvjzpT4q2hYpZb5ZVa2YbqR0EZ2/HEIygPegh4C5q5Y5Xc5HbAErRCDwLMMvaMZfApHKSgCMVG1f6iHKzN268W4U/JN67OjcrGU6hCAAAAA==", "base": "#1d1d1e", "beam": 1}, {"ad": "Bahçe", "sun": [1.78, 1.56, 1.13], "amb": [0.3, 0.35, 0.33], "shade": 0.62, "bg": "#1a1c12", "hud": "#12180c", "tool": "#4c5836", "env": "data:image/webp;base64,UklGRowBAABXRUJQVlA4IIABAADQEQCdASoAAYAAPikSiEMhoSERDv0IGAKEtLd4wB8SNFJdAAdsMhOJ+SQWQp4IWthteB+a824ASgj4FwnE6KDaLsqqDX4UiP/F+GR1bJCS3Pfqx2Zz5OIZ04/PDvIomor7M4/gLGyc7SjViVAfXHuuszj+AsbJztKWmRx/AW7iuDItZUEfAuE4n5JBZFrKgj4FwnE/JCgAAP7/gI9QTPshC2P9ScbwgH/r50P61xsAoJ/9svzaX5lLM1OTa5RLGFv7+2GWRjlHLm/g2yPmcO+equlFAdWZvYxjwoQ/akYcDdCLJ/LQ2zvgfLmgZdJmFOX4JxXhqr+HvkRjapYreOn2IiCquDPSCyCRk9vjNjCi4TpbLQoCrOyICWgaobttXDSYSfyIjguyxBOfaBf9vxD+jjdW/rN5elAjSKkkDg7HUVOoOPtXwQ1JBXgdynHkBDqV40cAVV0tPG0eeGS3vfYq/G5lK7znkXTeJtKE7ohF0qWN+QFfOFj9QAAAAAAAAAA=", "mini": "data:image/webp;base64,UklGRmwDAABXRUJQVlA4IGADAADwGACdASpCAHgAPqlEmkmmI6KhMzn8+MAVCWdlino98ngCxRSmDBu3+OHvJZAsDy37LkAB2x4Ao4ZqEYXdW7crCQoHWEbijDPhTkt7fa13O/Aj7gLtQYQUFC0VJ0UPa4j+NgoJckp3cnVjEoOtBXkbKdnhA++GknkqiBCIgQ30sKrOmAcPfaajM+cGFddSHtZz0WdFAN+lMe9HvTOYhoF9O4UUAB/6QJOib+GRNUVcm3cObH+LRxUjIY2b0qCbSwPwI+/ukw4a/JtlNp1w0x9IAP7mT4442+KAN3ml+d7lorAlRRR/IoUJPfIY4rr6YMmhgEQJNnBYnW2hoM2ozHuxA16nqi3DpZMeWBviA0SwRJBw81clGAGaIBsDpLwJ8KQ7fOe35YzI9g9AZ3Vg+516Pf6Wa2PSSXIjL4WGt5PXx0ONOk9hNNnlmBw3AhzWMA76P5yqOAf3HX1g5nGXeiRiJZnOkM5D5S9IwVw6pyOdxQbfZSvmo10JLgZjSlUhgOh2zajFbTDuLMlnhrCJTxStGGGcGYH31LIxiQXCp6bqkFti5T2qk+oJ43zXryGKZu1yDMWD3yq/Rxn5zxfzoMReccg+yHfbizf/yaZCv4DzlRFA+jHa7d1MaWHEhQksc6Sab77zDn1IJ4Bi7VEWEHFL+CMQ4Z6tM7aRZOyibfgng0GFW54Z4Bqd5z3J91O//DDXcGBhhWVXF3TSS/Np5aWazZyLfd0ZLSg7c+lbY1y5IzKVP0DpYSH38Fju2Em6s3aOMSPreQntwMd1aalVZDqBbEfGDdagnXtZmuGgpDUy5VApa8iFtz3svehNF6Gmq+vUogBeaNVEOlBgSAe+4BaRV0Z5UryI6+P2/A4P+nc/GtoT1DU8e6/UwVh9me1Gjg8VFA+CLrodCu2MPSwcWqCOBvi32hR5oBA89m13Ez4mJy3Q2ufEhT++0uM4HqMCeujaMlzsUzYrjBr+bzdHqWO/YYKwlOFAOl9cSJ+JoFVFtGKq/9pjHDUuYoBM6h7sk+LF7GQxrH2HwinrOJNLAizk/uZxBfHEkM+gl8++iY3gJ26psHGTlVTzuap+lJ7MWqW2MA83PLwcP2CUMvBouj0xD5doevNNfJYzAwH7DPBN69b4m6b6AHHWue4mhRvAAAA=", "base": "#6c5b3f", "beam": 0}, {"ad": "Oyun salonu", "sun": [1.35, 1.18, 1.42], "amb": [0.1, 0.09, 0.12], "shade": 0.5, "bg": "#0d0914", "hud": "#0d0716", "tool": "#4a3568", "env": "data:image/webp;base64,UklGRiIDAABXRUJQVlA4IBYDAADwGwCdASoAAYAAPikUiEMhoSESrhQAGAKEs7d4mZrb63mIf3X8ivyA66vgruj+xX3t5tXfPC/+M/Lf1VekA/SX/HbpL+Ffzv9gPdf/IDsAP6h1MvoAfsB1z/2zezMBEwoyiNtDsnOJgDjTP/f7Y4fHk5OJOly4q1cqHAy2/+aGcX8m8MbdiX2IxKPtxVyPC3jXe9l7sOMktTL8wALdPS1nxazw7QSbEqpnp6SatIsoeKFIj3th/cgOZh56AHT4tZ8WsZCu+OTioqiwW4qLcVFs6TUbpZe7EOpOTuiHUnJ3RDqTk7oh1I4AAP7/qCVfACImM+u+3JIu4DjGOei5ggu1w6dnt/cqKM71xT+3q0tm0rte/sq7tszKVm5UK3W0VAn+kWBAS2ANzLGyd0cvMHQA7sr5vhycU8/5eTw3eoWRxu9LkXY2G1xTu8iIfDdASNvfOTVxlI/f5Et7ubhjTGJHZ5D3nasSVdz+MOqBK8A82OkZsV+ddf3TKqTW8vBf+3Wy4fhisK4X97F/qJqnxQyhThh3c1Htrnkz1ag7ktiWBWFDXHOqb+/5lWBMrsuSN6pv6arfB4YpOxmkmxYMOElKh1FflvE8VWHtJsFmBOKywDA3BjSSbfjqJMAx8y/QWjbo8+h4KBpQK0TiCnXIkNKQBc95iZ+/E6yUKXdcHb0V3ZSiL/XVs5306yCrT5wzAY+Kji/FpK1NahMi3ZD/MP8Aoj48LmKWR/RN7ACa/t0H509oDh3+CgugOwA77DIVkjmFTd4NjjIB+UEPDtuRARGG598+fPn0OLWPWeHpshjvRbDUOHvWZnTzGIYBHy2dKW/dVQQ9BJ+e/xhPK9NScQeVeZwCovO61J4d3Nx4c+ExyFjyuh6mfj1IdYIwFe1C657LQ9LdhMEXUya3NXLh/+2dEt0iS8DdTsD/zceFsL4KRd5iBsvy/fMDlPgb/+D0guNrunPcYff5dLjKgAdQPPUmOylGtP9Z0ZPx6tnzwoWb46ww/6vCALXKbJsDSJBOyFKA4N9/Bvv4N9/HYFo6AAAAAAAAAAAA", "mini": "data:image/webp;base64,UklGRhIBAABXRUJQVlA4IAYBAADwCACdASpCAHgAPrVap06nJaOmJNqoeOAWiWUAzQwRSADzhUubcYVdHanUHjqirFHHTr1Ak927ZzKmgF4FmDgrrYQWdW+l109t5WJjLYDWqAD+93gGiOBk3WJXLAKq2XpL6fS7HgDUa/fL+YzQPYAM3PpflI8+EEHffCGlSY6CsXtI/X+MWRDsi7FkyzIdha8MwfLWgNuZzeKG6D3iU7JOYe+dG6DEwrJczIm/86f7MtWapNQXB/yiG9Ft93GqqOmS64guBzvpOcIvRRMKSfjG7nv3PQ082JQhNrg1N2RW9jCjPUNCseWqjeGP18Hwy2bB59+8D5rgOwVz+SPBV084w/pxIwAA", "base": "#231639", "beam": 0}, {"ad": "Garaj", "sun": [1.45, 1.36, 1.22], "amb": [0.36, 0.4, 0.46], "shade": 0.58, "bg": "#101214", "hud": "#0e1114", "tool": "#454c55", "env": "data:image/webp;base64,UklGRvYBAABXRUJQVlA4IOoBAAAwFgCdASoAAYAAPikSh0KlIQknxn4oAUJaW72QHgDf/6wYn7gD9AHG1kFr/Ski7/I57aFaTaHnKIZPgD+AvLPw00k1dkU6fEPQU8OtTRY0DfNWf/ijWBno0gZOeEm6XJTRwAc9L2BnkNUABEMc62c4AJhGO3jmIxg4QuSkH62y48SkKbDEVqwj7ZYJFlVKoP5P9lg5qsvgrUnMOIzLBzVZsEpq7Ip1LGPfo+AgsaBvyx79HwEFjQN+SwAA/v77o9UUUZMR/5o+QMSffQphUVbv9vzGwTKTNkJ4K3eHcs/ph/4WcxfNTB3cOoikQKaL67h+Ld0UYFb4E/7Mi7VfSjaTNh/fP98p35J9LBxZ6Mvyq5B/encExNo9vZAD1oBaAa22C/9qd5B93FIaNfL5W/C7n6xF8EUc+d1UfywjEOaFmyJskcYsLzALT4fyZxzAAnFaX5M45gATitL8mccwAJxeP2Pt/vU3/R15KQz1658OC1tGs5zb+dDXfEnRTBrzQ5/1KGKHvOBCoCxS78fBzTdB5EIOnpTwnVuFHslGeGmNxiWHHC/DWhU/Jz4rBhEaIfa///tfl//tO4UvPaN1eW1Gz5Knp6iBlBU7obAjXiO26cx+K5MGWjVau9zJa1diWcu8eXSR5a/niAAA", "mini": "data:image/webp;base64,UklGRlICAABXRUJQVlA4IEYCAADQEgCdASpCAHgAPrVOn0qnJCKhqzJOcOAWiWcA0QgVwi6H6r1VmvcJS547VZIgf8pD/rad/WamDtHWKAtMpxQNkWKrAjtpjDQQF+Om5u8BdBeEfeqaILZ+4jO+4L14OPGZ+/4NvZgcq+0XtCcrVGAWdI7b9LXbVAigzrilVzOXr4PwRkE4V3aFTbao6uS7PgZci7Bm79uyUOxfwIxCZYgA/vSQUedvSRCQxs8ApLJ+2YIu3g4fYcgHpByK8lLFbUg9chpIi++1qNt8NYCyEPTbtrTTgKUPSDpOBt577C3ZGQ3q3yJKTpXEtom6smnn/OPY3INg3BPxolnyeJ18zKIWFSjZkNWBhb33lHYT9nQJ/Wpz9FXXauF/TXOqwGN1GrtT7qv6NKUgSk/kV/LzCMCjoFr5mmXc1o6TYfIk9wp5RD79BO5nhGX5nlVRdEaL+sGEgVZPGnQOdMQLq2Bm8kn+2EQYnVxS2e+mvoMQ8Wwo7HxMXilLU7Dm+ZRuzXiGRkAYxURiWeubJ6hcn4387CvEfEYRWySKMWbNsTXU8tMUCTUGJlwsbXi3v9juEF+pfI3Mez0FmhKTEZ4oS7NXs0eJLRJ/VxhDUdg3J+0QedMFluqTCc3jI3XdxfV2P9jHFsrNxgwkqyLDQi/NP++hPK3WR1n4dcd4l3wIDsyHBLrUHUHHNEnpRKwyaDNB/JDiCV5+pvCTlggsV49h12ePqmD39dCJo2T4og1yyUYo7xTx+AqvwzazxwaNKaYiVK57hJh7MGGQAAA=", "base": "#636669", "beam": 0}, {"ad": "Müzik odası", "sun": [1.72, 1.28, 0.86], "amb": [0.26, 0.2, 0.19], "shade": 0.6, "bg": "#120406", "hud": "#150507", "tool": "#6a2a24", "env": "data:image/webp;base64,UklGRkQCAABXRUJQVlA4IDgCAABwFACdASoAAYAAPikUiUMhoSERbcwQGAKEs7d7EAMRs9B7FjBfMHjp9Se2z8wH6uZLmAa5S6eYyxEFmfbRDVW5natKrKCxq77iBK8HMWSG5bZrRUqG3hACzsHaAwqVCbWJAzDXEeL7Pyo7DnQhkdBpdDrbBM2QWLmgVNl+Siu9GPWcAqw++Ry0mXw56zgItJl8NR5yPD4ln337brw/9ARl103lbmegIy66btgAAP7/14z8+LEEq/oDcLRkx6CvHM8s2uNIduHZuNhwamb7JGp8BIJ18gSOyVf0oQcoexDAFrBaR+rlrxv8ZfVeuEoutYjSBk9SC+BD5WfzoGX/57en0+xO3+TVtuy8+1+hvvlVvfE5EWN5UlPRBHzEiRcpc4E/bTzOZ+2u6N996QpAkewGfr2RgMlutYUtG8Jnv0DHfY5H9UrXLOqbiNy5YF1CYI9TvQfKYwLc5gYgUFykcYTMaDzvdb2xCj/sMW45iO/SmS3BQIBijdHgit4O4q/C/2hm3ncyCbXdl5AYryjs5rVYBUAHaXtqYrd3XAF8wzrx2lTPX/3jfEb12f+j2L+WlNTft8ntO4zWf7MjpQKtiM9Myx8Zc6fOh7NdRTkIX0rRjkVhdjoDqVcjCfTZcSNgF3g+/JnOjWyuRnCbtebp4x6xMO+JQ6RGYLbLaF+pLaDpj0x6Zlq128lLR8Fej2luxJuTU4y4q3G1szz/YKEbGx7Ds9sX0Z/BPpktCAADzv2u+AAAAAAAAAAA", "mini": "data:image/webp;base64,UklGRhABAABXRUJQVlA4IAQBAADwCACdASpCAHgAPrVSok0nMS6rpnYLgiAWiWcG+Oh2zloOdODM2qSdaP67bxcHprz7hSBZgoOToWbg128JbyV9yaZwubmWT3KYvL7mBLyZAAD+8a/4c/kzX4JB6GT2sgmZ+jT8DmoN0EAmJyHy9l16mfwTG/CgSityTEgAnRbxve5oYQBf2F7yywB8vMt7922RbtY3Aqen/7R7R93haQS57iyT3PouKIPJzXVhXGG+zDiJvbGT98xEQ1KjXEQ5iDWGSTwXrqmbGALB6M6e4i9bmftY1/dRT0fx4eryROFnlVpKuOcfyPGBTwQrduaTNZ5t1h4s2FYgVEOUmSvixm6qRqYAAA==", "base": "#491c15", "beam": 1}, {"ad": "Uzay", "sun": [1.52, 1.5, 1.6], "amb": [0.26, 0.27, 0.36], "shade": 0.68, "bg": "#0a0b10", "hud": "#090a10", "tool": "#3f4252", "env": "data:image/webp;base64,UklGRgYCAABXRUJQVlA4IPoBAADQEgCdASoAAYAAPikUiUMhoSESSjwAGAKEtLdwuIDFM1bn9+AL36yuWgAEzlpkZbM+8LQj3kr8H+MeB4fRRlYwJEblxE99TSVz/yxGO4v78juPHFwZntYT1Vu1cpMsc1Hh/H1fG2yR/fF/o+HMDTg/VSkygl/uf//3SBRddN5hmFjGhTv////9uMVGW0t8Occ45xzjnHOOcc45xzjnHFAA/v+mDf9WWoh4dUvAD3uCfRznPMZw8Ks++j/vcNuzUSFVUmMzh9RrTosdhMwyGltRHRKOCxTjJqZKdF5/clg2cSuRHMcgxKJ0J3UYJ/Lr78XHyYuJ0ArZ3P/6Xf8q+8XtPvofhrxnnPtl6DHz/ofWhY7/0dvE5ALeb56n+JtAzjCNeVJaMxvVtrT4RJ8zYXx/+CSyep/1+IJabb+OtSvrGFnwCjeax9lbHcEGK2zNRoFVTYDTv+CQTB5yoYNYumOufMAQLMobaKb9Tqj2UYB4s3DdULfqV4rxXiUCxegchnyBKXUztbwijaxBJO1BjZZwXKj28IJ31YTxqxeWN5sluhO2oNBQYmjGgGaNdePLADfy9C2unjK7GTB7dYjeCDOIDkkQi14CpQspoCyP8eCfjt59/Q5MSAo1VRoNqqjTsXJqczRuIqpdwPpnUQLHZY/LgAAAAAAAAAAAAA==", "mini": "data:image/webp;base64,UklGRq4BAABXRUJQVlA4IKIBAABQEACdASpCAHgAPrVOoEunLCMsqnicIZAWiWls0vAVKVKyPh8PBS+R8i9kPJQFPMUbPaKzRZgSGqp0W8sy5+6QFowflEXoO9I9QZtjl9MhsycL1XFxqbkgyT+TMfBNpi1aho7n2IXHRyHOGo64D5+yzwDbUHHRmEPVeuobxSxGn1NCpAUCK7v6MFwAAP7zAbsYqnbMyP+V/fSW9Kg5H2YeVm/aO3lGaQ7jFgc4HRYa8wleqtlMxMk+yr0iTzh8/5E8c9eLkkhTO0fp5SLg7/yKV5nt8uS6M/n0mZ7vsNFAH/mSuJiKXxFDAulP77dc66JCuo52rVVXQ1pAMMtPhxytMaGJ13LndRylI67rBZhjVuLaHs1aLM15onQcpZWxo1StCBvQvdCdvJtBbnsA6gxxUOGGAPjaj7LeeIzCD8/BhsFHc1MPCzIgRpM0kzdpLxKcbM46c9iEc+4EmLgnByG3jtq/y26kzdiWmrwU1vzkW2sdC21d6mK72qIZxqcmiQCVLOMuGqKkIt4pTl1N3Lv8AwbqdGVVC/HQDZg5qeqaAAAA", "base": "#414352", "beam": 0}, {"ad": "Saatçi dükkânı", "sun": [2.05, 1.42, 0.8], "amb": [0.13, 0.12, 0.13], "shade": 0.66, "bg": "#0c0a06", "hud": "#0d0a05", "tool": "#4f3d22", "env": "data:image/webp;base64,UklGRtoBAABXRUJQVlA4IM4BAABQEACdASoAAYAAPikShkMhoQiADAFCWlu4XXRV2f9zvV0eOk5/z/6LcjP0Af93MAMucAFOPl1RpqDXTJ5zab5hV9v5j1JknyLvNT8c8UzF7gZaAzMhununWpMmm02m02mtBnX8hsmm5YNFsnnnd7vd7vd5RfkNk03LBpOJqYVfeaoemm+YVfeaoeUAAP7/3x6HKrlbjYeA79SGj7aYqv66n7/bLFJA0nVutI2yc+9Tn8F78J052Pia43+VkUK3wEL84U7tRqEHAWdpLth39eFnqv8GcZ/yqV9j8f4Kon9f8+/inurSZCUhj/rh2IADHjkrzWUNrFgHPAOeAT98jyiBrET5Inel9I3KlRqeFzk/DoeNUy3BliEABbvQNPLmRo/zueBNdtt4xKAsG/R3T2vYc+KJJGFObQG/3Eop35Wm5xTLyXiQnj3j6KZ992jBk+Y37K/1xDT/Y3/bzL0kpi75tmb//49b8ufA84NlcG2xK0lKlKlKlKlKlKlMIaTUNThXrJoT3hSHBGB9gfYH2B9gfYH2B9gfYIhvnrQtaeLcS3XHbRshza0ltyQyHNrSW3JDIc2tJbckMhza0ltyU+zslQAAAAAAAAAAAAAAAAA=", "mini": "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAAAQCgCdASpCAHgAPrVUo04pJC8mJNK7ieAWiWcG+IUEIMmFAFFfesFYNS3h/w/2naukDeQHBT3XKFJWCu+qv6MYFtjt38xSlvszYqxclFZClcZ7VRurO/rkwAD+8fSRoXpUFz2/MlOU8XmJPTs0hb3llQxy6NZeLCZbI6vh97cGosnV7Ry3vS0FmuTrvmzZ0ja+sqC3Jjwyg7KLo/NAH2AEg+uQCbHxeZGVezf6lCO0jJ/w/+muVSr4O2t4WwbgyH9ugd8XKaYBKWnugv7kbsnKHRwVjKAgCgggsqzKO5ztbYCSwNoLoVW75hx59aCj1ANyL/3hXV/6mUlP8cKAPpazcHPhy+yrPMeorDCAR398GQhPXPKg0o64/DYPiEK9Vae8MeV2XJSiuVfgqcGVC/l/pL9pW6iS+U9HiOLwDd9gAAAA", "base": "#132f16", "beam": 1}, {"ad": "Lunapark", "sun": [1.55, 1.12, 0.98], "amb": [0.3, 0.24, 0.4], "shade": 0.58, "bg": "#150b1c", "hud": "#170b20", "tool": "#5c3b75", "env": "data:image/webp;base64,UklGRn4CAABXRUJQVlA4IHICAABwFwCdASoAAYAAPikUiUMhoSER7MwAGAKEs7dvAAC/gLZ+On5AU57YPf6h+UfAA/gH9z/V3sAeSr1u/oAdL35QGqsBjBxT4oObdqTqBIlLBs5eFzOL1zoFj8p2LSi3X1cld8UHNkmDG7xwbtd3DgY3ViR89nza4hJNmxvVF0YrydhpOpyb5DSq2KvqIdE4kaSpDT3LWA0dBd6Ogu8Otx/GkosPiUmX5STL8pH17Mkb2ZI3syQm3awMpqp8UHNu1gZTVTAAAP792ur86h2KCx/8BORSM2wwQAh8Mf4kNT+pVp7gOYRQbg8pghb7YCP+tqQkPmutyJQ+OEBlk3+zo3JfUOwliOJ4tWAVCQ+bo2M86rfdgioFP7F68UY3RnsTOefWdr+YMYakVEd2eGduCNX/HfHELBzZf8+iOLN4Yf3tuH/fev+B/l9CkXFGGVoxbz+bafwpj4q3B0UMj5DPfF7Jv/zUXghIfJH7MZSdsZc7vOyNSbSOc971bXVk8aC6hSegUQGPZ3ODCpDcJphPXdcOZ/zM94/aUMhKBQBesUm1X7ZahBh/yAUcYsXsdestmnxBqV9Njy9LnzbZsdYRJPdca+BzVOCH68nwtccZli3NCX9T2ovVn2OGtrPwlKQN+RyLst7Lsemg8pBl+j+cfVqpd7mOWZ6im9U5CFk7mLVf48pr9n0k2i2Y2fe6P8pjhzYGT3XcyHBMXOjcN5/QWigAHQUu0KWYWiwmutFhNdaytCfNtdqXKtru12Ix4FJDzgKGJxOcjjErHOtX4SPIh/KmRUF6ciIbSG0htIbSG0htIbSG0htIbohgAAAAAAAAAAAAAA==", "mini": "data:image/webp;base64,UklGRm4CAABXRUJQVlA4IGICAACwEQCdASpCAHgAPrVMnkonJCKhrZac2OAWiWVsEoA0QAYOriD3UueeUe3dXaCv/x0YFaXpxuie5PNFvKTS4C71Tc6QNO/4KRP4saSV5YaY7Hiwgm0Eo7JicmmQAmyjlMcLyxWqMPViCYCyjW9yA56ndubRFalTOf1BetoIArwG2weqm5n2IImyDNMAMsVoPCU3mPGACvgA/uVd7SNV/bGttAtzmJEa6NieOWBhkijmva9/tqJkBVzBjmUyMtldRsaDGKoJzwgaalXI5SSLb2cxzGPi9wx90/h584ZZ1EJ0qBdc5Mqn+wMbxVKysbPgupSxKTdXMDnSswyRYfbPEpDmiKQp7Ks6sfpEY6dx1UHgKNAcweZlFPo+YJOQS25utFGc3SKdK0CjKElZP9RZXhaOHE0dOBDchqQaPp2QQFna3LXkJQwj4DESXP19u445RUV1R6xmBrup4D5BPQBRyij0spxKCt/JzGWm9KFas4GQz21EDJ/724xeGBqOOpD0qKjiBySkrHEh7VtQ8YlHdmXgKeiUzObq3KWfgs0XvK4k+EwWACPIyfSLL/ogpgVBn9fqYLMVy6o6AWLcTrkHnewJsbwYVnPmQUNqoQo10u0XJa4G1g+b1CspEaez0+fbk3p2POHpQ0uiOsiXz35aawwoKE0Oh1mggaHUDv0vjrBKkiAI7Ui7wAJdY06vGevp103LIKFUmeUNSxUBH5BaCmUKYPSusZWu1QU4yL8jX5Dj1FCh1iq3AZAmbxqSGgyHcve7dF0Xh8E0ZFK0+6Lo3VTbYuVZzPJIITsEeVPXjurnNvgA", "base": "#63355b", "beam": 0}, {"ad": "Şampiyonlar salonu", "sun": [1.85, 1.55, 1.1], "amb": [0.22, 0.24, 0.24], "shade": 0.6, "bg": "#04120c", "hud": "#04140d", "tool": "#2f5a45", "env": "data:image/webp;base64,UklGRsYCAABXRUJQVlA4ILoCAAAwGACdASoAAYAAPikUh0MhoQjWdo4MAUJaW7hcxH/Z/3P7y+//41X/fYlEw/1qn0T7UP0oeZjwQNaH57cqWQiTfH2qL5JnK/l+2pYx7m1xqBDvgAqaF091XTambFr+z4f/2EaUR9TFcsvV035Y7FVqN2V1kJsP5r3sKkOraMs8MaKKnbq5ksP150NqjFX4YVRhZWty+H8DCY2SmBwhpR0thVGFla3L4fwMJjZKYHCGlS5Y9+j3+VDF+2pYx79Hv8qGL9tSxj36PdQAAP7/n77/9fbs3+wflQ2PIUm3rSDTrBFPh85zEKWtdVvhyRZGBBMEycYHd8J4XFJeh5BiqO1+Wdkz/yGPzLzECjJfjJpyefK3H/0NWsGTcGeOEUpbWRiMm6tJo9AZtEeiUOUKAaaA4w+H3/xgTrn24Dw+TsLIh3ns3E0M7CLfV7OvUybNPuW4hI24JRljZjw6LPfK59y0a/cZprvWvD0R6/ztVhjtLkN87zaAh3fHc/y5yKWsFOeyozBcJptF+BP/X/Dvi2uFSW5/Bg97Dh6EgFa8dmv080GbgL7eRGyh5f/L10tZP4tc/thDtPfdTcj22FnjpB24azzO4AdqvApRGLyY/SKaLZYL/jsMtXDtMygXO4pC/Z1o2H7bLJSUht7X/0FHx6/o2QLrlVGHGq/Yqpspp3upS+mriPWEJZ3TmOJxEM3/cs/z4HkwPr9eoJ000LVlGEmsG4ChnI1alaQBxLoytYVjjcODHnQyIf4AsmPGcfxHUxz/dmWHlZzOVFsqsfYLFZ1M0OjG7+AuAt9XF0d75C6PD3Shjb91GmkC1n031IiLq5PZ+4641gRmUMU4OTDpt6aH4fX2jxSnQl1LN54EiZXQ5b61KkZECkCPtZtpdxslrfvTHzLz7nkp1Tiui37PqAJpAAAAAAAAAAAAAA==", "mini": "data:image/webp;base64,UklGRtABAABXRUJQVlA4IMQBAACwDACdASpCAHgAPrVSoU0uKK4ipnYMOcAWiWcAzrHdeqW17ZACwmLFkbg3QYxBR826IDoE/48zOFZJ5wF90oIHAQF5rzb0EsBZKnm0/yOLlkDvgMDPVaASc0nuvZTgJiIFVmxiIHKfeSsppiCMAAD+9CvSWEID8OIVJGdUL8J9lu76iRbSxlPFnBoDogtKz5Qu4din5LAAGNqARSzpEq7L1K/vn23K1jTvdt2NrnDg4yHUyjshK4wYnkPo2/VTMJbGEXRX1uklYqaQdA6ZQ9zGM8s9uvHhzy4oZoSXaUMNYapAAiqyStUWzKJK51LoV4apLw+X6N1vIfAxTn5depr7FOQqGgxTBxVuslG6AZlJiaMbASSammueyp8CQL2bm0fQO6Ks0B+Xjb2rhcnR4yQV9+Co+DCAE17H77fUap6lonjYIIAEjg6O9WlH/CPg5OMvXMPyeZNpD/jdOyz1yBnOocnim4114UtqjEdH832NbXcxlL3fUyDK0g+5M5o/jnbDPzrVIvfLUhBfBFZF2Yq46ireHcdH3XChgErg3xNR/3v4eG66ZLQ9fh4w8q7inup43DHZV8v64+WzH2WK/h0hPQgAAA==", "base": "#0c3c22", "beam": 0}];
+let desk = null; // o anki masanın bilgisi, eski mavi görünümde null
 
 // Domino yüzü: çizgi ve noktalar
 const face = (() => {
@@ -346,9 +355,9 @@ const two = (w, h, size, turn) => paint(w, h, '#f0287f', k => { k.rotate(turn*Ma
 const plain = paint(4, 4, '#f0287f', () => {}), twoFace = two(126, 182, 130, 0), twoTop = [0,1,2,3].map(r => two(126, 76, 74, 2 - r)); // üstteki 2 her yönde düz okunur
 const arrows = paint(180, 180, '#ffffff', k => { k.fillStyle = '#f0287f'; for (const x of [-1, 1]) for (const y of [-1, 1]) { k.beginPath(); k.moveTo(x*84, y*62 - 24); k.lineTo(x*84, y*62 + 24); k.lineTo(x*40, y*62); k.fill(); } });
 const side = flat(0xffffff), front = new T.MeshLambertMaterial({map:face});
-const stones = new T.InstancedMesh(new T.BoxGeometry(.44, .6, .1), [side, side, side, side, front, front], 400);
-stones.castShadow = stones.receiveShadow = true; stones.frustumCulled = false;
-scene.add(stones);
+const rack = (geo, mat) => { const m = new T.InstancedMesh(geo, mat, 400); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
+const boxes = rack(new T.BoxGeometry(.44, .6, .1), [side, side, side, side, front, front]);
+let stones = boxes, polished = null, contact = null;
 
 const IVORY = new T.Color(0xfff6e0), FIXED = new T.Color(0xffc933), RED = new T.Color(0xff5a47), LINK = [0xff7a3d, 0x43e0a0], TUNNEL = 0x5ff0ff, GEL = new T.Color(0xb98cff), HEAVY = new T.Color(0xf0287f), WHITE = new T.Color(0xffffff);
 const LINK_NAME = ['Turuncu', 'Yeşil'];
@@ -374,8 +383,115 @@ function motion(p, from) {
   return {s:p.big ? .42 : inward ? .5 - p.v : .5 + p.v, dx:inward ? -ux : ux, dz:inward ? -uz : uz};
 }
 
+let kit = null; // masa görünümünün ortak parçaları, ilk masada bir kez kurulur
+const tone3 = c => desk ? c.convertSRGBToLinear() : c;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
+function setDesk(d) {
+  if (d && !kit) makeKit();
+  if (d && kit.of !== d) dressKit(d);
+  desk = d || null; const on = !!d;
+  document.body.classList.toggle('masa', on);
+  renderer.outputEncoding = on ? T.sRGBEncoding : T.LinearEncoding; renderer.toneMapping = on ? T.ACESFilmicToneMapping : T.NoToneMapping; renderer.toneMappingExposure = on ? .8 : 1;
+  boxes.visible = !on; if (polished) polished.visible = contact.visible = on; stones = on ? polished : boxes;
+  if (!on) { scene.background.set(0x2563d9); scene.environment = null; return; }
+  const st = document.body.style, top = Math.max(...d.sun), low = Math.max(...d.amb);
+  st.setProperty('--hud', rgb(d.hud)); st.setProperty('--tool', d.tool); st.setProperty('--ray', d.sun.map(v => Math.round(v/top*255)).join(' ')); $('beam').classList.toggle('on', !!d.beam);
+  scene.background.set(d.bg).convertSRGBToLinear(); scene.environment = kit.mirror;
+  sun.color.setRGB(...d.sun.map(v => v/top)); sun.intensity = Math.min(top*.93, 1.24); sun.position.set(-7.2, 10.8, -3);
+  sky.color.setRGB(...d.amb.map(v => v/low)); sky.groundColor.copy(sky.color).multiplyScalar(.6); sky.intensity = low*1.05;
+  if (sun.shadow.mapSize.x !== 2048) { sun.shadow.mapSize.set(2048, 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = 2.4; sun.shadow.normalBias = .012; }
+}
+const bytes = (b64, Type) => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Type(a.buffer); };
+// Masa dosyaları önceden iner ve saklanır, bölüme girince beklemeden takılır
+const store = {}, image = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+function stock(n) {
+  if (store[n]) return store[n];
+  const s = store[n] = {}, keep = (k, p) => { const q = p.then(v => s[k] = v); s['wait_' + k] = q; return q; };
+  s.all = Promise.all([keep('top', image(`masa/m${n}.webp`)), keep('rest', Promise.all([fetch(`masa/e${n}.json`).then(r => r.json()), image(`masa/e${n}.webp`), image(`masa/g${n}.webp`)]))]);
+  s.all.catch(() => { if (store[n] === s) delete store[n]; }); // internet yoksa masa eşyasız kalır, sonra yeniden denenir
+  return s;
+}
+const deskOf = i => MASA[Math.floor(i/10)] ? Math.floor(i/10) + 1 : 0;
+if (MASA) for (const d of MASA) { d.wait_blur = image(d.mini).then(im => d.blur = im); d.wait_glow = image(d.env).then(im => d.glow = im); }
+async function stockUp(n) { // önce bu masa, sonra sıradaki; test sürümünde hepsi
+  const all = [n, n + 1, ...(TEST ? MASA.map((_, i) => i + 1) : [])].filter((k, i, a) => MASA[k - 1] && a.indexOf(k) === i);
+  for (const k of all) await stock(k).all.catch(() => {});
+}
+const sheet = im => { const t = new T.Texture(im); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; kit.sheets.push(t); return t; };
+function dressKit(d) { // önceki masanın resimleri bellekten atılır
+  const n = MASA.indexOf(d) + 1, s = stock(n), put = (from, k, fn) => from[k] ? fn(from[k]) : from['wait_' + k].then(v => { if (kit.of === d) { fn(v); wake(); } }).catch(() => {});
+  kit.sheets.forEach(t => t.dispose()); kit.sheets = []; kit.things.forEach(q => [q.geo, q.spot].forEach(g => { g.dispose(); kit.keep.delete(g); })); kit.things = []; kit.of = d; kit.room?.dispose(); kit.room = kit.mirror = null;
+  Object.assign(kit.wood, {map:null}); kit.wood.color.set(d.base); kit.wood.needsUpdate = true; kit.shade.opacity = d.shade; kit.shade.color.set(d.bg).multiplyScalar(.6);
+  kit.goods.visible = kit.stain.visible = false; let sharp = false;
+  // yüzey resmi x -5.5..5.5, z -11..9 arasını kaplar
+  const cover = im => { const t = sheet(im); t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.repeat.set(1/11, 1/20); t.offset.set(.5, .45); kit.wood.map = t; kit.wood.color.set(0xffffff); kit.wood.needsUpdate = true; };
+  put(s, 'top', im => { sharp = true; cover(im); });
+  if (!sharp) put(d, 'blur', im => sharp || cover(im)); // asıl resim inene kadar küçük, bulanık kopyası
+  put(d, 'glow', im => { // odanın yansıması: parlaklık karekökle sıkıştırılmış
+    const c = document.createElement('canvas'), x = c.getContext('2d'), w = c.width = im.width, h = c.height = im.height; x.drawImage(im, 0, 0);
+    const p = x.getImageData(0, 0, w, h).data, half = T.DataUtils.toHalfFloat.bind(T.DataUtils), f = new Uint16Array(w*h*4); // iPhone tam kayan noktayı yumuşatamaz, yarım yeter
+    for (let r = 0; r < h; r++) for (let i = 0; i < w*4; i++) { const v = p[(h - 1 - r)*w*4 + i]/255; f[r*w*4 + i] = half(i % 4 === 3 ? 1 : v*v*8); }
+    const e = new T.DataTexture(f, w, h, T.RGBAFormat, T.HalfFloatType); e.mapping = T.EquirectangularReflectionMapping; e.minFilter = e.magFilter = T.LinearFilter; e.needsUpdate = true;
+    const pm = new T.PMREMGenerator(renderer), was = [renderer.toneMapping, renderer.outputEncoding]; kit.room = pm.fromEquirectangular(e); kit.mirror = kit.room.texture; pm.dispose(); e.dispose(); [renderer.toneMapping, renderer.outputEncoding] = was; if (desk === d) scene.environment = kit.mirror;
+  });
+  put(s, 'rest', ([list, atlas, dark]) => {
+    for (const [m, im] of [[kit.goods, atlas], [kit.stain, dark]]) { m.map = sheet(im); m.visible = true; m.needsUpdate = true; }
+    kit.things = list.map((q, i) => { const geo = new T.BufferGeometry(), a = bytes(q.pos, Int16Array), k = i/list.length, u = 1/list.length; geo.setAttribute('position', new T.BufferAttribute(Float32Array.from(a, v => v/2000), 3)); geo.setAttribute('uv', new T.BufferAttribute(bytes(q.uv, Uint16Array), 2, true)); geo.setIndex(new T.BufferAttribute(bytes(q.idx, Uint16Array), 1));
+      const spot = new T.PlaneGeometry(6, 6).rotateX(-Math.PI/2), c = spot.attributes.uv; for (let j = 0; j < 4; j++) c.setX(j, k + c.getX(j)*u); kit.keep.add(geo).add(spot); return {...q, geo, spot}; });
+    if (desk === d && !S.big && parts?.L === S.L) furnish(); // tahta kurulmadıysa build sonunda dizilir
+  });
+  stockUp(n);
+}
+function makeKit() {
+  const plate = new T.LatheGeometry([[0,.035],[.405,.035],[.42,.03],[.428,.018],[.434,.022],[.452,.022],[.464,.012],[.468,-.004],[.47,-.035]].map(([a, b]) => new T.Vector2(a, b)).reverse(), 44);
+  // cilalı taş: kenarları yuvarlak
+  const e = .022, w = .22 - e, h = .3 - e, q = .03, a = new T.Shape(); a.moveTo(-w + q, -h); a.lineTo(w - q, -h); a.absarc(w - q, -h + q, q, -Math.PI/2, 0); a.lineTo(w, h - q); a.absarc(w - q, h - q, q, 0, Math.PI/2); a.lineTo(-w + q, h); a.absarc(-w + q, h - q, q, Math.PI/2, Math.PI); a.lineTo(-w, -h + q); a.absarc(-w + q, -h + q, q, Math.PI, Math.PI*1.5);
+  const body = new T.ExtrudeGeometry(a, {depth:.1 - 2*e, bevelSize:e, bevelThickness:e, bevelSegments:2, curveSegments:3}); body.translate(0, 0, -.05 + e);
+  const p = body.attributes.position, u = body.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i)/.44*Math.sign(p.getZ(i) || 1) + .5, p.getY(i)/.6 + .5);
+  const dots = face.clone(); dots.encoding = T.sRGBEncoding; dots.anisotropy = 4; dots.needsUpdate = true;
+  polished = rack(body, [new T.MeshStandardMaterial({map:dots, roughness:.5, envMapIntensity:.6}), new T.MeshStandardMaterial({roughness:.3})].map(m => { m.color.setRGB(1, .93, .81); return m; }));
+  // taşın masaya değdiği yerdeki yumuşak karartı
+  const spot = document.createElement('canvas'), k = spot.getContext('2d'); spot.width = spot.height = 64; const g = k.createRadialGradient(32, 32, 2, 32, 32, 32); [[0,.85],[.35,.6],[.7,.16],[1,0]].forEach(([s, o]) => g.addColorStop(s, `rgba(12,6,3,${o})`)); k.fillStyle = g; k.fillRect(0, 0, 64, 64);
+  const soft = new T.MeshBasicMaterial({map:new T.CanvasTexture(spot), transparent:true, depthWrite:false, toneMapped:false}), disc = new T.PlaneGeometry(1, 1).rotateX(-Math.PI/2);
+  contact = new T.InstancedMesh(disc, soft, 400); contact.frustumCulled = false; contact.renderOrder = 2; scene.add(contact);
+  kit = {of:null, sheets:[], things:[], room:null, mirror:null, plate, soft, disc, keep:new Set([plate, disc]),
+    wood:new T.MeshBasicMaterial({toneMapped:false}), shade:new T.ShadowMaterial({toneMapped:false}), goods:new T.MeshBasicMaterial({toneMapped:false}), stain:new T.MeshBasicMaterial({transparent:true, depthWrite:false, toneMapped:false})};
+}
+const blob = new T.Object3D();
+function touch(n, x, y, z, turn, fall) { // devrilen taşın karartısı düştüğü yöne uzar
+  const f = Math.min(1, fall/1.24), long = .24 + f*.6; blob.position.set(x + Math.sin(turn)*f*.27, y + .006, z + Math.cos(turn)*f*.27); blob.rotation.y = turn; blob.scale.set(.66, 1, long + .06); blob.updateMatrix(); contact.setMatrixAt(n, blob.matrix);
+}
+function grounded() { // platformların, zilin ve düğmelerin altındaki karartı
+  S.L.cells.forEach((c, i) => { if (!c || 'KXS'.includes(c.k) || !parts[i]) return; const r = c.k === 'B' ? 1.05 : c.k === 'H' ? 1.35 : 1.22, m = new T.Mesh(kit.disc, kit.soft); m.position.set(parts[i].x + .03, .0045, parts[i].z + .03); m.scale.set(r, 1, r); m.renderOrder = 1; world.add(m); });
+}
+// Eşyalar tahtanın boş bıraktığı yerlere dizilir. Her bölümün dizilişi başka, ama o bölümde hep aynı
+function furnish() {
+  world.children.filter(o => o.goods).forEach(o => world.remove(o));
+  if (!kit.things.length) return;
+  camera.setViewOffset(innerWidth, innerHeight, 0, fit.down, innerWidth, innerHeight); camera.updateMatrixWorld();
+  const H = innerHeight, W = innerWidth, down = (px, py) => { view.set(px/W*2 - 1, 1 - py/H*2, .5).unproject(camera).sub(camera.position); return {x:camera.position.x - view.x*camera.position.y/view.y, z:camera.position.z - view.z*camera.position.y/view.y}; };
+  const a = down(0, 72), b = down(0, H - 118), side = z => { const t = (z - a.z)/(b.z - a.z); return Math.abs(a.x + (b.x - a.x)*t); };
+  place();
+  let seed = S.lv*7919 + 13; const rnd = () => (seed = seed*16807 % 2147483647)/2147483647; for (let i = 0; i < 5; i++) rnd();
+  // dolu yerler: hücreler ve arkalarında taşların örttüğü pay
+  const full = []; S.L.cells.forEach((c, i) => { if (c) full.push([parts[i].x - .53, parts[i].z - .82, parts[i].x + .53, parts[i].z + .53]); });
+  const free = (q, x, z) => { const r = [x - q.rx - .06, z - q.rz - q.h*.46 - .06, x + q.rx + q.h*.35 + .06, z + q.rz + .06]; return full.every(f => r[2] < f[0] || r[0] > f[2] || r[3] < f[1] || r[1] > f[3]) && r; };
+  const order = kit.things.map((q, i) => [q, q.rx*q.rz*(.75 + rnd()*.5)]).sort((p, q) => q[1] - p[1]).map(p => p[0]), set = [];
+  for (const q of order) {
+    let win = null, top = -1e9;
+    for (let z = a.z - q.rz*.35; z <= b.z + q.rz*.25; z += .2) for (let x = -side(z) - q.rx*.3; x <= side(z) + q.rx*.3; x += .2) {
+      const r = free(q, x, z); if (!r) continue;
+      const w = side(z), out = Math.max(0, Math.abs(x) + q.rx - w)/q.rx + Math.max(0, a.z - (z - q.rz), z + q.rz - b.z)/q.rz; // kadrajın dışına taşan pay
+      const near = Math.min(4, ...set.map(p => Math.hypot(p.x - x, (p.z - z)*.8))), score = near*.55 - out*.9 + Math.abs(x)/w*.5 + rnd()*1.1;
+      if (score > top) { top = score; win = {q, x, z, r}; }
+    }
+    if (win) { set.push(win); full.push(win.r); }
+  }
+  for (const {q, x, z} of set) for (const [geo, mat, y, o] of [[q.spot, kit.stain, .0036, 1], [q.geo, kit.goods, .004, 0]]) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.renderOrder = o; m.goods = true; world.add(m); }
+}
 function build() {
-  if (world) { scene.remove(world); world.traverse(o => o.geometry?.dispose()); }
+  setDesk(MASA && MASA[S.lesson === null ? Math.floor(S.lv/10) : 0]);
+  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry && !kit?.keep.has(o.geometry)) o.geometry.dispose(); for (const m of [o.material].flat()) if (m?.map?.own) m.map.dispose(); }); }
   world = new T.Group(); scene.add(world); parts = {L:S.L};
   const {w, h, cells} = S.L;
   cx = (w - 1)/2; cy = (h - 1)/2;
@@ -388,13 +504,14 @@ function build() {
     const x = i % w - cx, y = cy - Math.floor(i/w), q = .47, hole = new T.Path();
     hole.moveTo(x - q, y - q); hole.lineTo(x - q, y + q); hole.lineTo(x + q, y + q); hole.lineTo(x + q, y - q); shape.holes.push(hole);
   });
-  const table = add(new T.ExtrudeGeometry(shape, {depth:1.2, bevelEnabled:false}), [flat(0x2b6be6), flat(0x173f94)], 0, -1.2, 0);
+  const table = add(new T.ExtrudeGeometry(shape, {depth:1.2, bevelEnabled:false}), desk ? [kit.wood, flat(desk.bg)] : [flat(0x2b6be6), flat(0x173f94)], 0, -1.2, 0);
   table.rotation.x = -Math.PI/2;
-  add(new T.PlaneGeometry(60, 60), flat(0x0e2a68), 0, -1.19, 0).rotation.x = -Math.PI/2;
+  add(new T.PlaneGeometry(60, 60), flat(desk ? desk.bg : 0x0e2a68), 0, -1.19, 0).rotation.x = -Math.PI/2;
+  if (desk) { table.receiveShadow = false; add(new T.ShapeGeometry(shape), kit.shade, 0, .003, 0).rotation.x = -Math.PI/2; }
   cells.forEach((c, i) => {
     if (!c) return;
     const x = i % w - cx, z = Math.floor(i/w) - cy, p = parts[i] = {x, z, stones:layout(c.k)};
-    if (free(c)) p.plate = add(new T.CylinderGeometry(.46, .48, .07, 28), flat(0x6fa0ff), x, .035, z);
+    if (free(c)) p.plate = add(desk ? kit.plate : new T.CylinderGeometry(.46, .48, .07, 28), flat(0x6fa0ff), x, .035, z, !!desk);
     if (c.k === 'D') p.disc = add(new T.CylinderGeometry(.4, .4, .1, 28), flat(LINK[c.g]), x, .05, z);
     if (c.k === 'K') { p.deck = add(new T.BoxGeometry(.9, .1, .9), flat(LINK[c.g]), x, -.05, z, true); }
     if (c.k === 'G') { // düğmeye basılınca yerden yükselen duvar
@@ -420,14 +537,14 @@ function build() {
     }
     if (c.k === 'H') {
       const pad = add(new T.BoxGeometry(.94, .05, .94), flat(0xffffff), x, .025, z);
-      pad.material = [pad.material, pad.material, new T.MeshLambertMaterial({map:arrows}), pad.material, pad.material, pad.material]; pad.rotation.y = target(i);
-      p.heavy = add(new T.BoxGeometry(.63, .91, .38), [plain, plain, twoTop[c.r], plain, twoFace, twoFace].map(map => new T.MeshLambertMaterial({map, emissiveMap:map, emissive:0x606060})), 0, 0, 0, true);
+      pad.material = [pad.material, pad.material, skin({map:arrows}), pad.material, pad.material, pad.material]; pad.rotation.y = target(i);
+      p.heavy = add(new T.BoxGeometry(.63, .91, .38), [plain, plain, twoTop[c.r], plain, twoFace, twoFace].map(map => skin({map, emissiveMap:map, emissive:0x606060})), 0, 0, 0, true);
       p.heavy.matrixAutoUpdate = false;
     }
     if (c.k === 'B') {
       add(new T.CylinderGeometry(.3, .34, .08, 28), flat(0x13203f), x, .04, z);
       const pts = [[0,.66],[.05,.64],[.06,.56],[.15,.53],[.21,.42],[.23,.26],[.33,.1],[.33,.06]].map(([a, b]) => new T.Vector2(a, b));
-      p.bell = add(new T.LatheGeometry(pts, 28), new T.MeshLambertMaterial({color:0xffc933, side:T.DoubleSide, emissive:0x3a2600}), x, .02, z, true);
+      p.bell = add(new T.LatheGeometry(pts, 28), skin(desk ? {color:0xffb41e, side:T.DoubleSide, metalness:.15, roughness:.2, envMapIntensity:.55, emissive:0x9a6204} : {color:0xffc933, side:T.DoubleSide, emissive:0x3a2600}), x, .02, z, true);
     }
   });
   // düğmeyi köprüsüne bağlayan kesik çizgi
@@ -436,6 +553,7 @@ function build() {
     const a = parts[i], b = parts[cells.findIndex(q => q && 'KGC'.includes(q.k) && q.g === c.g)], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
     for (let v = .5; v < len - .5; v += .2) add(new T.BoxGeometry(.11, .02, .06), flat(LINK[c.g]), a.x + dx*v/len, .085, a.z + dz*v/len).rotation.y = -Math.atan2(dz, dx);
   });
+  if (desk) grounded();
   resize();
 }
 
@@ -447,7 +565,8 @@ function draw() {
   L.cells.forEach((c, i) => {
     if (!c) return;
     const p = parts[i], hit = running && R.hit[i], yaw = S.yaw[i], miss = running && R.miss.find(m => m.i === i && t > (m.t + .1)*TICK);
-    if (p.plate) p.plate.material.color.set(S.mode === 'plan' && helped() && S.reach[i] ? 0xffcf4a : 0x6fa0ff).lerp(WHITE, S.mode === 'plan' && S.hint === i ? pulse : guide && guide[i] !== undefined && S.rot[i] !== guide[i] ? pulse*.75 : 0);
+    if (p.plate) p.plate.material.color.set(S.mode === 'plan' && helped() && S.reach[i] ? 0xffcf4a : desk ? 0x3f7de8 : 0x6fa0ff).lerp(WHITE, S.mode === 'plan' && S.hint === i ? pulse : guide && guide[i] !== undefined && S.rot[i] !== guide[i] ? pulse*.75 : 0);
+    if (p.plate) tone3(p.plate.material.color);
     const pressed = running ? R.up[c.g] : undefined, turn = c.k === 'C' && pressed !== undefined && !(hit?.t <= pressed) ? -Math.PI/2*ease((t/TICK - pressed - .45)/.5) : 0;
     if (p.gear) p.gear.rotation.y = yaw + turn;
     const link = p.disc || p.deck || p.wall || p.gear; // dokununca düğme ve köprü birlikte yanıp söner
@@ -474,14 +593,14 @@ function draw() {
       dummy.rotation.set(angle, Math.atan2(dx, dz), 0);
       dummy.position.set(0, high, 0).applyEuler(dummy.rotation).add(view.set(p.x + wx, y + (s.y || 0), p.z + wz));
       dummy.updateMatrix();
-      if (s.big) { p.heavy.matrix.copy(dummy.matrix); p.heavy.material.forEach(m => m.color.copy(upright ? RED : WHITE)); continue; }
-      stones.setMatrixAt(n, dummy.matrix);
+      if (s.big) { p.heavy.matrix.copy(dummy.matrix); p.heavy.material.forEach(m => tone3(m.color.copy(upright ? RED : WHITE))); continue; }
+      stones.setMatrixAt(n, dummy.matrix); if (desk) touch(n, p.x + wx, y + (s.y || 0), p.z + wz, Math.atan2(dx, dz), angle);
       color.copy(c.k === 'S' ? FIXED : c.k === 'H' ? color.copy(HEAVY).lerp(IVORY, .5) : c.k === 'Y' ? color.copy(GEL).lerp(IVORY, .4) : 'KDGC'.includes(c.k) ? color.set(LINK[c.g]).lerp(IVORY, .45) : c.k === 'U' ? color.set(TUNNEL).lerp(IVORY, .5) : IVORY);
       if (upright) color.copy(RED);
-      stones.setColorAt(n++, color);
+      stones.setColorAt(n++, tone3(color));
     }
   });
-  stones.count = n; stones.instanceMatrix.needsUpdate = true; if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
+  stones.count = n; if (desk) { contact.count = n; contact.instanceMatrix.needsUpdate = true; } stones.instanceMatrix.needsUpdate = true; if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
   renderer.render(scene, camera);
 }
 
@@ -502,7 +621,7 @@ function resize() {
   }
   const mid = TOP + (H - TOP - BOTTOM)/2;
   fit = {mid, down:(1 - (lo + hi)/2)/2*H - mid, halfW:wide*W/2, halfH:(hi - lo)/4*H};
-  place();
+  place(); if (desk) furnish();
 }
 // Büyütme. k: o anki oran, size: istenen oran, x ve y: ekranın ortasına gelen noktanın tahtanın ortasına uzaklığı
 const Z = {on:false, k:1, size:1, x:0, y:0, last:null};
@@ -510,9 +629,11 @@ const clamp = (v, m) => Math.max(-m, Math.min(m, v)), canZoom = () => !S.big && 
 const limitX = () => Math.max(0, fit.halfW - innerWidth/2/Z.k), limitY = () => Math.max(0, fit.halfH - (innerHeight - TOP - BOTTOM)/2/Z.k);
 const whole = () => Object.assign(Z, {on:false, k:1, x:0, y:0, last:null});
 function place() {
+  wake();
   const W = innerWidth, H = innerHeight, x = clamp(Z.x, limitX()), y = clamp(Z.y, limitY());
   camera.setViewOffset(W, H, W/2 + x - W/2/Z.k, fit.down + fit.mid + y - fit.mid/Z.k, W/Z.k, H/Z.k);
   for (const id of ['top', 'bottom']) $(id).classList.toggle('over', Z.k > 1.02);
+  document.body.classList.toggle('near', Z.k > 1.02);
   drawTags();
 }
 function look(i) { // i numaralı taşı ortaya alır
@@ -626,6 +747,7 @@ function resetTurns() {
 }
 function say(text) { $('msg').textContent = text; }
 function hud() {
+  wake();
   drawFast();
   if (S.big) return Big.hud();
   const max = S.def.turns || 0, left = max - (S.mode === 'demo' ? 0 : used());
@@ -786,14 +908,14 @@ function showLevels(start) { // start: oyun yeni açıldı, görülmemiş Büyü
   $('list').querySelector('[aria-pressed=true]').scrollIntoView({block:'center'});
 }
 function pick(i) {
-  picked = i;
+  picked = i; if (MASA && roomOf(i) < 0) stock(deskOf(+i)); // seçilen bölümün masası Oyna'ya basılmadan iner
   const r = roomOf(i), big = r >= 0, n = big ? Big.stars(r) : starsOf(i), locked = big ? !roomOpen(r) : i > open;
   [...$('list').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.i === String(i)));
   $('info').innerHTML = `<strong>${big ? Big.NAMES[r] : `Bölüm ${i + 1}`}</strong>` + (locked ? `Kilitli. Önce ${big ? r*10 + 10 : i}. bölümü bitir` : n === 3 ? big ? 'Hiç takılmadan bitirdin' : 'İlk itişte bitirdin' : n ? `${big ? 'Hiç takılmadan' : 'Daha az itişte'} bitir, yıldızın artsın` : big ? Big.seen(r) ? 'Ters duran eşyaları bul' : 'Yeni Büyük Zincir açıldı' : skipped.has(i) ? 'Jokerle geçtin. Bitirirsen yıldız kazanırsın' : INTROS[i] ? `Yeni parça: ${INTROS[i].name}` : 'Sıradaki bölüm');
   $('play').textContent = !locked && kept() && (S.big || S.pushes || used()) ? 'Devam et' : 'Oyna'; $('play').disabled = locked;
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) pick(roomOf(b.dataset.i) >= 0 ? b.dataset.i : +b.dataset.i); };
-$('play').onclick = () => { $('levels').hidden = true; if (!kept()) roomOf(picked) >= 0 ? Big.open(roomOf(picked)) : select(picked); };
+$('play').onclick = () => { $('levels').hidden = true; wake(); if (!kept()) roomOf(picked) >= 0 ? Big.open(roomOf(picked)) : select(picked); };
 $('toLevels').onclick = () => showLevels();
 
 function explain(c) {
@@ -1946,10 +2068,18 @@ const Big = (() => {
     get n() { return now; }, get O() { return O; }, test:() => ({stage, cam, eye}), info:() => gl.info.render, memory:() => gl.info.memory, px:(x, y, z) => { tmp.set(x, y, z).project(cam); return [(tmp.x + 1)/2*innerWidth, (1 - tmp.y)/2*innerHeight]; }};
 })();
 
-let then = 0;
+let then = 0, fresh = 0; // fresh: bu ana kadar her kare çizilir
+const wake = (ms = 500) => fresh = Math.max(fresh, performance.now() + ms);
+function busy(now) {
+  if (now < fresh || S.mode === 'run' || S.mode === 'demo' || S.blink && now < S.blink.until + 100) return true;
+  if (S.mode !== 'plan') return S.t/TICK < S.end + 9; // devrilme bittikten sonra biraz daha: zil ve ağır taş sallanıyor
+  if (S.hint != null || Z.k !== (Z.on && canZoom() ? Z.size : 1) || S.yaw.some((y, i) => y !== target(i))) return true;
+  const g = S.def.guide; return !!g && Object.keys(g).some(i => S.rot[i] !== g[i]);
+}
+document.addEventListener('visibilitychange', () => wake());
 function frame(now) {
   const dt = Math.min(.05, (now - then)/1000); then = now;
-  if (S.big) { if ($('levels').hidden) { Big.pace(dt*1000); for (let k = Big.B.mode === 'run' ? pace() : 1; k > 0; k--) Big.step(dt); Big.draw(); } if (!window.still) requestAnimationFrame(frame); return; }
+  if (S.big) { document.body.classList.remove('masa'); if ($('levels').hidden) { Big.pace(dt*1000); for (let k = Big.B.mode === 'run' ? pace() : 1; k > 0; k--) Big.step(dt); Big.draw(); } if (!window.still) requestAnimationFrame(frame); return; }
   S.yaw.forEach((y, i) => { // en kısa yoldan döner
     let d = (target(i) - y) % (Math.PI*2);
     if (d > .01) d -= Math.PI*2;
@@ -1971,10 +2101,10 @@ function frame(now) {
     if (S.t/TICK > S.end) finish();
   }
   if (S.mode === 'demo' && S.t/TICK > S.end) S.t = -.5; // tanıtım başa sarar
-  if ($('levels').hidden) draw();
+  if ($('levels').hidden && busy(now)) draw();
   if (!window.still) requestAnimationFrame(frame);
 }
-window.sontas = {bag, give, skip, skipped, fastLeft, drawFast, INTROS, LESSONS, lesson, at:i => screen(parts[i].x, .1, parts[i].z), parse, run, S, LEVELS, select, push, finish, draw, target, hud, Z, place, showLevels, Big};
+window.sontas = {renderer, store, goods:() => world.children.filter(o => o.goods && o.renderOrder === 0).map(o => [o.position.x, o.position.z]), bag, give, skip, skipped, fastLeft, drawFast, INTROS, LESSONS, lesson, at:i => screen(parts[i].x, .1, parts[i].z), parse, run, S, LEVELS, select, push, finish, draw, target, hud, Z, place, showLevels, Big};
 addEventListener('resize', resize);
 S.lv = open;
 if (!load('sontas-egitim') && open < 3) lesson(0); else { select(open); showLevels(true); }
