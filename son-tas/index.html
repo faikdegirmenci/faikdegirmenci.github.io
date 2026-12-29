@@ -16,6 +16,17 @@ button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
 #top,#bottom{position:fixed;left:0;right:0;max-width:480px;margin:auto;padding:12px 16px;pointer-events:none}
 #top,#bottom{z-index:1}#top.room{background:linear-gradient(#13203fc0 45%,#13203f00)}#bottom.room #reset{background:#13203fe0;color:#fff}#top.over{background:linear-gradient(#2c6fe8 86%,#2c6fe800)}#bottom.over{background:linear-gradient(#2c6fe800,#2c6fe8 14%)}
+#won{position:fixed;left:0;right:0;bottom:0;z-index:2;max-width:480px;margin:auto;padding:58px 16px max(18px,env(safe-area-inset-bottom));background:var(--ivory);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:0 -4px 0 #13203f1f;display:grid;gap:14px;text-align:center;animation:rise .4s cubic-bezier(.2,.9,.3,1)}
+#won h2{margin:0;font-size:28px;font-weight:800;line-height:1.1}#won p{margin:0;font-size:16px;line-height:1.4;text-wrap:balance}#wonText{margin-top:-8px!important}
+#wonStars{position:absolute;left:0;right:0;top:-50px;display:flex;justify-content:center;align-items:flex-end}#wonStars svg{width:86px;height:86px;margin:0 -3px;overflow:visible}#wonStars svg:nth-child(2){width:108px;height:108px;margin-bottom:8px}#wonStars svg:nth-child(1){transform:rotate(-12deg)}#wonStars svg:nth-child(3){transform:rotate(12deg)}
+#wonStars path{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;fill:#cdbf98}#wonStars .lit path{fill:var(--sun)}#wonStars .lit{transform-origin:12px 12px;animation:pop .42s calc(.25s + var(--i)*.26s) backwards cubic-bezier(.2,1.5,.5,1)}#wonStars .lit .shine{fill:none;stroke:#fff3b8;stroke-width:1.6;stroke-linecap:round}
+#wonGift{display:flex;justify-content:center;gap:10px}#wonGift span{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;background:var(--sun);font-weight:700;font-size:16px;animation:pop .4s calc(1.05s + var(--i)*.15s) backwards cubic-bezier(.2,1.5,.5,1)}#wonGift svg{width:18px;height:18px}
+#wonRoad{display:grid;gap:9px;padding:12px 14px;border-radius:16px;background:#f0e5c8;font-size:15px;line-height:1.3}#wonRoad b{font-weight:800}#wonRoad div{display:flex;align-items:center;gap:6px}#wonRoad i{flex:1;height:12px;border-radius:6px;background:#d3c59b}#wonRoad i.on{background:#1c9d63}#wonRoad i.new{animation:fill .5s 1.05s backwards}
+#wonRoad u{flex:none;width:30px;height:30px;margin-left:2px;border-radius:50%;border:2.5px solid var(--ink);background:linear-gradient(#ff8a1f 38%,#fff 38% 62%,#ff8a1f 62%);transform:rotate(-24deg)}#wonRoad.open u{animation:hop .5s 1.5s 2 ease-in-out}
+#wonRow{display:grid;grid-template-columns:auto 1fr;gap:10px}#wonRow button{min-height:62px;border-radius:18px;font-weight:700;font-size:17px;line-height:1.15}#replay{padding:0 18px;background:#e3d7b4}#next{background:var(--coral);color:#fff;font-weight:800!important;font-size:21px!important;box-shadow:0 6px 0 #b93325;margin-bottom:6px}#replay{margin-bottom:6px}#next:active{transform:translateY(4px);box-shadow:0 2px 0 #b93325}#won button:focus-visible{outline-color:var(--ink)}
+#bottom{transition:opacity .25s}.end #bottom{opacity:0}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes pop{from{transform:scale(0)}}@keyframes fill{from{background:#d3c59b}}@keyframes hop{50%{transform:rotate(-24deg) translateY(-8px)}}
+@media (max-height:620px){#won{gap:9px;padding-top:46px}#wonStars{top:-42px}#wonStars svg{width:70px;height:70px}#wonStars svg:nth-child(2){width:88px;height:88px}#won h2{font-size:24px}#wonRoad{padding:8px 12px}}
 #top{top:0}#bottom{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #top button,#bottom button{pointer-events:auto}
 body.masa #top,body.masa #top.over{background:linear-gradient(rgb(var(--hud)/.78) 30%,rgb(var(--hud)/0))}body.masa #bottom,body.masa #bottom.over{background:linear-gradient(rgb(var(--hud)/0),rgb(var(--hud)/.74) 34%)}body.masa .tool,body.masa #reset{background:var(--tool);color:#fff}
@@ -35,8 +46,6 @@ h1 small{display:block;font-size:14px;font-weight:500}
 #zoom[aria-pressed=true] .plus{display:none}
 #fast{display:flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 13px;border-radius:14px;background:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}#fast svg{width:17px;height:17px;fill:var(--sun)}#fast.on{background:var(--sun);color:var(--ink)}#fast.on svg{fill:var(--ink)}
 #msg{flex:1;margin:0;font-weight:700;font-size:15px;line-height:1.35;min-height:42px;text-wrap:balance}
-#stars{display:block;font-size:0;height:38px}
-#stars svg{width:38px;height:38px;fill:#13203f66}#stars svg.on{fill:var(--sun)}
 #push small{display:block;font-size:14px;font-weight:500}
 #row{display:grid;grid-template-columns:auto 1fr;gap:10px}
 #reset{background:#13203f99;border-radius:18px;padding:0 20px;font-weight:700}
@@ -52,7 +61,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 @keyframes tap{50%{transform:translate(8px,10px)}}
 @keyframes call{50%{background:#ff8474}}
 @media (max-width:370px){#bar{gap:6px}#bar .tool:not(#joker){width:40px}#joker{padding:0 8px}h1{font-size:19px;white-space:nowrap}h1 small{font-size:12px}#turns i{display:none}}
-@media (prefers-reduced-motion:reduce){#hand svg,#push.call{animation:none}}
+@media (prefers-reduced-motion:reduce){#hand svg,#push.call,#won,#won *{animation:none!important}}
 #levels{position:fixed;inset:0;z-index:2;background:#2c6fe8;display:flex;flex-direction:column;align-items:center}
 #levels>*{width:100%;max-width:480px;padding:0 16px}
 #levels header{display:flex;justify-content:space-between;align-items:center;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:12px}
@@ -95,6 +104,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 #ask button,#meet button{min-height:58px;border-radius:16px;background:#e9dfc4;font-weight:700;font-size:17px;padding:8px 14px;line-height:1.25}
 #ask small{display:block;font-size:14px;font-weight:500}#ask #tip{background:var(--sun)}#meet p{margin:0;font-size:16px;line-height:1.4}#met{background:var(--coral)!important;color:#fff;font-size:20px!important;font-weight:800!important}#ask #tip.empty{background:#fffdf6;box-shadow:inset 0 0 0 3px var(--sun)}#ask #tip:disabled{opacity:1;background:none;box-shadow:inset 0 0 0 2px #e0d3b0;color:#66614f}
 </style></head><body>
+<section id="won" hidden><div id="wonStars" role="img"></div><h2 id="wonTitle"></h2><p id="wonText" role="status"></p><div id="wonGift"></div><div id="wonRoad"></div><div id="wonRow"><button id="replay"></button><button id="next"></button></div></section>
 <section id="ask" hidden><div><h2>Yardım</h2><button id="tip">İpucu ver<small></small></button><button id="again"></button><button id="shut">Vazgeç</button></div></section>
 <section id="meet" hidden><div><h2>İki yardımcın var</h2><p>Hız: zincir akarken üstteki düğmeye dokun, 10 dakika 2 kat hızlı aksın.</p><p>Joker: üstteki sarı düğme, takıldığın bölümü geçirir.</p><p id="meetGift"></p><button id="met">Anladım</button></div></section>
 <section id="levels" hidden><header><h2>Bölümler</h2><button id="toStore" aria-label="Mağaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg>Mağaza<b></b></button><div id="total"></div></header><div id="list"></div><footer><p id="info" role="status"></p><button id="play"></button></footer></section>
@@ -105,7 +115,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 <button class="tool" id="help" aria-label="Nasıl çalışıyor?"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3M12 18.5v.1"/></svg></button>
 <button class="tool" id="toLevels" aria-label="Bölümler"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h5v5h-5zM14.500 4.500h5v5h-5zM4.500 14.500h5v5h-5zM14.500 14.500h5v5h-5z"/></svg></button>
 <button class="tool" id="sound" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
-<div id="line"><p id="msg" role="status"></p><button id="zoom" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.800 10.500h5.400"/><path class="plus" d="M10.500 7.800v5.400"/></svg><span></span></button><button id="fast" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z"/></svg><span></span></button></div><span id="stars" hidden></span></div>
+<div id="line"><p id="msg" role="status"></p><button id="zoom" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.800 10.500h5.400"/><path class="plus" d="M10.500 7.800v5.400"/></svg><span></span></button><button id="fast" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z"/></svg><span></span></button></div></div>
 <div class="lens" id="lensT"></div><div class="lens" id="lensB"></div><div id="beam"></div>
 <div id="tags"></div>
 <div id="hand" hidden><svg viewBox="0 0 48 48"><path fill="#fff" stroke="#13203f" stroke-width="2.600" stroke-linejoin="round" d="M12 5c2.200-1.200 4.600-.300 5.800 1.800l6.200 10.800c1.400-1.600 3.700-1.500 4.900.3 1.500-1.200 3.700-.800 4.600.9 1.600-.900 3.600-.100 4.400 1.600l3.600 8.200c1.700 4.200-.1 9-4.200 10.900l-6.100 2.900c-3.300 1.500-7 1-9.900-1.200L9.600 32.500c-1.600-1.400-1.800-3.700-.5-5.300 1.300-1.500 3.500-1.800 5.200-.7l3.300 2.200L10.400 11c-1.200-2.100-.5-4.800 1.600-6z"/></svg></div>
@@ -601,7 +611,7 @@ function draw() {
     }
   });
   stones.count = n; if (desk) { contact.count = n; contact.instanceMatrix.needsUpdate = true; } stones.instanceMatrix.needsUpdate = true; if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
-  renderer.render(scene, camera);
+  party(); renderer.render(scene, camera);
 }
 
 // Tahtayı üstteki yazı ile alttaki düğmeler arasına sığdırır
@@ -620,14 +630,38 @@ function resize() {
     if (wide < .97 && (hi - lo)/2*H < H - TOP - BOTTOM) break;
   }
   const mid = TOP + (H - TOP - BOTTOM)/2;
-  fit = {mid, down:(1 - (lo + hi)/2)/2*H - mid, halfW:wide*W/2, halfH:(hi - lo)/4*H};
+  fit = {d:camera.position.y/.9, mid, down:(1 - (lo + hi)/2)/2*H - mid, halfW:wide*W/2, halfH:(hi - lo)/4*H};
   place(); if (desk) furnish();
 }
 // Büyütme. k: o anki oran, size: istenen oran, x ve y: ekranın ortasına gelen noktanın tahtanın ortasına uzaklığı
 const Z = {on:false, k:1, size:1, x:0, y:0, last:null};
 const clamp = (v, m) => Math.max(-m, Math.min(m, v)), canZoom = () => !S.big && (S.mode === 'plan' || S.mode === 'fail');
 const limitX = () => Math.max(0, fit.halfW - innerWidth/2/Z.k), limitY = () => Math.max(0, fit.halfH - (innerHeight - TOP - BOTTOM)/2/Z.k);
-const whole = () => Object.assign(Z, {on:false, k:1, x:0, y:0, last:null});
+const whole = () => { Object.assign(Z, {on:false, k:1, x:0, y:0, last:null}); Object.assign(C, {u:0, far:0, y:0}); document.body.classList.remove('end'); };
+// Son taş: kamera zile yaklaşır, zincir ağırlaşır. u: 0 bütün tahta, 1 zilin yanı. far: kazanınca biraz geri çekilir. y: zilin ekranda duracağı yükseklik
+const C = {u:0, far:0, y:0}, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, eyeAt = new T.Vector3(), lookAt = new T.Vector3();
+const closing = () => { const g = S.goal, at = S.t/TICK; return !!g && !calm && (S.mode === 'win' || S.mode === 'run' && at > g.t - 1.7 && (g.last || at < g.t + 1.6)); };
+const crawl = () => { const g = S.goal, at = S.t/TICK; return g && !calm && at > g.t - .75 && at < g.t + .8 ? .36 : 1; };
+function dolly(dt) {
+  const near = closing() ? 1 : 0; document.body.classList.toggle('end', !!near && S.mode === 'run'); if (!near && !C.u) return;
+  const step = (v, to, k) => Math.abs(to - v) < .002 ? to : v + (to - v)*Math.min(1, dt*k), W = innerWidth, H = innerHeight, won = S.mode === 'win' && !learning();
+  C.u = step(C.u, near, 4.2); C.far = step(C.far, S.mode === 'win' ? 1 : 0, 3); const aim = won ? (84 + H - $('won').offsetHeight - 44)/2 : fit.mid; C.y = C.y ? C.y + (aim - C.y)*Math.min(1, dt*4) : fit.mid;
+  const e = ease(C.u), p = parts[S.goal.i], d = fit.d*Math.min(.8, 3.7/S.L.w)*(1 + .22*C.far); lookAt.set(p.x, .3, p.z).multiplyScalar(e);
+  camera.position.set(0, fit.d*.9, fit.d*.43).lerp(eyeAt.set(p.x + d*.16, .3 + d*.79, p.z + d*.6), e); camera.setViewOffset(W, H, 0, fit.down*(1 - e) + (H/2 - C.y)*e, W, H); camera.lookAt(lookAt); camera.updateMatrixWorld();
+}
+// Zil çalınca patlayan kâğıtlar. Zamanı zincirle aynı akar, bu yüzden ağır çekimde onlar da ağırdır
+const PARTY = [0xff5a47, 0xffc933, 0x2fc98a, 0x3f8bff, 0xffffff, 0xf0449a], bits = new T.InstancedMesh(new T.PlaneGeometry(.13, .085), new T.MeshBasicMaterial({side:T.DoubleSide, toneMapped:false}), 90);
+bits.frustumCulled = false; bits.visible = false; scene.add(bits);
+function party() {
+  const g = S.goal, t = g && !calm && S.mode !== 'plan' ? S.t - (g.t + .3)*TICK : -1; bits.visible = t > 0; if (t <= 0) return;
+  const p = parts[g.i];
+  for (let i = 0; i < 90; i++) {
+    const a = i*2.4, out = .5 + (i*37 % 10)*.17, up = 3.4 + (i*53 % 10)*.42, k = (1 - Math.exp(-1.7*t))/1.7, y = .75 + up*k*1.25 - 1.9*t*t*(.8 + (i % 5)*.1), low = y < .03;
+    dummy.position.set(p.x + Math.cos(a)*out*k*1.9, Math.max(.03, y), p.z + Math.sin(a)*out*k*1.9); dummy.rotation.set(low ? -Math.PI/2 : t*7 + i, low ? i : t*4 + i, 0); dummy.updateMatrix(); bits.setMatrixAt(i, dummy.matrix);
+    if (g.fresh) { color.set(PARTY[i % 6]); if (desk) color.convertSRGBToLinear(); bits.setColorAt(i, color); }
+  }
+  g.fresh = false; bits.instanceMatrix.needsUpdate = true; bits.instanceColor.needsUpdate = true;
+}
 function place() {
   wake();
   const W = innerWidth, H = innerHeight, x = clamp(Z.x, limitX()), y = clamp(Z.y, limitY());
@@ -732,7 +766,7 @@ const advice = () => !learning() || S.def.tryFirst && !S.pushes || !S.def.guide 
 function setUp() { S.rot = S.L.cells.map(c => c?.r || 0); S.yaw = S.rot.map((_, i) => target(i)); }
 function intro(k) {
   whole();
-  S.L = parse(INTROS[k]); setUp();
+  S.goal = null; S.L = parse(INTROS[k]); setUp();
   S.result = run(S.L, i => S.rot[i]); S.t = -.5; S.end = Math.max(...Object.values(S.result.hit).map(h => h.t)) + 3.5;
   S.mode = 'demo'; S.intro = k; say(INTROS[k].text); hud(); build();
 }
@@ -742,7 +776,7 @@ function closeIntro() {
   S.L = parse(LEVELS[S.lv]); resetTurns(); build();
 }
 function resetTurns() {
-  setUp(); S.hint = pending(); // itiş hakkı geri gelmez
+  S.goal = null; setUp(); S.hint = pending(); // itiş hakkı geri gelmez
   S.mode = 'plan'; say(advice()); hud();
 }
 function say(text) { $('msg').textContent = text; }
@@ -757,7 +791,7 @@ function hud() {
   $('turns').style.visibility = demo || !max || S.mode === 'win' ? 'hidden' : ''; $('reset').hidden = demo; $('row').style.gridTemplateColumns = demo ? '1fr' : '';
   $('help').hidden = $('toLevels').hidden = demo || learn; $('help').disabled = $('toLevels').disabled = S.mode === 'run';
   $('turns').innerHTML = Array.from({length:max}, (_, i) => `<i class="${i < left ? '' : 'used'}"></i>`).join('') + `<span>${left ? `${left}${left > 1 ? ' farklı' : ''} platform${left < max ? ' daha' : ''} çevirebilirsin` : 'Platform hakkın bitti'}</span>`;
-  $('push').textContent = demo ? 'Anladım, deneyeyim' : S.mode === 'fail' && S.pushes >= limit ? 'Bölüme baştan başla' : S.mode === 'fail' && !S.def.turn ? 'Taşları kaldır' : S.mode === 'win' ? learn ? (S.lesson < LESSONS.length - 1 ? 'Devam' : 'Oyuna başla') : (S.lv < LEVELS.length - 1 ? 'Sonraki bölüm' : 'Bölümler') : 'Zinciri it';
+  $('push').textContent = demo ? 'Anladım, deneyeyim' : S.mode === 'fail' && S.pushes >= limit ? 'Bölüme baştan başla' : S.mode === 'fail' && !S.def.turn ? 'Taşları kaldır' : S.mode === 'win' ? S.lesson < LESSONS.length - 1 ? 'Devam' : 'Oyuna başla' : 'Zinciri it';
   const chances = PUSHES - S.pushes;
   if (!learn && !demo && S.mode !== 'win' && chances) $('push').innerHTML += `<small>${chances} itiş hakkın var</small>`;
   const tile = S.mode === 'run' || S.mode === 'win' || demo || S.def.tryFirst && !S.pushes ? undefined : S.hint ?? wrong();
@@ -767,7 +801,7 @@ function hud() {
   $('reset').textContent = learn ? 'Eğitimi geç' : 'Sıfırla';
   $('reset').disabled = !learn && (S.mode === 'run' || !used() || S.mode === 'win' || S.pushes >= PUSHES);
   $('zoom').hidden = learn || !canZoom() || S.L.w < 5 && S.L.h < 7; $('zoom').setAttribute('aria-pressed', Z.on); $('zoom').lastChild.textContent = Z.on ? 'Tümü' : 'Büyüt';
-  $('stars').hidden = learn || S.mode !== 'win'; drawTags(); drawFast();
+  $('won').hidden = $('bottom').hidden = false; if (learn || S.mode !== 'win') $('won').hidden = true; else $('bottom').hidden = true; drawTags(); drawFast();
 }
 // Taşların üstündeki yazılar: eğitimde parçanın ne yaptığı, kaybedince zincirin nerede koptuğu ve kaçıncı adımda vardığı
 function tagOf(c, i) {
@@ -802,7 +836,9 @@ function drawTags() {
 function push() {
   if (!learning()) S.tried.add(S.rot.join());
   S.result = run(S.L, i => S.rot[i]); S.mode = 'run'; S.t = 0; S.pushes++; played = 0; say('');
-  S.end = Math.max(...Object.values(S.result.hit).map(h => h.t), ...S.result.miss.map(m => m.t)) + 2.2; hud();
+  const all = Object.values(S.result.hit).map(h => h.t), goal = S.L.cells.findIndex(c => c?.k === 'B'), at = S.result.hit[goal]?.t;
+  S.goal = S.result.standing || at === undefined ? null : {i:goal, t:at, last:at >= Math.max(...all) - 1, fresh:true};
+  S.end = Math.max(...all, ...S.result.miss.map(m => m.t)) + 2.2; hud();
 }
 function finish() {
   const {standing, miss} = S.result;
@@ -811,10 +847,9 @@ function finish() {
     if (learning()) return win(S.def.done);
     const hints = tip().shown.length, n = Math.max(1, 4 - S.pushes - hints);
     delete tips[S.lv]; saveTips(); if (skipped.delete(S.lv)) save('sontas-atla', [...skipped].join());
-    $('stars').innerHTML = starRow(n);
     best[S.lv] = Math.max(starsOf(S.lv), n); save('sontas-stars', LEVELS.map((_, i) => best[i] || 0).join(''));
     open = Math.max(open, Math.min(S.lv + 1, LEVELS.length - 1)); save('sontas-reach', open);
-    win((S.pushes === 1 ? 'İlk itişte! Hepsi devrildi' : `${S.pushes}. itişte hepsi devrildi`) + (hints ? `, ${hints} ipucuyla` : ''));
+    prize(n, (S.pushes === 1 ? 'İlk itişte hepsi devrildi' : `${S.pushes}. itişte hepsi devrildi`) + (hints ? `, ${hints} ipucuyla` : '') + (n < 3 ? '. İlk itişte ve ipucusuz bitirirsen 3 yıldız' : '')); say(''); hud();
   } else {
     S.mode = 'fail'; tone(130, .5, .12);
     const cutAt = miss.find(m => !S.result.hit[m.i]); S.broke = cutAt?.i; if (Z.on && cutAt) look(cutAt.i);
@@ -826,8 +861,26 @@ function finish() {
     hud();
   }
 }
+// Kazanma ekranı. gift: ilk kez biten Büyük Zincir'in ödülü. Yol çubuğu sıradaki Büyük Zincir'e kaç bölüm kaldığını gösterir
+let chimes = [];
+const STAR = 'M12 1.800l3.100 6.500 7.100.900-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400L7 14.100 1.800 9.200l7.100-.900z';
+function prize(n, text, gift) {
+  chimes.forEach(clearTimeout); chimes = []; const later = (ms, fn) => chimes.push(setTimeout(fn, calm ? 0 : ms));
+  $('wonStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" style="--i:${i}"><path d="${STAR}"/>${i < n ? `<g class="lit"><path d="${STAR}"/><path class="shine" d="M8.200 9.900l2.200-.300.900-1.900"/></g>` : ''}</svg>`).join(''); $('wonStars').setAttribute('aria-label', `${n} yıldız`);
+  $('wonTitle').textContent = ['Başardın!', 'Çok iyi!', 'Mükemmel!'][n - 1]; $('wonText').textContent = text;
+  $('wonGift').hidden = !gift; $('wonGift').innerHTML = [['M4 5l7 7-7 7M13 5l7 7-7 7', 'fill="none" stroke="#13203f" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"', '1 joker'], ['M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z', 'fill="#13203f"', '1 hız']].map(([d, look, name], i) => `<span style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path ${look} d="${d}"/></svg>+${name}</span>`).join('');
+  const at = Math.min(...Big.AT.filter(a => a > S.lv)), room = Big.AT.indexOf(at), show = !S.big && room >= 0 && !Big.stars(room); $('wonRoad').hidden = !show;
+  if (show) {
+    const from = Math.max(0, ...Big.AT.filter(a => a < at)), run = Array.from({length:at - from}, (_, k) => from + k), done = i => TEST ? !!best[i] || i === S.lv : starsOf(i) > 0 || skipped.has(i), left = run.filter(i => !done(i)).length;
+    $('wonRoad').classList.toggle('open', !left); $('wonRoad').innerHTML = `<p>${left ? `Büyük Zincir <b>${Big.NAMES[room]}</b> için ${left} bölüm kaldı` : `Büyük Zincir <b>${Big.NAMES[room]}</b> açıldı!`}</p><div aria-hidden="true">${run.map(i => `<i class="${done(i) ? 'on' : ''}${i === S.lv ? ' new' : ''}"></i>`).join('')}<u></u></div>`;
+  }
+  $('replay').textContent = S.big ? 'Tekrar izle' : 'Tekrar'; $('next').textContent = S.big ? Big.AT[Big.n] < LEVELS.length ? 'Sonraki bölüm' : 'Bölümler' : Big.after(S.lv) >= 0 ? 'Büyük Zincir\u2019e geç' : S.lv < LEVELS.length - 1 ? 'Sonraki bölüm' : 'Bölümler';
+  $('won').hidden = false; for (let i = 0; i < n; i++) later(330 + i*260, () => { tone([659, 784, 1047][i], .5, .13); tone([1319, 1568, 2093][i], .35, .05, 'sine'); }); if (n === 3) later(1150, () => [523, 659, 784, 1047].forEach(f => tone(f, .9, .05)));
+  if (gift) later(1250, () => tone(1319, .4, .08));
+}
+$('next').onclick = () => S.big ? Big.push() : onward(); $('replay').onclick = () => S.big ? Big.reset() : select(S.lv);
 function win(text) { say(text); [523,659,784,1047].forEach((f, i) => setTimeout(() => tone(f, .7, .09), i*110)); hud(); }
-function stand() { S.mode = 'plan'; say(advice()); hud(); }
+function stand() { S.mode = 'plan'; S.goal = null; say(advice()); hud(); }
 // ---------- Yardım ----------
 const replay = () => S.big ? Big.tour(true) : introOf(S.lv) ? intro(introOf(S.lv)) : lesson(0);
 $('help').onclick = () => {
@@ -856,7 +909,7 @@ function hint() {
   tip().shown.push(S.hint); saveTips(); if (Z.on) look(S.hint);
   say(used() >= S.def.turns && S.rot[S.hint] === S.L.cells[S.hint].r ? 'Bu platform da çevrilmeli. Önce boşuna çevirdiğini geri al' : 'Bu platform yanlış duruyor. Yanıp sönmesi bitene kadar çevir'); hud();
 }
-$('push').onclick = () => S.big ? Big.push() : S.mode === 'demo' ? closeIntro() : S.mode === 'plan' ? push() : S.mode === 'fail' ? (S.pushes < tries() ? stand() : select(S.lv)) : S.mode === 'win' && (learning() ? lesson(S.lesson + 1) : onward());
+$('push').onclick = () => S.big ? Big.push() : S.mode === 'demo' ? closeIntro() : S.mode === 'plan' ? push() : S.mode === 'fail' ? (S.pushes < tries() ? stand() : select(S.lv)) : S.mode === 'win' && learning() && lesson(S.lesson + 1);
 $('reset').onclick = () => S.big ? Big.reset() : learning() ? lesson(LESSONS.length) : resetTurns();
 
 // ---------- Mağaza ----------
@@ -2264,7 +2317,7 @@ const Big = (() => {
   const AT = [3, 20, 30, 40, 50, 60, 70, 80, 90, 100, 10, 15, 25, 35, 45, 55, 65, 75, 85, 95];
   const B = {mode:'plan', t:-1, stops:0, hints:0, extra:0, rot:{}, first:{}, yaw:{}, idle:0, go:0, slip:0}, E = {x:0, v:.5, d:26, yaw:.12, pitch:.42, off:V(0, 0, 0)}, tmp = V(0, 0, 0), tmp2 = V(0, 0, 0), tmp3 = V(0, 0, 0), spin = new T.Quaternion();
   const saved = load('sontas-big') || ''; // oda başına bir hane: 0-3 yıldız, x: hiç açılmadı
-  let O = null, now = -1, stars = ROOMS.map((_, i) => /\d/.test(saved[i]) ? +saved[i] : null), arrow, eye = {pos:V(0, 0, 0), look:V(0, 0, 0), vp:V(0, 0, 0), vl:V(0, 0, 0), fov:46, set:false}, slow = 0, frames = 0;
+  let O = null, now = -1, stars = ROOMS.map((_, i) => /\d/.test(saved[i]) ? +saved[i] : null), arrow, eye = {pos:V(0, 0, 0), look:V(0, 0, 0), vp:V(0, 0, 0), vl:V(0, 0, 0), fov:46, set:false}, slow = 0, frames = 0, lift = 0;
   const keep = () => save('sontas-big', stars.map(n => n ?? 'x').join('').replace(/x+$/, ''));
   const mixed = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, some = (name, from, to) => name + (from + Math.floor(Math.random()*(to - from + 1)));
   // Gezinti düzlemi: v 0 iken öndeki tren yolu, 1 iken arkadaki masa
@@ -2281,7 +2334,7 @@ const Big = (() => {
   function shoot(dt) {
     const [look, pos, fov] = aim(), calm = B.mode === 'plan' || B.mode === 'stuck' ? E.free ? .16 : .8 : B.mode === 'run' ? (B.t > O.party ? 1.5 : O.calm(B.t)) : .75;
     if (!eye.set) { eye.pos.copy(pos); eye.look.copy(look); eye.fov = fov; eye.set = true; } else { damp(eye.pos, eye.vp, pos, calm, dt); damp(eye.look, eye.vl, look, calm*.7, dt); eye.fov = mix(eye.fov, fov, 1 - Math.exp(-dt*3)); }
-    cam.position.copy(eye.pos); cam.fov = eye.fov; cam.updateProjectionMatrix(); cam.lookAt(eye.look); cam.updateMatrixWorld();
+    cam.position.copy(eye.pos); cam.fov = eye.fov; cam.updateProjectionMatrix(); { const up = B.mode === 'win' ? $('won').offsetHeight/2 : 0; lift = Math.abs(up - lift) < .5 ? up : lift + (up - lift)*Math.min(1, dt*4); if (lift) cam.setViewOffset(innerWidth, innerHeight, 0, lift, innerWidth, innerHeight); else if (cam.view) cam.clearViewOffset(); } cam.lookAt(eye.look); cam.updateMatrixWorld(); // kazanma ekranı açılınca sahne üstte kalan yere kayar
     const far = B.mode !== 'run' || B.t > O.party ? 20 : 12, s = sun.shadow.camera, step = .5; if (s.right !== far) { s.left = s.bottom = -far; s.right = s.top = far; s.updateProjectionMatrix(); }
     sun.target.position.set(Math.round(eye.look.x/step)*step, 0, Math.round((eye.look.z - 1)/step)*step); sun.position.copy(sun.target.position).add(tmp.set(-13, 26, 12));
   }
@@ -2300,7 +2353,7 @@ const Big = (() => {
     if (n !== now) { if (stage) scrap(); O = ROOMS[now = n](); pointer(); for (const list of [B.rot, B.first, B.yaw]) for (const id in list) delete list[id]; }
     Object.assign(S, {big:true, lesson:null, blink:null, point:undefined}); whole(); $('tags').innerHTML = ''; $('hand').hidden = true;
     for (const id of ['top', 'bottom']) { $(id).classList.remove('over'); $(id).classList.add('room'); }
-    canvas.hidden = true; gl.domElement.hidden = false; eye.set = false; B.hints = B.extra = 0; shine(null); shuffle(); resize();
+    canvas.hidden = true; gl.domElement.hidden = false; eye.set = false; lift = 0; B.hints = B.extra = 0; shine(null); shuffle(); resize();
     if (stars[n] === null) { stars[n] = 0; keep(); } tour();
   }
   function pointer() { // ipucu oku
@@ -2335,17 +2388,17 @@ const Big = (() => {
     Object.assign(E, {x, v, d, yaw:O.SLOT[id].yaw ?? .12, pitch:O.SLOT[id].small ? .8 : .42, free:false});
   }
   function finish() {
-    const miss = B.stops + B.hints, n = miss ? miss === 1 ? 2 : 1 : 3; B.mode = 'win'; const first = !stars[now]; stars[now] = Math.max(stars[now], n); keep(); if (first) { give('joker'); give('fast'); } $('stars').innerHTML = starRow(n);
-    say(B.stops ? `Büyük Zincir tamam! ${B.stops} yerde takıldı` : B.hints ? `Büyük Zincir tamam! ${B.hints} ipucu aldın` : 'Hiç durmadan! Büyük Zincir tamam'); if (first) say($('msg').textContent + '. 1 joker ve 1 hız kazandın'); hud();
+    const miss = B.stops + B.hints, n = miss ? miss === 1 ? 2 : 1 : 3; B.mode = 'win'; const first = !stars[now]; stars[now] = Math.max(stars[now], n); keep(); if (first) { give('joker'); give('fast'); }
+    prize(n, `${O.name}${B.stops ? `, ${B.stops} yerde takıldı` : B.hints ? `, ${B.hints} ipucu aldın` : ' hiç durmadan tamamlandı'}`, first); say(''); hud();
   }
   function hud() {
     const m = B.mode, plan = m === 'plan', busy = m === 'run' || m === 'stuck';
-    $('level').textContent = O.name; $('stars').hidden = m !== 'win'; $('hand').hidden = true; const look = plan || m === 'stuck';
+    $('level').textContent = O.name; $('won').hidden = m !== 'win'; $('hand').hidden = true; const look = plan || m === 'stuck';
     $('zoom').hidden = !look; $('zoom').setAttribute('aria-pressed', E.d < 20); $('zoom').lastChild.textContent = E.d < 20 ? 'Uzaklaş' : 'Yaklaş';
     drawFast(); $('help').hidden = m === 'tour' || m === 'win'; $('toLevels').hidden = m === 'tour'; $('help').disabled = m === 'run'; $('toLevels').disabled = false;
-    drawFast(); $('bottom').hidden = busy; $('turns').style.visibility = 'hidden'; $('turns').innerHTML = '';
-    $('reset').hidden = m === 'tour'; $('row').style.gridTemplateColumns = m === 'tour' ? '1fr' : ''; $('reset').textContent = m === 'win' ? 'Tekrar izle' : 'Sıfırla'; $('reset').disabled = plan && !ids().some(id => B.rot[id] !== B.first[id]);
-    $('push').disabled = false; $('push').classList.remove('call'); $('push').textContent = m === 'tour' ? 'Gezmeye başla' : m === 'win' ? AT[now] < LEVELS.length ? 'Sonraki bölüm' : 'Bölümler' : 'Zinciri it';
+    drawFast(); $('bottom').hidden = busy || m === 'win'; $('turns').style.visibility = 'hidden'; $('turns').innerHTML = '';
+    $('reset').hidden = m === 'tour'; $('row').style.gridTemplateColumns = m === 'tour' ? '1fr' : ''; $('reset').textContent = 'Sıfırla'; $('reset').disabled = plan && !ids().some(id => B.rot[id] !== B.first[id]);
+    $('push').disabled = false; $('push').classList.remove('call'); $('push').textContent = m === 'tour' ? 'Gezmeye başla' : 'Zinciri it';
   }
   // Gezinti: tek parmak kaydırır, iki parmak yaklaştırır ve odayı döndürür
   const touch = new Map(); let dragged = false;
@@ -2424,14 +2477,15 @@ function frame(now) {
   });
   const k = Z.on && canZoom() ? Z.size : 1; // zincir akarken tahtanın tümü görünür
   if (Z.k !== k) { Z.k = Math.abs(k - Z.k) < .004 ? k : Z.k + (k - Z.k)*Math.min(1, dt*9); place(); }
-  if (S.mode !== 'plan') S.t += dt*(S.mode === 'run' ? pace() : 1);
+  if (S.mode !== 'plan') S.t += dt*(S.mode === 'run' ? pace()*crawl() : 1);
+  if (!S.big && S.goal) dolly(dt);
   if (S.mode === 'run') {
     const tick = Math.floor(S.t/TICK*4);
     if (tick > played) {
       played = tick;
       const at = Math.floor(tick/4), falling = Object.entries(S.result.hit).filter(([, h]) => h.t === at);
       if (falling.length) tone(700 + tick*9 % 260, .045, .05, 'square');
-      if (falling.some(([i]) => S.L.cells[i]?.k === 'B') && tick % 4 === 1) tone(1568, 1.4, .13, 'sine');
+      if (falling.some(([i]) => S.L.cells[i]?.k === 'B') && tick % 4 === 1) { tone(1568, 1.8, .14, 'sine'); tone(2349, 1.1, .05, 'sine'); }
       if (falling.some(([i]) => S.L.cells[i]?.k === 'H') && tick % 4 === 2) tone(90, .3, .2);
     }
     if (S.t/TICK > S.end) finish();
@@ -2440,7 +2494,7 @@ function frame(now) {
   if ($('levels').hidden && busy(now)) draw();
   if (!window.still) requestAnimationFrame(frame);
 }
-window.sontas = {renderer, store, goods:() => world.children.filter(o => o.goods && o.renderOrder === 0).map(o => [o.position.x, o.position.z]), bag, give, skip, skipped, fastLeft, drawFast, INTROS, LESSONS, lesson, at:i => screen(parts[i].x, .1, parts[i].z), parse, run, S, LEVELS, select, push, finish, draw, target, hud, Z, place, showLevels, Big};
+window.sontas = {frame, C, renderer, store, goods:() => world.children.filter(o => o.goods && o.renderOrder === 0).map(o => [o.position.x, o.position.z]), bag, give, skip, skipped, fastLeft, drawFast, INTROS, LESSONS, lesson, at:i => screen(parts[i].x, .1, parts[i].z), parse, run, S, LEVELS, select, push, finish, draw, target, hud, Z, place, showLevels, Big};
 addEventListener('resize', resize);
 S.lv = open;
 if (!load('sontas-egitim') && open < 3) lesson(0); else { select(open); showLevels(true); }
