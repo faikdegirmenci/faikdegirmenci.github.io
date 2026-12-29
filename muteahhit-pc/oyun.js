@@ -1,17 +1,17 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, GOZ} from './temel.js';
-import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js';
-import {Plot, BC, FH, DEEP} from './santiye.js';
-import {dress, makeSky, ORMAN} from './bolge.js';
-import {isler, IS} from './isler.js';
-import {kod, soz, SORU, SOZ} from './replikler.js';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=0196add2';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, GOZ} from './temel.js?v=0196add2';
+import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js?v=0196add2';
+import {Plot, BC, FH, DEEP} from './santiye.js?v=0196add2';
+import {dress, makeSky, ORMAN} from './bolge.js?v=0196add2';
+import {isler, IS} from './isler.js?v=0196add2';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=0196add2';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
 
 /* --- görüntü --- */
-const gl = new T.WebGLRenderer({canvas: $('c'), antialias: (window.KADEME = (() => { try { return JSON.parse(localStorage.getItem('muteahhitpc-gorsel')) ?? 0; } catch { return 0; } })()) === 0, powerPreference: 'high-performance'}); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .78;
+const URLP = new URLSearchParams(location.search), kenar = (load('gorsel') ?? 0) === 0 && URLP.get('aa') !== '0', cizici = $('c').getContext('webgl2', {alpha: false, antialias: kenar, depth: true, stencil: false, powerPreference: 'high-performance', desynchronized: URLP.get('ds') === '1'}), gl = new T.WebGLRenderer({canvas: $('c'), context: cizici ?? undefined, antialias: kenar, powerPreference: 'high-performance'}); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .78;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .08, 1200), world = makeTown(scene, gl); let quality = load('gorsel') ?? 0; scene.add(cam);
 let olcek = 1; const size = () => { gl.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt([1.1e6, 1.4e6, 2.6e6][quality] * olcek / (innerWidth * innerHeight)))); gl.setSize(innerWidth, innerHeight, false); EF?.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); fitDevice(); }; addEventListener('resize', size);
 let EF = null, AO = null;
@@ -226,5 +226,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=0196add2'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
