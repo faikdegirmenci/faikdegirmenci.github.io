@@ -1,7 +1,7 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {gokYap} from './gok.js?v=8c29bf73';
-import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=8c29bf73';
-import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=8c29bf73';
+import {gokYap} from './gok.js?v=b70f9cac';
+import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=b70f9cac';
+import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=b70f9cac';
 export const XS = [-140, -104, -51, -17, 17, 51, 104, 140], EAST = [236, 272], LOTS = [...XS.map(x => ({x, z: 27, s: 1})), ...XS.map(x => ({x, z: -27, s: -1})), ...EAST.map(x => ({x, z: 27, s: 1, east: 1})), ...EAST.map(x => ({x, z: -27, s: -1, east: 1}))], HOME = 2, OFFICE = 4;
 export const PLOT_IDS = [3, 1, 11, 5, 13, 9, 7, 14, 0, 16, 18, 17, 19], PIT = {x0: -13.5, x1: 3.5, z0: -4, z1: 11}; // çukurun açılabileceği alan, arsanın kendi ölçüsünde
 export const toW = (L, x, z) => [L.x + L.s * x, L.z + L.s * z], toL = (L, x, z) => [(x - L.x) * L.s, (z - L.z) * L.s];

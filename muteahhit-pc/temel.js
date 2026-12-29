@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=8c29bf73';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=8c29bf73';
+import * as T from './three.module.min.js?v=b70f9cac';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=b70f9cac';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28));');

@@ -1,5 +1,5 @@
 /* gelen ve giden makineler: yoldan girer, geri geri yanaşır, işi bitince kapıdan çıkıp gider. Vinç kurulur ve sökülür. */
-import {T, clamp, lerp} from './temel.js?v=8c29bf73';
+import {T, clamp, lerp} from './temel.js?v=b70f9cac';
 const egri = l => { const c = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 260; return c; }, KAPI = [[7.7, -11], [7.7, -17.5]], v = new T.Vector3(), w = new T.Vector3();
 const acik = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 class Yolcu {

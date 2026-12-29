@@ -1,12 +1,12 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=8c29bf73';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ} from './temel.js?v=8c29bf73';
-import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js?v=8c29bf73';
-import {Plot, BC, FH, DEEP} from './santiye.js?v=8c29bf73';
-import {dress, makeSky, ORMAN} from './bolge.js?v=8c29bf73';
-import {isler, IS} from './isler.js?v=8c29bf73';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=8c29bf73';
-import {bildirimler} from './bildirim.js?v=8c29bf73';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=b70f9cac';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ} from './temel.js?v=b70f9cac';
+import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car} from './dunya.js?v=b70f9cac';
+import {Plot, BC, FH, DEEP} from './santiye.js?v=b70f9cac';
+import {dress, makeSky, ORMAN} from './bolge.js?v=b70f9cac';
+import {isler, IS} from './isler.js?v=b70f9cac';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=b70f9cac';
+import {bildirimler} from './bildirim.js?v=b70f9cac';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -17,7 +17,7 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .08, 1200), wo
 let olcek = 1; const size = () => { gl.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt([1.1e6, 1.4e6, 2.6e6][quality] * olcek / (innerWidth * innerHeight)))); gl.setSize(innerWidth, innerHeight, false); EF?.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); fitDevice(); }; addEventListener('resize', size);
 let EF = null, AO = null;
 let kn = 0; const golge = () => { const n = [1536, 2048, 2048][quality], s = world.sun.shadow; if (s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } gl.shadowMap.autoUpdate = false; if (quality || kn++ % (job ? 2 : 4) === 0) gl.shadowMap.needsUpdate = true; };
-const ciz = () => { golge(); if (quality === 0 && !window.EFZOR) { gl.toneMapping = T.AgXToneMapping; gl.toneMappingExposure = 1.38; gl.info.reset(); gl.render(scene, cam); return; } gl.toneMapping = T.NoToneMapping; gl.toneMappingExposure = 1.28; if (!EF) { EF = new EffectComposer(gl, {frameBufferType: T.HalfFloatType}); EF.addPass(new RenderPass(scene, cam)); AO = new N8AOPostPass(scene, cam, innerWidth, innerHeight); Object.assign(AO.configuration, {aoRadius: 1.6, distanceFalloff: 1, intensity: 2.6, halfRes: true}); AO.setQualityMode('Medium'); EF.addPass(AO); EF.addPass(new EffectPass(cam, new BloomEffect({intensity: .35, luminanceThreshold: 1.1, luminanceSmoothing: .3, mipmapBlur: true}), new ToneMappingEffect({mode: ToneMappingMode.AGX}), new HueSaturationEffect({saturation: .3}), new VignetteEffect({darkness: .32, offset: .32}), new SMAAEffect())); EF.setSize(innerWidth, innerHeight, false); } AO.enabled = quality > 1; gl.info.reset(); EF.render(); };
+const ciz = () => { golge(); if (quality === 0 && !window.EFZOR) { gl.autoClear = true; gl.setRenderTarget(null); gl.toneMapping = T.AgXToneMapping; gl.toneMappingExposure = 1.38; gl.info.reset(); gl.render(scene, cam); return; } gl.autoClear = false; gl.toneMapping = T.NoToneMapping; gl.toneMappingExposure = 1.28; if (!EF) { EF = new EffectComposer(gl, {frameBufferType: T.HalfFloatType}); EF.addPass(new RenderPass(scene, cam)); AO = new N8AOPostPass(scene, cam, innerWidth, innerHeight); Object.assign(AO.configuration, {aoRadius: 1.6, distanceFalloff: 1, intensity: 2.6, halfRes: true}); AO.setQualityMode('Medium'); EF.addPass(AO); EF.addPass(new EffectPass(cam, new BloomEffect({intensity: .35, luminanceThreshold: 1.1, luminanceSmoothing: .3, mipmapBlur: true}), new ToneMappingEffect({mode: ToneMappingMode.AGX}), new HueSaturationEffect({saturation: .3}), new VignetteEffect({darkness: .32, offset: .32}), new SMAAEffect())); EF.setSize(innerWidth, innerHeight, false); } AO.enabled = quality > 1; gl.info.reset(); EF.render(); };
 const plots = PLOT_IDS.map(i => new Plot(scene, i)), plotAt = (x, z) => plots.find(p => Math.abs(x - p.L.x) < 17 && Math.abs(z - p.L.z) < 18), ground = (x, z) => plotAt(x, z)?.height(x, z) ?? 0;
 
 /* --- oyuncu --- */
@@ -290,5 +290,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=8c29bf73'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=b70f9cac'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }

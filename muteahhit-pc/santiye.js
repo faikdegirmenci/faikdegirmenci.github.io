@@ -1,15 +1,15 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, SOLID, wheelGeo, koy} from './temel.js?v=8c29bf73';
-import {LOTS, PIT, toW, toL, wall} from './dunya.js?v=8c29bf73';
-import {excavator} from './kepce.js?v=8c29bf73';
-import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=8c29bf73';
-import {agacAl} from './orman.js?v=8c29bf73';
-import {Ekip, tezgahlar, yukariAyar} from './usta.js?v=8c29bf73';
-import {Beton} from './beton.js?v=8c29bf73';
-import {Dokum} from './dokum.js?v=8c29bf73';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=8c29bf73';
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=8c29bf73';
-import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=8c29bf73';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, SOLID, wheelGeo, koy} from './temel.js?v=b70f9cac';
+import {LOTS, PIT, toW, toL, wall} from './dunya.js?v=b70f9cac';
+import {excavator} from './kepce.js?v=b70f9cac';
+import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=b70f9cac';
+import {agacAl} from './orman.js?v=b70f9cac';
+import {Ekip, tezgahlar, yukariAyar} from './usta.js?v=b70f9cac';
+import {Beton} from './beton.js?v=b70f9cac';
+import {Dokum} from './dokum.js?v=b70f9cac';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=b70f9cac';
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=b70f9cac';
+import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=b70f9cac';
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
 const etriye = (C, x, y, z, r, tm) => { for (const s of [-1, 1]) { C.box(M.rebar, 2 * r, .016, .016, x, y, z + s * r, false, 0, 0, tm); C.box(M.rebar, .016, .016, 2 * r, x + s * r, y, z, false, 0, 0, tm); } };
 const eskiM = paintMat(0xc9b490), kalipM = renk(0xc79a55, {roughness: .7}), kacakM = renk(0xd2503f, {roughness: .7});
