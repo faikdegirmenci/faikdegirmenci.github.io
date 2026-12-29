@@ -1,7 +1,7 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=873a0de1';
-import {VignetteEffect} from './kit.js?v=873a0de1';
-import {mergeGeometries} from './kit.js?v=873a0de1';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=caa27c6b';
+import {VignetteEffect} from './kit.js?v=caa27c6b';
+import {mergeGeometries} from './kit.js?v=caa27c6b';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `
@@ -56,7 +56,7 @@ export function farTak(g, on, ar, w, y = .62, ys = .82) { const ad = [on, ar, w,
   const o = new T.Mesh(kap.get(ad), isikM); o.renderOrder = 3; o.frustumCulled = true; o.userData.canli = 1; g.add(o); FAR.push(o); return o; }
 const FAR = []; export const farAc = v => { for (const o of FAR) o.visible = v; };
 /* sokak lambalarının havada görünen konisi */
-export function lambaKoni(sahne, L) { const g = huzme(.16, 2.5, 5.3, 2), o = new T.InstancedMesh(g, isikM, L.length), m = new T.Matrix4(); L.forEach(([x, z, s], i) => o.setMatrixAt(i, m.makeTranslation(x, 5.4, z - s * 1.4))); o.frustumCulled = false; o.renderOrder = 3; o.visible = false; sahne.add(o); FAR.push(o); return o; }
+export function lambaKoni(sahne, L) { const g = huzme(.16, 2.5, 5.3, 2), o = new T.InstancedMesh(g, isikM, L.length), m = new T.Matrix4(); L.forEach(([x, z, s], i) => o.setMatrixAt(i, m.makeTranslation(x, 5.56, z - s * 1.44))); o.frustumCulled = false; o.renderOrder = 3; o.visible = false; sahne.add(o); FAR.push(o); return o; }
 
 /* --- sinema: konuşurken arkası bulanık yakın çekim, hızda kenarlar akar --- */
 const Efekt = Object.getPrototypeOf(VignetteEffect);
@@ -68,5 +68,5 @@ void mainImage(const in vec4 inputColor,const in vec2 uv,const in float depth,ou
   ayar(odak, acik, hiz) { const u = this.uniforms; u.get('uOdak').value = odak; u.get('uAcik').value = acik; u.get('uHiz').value = hiz; } }
 
 /* --- toz ve çamur: birleşmiş aracın alt kısmı köşe renginden kirlenir --- */
-export function kirlet(g, boy = .7, guc = .4, renk = 0x8f7a5e) { const k = new T.Color(renk); g.traverse(o => { const c = o.isMesh && o.geometry.attributes.color, r = o.isMesh && o.geometry.attributes.rme; if (!c || !r || o.userData.kirli) return; o.userData.kirli = 1; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = clamp(1 - y / boy, 0, 1) ** 1.3 * guc * (.75 + .25 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 5)); if (a <= 0 || r.getZ(i) > .05) continue; c.setXYZ(i, lerp(c.getX(i), k.r, a), lerp(c.getY(i), k.g, a), lerp(c.getZ(i), k.b, a)); r.setXYZ(i, lerp(r.getX(i), .95, a), lerp(r.getY(i), 0, a), r.getZ(i)); } }); return g; }
+export function kirlet(g, boy = .7, guc = .4, renk = 0x8f7a5e) { const k = new T.Color(renk); g.traverse(o => { const c = o.isMesh && o.geometry.attributes.color, r = o.isMesh && o.geometry.attributes.rme; if (!c || o.userData.kirli || o.isInstancedMesh) return; if (!r) { if (!o.material.vertexColors) return; o.userData.kirli = 1; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const a = clamp(1 - p.getY(i) / boy, 0, 1) ** 1.3 * guc * (.75 + .25 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 5)), t = c.getX(i); c.setXYZ(i, t * (1 - a * .25), t * (1 - a * .42), t * (1 - a * .62)); } return; } o.userData.kirli = 1; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = clamp(1 - y / boy, 0, 1) ** 1.3 * guc * (.75 + .25 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 5)); if (a <= 0 || r.getZ(i) > .05) continue; c.setXYZ(i, lerp(c.getX(i), k.r, a), lerp(c.getY(i), k.g, a), lerp(c.getZ(i), k.b, a)); r.setXYZ(i, lerp(r.getX(i), .95, a), lerp(r.getY(i), 0, a), r.getZ(i)); } }); return g; }
 void mesh;
