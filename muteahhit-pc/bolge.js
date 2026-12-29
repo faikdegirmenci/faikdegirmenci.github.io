@@ -1,8 +1,9 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=8a3f6386';
-import {agacAl} from './orman.js?v=8a3f6386';
-import {mergeGeometries} from './kit.js?v=8a3f6386';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop} from './temel.js?v=8a3f6386';
+import {AGAC, sertMi} from './yol.js?v=ae16064d';
+import {agacAl} from './orman.js?v=ae16064d';
+import {LOTS, PLOT_IDS, USTU, toW} from './yerler.js?v=ae16064d';
+import {mergeGeometries} from './kit.js?v=ae16064d';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop} from './temel.js?v=ae16064d';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -44,7 +45,9 @@ function sokakEsya(g, spots, q, snow) {
   const bl = new T.BufferGeometry(), v = [], ix = []; for (let b = 0; b < 7; b++) { const a = b * 2.4, r = b * .018, X = Math.cos(a) * r, Z = Math.sin(a) * r, l = .1 + (b % 3) * .05, lx = Math.cos(a) * .07, lz = Math.sin(a) * .07, px = -Math.sin(a) * .008, pz = Math.cos(a) * .008, i = v.length / 3; v.push(X - px, 0, Z - pz, X + px, 0, Z + pz, X + lx, l, Z + lz); ix.push(i, i + 1, i + 2); } bl.setAttribute('position', new T.Float32BufferAttribute(v, 3)); bl.setAttribute('normal', new T.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); bl.setIndex(ix);
   const ot = []; for (let i = 0; i < (snow ? 5000 : 60000); i++) { const x = -190 + Math.random() * 360, s = Math.random() < .5 ? -1 : 1, z = s * (9.2 + Math.random() ** 1.7 * 34); if (sertMi(x, z, .06) || (z > 11 && z < 42 && x > -66 && x < 34) && !(x < -34.5 && z < 40 && !(Math.abs(x + 51) < 7.2 && z > 16.5 && z < 27.5)) || spots.some(p => Math.abs(p[0] - x) < p[2] / 2 && Math.abs(p[1] - z) < p[3] / 2)) continue; ot.push([x, z]); }
   const om = colorMat(0xffffff, {side: T.DoubleSide, roughness: 1}), cim = new Map(); for (const t of ot) { const k = Math.floor(t[0] / 30) + ',' + Math.floor(t[1] / 30); (cim.get(k) ?? cim.set(k, []).get(k)).push(t); }
-  for (const l of cim.values()) { const O = new T.InstancedMesh(bl, om, l.length); l.forEach(([x, z], i) => { const k = .7 + Math.random() * .9; O.setMatrixAt(i, m4.makeRotationY(Math.random() * 7).scale(new T.Vector3(k, k, k)).setPosition(x, 0, z)); O.setColorAt(i, col.setHSL(.2 + Math.random() * .07, .42 + Math.random() * .15, .2 + Math.random() * .12)); }); O.receiveShadow = true; O.computeBoundingSphere(); const c = O.boundingSphere.center; ORMAN.push(p => { O.visible = Math.hypot(p.x - c.x, p.z - c.z) < 46; }); g.add(O); }
+  /* boş arsanın otu: iş başlayınca kalkar, eski evin altına ve yoluna gelmez */
+  const arsaOt = PLOT_IDS.map(i => { const on = [], ev = []; for (let k = 0; k < (snow ? 160 : 1500); k++) { const x = rnd(-15.2, 15.2), z = -17.6 + Math.random() ** 1.4 * 33; if (x > 4.9 && x < 11.6 && z < -8.4) continue; (x > -10.4 && x < .4 && z > -3 || Math.abs(x + 5) < .95 && z < 0 ? ev : on).push(toW(LOTS[i], x, z)); } const l = [...on, ...ev]; l.i = i; l.az = on.length; return l; });
+  for (const l of [...cim.values(), ...arsaOt]) { const O = new T.InstancedMesh(bl, om, l.length); l.forEach(([x, z], i) => { const k = .7 + Math.random() * .9; O.setMatrixAt(i, m4.makeRotationY(Math.random() * 7).scale(new T.Vector3(k, k, k)).setPosition(x, 0, z)); O.setColorAt(i, col.setHSL(.2 + Math.random() * .07, .42 + Math.random() * .15, .2 + Math.random() * .12)); }); O.receiveShadow = true; O.computeBoundingSphere(); const c = O.boundingSphere.center; ORMAN.push(p => { O.visible = Math.hypot(p.x - c.x, p.z - c.z) < 46 && (l.i === undefined || !!USTU[l.i]); if (l.az) O.count = USTU[l.i] === 2 ? l.az : l.length; }); g.add(O); }
 }
 
 const blob = new T.SphereGeometry(1, 22, 16); { const p = blob.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(x * 7 + y * 4) * .07 + Math.sin(z * 8 - y * 5) * .07 + Math.sin(x * 15 + z * 13) * .035; p.setXYZ(i, x * k, y * k, z * k); } blob.computeVertexNormals(); }

@@ -1,17 +1,17 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=8a3f6386';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed} from './temel.js?v=8a3f6386';
-import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=8a3f6386';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=8a3f6386';
-import {evPark, duranlar, kaldirimY, SOK, SOKW, GIRIS, LAMBA} from './yol.js?v=8a3f6386';
-import {GOZLEM} from './yolcu.js?v=8a3f6386';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=8a3f6386';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=8a3f6386';
-import {Park, Kapilar} from './park.js?v=8a3f6386';
-import {dress, makeSky, ORMAN} from './bolge.js?v=8a3f6386';
-import {isler, IS} from './isler.js?v=8a3f6386';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=8a3f6386';
-import {bildirimler} from './bildirim.js?v=8a3f6386';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=ae16064d';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed} from './temel.js?v=ae16064d';
+import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=ae16064d';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=ae16064d';
+import {evPark, duranlar, kaldirimY, SOK, SOKW, GIRIS, LAMBA} from './yol.js?v=ae16064d';
+import {GOZLEM} from './yolcu.js?v=ae16064d';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=ae16064d';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=ae16064d';
+import {Park, Kapilar} from './park.js?v=ae16064d';
+import {dress, makeSky, ORMAN} from './bolge.js?v=ae16064d';
+import {isler, IS} from './isler.js?v=ae16064d';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=ae16064d';
+import {bildirimler} from './bildirim.js?v=ae16064d';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -321,5 +321,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=8a3f6386'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=ae16064d'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
