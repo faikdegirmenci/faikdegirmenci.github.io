@@ -1,7 +1,7 @@
 /* Döküm ekibi: biri hortumu tutar, biri vibratörle beton oturtur, biri tırmıkla çeker; sonunda iki kişi mastarla düzler. Oyuncu da ekip de bunu kullanır. */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir} from './temel.js?v=ae16064d';
-import {Akis, Hortum, KALIN} from './beton.js?v=ae16064d';
-import {sirada} from './usta.js?v=ae16064d';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir} from './temel.js?v=873a0de1';
+import {Akis, Hortum, KALIN} from './beton.js?v=873a0de1';
+import {sirada} from './usta.js?v=873a0de1';
 const v = new T.Vector3(), w = new T.Vector3(), u = new T.Vector3(), aci = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export class Dokum {
   /* yuru: ekip kendi işine başlıyorsa basamaklardan inerek gelir; oyuncu devraldığında herkes yerindedir */

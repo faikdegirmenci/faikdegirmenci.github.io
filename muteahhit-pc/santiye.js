@@ -1,20 +1,20 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy} from './temel.js?v=ae16064d';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=ae16064d';
-import {wall} from './dunya.js?v=ae16064d';
-import {excavator} from './kepce.js?v=ae16064d';
-import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=ae16064d';
-import {agacAl} from './orman.js?v=ae16064d';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=ae16064d';
-import {Beton} from './beton.js?v=ae16064d';
-import {Dokum} from './dokum.js?v=ae16064d';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=ae16064d';
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=ae16064d';
-import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=ae16064d';
-import {Izgara} from './gezin.js?v=ae16064d';
-import {daireler} from './trafik.js?v=ae16064d';
-import {micir} from './yol.js?v=ae16064d';
-import {farTak, kirlet} from './gorunum.js?v=ae16064d';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy} from './temel.js?v=873a0de1';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=873a0de1';
+import {wall} from './dunya.js?v=873a0de1';
+import {excavator} from './kepce.js?v=873a0de1';
+import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=873a0de1';
+import {agacAl} from './orman.js?v=873a0de1';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=873a0de1';
+import {Beton} from './beton.js?v=873a0de1';
+import {Dokum} from './dokum.js?v=873a0de1';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=873a0de1';
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=873a0de1';
+import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=873a0de1';
+import {Izgara} from './gezin.js?v=873a0de1';
+import {daireler} from './trafik.js?v=873a0de1';
+import {micir} from './yol.js?v=873a0de1';
+import {farTak, kirlet} from './gorunum.js?v=873a0de1';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
@@ -119,7 +119,7 @@ export class Plot {
   }
   gelsin(n, st) {
     if (this.digger) { const {x, z} = this.digger.position; this.yolcu.push(gelis(this, this.digger, x, z, this.digger.rotation.y, {ileri: true, hiz: 9})); } if (this.truck) { const {x, z} = this.truck.position; this.yolcu.push(gelis(this, this.truck, x, z, Math.PI, {bekle: 7})); }
-    if (this.pump) { this.pump.userData.uzan(0, 4.2, -12, 1); const m = this.mix; this.yolcu.push(gelis(this, m, 8.6, 6.9, Math.PI, {bekle: 0})); this.yolcu.push(gelis(this, this.pump, 8.6, -4.2, Math.PI, {bekle: 9})); }
+    if (this.pump) { this.pump.userData.uzan(0, 4.2, -12, 1); const m = this.mix; this.yolcu.push(gelis(this, m, 8.6, 5.75, 0, {bekle: 0, ileri: true})); this.yolcu.push(gelis(this, this.pump, 8.6, -4.2, Math.PI, {bekle: 9})); }
     if (this.crane && st.floor === 0) { const v = q => { this.hook.visible = this.rope.visible = q; }; v(false); this.yolcu.push(kurulum(this.crane, this.jib, this.craneH, () => v(true), 1.5)); } if (this.lift) { const {x, z} = this.lift.position; this.yolcu.push(gelis(this, this.lift, x, z, Math.PI, {bekle: 2, hiz: 8})); }
   }
   /* oyuncu bir işin başına geçerken her şey yerinde olmalı */
@@ -224,7 +224,7 @@ export class Plot {
   makeDigger(n) { const g = this.digger = excavator(); if (n === 'dig') { const x = this.durak(this.sira()); g.position.set(x, 0, 3.5); g.rotation.y = -Math.PI / 2; } else { g.position.set(6.4, 0, 2.6); g.rotation.y = -Math.PI / 2; } this.props.add(g); this.aracKoy(g, 1.35, 2.3, 2.3, 2.6); kirlet(g, 1.6, .6, 0x9a7a55); }
   durak(c) { const [a, b] = this.serit(c); return (a + b) / 2 + 5.3; } // kepçenin o şerit için durduğu yer
   makeTruck() { const g = this.truck = kamyon(); const x = this.parkX = this.durak(this.sira()) + 4.9; g.position.set(x, 0, -.4); g.rotation.y = Math.PI; this.props.add(g); this.aracKoy(g, 1.35, 4.35, 4.2, 2.6); this.kamyonIsik(g); }
-  makePump() { const g = this.pump = pompa(), m = this.mix = mikser(); g.position.set(8.6, 0, -4.2); g.rotation.y = Math.PI; m.position.set(8.6, 0, 6.9); this.drum = m.userData.kazan; this.props.add(g, m); g.userData.uzan(3, 4.5, -7, 1); this.aracKoy(g, 1.35, 4.35, 4.3, 2.8); this.aracKoy(m, 1.4, 4.35, 5, 2.8); this.kamyonIsik(g); this.kamyonIsik(m); }
+  makePump() { const g = this.pump = pompa(), m = this.mix = mikser(); g.position.set(8.6, 0, -4.2); g.rotation.y = Math.PI; m.position.set(8.6, 0, 5.75); m.userData.burunIce = 1; /* arkası pompanın haznesine bakar */ this.drum = m.userData.kazan; this.props.add(g, m); g.userData.uzan(3, 4.5, -7, 1); this.aracKoy(g, 1.35, 4.35, 4.3, 2.8); this.aracKoy(m, 1.4, 4.35, 5, 2.8); this.kamyonIsik(g); this.kamyonIsik(m); }
   kamyonIsik(g) { kirlet(g, 1.5, .5, 0x9a7a55); farTak(g, 4.36, -4.2, 2.4, 1.0, 1.0); }
   makeCrane(D) { const H = this.craneH = D.n * FH + 13, g = this.crane = vincGovde(H), j = this.jib = vincKol(); j.position.y = H; g.add(j); this.trolley = new T.Group(); bx(this.trolley, M.dark, 1, .16, 1.3, 0, .16, 0); for (const s of [-1, 1]) mesh(this.trolley, new T.CylinderGeometry(.16, .16, .08, 16).rotateX(Math.PI / 2), M.steel, 0, .02, s * .3); j.add(this.trolley); this.rope = new T.Group(); for (const x of [-.13, .13]) mesh(this.rope, new T.CylinderGeometry(.026, .026, 1, 6), M.dark, x, 0, 0); this.hook = kanca(); this.hook.traverse(o => { o.receiveShadow = false; }); j.traverse(o => { o.receiveShadow = false; }); this.g.add(this.hook); g.position.set(12, 0, 10.5); this.props.add(g); this.props.add(this.rope); this.props.add(this.hook); const [X, Z] = this.w(12, 10.5); this.set.list.push({x0: X - 1, x1: X + 1, y0: 0, y1: H, z0: Z - 1, z1: Z + 1}); this.cr = {a: 2.6, r: 11, y: H - 6, sw: 0, vs: 0, ww: 0, vw: 0}; this.setCrane(); }
   setCrane() { const c = this.cr, H = this.craneH, tx = 12 + Math.cos(c.a) * c.r, tz = 10.5 - Math.sin(c.a) * c.r, x = tx + c.sw, z = tz + c.ww, len = H - c.y; this.jib.rotation.y = c.a; this.trolley.position.x = c.r; this.hook.position.set(x, c.y, z); this.rope.position.set((tx + x) / 2, c.y + .6 + len / 2, (tz + z) / 2); this.rope.scale.y = len - .5; this.rope.rotation.set((tz - z) / len, 0, -(tx - x) / len); return this.hook.position; }

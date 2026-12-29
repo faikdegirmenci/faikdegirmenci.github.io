@@ -1,17 +1,17 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=ae16064d';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed} from './temel.js?v=ae16064d';
-import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=ae16064d';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=ae16064d';
-import {evPark, duranlar, kaldirimY, SOK, SOKW, GIRIS, LAMBA} from './yol.js?v=ae16064d';
-import {GOZLEM} from './yolcu.js?v=ae16064d';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=ae16064d';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=ae16064d';
-import {Park, Kapilar} from './park.js?v=ae16064d';
-import {dress, makeSky, ORMAN} from './bolge.js?v=ae16064d';
-import {isler, IS} from './isler.js?v=ae16064d';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=ae16064d';
-import {bildirimler} from './bildirim.js?v=ae16064d';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=873a0de1';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed} from './temel.js?v=873a0de1';
+import {makeTown, LOTS, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=873a0de1';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=873a0de1';
+import {evPark, duranlar, kaldirimY, SOK, SOKW, GIRIS, LAMBA} from './yol.js?v=873a0de1';
+import {GOZLEM} from './yolcu.js?v=873a0de1';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=873a0de1';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=873a0de1';
+import {Park, Kapilar} from './park.js?v=873a0de1';
+import {dress, makeSky, ORMAN} from './bolge.js?v=873a0de1';
+import {isler, IS} from './isler.js?v=873a0de1';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=873a0de1';
+import {bildirimler} from './bildirim.js?v=873a0de1';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -290,7 +290,7 @@ function street(dt) {
   const day = PC.hour(); if (day > 6 && day < 19 && Math.random() < dt * .35) { const f = rnd(2400, 3800); for (let i = 0; i < 3; i++) tone(f * rnd(.95, 1.1), .06, .018, 'sine', f * 1.15, i * .11); } else if ((day > 20.5 || day < 5) && Math.random() < dt * 1.6) for (let i = 0; i < 4; i++) tone(4300, .025, .01, 'square', 4300, i * .05);
   saatlik -= dt; if (saatlik < 0) { saatlik = 1.5; const h = SAAT(), n = h < 5.5 ? 1 : h < 7 ? 4 : h < 21.5 ? 10 : h < 23.5 ? 5 : 2, acik = DUKKAN(), kim = (g, v) => { if (g.visible !== v && Math.hypot(g.position.x - me.x, g.position.z - me.z) > 26) g.visible = v; }; folk.forEach((f, i) => kim(f.g, i < n)); for (const s of world.spots) if (s.man) s.man.visible = acik; } /* gece sokak tenhalaşır, esnaf evine gider */
   for (const f of folk) yaya(f, dt * sh); yolda(dt);
-  for (const p of plots) { const d = dron ? Math.hypot(dron.x - p.L.x, dron.z - p.L.z) : Math.hypot(me.x - p.L.x, me.z - p.L.z); if (d > 90) { p.uzakta = true; if (p.yolcu.length || p.uz.value < 1 || p.pk < .99) p.ilerle(Math.min(1, dt * 8), p.job?.prog ?? 1, {uzak: true}); continue; } if (p.drum) p.drum.rotation.z += dt * (job?.k === 'pour' ? 2 : .8); if (p.man && p.kind !== 'job') p.man.userData.anim(dt, 0); p.uzakta = d > 75; if (p.kind === 'job' || p.yolcu.length || p.uz.value < 1 || p.parkL) { p.calisiyor = !(p.st?.halt || p.st?.wait || p.st?.q || !HIZ()); p.ilerle(dt, p.job ? p.job.step === p.siteAt ? p.job.prog : 1 : 1, {is: job?.p === p, hiz: HIZ(), uzak: p.uzakta || atla}); } if (p.ekip && p.kind === 'job') { p.ekip.ata(Object.assign(p.ekipSt ??= {}, p.siteSt, {halt: p.st.halt, q: p.st.q, wait: p.st.wait, mode: p.st.mode})); if (job?.p !== p || !job.ekipDur) { const [x, z] = p.l(me.x, me.z); const h = HIZ(); p.ekip.yuru(h ? dt * (1 + (h - 1) * .35) : 0, {x, z}); } } if (p.jib && job?.p !== p) { p.cr.a += Math.sin(time * .13 + p.i) * dt * .09; p.cr.r = 11 + Math.sin(time * .2) * 4; p.setCrane(); } }
+  for (const p of plots) { const d = dron ? Math.hypot(dron.x - p.L.x, dron.z - p.L.z) : Math.hypot(me.x - p.L.x, me.z - p.L.z); if (d > 90) { p.uzakta = true; if (p.yolcu.length || p.uz.value < 1 || p.pk < .99) p.ilerle(Math.min(1, dt * 8), p.job?.prog ?? 1, {uzak: true}); continue; } if (p.mix) { const u = p.mix.userData.akan; u.visible = !p.mix.userData.yolda && (!!p.dokum || job?.k === 'pour' && job.p === p); if (u.visible) u.scale.x = 1 + Math.sin(time * 9) * .06; } if (p.drum) p.drum.rotation.z += dt * (job?.k === 'pour' ? 2 : .8); if (p.man && p.kind !== 'job') p.man.userData.anim(dt, 0); p.uzakta = d > 75; if (p.kind === 'job' || p.yolcu.length || p.uz.value < 1 || p.parkL) { p.calisiyor = !(p.st?.halt || p.st?.wait || p.st?.q || !HIZ()); p.ilerle(dt, p.job ? p.job.step === p.siteAt ? p.job.prog : 1 : 1, {is: job?.p === p, hiz: HIZ(), uzak: p.uzakta || atla}); } if (p.ekip && p.kind === 'job') { p.ekip.ata(Object.assign(p.ekipSt ??= {}, p.siteSt, {halt: p.st.halt, q: p.st.q, wait: p.st.wait, mode: p.st.mode})); if (job?.p !== p || !job.ekipDur) { const [x, z] = p.l(me.x, me.z); const h = HIZ(); p.ekip.yuru(h ? dt * (1 + (h - 1) * .35) : 0, {x, z}); } } if (p.jib && job?.p !== p) { p.cr.a += Math.sin(time * .13 + p.i) * dt * .09; p.cr.r = 11 + Math.sin(time * .2) * 4; p.setCrane(); } }
 }
 
 /* --- döngü --- */
@@ -321,5 +321,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=ae16064d'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=873a0de1'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
