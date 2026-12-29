@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=83ed903a';
+import {TR, TR_H} from './geo.js?v=8c29bf73';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -821,7 +821,7 @@ const unitOf = P => P.unit ?? 'Daire', unit = () => unitOf(proj()).toLocaleLower
 const myFlats = () => S.mine.length;
 const lot = () => Math.min(Math.max(proj().lot ?? 1, Math.ceil(myFlats() / 10)), myFlats() - S.sold);
 const opened = level => PROJECTS.filter(P => P.office === level).map(P => P.name).join(', ');
-const stepWeeks = n => WEEKS[n] ?? proj().fw;
+const stepWeeks = n => (WEEKS[n] ?? proj().fw) / 1.6;
 const stepCost = n => proj().cost * (SHARE[n] ?? FLOOR_SHARE / proj().floors) * (n === 'finish' ? S.mk?.b ?? 1 : ['yik', 'dig'].includes(n) ? 1 : MATERIAL[S.material][1] * (S.mk?.a ?? 1)) * (1 + supOf('makine').cost);
 const planWeeks = () => steps().slice(0, -1).reduce((s, n) => s + stepWeeks(n), 0) + 5;
 const overall = () => {
@@ -1316,19 +1316,19 @@ const homesValue = () => C.homes.reduce((s, h) => s + (h.rented + h.empty) * h.v
 const adsCost = () => DUTY_UNIT[C.office - 1] * ADS[C.ads][2];
 const interest = () => ADS[C.ads][1] * (1 + skill('satis') * .2) * (.55 + C.rep / 110) * (1 + shine() / 100) * (1 + sponPull()) * datePull() / eco().cool; // ilana ilgi
 const monthly = x => (x * MONTH).toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺';
-const waitTime = () => Math.min(25, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
+const waitTime = () => (S.step < steps().indexOf('f0') + 1 ? .32 : .17) * Math.min(16, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
 
 function buyers(dt) { // süren inşaatın müşterileri
   const left = myFlats() - S.sold;
   if (left <= 0 || S.tier === 'kapali') { S.lead = null; return; }
-  S.lt = (S.lt ?? 0) + dt * (S.tr?.on && S.tr.k === 'taksit' && !S.lead ? 1.6 : 1); S.nextAt ??= S.lt + waitTime();
+  S.lt = (S.lt ?? 0) + dt * (S.lead && pace > 1 ? PACE[1] / PACE[pace] : 1) * (S.tr?.on && S.tr.k === 'taksit' && !S.lead ? 1.6 : 1); S.nextAt ??= S.lt + waitTime();
   const l = S.lead;
   if (l) {
     if (l.auto && S.lt > l.auto) return sell();
     if (S.lt > l.until) { S.lead = null; S.since = S.lt; S.nextAt = S.lt + waitTime(); }
   } else if (S.lt > S.nextAt) {
     const ratio = .92 + Math.random() * .12, k = lot();
-    S.lead = {k, z: price() * k * TIERS[S.tier][1] * ratio, who: pickOne(BUYERS), until: S.lt + 9, auto: staff('satis') && ratio > .97 - skill('satis') * .015 ? S.lt + 1.2 : 0}; trouble()?.lead?.(S.lead, stepName());
+    S.lead = {k, z: price() * k * TIERS[S.tier][1] * ratio, who: pickOne(BUYERS), until: S.lt + 7, auto: staff('satis') && ratio > .97 - skill('satis') * .015 ? S.lt + 1.2 : 0}; trouble()?.lead?.(S.lead, stepName());
   }
 }
 function sell() { // masadaki teklifi kabul et
@@ -2481,7 +2481,7 @@ const TOAST_SOUNDS = [[/Hedef tamam|Kilidi açıldı|kapandı|İhale senin/, 'go
 
 /* ================= TAKVİM: tek saat. Güneş, inşaat, kira, taksit, hepsi ona bağlı ================= */
 const YEAR = 48, MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-const DAY_SEC = [Infinity, 360, 240, 120], PACE = DAY_SEC.map(s => DAY * WEEK_SEC / s); // bir gün kaç saniye: yavaş 40, normal 24, hızlı 10
+const DAY_SEC = [Infinity, 150, 60, 25], PACE = DAY_SEC.map(s => DAY * WEEK_SEC / s); // bir gün kaç saniye: yavaş 40, normal 24, hızlı 10
 const SEASONS = [
   {name: 'Kış', work: .85, pull: .95, text: 'Beton geç kuruyor, inşaat %15 yavaş.', c: '#5b9bd5'}, {name: 'İlkbahar', work: 1, pull: 1.12, text: 'Herkes ev bakıyor, müşteri %12 fazla.', c: '#3f9a45'},
   {name: 'Yaz', work: 1.12, pull: 1, text: 'Günler uzun, inşaat %12 hızlı.', c: '#e8920c'}, {name: 'Sonbahar', work: 1, pull: 1.06, text: 'Okullar açıldı, müşteri %6 fazla.', c: '#c2582a'},
@@ -2492,7 +2492,7 @@ const HOLIDAYS = [ // ay, gün, ad, olan biten
   [4, 1, 'İşçi Bayramı', () => { fame(2); return 'ekibe yemek verdin, +2 itibar.'; }], [4, 19, '19 Mayıs', () => { fame(1); return 'gençler şantiyede staja başladı, +1 itibar.'; }], [5, 1, 'Yaz başladı', () => 'inşaatlar hızlandı.'], [5, 20, 'Okullar kapandı', () => crowdDay('yazlık arayan aileler geldi.')], [6, 15, 'Düğün sezonu', () => crowdDay('yeni evliler ev arıyor.')],
   [7, 30, '30 Ağustos', () => { fame(2); return 'bütün vinçlere bayrak astın, +2 itibar.'; }], [8, 10, 'Okullar açıldı', () => crowdDay('ev arayan aileler kapıda.')], [9, 29, '29 Ekim', () => { fame(2); return 'bütün binalara bayrak astın, +2 itibar.'; }], [10, 15, 'Emlak fuarı', () => crowdDay('fuardan müşteri akıyor.')], [10, 24, 'Öğretmenler Günü', () => { fame(1); return 'bir okulun çatısını onardın, +1 itibar.'; }], [11, 31, 'Yılbaşı gecesi', () => 'ekip tatlı yedi, yeni yıla girdi.'],
 ];
-let pace = 2; try { pace = +(localStorage.getItem('muteahhitpc-hiz') ?? 2); } catch {}
+let pace = 1; try { pace = +(localStorage.getItem('muteahhitpc-hiz2') ?? 1); } catch {}
 const dayT = (w = C.week) => w / DAY + 1 / 3, dayNo = w => Math.floor(dayT(w) + 1e-9), hourOf = w => (dayT(w) % 1) * 24, dateObj = w => new Date(Date.UTC(2027, 2, 1 + dayNo(w))); // şirket 1 Mart 2027 Pazartesi, saat 08.00’de kurulur
 const dateOf = w => { const x = dateObj(w); return {y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate(), wd: x.getUTCDay()}; }, yearWeek = w => { const {m, d} = dateOf(w); return (m + (d - 1 + dayT(w) % 1) / 31) * 4; }, dateText = (w, short) => { const {y, m, d} = dateOf(w); return `${d} ${MONTHS[m]}${short ? '' : ' ' + y}`; };
 const season = w => SEASONS[Math.floor((dateOf(w).m + 1) % 12 / 3)], weekend = w => [0, 6].includes(dateOf(w).wd);
@@ -2501,7 +2501,7 @@ const SUN = [[0, .74], [5, .86], [6.5, .94], [8, 1], [17, 1.42], [19.5, 1.52], [
 const isNight = () => { const h = hourOf(); return h < 6.5 || h >= 20; }, dayPart = () => { const h = hourOf(); return h < 6 || h >= 20.5 ? 'Gece' : h < 11 ? 'Sabah' : h < 17.5 ? 'Gündüz' : 'Akşam'; };
 const workPace = () => season().work * (isNight() ? .7 : 1.22) * (dateOf().wd === 0 ? .75 : 1); // gece ve pazar ekip azalır
 const datePull = () => season().pull * (weekend() ? 1.25 : 1) * (isNight() ? .6 : 1.2); // hafta sonu ve gündüz ev gezen çok
-function setPace(n) { pace = n; try { localStorage.setItem('muteahhitpc-hiz', n); } catch {} clockSig = ''; drawClock(); }
+function setPace(n) { pace = n; try { localStorage.setItem('muteahhitpc-hiz2', n); } catch {} clockSig = ''; drawClock(); }
 function flowing() { // karar kartı, konuşma, harita ve teslim töreni sırasında saat durur
   if (!C.city || S.mode === 'end' || S.quake || !$('map-view').hidden || !$('chapter').hidden || !$('title').hidden) return false;
   return inHub ? !$('nav').hidden || !!room : !S.queue.length || jobs.some(working);
@@ -3614,7 +3614,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=83ed903a'); }
+try { T = await import('./three.module.min.js?v=8c29bf73'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5065,12 +5065,12 @@ window.PC = {
   sahne() { return {S, oda: room, hub: inHub, tab, ev: room === 'hayat', hayat: room === 'hayat' && C.own.items.some(k => k !== 'kira' && GOODS[k]?.cat !== 'araba'), on: ['tasarim', 'dosya'].includes(S.queue?.[0]), izin: S.permit, son: S.mode === 'end' ? S.result?.kind : ''}; },
   pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
   frame(dt) { try { tick(Math.min(dt, .1)); } catch (e) { console.error(e); } },
-  para0: 15, start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 1}}}); save(); },
+  para0: 15, get pace() { return pace; }, set pace(n) { setPace(n); }, start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 1}}}); save(); },
   /* eski kayıt: ilk binasını bitirmemiş şirkete başlangıç parasının farkı bir kere verilir */
   destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek) return 0; d.destek = 1; if (C.done) { save(); return 0; } const z = PC.para0 - START_CASH; C.cash += z; save(); return z; },
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
-  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : ''}; }),
+  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : ''}; }),
   handDone(j, n, k, {puan, pay: oran, bitti, sure, hedef, tam}) {
     const st = puan > .86 ? 3 : puan > .6 ? 2 : puan > .3 ? 1 : 0;
     return inS(j, () => { (j.hand ??= {})[n] = st + 1; const h = bitti ? .97 : k === 'dig' || k === 'pour' ? Math.max(j.prog, oran * .97) : j.prog + (.97 - j.prog) * oran, d = Math.max(0, Math.min(.97, h) - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [bitti ? 'Bu aşamayı kendi elinle bitirdin.' : d > .01 ? `Bu aşama %${Math.round(d * 100)} ilerledi, kalanı ekip yapar.` : 'Kalanı ekip yapar.'];

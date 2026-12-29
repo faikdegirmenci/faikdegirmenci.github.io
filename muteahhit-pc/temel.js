@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=83ed903a';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=83ed903a';
+import * as T from './three.module.min.js?v=8c29bf73';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=8c29bf73';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28));');
@@ -53,6 +53,7 @@ export const M = {
 };
 const paints = new Map(); export const paintMat = c => { if (!paints.has(c)) paints.set(c, tx('plaster', c)); return paints.get(c); };
 export const colorMat = (c, o) => std(c, o);
+const YER = new Map(); export const yerel = m => { if (!YER.has(m)) { const k = m.clone(); k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.vertexShader = s.vertexShader.replace('mat4 wm = modelMatrix;', 'mat4 wm = mat4(1.);'); }; k.customProgramCacheKey = () => m.customProgramCacheKey() + 'yerel'; YER.set(m, k); } return YER.get(m); };
 
 M.lamp.userData.canli = 1;
 /* --- yazılı tabela --- */

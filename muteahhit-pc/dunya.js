@@ -1,16 +1,16 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {gokYap} from './gok.js?v=83ed903a';
-import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=83ed903a';
-import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=83ed903a';
+import {gokYap} from './gok.js?v=8c29bf73';
+import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=8c29bf73';
+import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=8c29bf73';
 export const XS = [-140, -104, -51, -17, 17, 51, 104, 140], EAST = [236, 272], LOTS = [...XS.map(x => ({x, z: 27, s: 1})), ...XS.map(x => ({x, z: -27, s: -1})), ...EAST.map(x => ({x, z: 27, s: 1, east: 1})), ...EAST.map(x => ({x, z: -27, s: -1, east: 1}))], HOME = 2, OFFICE = 4;
 export const PLOT_IDS = [3, 1, 11, 5, 13, 9, 7, 14, 0, 16, 18, 17, 19], PIT = {x0: -13.5, x1: 3.5, z0: -4, z1: 11}; // çukurun açılabileceği alan, arsanın kendi ölçüsünde
 export const toW = (L, x, z) => [L.x + L.s * x, L.z + L.s * z], toL = (L, x, z) => [(x - L.x) * L.s, (z - L.z) * L.s];
 export const SHOPS = [ // [arsa, ad, alt yazı, açtığı bölüm, renk, tabela]
   [10, 'YAPI MARKET', 'Malzeme ve makine', 'tedarik', 0xe7892f, '#d9531e'], [12, 'BANKA', 'Kredi ve hesap', 'banka', 0xe9e4d6, '#1d5a8a'], [6, 'OTO VE EMLAK', 'Ev, araba, eşya', 'hayat', 0xdfe6ea, '#7a2f6b'], [15, 'BELEDİYE', 'İhale salonu', 'ihale', 0xf0ead9, '#8c1f2b'], [8, 'KAHVEHANE', 'Usta ve iş bulunur', 'gorev', 0xe5cf9f, '#2c6e49'],
 ];
-export function wall(B, m, axis, c, a0, a1, y, h, th, holes = [], glass = null, cer = M.white) { // c: duvarın yeri, holes: [a, b, alt, üst, cam]
+export function wall(B, m, axis, c, a0, a1, y, h, th, holes = [], glass = null, cer = M.white, G = B) { // c: duvarın yeri, holes: [a, b, alt, üst, cam]
   const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? B.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : B.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard));
-  let at = a0; for (const [a, b, lo, hi, g] of [...holes].sort((p, q) => p[0] - q[0])) { put(at, a, y, y + h, m); put(a, b, y, y + lo, m); put(a, b, y + hi, y + h, m); if (g && glass) { put(a, b, y + lo, y + hi, glass, true, .05); const f = cer, e = th + .06; put(a, b, y + lo, y + lo + .07, f, false, e); put(a, b, y + hi - .07, y + hi, f, false, e); put(a, a + .07, y + lo, y + hi, f, false, e); put(b - .07, b, y + lo, y + hi, f, false, e); put((a + b) / 2 - .03, (a + b) / 2 + .03, y + lo, y + hi, f, false, e - .03); } at = b; } put(at, a1, y, y + h, m);
+  let at = a0; for (const [a, b, lo, hi, g] of [...holes].sort((p, q) => p[0] - q[0])) { put(at, a, y, y + h, m); put(a, b, y, y + lo, m); put(a, b, y + hi, y + h, m); if (g && glass) { const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? G.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : G.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard)); put(a, b, y + lo, y + hi, glass, true, .05); const f = cer, e = th + .06; put(a, b, y + lo, y + lo + .07, f, false, e); put(a, b, y + hi - .07, y + hi, f, false, e); put(a, a + .07, y + lo, y + hi, f, false, e); put(b - .07, b, y + lo, y + hi, f, false, e); put((a + b) / 2 - .03, (a + b) / 2 + .03, y + lo, y + hi, f, false, e - .03); } at = b; } put(at, a1, y, y + h, m);
 }
 
 export function makeTown(scene, gl) {
@@ -59,7 +59,7 @@ export function makeTown(scene, gl) {
     ofisIci(town, B, x, z, y); }
   const kahve = kahveOnu(town, B);
   B.done(town); addFixed(solids); addFixed([{x0: 181, x1: 210, y0: -.4, y1: .03, z0: -4.6, z1: 4.6}, {x0: 181, x1: 210, y0: 0, y1: 1.4, z0: -4.9, z1: -4.35}, {x0: 181, x1: 210, y0: 0, y1: 1.4, z0: 4.35, z1: 4.9}]);
-  const nameSign = board(8, 1.1, M.white); nameSign.position.set(O.x, 3.95, O.z - 5 - 4.9); nameSign.rotation.y = Math.PI; town.add(nameSign); const mapB = board(4.6, 2, M.white); mapB.position.set(O.x - 2.6, 1.95, O.z - 5 + 4.37); mapB.rotation.y = Math.PI; town.add(mapB);
+  const nameSign = board(8, 1.1, M.white); nameSign.position.set(O.x, 4.05, O.z - 5.02 - 5.1); nameSign.rotation.y = Math.PI; town.add(nameSign); bx(town, M.dark, 8.2, 1.3, .14, O.x, 4.05, O.z - 5 - 5.02); for (const q of [-3, 3]) bx(town, M.steel, .1, .5, .3, O.x + q, 3.3, O.z - 5 - 4.85); const mapB = board(4.6, 2, M.white); mapB.position.set(O.x - 2.6, 1.95, O.z - 5 + 4.37); mapB.rotation.y = Math.PI; town.add(mapB);
   /* tepeler ve gökyüzü */
   /* sokak lambasının yere düşen ışığı */
   const isikT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,140,.95)'); q.addColorStop(.35, 'rgba(255,196,110,.42)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
