@@ -36,7 +36,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .note{display:block;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style>#hand{display:none!important}html.dron,body.dron{background:transparent!important}body.dron #view{opacity:0}</style>
+<style>#hand{display:none!important}html.dron,body.dron{background:transparent!important}body.dron #view{opacity:0}.raf>.chips,.raf2>.chips{position:fixed!important;z-index:6;top:58px;flex-wrap:nowrap!important;margin:0!important}.raf>.chips{left:calc(44vw + 14px)}.raf2>.chips{left:calc(var(--rail) + 14px)}body.life #room>div.raf{columns:auto!important;display:block!important;width:max-content;height:100%;box-sizing:content-box;height:calc(100% - 48px);padding:48px 0 0 0}body.life #room:has(.raf){padding-right:calc(var(--sr) + 16px)!important}#room .raf>.goods{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((56vw - 40px - var(--sr))/2);gap:12px!important;height:100%;margin:0!important}#room .raf .good-card{display:flex;flex-direction:column;min-height:0;height:100%;width:100%;margin:0!important}#room .raf .good-card .pic{flex:1;min-height:0;height:auto!important}#room .raf .good-card>*{flex:none}#room .raf .good-card>.pic{flex:1}#room .raf .good-card .pic img{max-height:100%}#room>div.raf2{columns:auto!important;height:100%;box-sizing:border-box;padding-top:50px}#room .raf2>.icerik{columns:300px;column-gap:12px;column-fill:auto;height:100%}#room .raf2>.icerik>h3{margin:0 0 8px}body.hub[data-tab=insaat] .jobIntro,body.hub[data-tab=insaat] #card .job,body.hub[data-tab=insaat] #card .bridgeCard{width:calc((100vw - var(--rail) - 53px - var(--sr))/3)!important}body.hub[data-tab=insaat] #card .bridgeCard{margin-right:22px!important}body.hub[data-tab=ofis] #card h3{display:none}body.hub[data-tab=ofis] #card .goods{break-before:column;display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:200px;gap:12px!important;margin:0!important}body.hub[data-tab=ofis] #card .good-card,body.hub[data-tab=ofis] #card .goods>*{height:200px!important;margin:0!important;overflow:hidden;break-inside:avoid}</style>
 </head>
 <body>
 <canvas id="view" aria-label="Şantiyenin 3D görünümü"></canvas>
@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=b70f9cac';
+import {TR, TR_H} from './geo.js?v=825337ee';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -1005,6 +1005,7 @@ function advance(dt) {
   if (siteBroke()) return;
   if (S.hold > S.week) { S.week += dt / WEEK_SEC; return; } // nakliye ya da kaza bekleniyor
   if (waitingFor(n)) { S.week += dt / WEEK_SEC; return; } // malzeme gelmeden iş yürümez
+  if (!AWAY && PCV.makine?.(S)) { S.week += dt / WEEK_SEC; return; } // kepçe, pompa, vinç yoldaysa iş onu bekler
   const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * machSpeed() * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
   S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); machWear(weeks); if (!AWAY) snagStep(); else if (S.snag && S.week > S.snag.end) S.snag = null;
   if (S.prog < 1 - 1e-9) return;
@@ -1316,11 +1317,14 @@ const homesValue = () => C.homes.reduce((s, h) => s + (h.rented + h.empty) * h.v
 const adsCost = () => DUTY_UNIT[C.office - 1] * ADS[C.ads][2];
 const interest = () => ADS[C.ads][1] * (1 + skill('satis') * .2) * (.55 + C.rep / 110) * (1 + shine() / 100) * (1 + sponPull()) * datePull() / eco().cool; // ilana ilgi
 const monthly = x => (x * MONTH).toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺';
-const waitTime = () => (S.step < steps().indexOf('f0') + 1 ? .32 : .17) * Math.min(16, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
+const kabaBitti = () => ['finish', 'ready'].includes(stepName());
+const waitTime = () => .17 * Math.min(16, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
 
 function buyers(dt) { // süren inşaatın müşterileri
   const left = myFlats() - S.sold;
   if (left <= 0 || S.tier === 'kapali') { S.lead = null; return; }
+  if (!kabaBitti()) { S.lead = null; S.nextAt = S.lt = S.since = undefined; return; } // binanın kabası çıkmadan kimse daire bakmaz
+  S.nextAt ??= (S.lt ?? 0) + .25;
   S.lt = (S.lt ?? 0) + dt * (S.lead && pace > 1 ? PACE[1] / PACE[pace] : 1) * (S.tr?.on && S.tr.k === 'taksit' && !S.lead ? 1.6 : 1); S.nextAt ??= S.lt + waitTime();
   const l = S.lead;
   if (l) {
@@ -1561,7 +1565,7 @@ const orderFor = place => Object.keys(MATS).map(m => chosen(m, place)), matCost 
 const orderSum = (l, cost) => l.reduce((s, q) => ({goods: s.goods + q.goods * matCost(q, cost), fee: s.fee + q.fee * matCost(q, cost), late: Math.max(s.late, q.late)}), {goods: 0, fee: 0, late: 0});
 function placeOrders() { // ruhsat başvurusunda siparişler verilir, fiyat o gün sabitlenir
   const l = orderFor(S.place), over = keys => l.filter(q => keys.includes(q.f.m)).reduce((s, q) => s + MATS[q.f.m].share * (q.total - 1), 0); S.mk = {a: 1 + over(['beton', 'demir', 'tugla']) / .73, b: 1 + over(['cam', 'seramik']) / .22}; S.eta = {}; S.from = {}; let str = 0, look = 1; C.loyal ??= {};
-  for (const q of l) { const {m, grade, id} = q.f; S.eta[m] = q.days * DAY; S.from[m] = id; C.loyal[id] = (C.loyal[id] ?? 0) + 1; if (m === 'cam' || m === 'seramik') look += [-.012, 0, .015][grade]; else str += [m === 'tugla' ? -2 : -6, 0, m === 'tugla' ? 1 : 3][grade]; } S.strength += str; S.matP = look;
+  for (const q of l) { const {m, grade, id} = q.f; S.eta[m] = q.days * DAY * .3; S.from[m] = id; C.loyal[id] = (C.loyal[id] ?? 0) + 1; if (m === 'cam' || m === 'seramik') look += [-.012, 0, .015][grade]; else str += [m === 'tugla' ? -2 : -6, 0, m === 'tugla' ? 1 : 3][grade]; } S.strength += str; S.matP = look;
   if (str < -4) S.flaws.push('Düşük kaliteli malzeme kullanıldı.');
 }
 const waitingFor = n => S.eta && !['yik', 'dig'].includes(n) ? (n === 'finish' ? ['cam', 'seramik'] : n === 'found' ? ['beton', 'demir'] : ['beton', 'demir', 'tugla']).find(m => S.eta[m] > S.week) : undefined;
@@ -2136,8 +2140,8 @@ const STORE_BODY = {
 };
 function roomStore() {
   const el = $('room'); if (store.pack) return packPage(store.pack);
-  el.innerHTML = `<div class="store"><div class="row"><h2 class="grow">Mağaza</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><div class="chips">${Object.entries(STORE_TABS).map(([k, t]) => `<button data-st="${k}" aria-pressed="${store.tab === k}">${t}${k === 'hediye' && giftReady() ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>${STORE_BODY[store.tab]()}</div>`;
-  $('roomBack').onclick = closeRoom; document.querySelectorAll('#room [data-st]').forEach(b => { if (b.dataset.st === store.tab) b.parentNode.scrollLeft = b.offsetLeft - 110; b.onclick = () => { store.tab = b.dataset.st; drawRoom(true); el.scrollTop = 0; }; });
+  el.innerHTML = `<div class="store raf2"><div class="row"><h2 class="grow">Mağaza</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><div class="chips">${Object.entries(STORE_TABS).map(([k, t]) => `<button data-st="${k}" aria-pressed="${store.tab === k}">${t}${k === 'hediye' && giftReady() ? '<i class="dot"></i>' : ''}</button>`).join('')}</div><div class="icerik">${STORE_BODY[store.tab]()}</div></div>`;
+  $('roomBack').onclick = closeRoom; document.querySelectorAll('#room [data-st]').forEach(b => { if (b.dataset.st === store.tab) b.parentNode.scrollLeft = b.offsetLeft - 110; b.onclick = () => { store.tab = b.dataset.st; drawRoom(true); el.scrollLeft = 0; }; });
   if ($('gift')) $('gift').onclick = () => { takeGift(); drawRoom(true); }; document.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { store.pack = b.dataset.pack; store.back = el.scrollTop; drawRoom(true); el.scrollTop = 0; });
   document.querySelectorAll('[data-gold],[data-turbo]').forEach(b => b.onclick = () => {
     const cost = b.querySelector('.cost'), j = jobs[b.dataset.turbo], g = WITH_GOLD[b.dataset.gold], n = j ? inJob(j, turboGold) : g[3]; if (purse.gold < n) { toast(`${n - purse.gold} altın eksik.`); store.tab = 'altin'; drawRoom(true); el.scrollTop = 0; return; }
@@ -2367,11 +2371,11 @@ function roomLife() {
     document.querySelectorAll('[data-tint]').forEach(b => b.onclick = () => { const c = +b.dataset.tint; if (has(k)) { C.own.paint[k] = c; save(); } else tints[k] = c; drawRoom(true); }); return;
   }
   const list = Object.keys(GOODS).filter(x => GOODS[x].cat === lifeUI.cat || (lifeUI.cat === 'deniz' && GOODS[x].cat === 'hava'));
-  el.innerHTML = `<div>${roomHead('Hayatım', `Varlığın ${money(ownWorth())}. Bakımı günde ${loanMoney(ownCost() * MONTH)}, müşteri ilgisi +%${shine()}.`)}
+  el.innerHTML = `<div class="raf">${roomHead('Hayatım', `Varlığın ${money(ownWorth())}. Bakımı günde ${loanMoney(ownCost() * MONTH)}, müşteri ilgisi +%${shine()}.`)}
   <div class="chips">${CATS.map(([c, n]) => `<button data-cat="${c}" aria-pressed="${c === lifeUI.cat}">${n}</button>`).join('')}</div>
-  <div class="goods">${list.map(x => { const g = GOODS[x], st = goodState(x); return `<button class="good-card ${st}" data-good-open="${x}"><div class="pic"><img alt="" data-good="${x}"></div><strong>${g.name}</strong><small>${st === 'own' ? (g.cat === 'ev' ? (C.own.live === x ? 'Burada yaşıyorsun' : 'Boş duruyor') : 'Senin') : st === 'lock' ? needName(g) + ' ister' : goodMoney(g.cost)}</small></button>`; }).join('')}</div></div>`;
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { lifeUI.cat = b.dataset.cat; drawRoom(true); }); document.querySelectorAll('[data-good-open]').forEach(b => b.onclick = () => { lifeUI.pick = b.dataset.goodOpen; drawRoom(true); $('room').scrollTop = 0; });
-  $('roomBack').onclick = closeRoom; document.querySelector('.chips [aria-pressed=true]').scrollIntoView({inline: 'center', block: 'nearest'}); fillGoods();
+  <div class="goods">${list.map((x, i) => { const g = GOODS[x], st = goodState(x); return `<button style="order:${(i >> 2) * 4 + [0, 2, 1, 3][i % 4]}" class="good-card ${st}" data-good-open="${x}"><div class="pic"><img alt="" data-good="${x}"></div><strong>${g.name}</strong><small>${st === 'own' ? (g.cat === 'ev' ? (C.own.live === x ? 'Burada yaşıyorsun' : 'Boş duruyor') : 'Senin') : st === 'lock' ? needName(g) + ' ister' : goodMoney(g.cost)}</small></button>`; }).join('')}</div></div>`;
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { lifeUI.cat = b.dataset.cat; drawRoom(true); $('room').scrollLeft = 0; }); document.querySelectorAll('[data-good-open]').forEach(b => b.onclick = () => { lifeUI.pick = b.dataset.goodOpen; drawRoom(true); $('room').scrollTop = 0; });
+  $('roomBack').onclick = closeRoom; fillGoods();
 }
 
 /* ================= İHALE: kurumların işine kapalı zarfla teklif ================= */
@@ -3457,10 +3461,10 @@ function drawUI(dt) {
   set('stageName', S.quake ? 'Deprem testi' : S.halt && !ready ? 'İş durdu' : S.hold > S.week && !ready ? S.why ?? 'Bekleniyor' : waitingFor(n) ? waitText(waitingFor(n)) : {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) + 1}. kat`);
   set('debt', S.halt && !ready ? 'Kasa boş' : S.hold > S.week && !ready ? span(S.hold - S.week) : !ready && crewSpeed() < .9 ? `Ekip eksik, %${Math.round((1 - crewSpeed()) * 100)} yavaş` : ready && !S.quake && left ? `${left} ${unit()} kaldı` : '');
   $('bar').firstElementChild.style.width = (ready ? 100 : S.prog * 100) + '%';
-  const l = S.lead, open = left > 0 && !S.quake, quiet = (S.lt ?? 0) - (S.since ?? 0) > 9;
+  const l = S.lead, open = left > 0 && !S.quake, quiet = kabaBitti() && (S.lt ?? 0) - (S.since ?? 0) > 9;
   $('sell').disabled = !l || !!S.quake; $('haggle').hidden = !l || !!l.firm || !open; $('sell').hidden = !open && !S.quake && ready;
-  set('sell', S.quake ? 'Sallanıyor…' : S.tender ? 'Kat bittikçe hakediş yatıyor' : !left ? 'Hepsi satıldı' : l ? `Sat: ${money(l.z)}` : S.tier === 'kapali' ? 'Kiraya saklıyorsun' : quiet ? 'Arayan yok' : 'Alıcı bekleniyor…');
-  set('leadT', !open ? '' : l ? `${l.who} ${l.k} ${unit()} için teklif verdi.` : quiet && S.tier !== 'kapali' ? 'Fiyatı düşür ya da ilan paketini yükselt.' : ''); $('leadT').hidden = !$('leadT').textContent;
+  set('sell', S.quake ? 'Sallanıyor…' : S.tender ? 'Kat bittikçe hakediş yatıyor' : !left ? 'Hepsi satıldı' : l ? `Sat: ${money(l.z)}` : S.tier === 'kapali' ? 'Kiraya saklıyorsun' : !kabaBitti() ? 'Satış kaba inşaat bitince' : quiet ? 'Arayan yok' : 'Alıcı bekleniyor…');
+  set('leadT', !open ? '' : l ? `${l.who} ${l.k} ${unit()} için teklif verdi.` : !kabaBitti() && !S.tender ? 'Katlar çıkınca müşteriler daire bakmaya gelir.' : quiet && S.tier !== 'kapali' ? 'Fiyatı düşür ya da ilan paketini yükselt.' : ''); $('leadT').hidden = !$('leadT').textContent;
   $('tier').hidden = !open; if ($('tier').dataset.v !== S.tier) { $('tier').dataset.v = S.tier; $('tier').innerHTML = Object.entries(TIERS).map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === S.tier}">${t[0]}</button>`).join(''); }
   $('test').hidden = !(ready && !S.quake); drawTrouble(n); drawAlert(n); drawSpend(n); drawTurbo(n); drawHand(n);
 }
@@ -3614,7 +3618,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=b70f9cac'); }
+try { T = await import('./three.module.min.js?v=825337ee'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -4966,9 +4970,9 @@ for (const id of ['room', 'card']) { // eski kod dikey konumu saklar, yatayda ay
 }
 let fingerOn = false, pagerSig = '';
 function colStep(e) { // bir sütunun genişliği, arası dahil
-  { const q = e.id === 'room' && e.querySelector('.tcards .tcard, #shopBody .ad'); if (q) return q.offsetWidth + 12; }
+  { const q = e.id === 'room' && e.querySelector('.tcards .tcard, #shopBody .ad, .raf .good-card'); if (q) return q.offsetWidth + 12; }
   if (e.id === 'card' && inHub && tab === 'insaat') return ($('card').querySelector('.jobIntro')?.offsetWidth ?? 222) + 12;
-  const f = e.id === 'room' ? e.firstElementChild ?? e : e, c = getComputedStyle(f), gap = parseFloat(c.columnGap) || 0, inner = f.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), want = parseFloat(c.columnWidth), n = c.columnCount !== 'auto' ? +c.columnCount : Math.max(1, Math.floor((inner + gap) / ((want || inner) + gap)));
+  const f = e.id === 'room' ? e.querySelector('.raf2>.icerik') ?? e.firstElementChild ?? e : e, c = getComputedStyle(f), gap = parseFloat(c.columnGap) || 0, inner = f.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), want = parseFloat(c.columnWidth), n = c.columnCount !== 'auto' ? +c.columnCount : Math.max(1, Math.floor((inner + gap) / ((want || inner) + gap)));
   return (inner + gap) / n;
 }
 const safeR = () => inHub ? Math.max(0, parseFloat(getComputedStyle($('stats')).right) - 14) : 0;
@@ -5063,19 +5067,19 @@ window.PC = {
   set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
   /* dış oyun neyi gösterecek: hangi iş, hangi bölüm, tasarım önizlemesi var mı */
   sahne() { return {S, oda: room, hub: inHub, tab, ev: room === 'hayat', hayat: room === 'hayat' && C.own.items.some(k => k !== 'kira' && GOODS[k]?.cat !== 'araba'), on: ['tasarim', 'dosya'].includes(S.queue?.[0]), izin: S.permit, son: S.mode === 'end' ? S.result?.kind : ''}; },
-  pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
+  pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, set makine(f) { PCV.makine = f; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
   frame(dt) { try { tick(Math.min(dt, .1)); } catch (e) { console.error(e); } },
   para0: 15, get pace() { return pace; }, set pace(n) { setPace(n); }, start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 1}}}); save(); },
   /* eski kayıt: ilk binasını bitirmemiş şirkete başlangıç parasının farkı bir kere verilir */
   destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek) return 0; d.destek = 1; if (C.done) { save(); return 0; } const z = PC.para0 - START_CASH; C.cash += z; save(); return z; },
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
-  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : ''}; }),
+  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week || (S.mode === 'play' && !!waitingFor(n)), quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : S.mode === 'play' && waitingFor(n) ? waitText(waitingFor(n)) : ''}; }),
   handDone(j, n, k, {puan, pay: oran, bitti, sure, hedef, tam}) {
     const st = puan > .86 ? 3 : puan > .6 ? 2 : puan > .3 ? 1 : 0;
     return inS(j, () => { (j.hand ??= {})[n] = st + 1; const h = bitti ? .97 : k === 'dig' || k === 'pour' ? Math.max(j.prog, oran * .97) : j.prog + (.97 - j.prog) * oran, d = Math.max(0, Math.min(.97, h) - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [bitti ? 'Bu aşamayı kendi elinle bitirdin.' : d > .01 ? `Bu aşama %${Math.round(d * 100)} ilerledi, kalanı ekip yapar.` : 'Kalanı ekip yapar.'];
       if (st === 3) { const z = Math.max(.02, j.P.cost * .005); earn(z); out.push(`Malzeme arttı: +${cash2(z)}`); if (k !== 'paint' && k !== 'dig' && (j.craft ?? 0) < 6) { j.craft = (j.craft ?? 0) + 1; j.strength += 1; out.push('Bina biraz daha sağlam oldu.'); } if (k === 'paint') { j.buzz = (j.buzz ?? 1) * 1.01; out.push('Daireler %1 daha değerli.'); } }
-      if (bitti && k !== 'dig' && !j.lead && j.nextAt > S.week + .2) { j.nextAt = S.week + .2; out.push('Semtte konuşuldu, yeni bir müşteri yolda.'); }
+      if (bitti && k === 'paint' && !j.lead && j.nextAt > (j.lt ?? 0) + .2) { j.nextAt = (j.lt ?? 0) + .2; out.push('Semtte konuşuldu, yeni bir müşteri yolda.'); }
       if (bitti && sure < hedef) { const z = Math.max(.01, j.P.cost * .003 * (1.5 - sure / hedef)); earn(z); out.push(`Hız primi: +${cash2(z)}`); } if (tam > 2) { const z = Math.max(.005, j.P.cost * .0003 * tam); earn(z); out.push(`${tam} tam isabet: +${cash2(z)}`); }
       save(); return {st, title: ['Kısa sürdü', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out}; });
   },
