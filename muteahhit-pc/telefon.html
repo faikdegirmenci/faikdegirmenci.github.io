@@ -5080,6 +5080,16 @@ window.PC = {
     showHub('ana'); if (what === 'ad') { openRoom('ilan'); shop.pick = market().ads.find(a => a.no === arg) ?? null; shop.slide = 0; return drawRoom(true); }
     openRoom(arg);
   },
+  keep(j) { if (j.lead) { j.lead.until = 1e9; j.lead.auto = 0; } }, // gezdirirken müşteri gitmez, satışçı araya girmez
+  lead: j => j.lead && {who: j.lead.who, z: money(j.lead.z)},
+  closeLead(j, k) { if (!j.lead) return ''; return inS(j, () => { if (!k) { dropLead(); save(); return ''; } S.lead.z *= k; const z = money(S.lead.z); sell(); return z; }); },
+  tea(j) { if (j.tea === (C.week / DAY | 0)) return 0; j.tea = C.week / DAY | 0; const d = Math.min(.08, .97 - j.prog); return inS(j, () => { if (stepName() === 'ready' || d <= 0) return 0; j.prog += d; pay(stepCost(stepName()) * d); save(); return d; }); },
+  haulFor: () => jobs.filter(j => inS(j, () => { const n = stepName(); return (n[0] === 'f' || n === 'found') && !j.queue.length && j.haul !== n; })),
+  haul(j) { return inS(j, () => { const n = stepName(); j.haul = n; const z = Math.max(.01, stepCost(n) * .1); earn(z); if (S.snag?.k === 'kamyon') { S.snag = null; S.hold = 0; } save(); return cash2(z); }); },
+  angry: j => j.tr?.k === 'gurultu' && (j.tr.p < .75 || j.tr.ban) ? 1 : 0,
+  calm(j, s) { const t = j.tr; if (t?.k === 'gurultu') { t.p = clamp(t.p + (s > 1 ? .5 : s > 0 ? .25 : s < 0 ? -.2 : .05)); if (s > 1) t.ban = 0; } if (s) inS(j, () => rep(s > 1 ? 2 : s < 0 ? -2 : 0)); save(); },
+  bridge() { const l = Object.keys(C.bridge ?? {}).map(Number); if (!l.length) return null; const i = Math.max(...l), L = BRIDGES[i]; return {i, n: l.length, name: L.n, gap: L.gap, deck: bridgeBase(L).deck, beams: C.bridgeWork?.[i] ?? []}; },
+  cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
   skip(h) { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } save(); },
 };
 boot((() => { try { return JSON.parse(localStorage.getItem('muteahhitpc-3')); } catch { return null; } })());
