@@ -1,6 +1,6 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=caa27c6b';
-import {SOK, GIRIS} from './yol.js?v=caa27c6b';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=43d05767';
+import {SOK, GIRIS} from './yol.js?v=43d05767';
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};
 export const daireler = (o, x, z, h, hw, on, arka) => { const n = Math.max(1, Math.round((on + arka) / (hw * 1.25))), s = Math.sin(h), c = Math.cos(h); for (let i = 0; i <= n; i++) { const d = lerp(-arka + hw * .9, on - hw * .9, i / n); ENGEL.L.push([x + s * d, z + c * d, hw * 1.02, o]); } };
@@ -25,6 +25,7 @@ export class Trafik {
   constructor(sahne, car) { this.hat = {g0: tur(1, 0), g1: tur(1, 1), k0: tur(-1, 0), k1: tur(-1, 1), b: gecis()};
     const D = [['b', 40, 0xc23a2e, 'oto', 11], ['k1', 60, 0xf1efe8, 'hb', 9], ['g1', 330, 0x3a4350, 'oto', 10], ['k0', 250, 0x2f7d5b, 'ticari', 8.5], ['g0', 90, 0xd9a521, 'hb', 9.5], ['b', 470, 0xb9bfc6, 'ticari', 10.5], ['k1', 380, 0x2a64ad, 'oto', 9]];
     this.L = D.map(([h, s, c, k, m]) => { const g = car(c, k); sahne.add(g); const [x, z] = this.hat[h].at(s); g.position.set(x, .03, z); return {g, h: this.hat[h], s, v: 0, m, on: k === 'hb' ? 1.95 : 2.2, bek: 0, korna: 0}; }); }
+  /* gerçek haritada ikinci arka sokak yoktur: oradaki arabalar ilk sokağın turuna geçer */ gercek(v) { this.L.forEach((c, i) => { c.h0 ??= c.h; const y = v ? c.h0 === this.hat.g1 ? this.hat.g0 : c.h0 === this.hat.k1 ? this.hat.k0 : c.h0 : c.h0; if (y === c.h) return; c.h = y; let s = (i * 97) % y.L; for (let n = 0; n < 40 && this.L.some(o => o !== c && o.h === y && Math.abs(((o.s - s) % y.L + y.L * 1.5) % y.L - y.L / 2) < 16); n++) s = (s + 13) % y.L; c.s = s; c.v = 0; c.gec = null; const [a, b] = y.at(s); c.g.position.set(a, .03, b); c.g.rotation.y = y.yon(s); }); }
   adim(dt, me, gorunur) { this.L.forEach((c, i) => {
     const h = c.h, uz = Math.hypot(c.g.position.x - me.x, c.g.position.z - me.z); c.acik = i < gorunur; if (c.g.visible !== c.acik && uz > 40) c.g.visible = c.acik; if (!c.g.visible) { c.s += c.m * dt; if (!h.kapali && c.s > h.L - 3) c.s = 1; const [x, z] = h.at(c.s); c.g.position.set(x, .03, z); c.v = 0; if (!c.acik) return; if (uz > 60 && alanBos(x - 6, x + 6, z - 6, z + 6, c)) c.g.visible = true; else return; }
     const fren = 5, gor = 3.2 + c.v * c.v / (2 * fren) + c.v * .5, d = bosluk(q => h.at(c.s + c.on + q), 1.02, gor, c, .7, e => this.ayri(c, e)); let hed = c.m; for (let k = 2; k < 16; k += 2) { const e = h.egri(c.s + k); if (e > .02) hed = Math.min(hed, Math.max(3.4, Math.sqrt(2.6 / e)) + Math.max(0, k - 4) * .5); }

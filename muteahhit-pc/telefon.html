@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=caa27c6b';
+import {TR, TR_H} from './geo.js?v=43d05767';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3618,7 +3618,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=caa27c6b'); }
+try { T = await import('./three.module.min.js?v=43d05767'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5105,7 +5105,7 @@ window.PC = {
   calm(j, s) { const t = j.tr; if (t?.k === 'gurultu') { t.p = clamp(t.p + (s > 1 ? .5 : s > 0 ? .25 : s < 0 ? -.2 : .05)); if (s > 1) t.ban = 0; } if (s) inS(j, () => rep(s > 1 ? 2 : s < 0 ? -2 : 0)); save(); },
   bridge() { const l = Object.keys(C.bridge ?? {}).map(Number); if (!l.length) return null; const i = Math.max(...l), L = BRIDGES[i]; return {i, n: l.length, name: L.n, gap: L.gap, deck: bridgeBase(L).deck, beams: C.bridgeWork?.[i] ?? []}; },
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
-  here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
+  here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, ilce: district(C.city, C.quarter).name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
   goTo(c, q) { C.city = c; C.quarter = q; save(); },
   skip(h) { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } save(); },
 };

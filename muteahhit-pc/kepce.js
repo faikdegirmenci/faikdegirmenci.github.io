@@ -1,6 +1,6 @@
 /* paletli kepçe: gövde, eğri bom, silindirler, kabuk kova. Arayüz eskisiyle aynı: userData.aim */
-import {T, M, clamp, mesh, bx, rbox, colorMat, birlestir, yerel} from './temel.js?v=caa27c6b';
-import {modelKoy} from './model.js?v=caa27c6b';
+import {T, M, clamp, mesh, bx, rbox, colorMat, birlestir, yerel} from './temel.js?v=43d05767';
+import {modelKoy} from './model.js?v=43d05767';
 export const sari = colorMat(0xe9a413, {roughness: .42, metalness: .2}), koyu = colorMat(0x23272d, {roughness: .55, metalness: .35}), palet = colorMat(0x3b3a38, {roughness: .7, metalness: .6}), celik = colorMat(0xc9ced4, {roughness: .18, metalness: .95}), asinmis = colorMat(0x7d7f80, {roughness: .45, metalness: .85}), camK = colorMat(0x1a2730, {roughness: .05, metalness: .75, transparent: true, opacity: .72});
 export const prof = (pts, w, m, r = .035) => { const s = new T.Shape(pts.map(([z, y]) => new T.Vector2(z, y))), e = new T.ExtrudeGeometry(s, {depth: w - 2 * r, bevelEnabled: true, bevelSize: r * .6, bevelThickness: r, bevelSegments: 2, curveSegments: 8}); e.translate(0, 0, -(w - 2 * r) / 2); e.rotateY(-Math.PI / 2); return new T.Mesh(e, m); };
 export const egri = (l, n = 8) => new T.CatmullRomCurve3(l.map(([z, y]) => new T.Vector3(z, y, 0)), false, 'centripetal').getPoints(l.length * n).map(v => [v.x, v.y]);

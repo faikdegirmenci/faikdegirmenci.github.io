@@ -1,7 +1,7 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=caa27c6b';
-import {VignetteEffect} from './kit.js?v=caa27c6b';
-import {mergeGeometries} from './kit.js?v=caa27c6b';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=43d05767';
+import {VignetteEffect} from './kit.js?v=43d05767';
+import {mergeGeometries} from './kit.js?v=43d05767';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `
@@ -18,10 +18,10 @@ function islakYuzey(m, {asfalt = false, pay = 1} = {}) {
  ${asfalt ? `{ vec2 h = dp / vec2(6.3, 2.9), c = floor(h), f = fract(h); float r = hs(c + 11.); vec2 e = min(f, 1. - f) * vec2(6.3, 2.9); float ic = step(r, .11) * smoothstep(.10, .14, min(e.x, e.y) + g3 * .05), ke = step(r, .11) * (1. - smoothstep(.02, .07, abs(min(e.x, e.y) + g3 * .05 - .12))); /* yama */ diffuseColor.rgb *= 1. - .15 * ic - .2 * ke * yk;
  float ca = abs(gu(dp * .75 + g3 * .9) - .5), cm = smoothstep(.5, .72, g1) * yk; diffuseColor.rgb *= 1. - .5 * cm * (1. - smoothstep(.004, .016, ca)); /* çatlak */
  float yg = smoothstep(.80, .93, gu(dp * 1.15 + 31.)) * smoothstep(.45, .7, g2); diffuseColor.rgb *= 1. - .3 * yg; diffuseColor.rgb *= .93 + .16 * g1 - .06 * g2; }` : `diffuseColor.rgb *= .9 + .17 * g1 - .07 * smoothstep(.55, .9, gu(dp * .9 + 5.));`}
- float cukur = smoothstep(.47, .60, g1 * .62 + g2 * .38 + (uIs - .55) * .3), su = uIs * mix(.42, 1., cukur) * step(.6, vUst) * ${pay.toFixed(2)};
+ float cukur = smoothstep(.53, .66, g1 * .42 + g2 * .58 + (uIs - .55) * .12), su = uIs * mix(.36, 1., cukur) * step(.6, vUst) * ${pay.toFixed(2)};
  diffuseColor.rgb *= 1. - .5 * su;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .07, su);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  vec2 dal = vec2(0.); if (su > .02) { normal = normalize(mix(normal, normalize(vNormal), su * .92)); if (uYag > .05) { vec2 q = dp * 3.1, i = floor(q), f = fract(q) - .5; float t = fract(uZa * 1.3 + hs(i)), d = length(f + (hs(i + 3.) - .5) * .5); dal = (f / max(d, .02)) * sin((d - t * .5) * 46.) * smoothstep(.09, .0, abs(d - t * .5)) * (1. - t) * uYag * yk; } dal += (vec2(gu(dp * 5. + uZa * .4), gu(dp * 5. + 40. - uZa * .4)) - .5) * .16; }`).replace('#include <opaque_fragment>', `
- if (uYa > .01 && su > .02) { vec4 q = uYm * vec4(vDun, 1.); vec2 u = q.xy / q.w; float dz = (1. - cukur) * .035 + .004; vec3 y = vec3(0.); for (int i = 0; i < 5; i++) { float k = (float(i) - 2.) * .5; vec3 t = textureLod(uYt, clamp(u + dal * .03 + vec2((g3 - .5) * dz * .3, k * dz), .002, .998), 0.).rgb; y += (t.r >= 0. && t.g >= 0. && t.b >= 0. ? min(t, vec3(3.)) : vec3(0.)) * (i == 2 ? .32 : .17); } float F = .05 + .95 * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 4.); outgoingLight = mix(outgoingLight, y, clamp(F * 1.35 + .05, 0., .88) * su * uYa); }
+ if (uYa > .01 && su > .02) { vec4 q = uYm * vec4(vDun, 1.); vec2 u = q.xy / q.w; float dz = (1. - cukur) * .035 + .004; vec3 y = vec3(0.); for (int i = 0; i < 5; i++) { float k = (float(i) - 2.) * .5; vec3 t = textureLod(uYt, clamp(u + dal * .03 + vec2((g3 - .5) * dz * .3, k * dz), .002, .998), 0.).rgb; y += (t.r >= 0. && t.g >= 0. && t.b >= 0. ? min(t, vec3(3.)) : vec3(0.)) * (i == 2 ? .32 : .17); } float F = .05 + .95 * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 4.); outgoingLight = mix(outgoingLight, y, clamp(F * 1.35 + .05, 0., .74) * su * uYa); }
 #include <opaque_fragment>`); }; m.customProgramCacheKey = () => ad + 'islak' + asfalt + pay; m.needsUpdate = true; }
 islakYuzey(M.asphalt, {asfalt: true}); islakYuzey(M.paving, {pay: .44});
 
