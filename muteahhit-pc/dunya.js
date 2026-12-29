@@ -1,9 +1,10 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {yollar, LAMBA, BANK} from './yol.js?v=825337ee';
-import {gokYap} from './gok.js?v=825337ee';
-import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=825337ee';
-import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=825337ee';
-export * from './yerler.js?v=825337ee'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, toW} from './yerler.js?v=825337ee';
+import {yollar, LAMBA, BANK} from './yol.js?v=8a3f6386';
+import {kirlet} from './gorunum.js?v=8a3f6386';
+import {gokYap} from './gok.js?v=8a3f6386';
+import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=8a3f6386';
+import {T, M, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler} from './temel.js?v=8a3f6386';
+export * from './yerler.js?v=8a3f6386'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, toW} from './yerler.js?v=8a3f6386';
 export function wall(B, m, axis, c, a0, a1, y, h, th, holes = [], glass = null, cer = M.white, G = B) { // c: duvarın yeri, holes: [a, b, alt, üst, cam]
   const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? B.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : B.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard));
   let at = a0; for (const [a, b, lo, hi, g] of [...holes].sort((p, q) => p[0] - q[0])) { put(at, a, y, y + h, m); put(a, b, y, y + lo, m); put(a, b, y + hi, y + h, m); if (g && glass) { const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? G.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : G.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard)); put(a, b, y + lo, y + hi, glass, true, .05); const f = cer, e = th + .06; put(a, b, y + lo, y + lo + .07, f, false, e); put(a, b, y + hi - .07, y + hi, f, false, e); put(a, a + .07, y + lo, y + hi, f, false, e); put(b - .07, b, y + lo, y + hi, f, false, e); put((a + b) / 2 - .03, (a + b) / 2 + .03, y + lo, y + hi, f, false, e - .03); } at = b; } put(at, a1, y, y + h, m);
@@ -89,5 +90,5 @@ export function car(color = 0xc23a2e, kind = 'oto', ayri = false) { // ayri: boy
   kut(kara, P.w * .5, .13, .06, 0, yl - .02, on + .035); kut(kara, P.w * .78, .14, .08, 0, .4, on + .015); kut(kara, P.w * .7, .16, .08, 0, .4, ark - .015); const pl = sign([['34 TY 061', 74]], {w: 330, h: 76, bg: '#f7f7f4', fg: '#111'}); for (const [z, ry] of [[on + .075, 0], [ark - .115, Math.PI]]) { const o = board(.5, .115, pl); o.position.set(0, ry ? .6 : .42, z); o.rotation.y = ry; g.add(o); }
   if (kind === 'pikap') { bx(g, kara, P.w - .3, .05, 1.85, 0, .82, -1.72); const ic = colorMat(0x1a1c20, {roughness: .9}); bx(g, ic, P.w - .36, .02, 1.7, 0, 1.146, -1.76); }
   for (const z of [zb, zf]) for (const s of [-1, 1]) W.push([s * (P.w / 2 - .13), rr, z, z > 0]);
-  birlestir(g); g.userData.roll = tekerler(g, JANT, W, rr, {eksen: 'z', olcek: [rr, rr, .23]}); return g;
+  birlestir(g); kirlet(g, .62, kind === 'pikap' ? .42 : .24); g.userData.roll = tekerler(g, JANT, W, rr, {eksen: 'z', olcek: [rr, rr, .23]}); return g;
 }
