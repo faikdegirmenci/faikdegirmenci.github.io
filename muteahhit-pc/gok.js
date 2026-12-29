@@ -1,5 +1,5 @@
 /* ================= GÖKYÜZÜ VE IŞIK: gerçek gökyüzü fotoğrafları saate ve havaya göre birbirine geçer ================= */
-import {T, clamp, lerp} from './temel.js?v=d0f796cc';
+import {T, clamp, lerp} from './temel.js?v=83ed903a';
 const AD = ['sabah', 'gunduz', 'ikindi', 'aksam', 'kapali'], BIL = await fetch('./varlik/gok/gok.json').then(r => r.json()), LD = new T.TextureLoader();
 export const gokHazir = []; const RES = Object.fromEntries(AD.map(k => { let ok; gokHazir.push(new Promise(r => { ok = r; })); const t = LD.load(`./varlik/gok/${k}.jpg`, ok, undefined, ok); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return [k, t]; }));
 // saat, gökyüzü, ışık gücü, güneş gücü, güneş rengi, gece payı
@@ -26,7 +26,7 @@ void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(a
     u.a.value = RES[P.k]; u.b.value = RES[Q.k]; u.k.value = k; u.w.value = w * .96; u.da.value = az - BIL[P.k].az; u.db.value = az - BIL[Q.k].az; u.dc.value = az * .3; u.g.value = day; u.n.value = gece; u.t.value.set(...api.tint); u.zaman.value = zaman;
     A.setRGB(...BIL[P.k].uf); B.setRGB(...BIL[Q.k].uf); A.lerp(B, k); A.setRGB(A.r * api.tint[0], A.g * api.tint[1], A.b * api.tint[2]); B.setRGB(...BIL.kapali.uf).multiplyScalar(1.5); A.lerp(B, w).multiplyScalar(day); B.setRGB(.022, .034, .07); A.lerp(B, gece * .92); u.f.value.copy(A); scene.fog.color.copy(A); scene.fog.near = 150 - w * 110; scene.fog.far = 1250 - w * 640;
     u.z.value.setRGB(.17, .16, .125); if (api.kar) u.z.value.lerp(KAR, .5 * api.kar);
-    sun.color.lerpColors(P.c, Q.c, k); sun.intensity = lerp(P.s, Q.s, k) * (1 - w * .86); sun.target.position.copy(at); B.setRGB(0, 0, 0); sun.position.copy(at).addScaledVector(s, 115); kubbe.position.copy(at); api.night = gece; scene.environmentIntensity = lerp(.92, 1.15, Math.max(w, gece));
+    sun.color.lerpColors(P.c, Q.c, k); sun.intensity = lerp(P.s, Q.s, k) * (1 - w * .86); sun.target.position.copy(at); B.setRGB(0, 0, 0); sun.position.copy(at).addScaledVector(s, 115); kubbe.position.copy(at); api.night = gece; scene.environmentIntensity = lerp(lerp(.92, 1.15, w), 2.1, gece);
     const g = [h * 5 | 0, w * 8 | 0, api.tint, api.kar].join(); if (g !== imza && (zaman - son > 3 || zaman < son || !env)) { imza = g; son = zaman; cevre(); }
   };
   api.yenile = () => { imza = ''; son = -9; }; return api;

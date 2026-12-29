@@ -36,7 +36,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .note{display:block;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style>#hand{display:none!important}</style>
+<style>#hand{display:none!important}html.dron,body.dron{background:transparent!important}body.dron #view{opacity:0}</style>
 </head>
 <body>
 <canvas id="view" aria-label="Şantiyenin 3D görünümü"></canvas>
@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=d0f796cc';
+import {TR, TR_H} from './geo.js?v=83ed903a';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3614,7 +3614,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=d0f796cc'); }
+try { T = await import('./three.module.min.js?v=83ed903a'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -4415,7 +4415,7 @@ function drawCorner() { const e = S.spotNo && S.mode !== 'demo' && S.mode !== 'p
 const tagAt = new T.Vector3();
 function drawTag() {
   const e = $('saleTag'), on = !inHub && !mini && ['play', 'teslim'].includes(S.mode) && !S.queue.length && !S.quake && !S.tender && !$('dock').hidden && $('room').hidden && $('map-view').hidden && myFlats() > 0 && S.step >= steps().indexOf('f0') + 1; e.hidden = !on; if (!on) return;
-  const left = myFlats() - S.sold, n = steps().indexOf('f0'), up = Math.min(proj().floors, S.step - n) * FH, r = gl.domElement.getBoundingClientRect(); tagAt.set(0, up + (S.step > steps().indexOf('finish') ? 4.2 : 1.2), 0).project(cam);
+  const left = myFlats() - S.sold, n = steps().indexOf('f0'), up = Math.min(proj().floors, S.step - n) * FH, r = gl.domElement.getBoundingClientRect(); if (PCV.dron) tagAt.set(PCV.dron.x / r.width * 2 - 1, 1 - PCV.dron.y / r.height * 2, 0); else tagAt.set(0, up + (S.step > steps().indexOf('finish') ? 4.2 : 1.2), 0).project(cam);
   const x = clamp((tagAt.x + 1) / 2 * r.width, 100, r.width - 100 - (wideView() ? $('dock').offsetWidth : 0)) + (wideView() ? 0 : 0), top = ($('hudRow').getBoundingClientRect().bottom || 220) + 44, y = clamp((1 - tagAt.y) / 2 * r.height, top, r.height * .6);
   e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
   const t = `${left ? `<span class="${S.tier === 'kapali' ? 'kira' : 'sat'}"><b>${left}</b>${S.tier === 'kapali' ? 'Kiralık' : 'Satılık'}</span>` : ''}${S.sold ? `<span class="tamam"><b>${left ? S.sold : ''}</b>${left ? 'Satıldı' : 'Hepsi satıldı'}</span>` : ''}`; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; }
@@ -4992,7 +4992,7 @@ const forSaleSign = group(scene); { // satılık arsa: ot, kazık, tabela
 function takeShot(key) {
   const [kind, a, n] = key.split('.'), keep = S, day = tod, old = view.dist, i = +n, P = PROJECTS[kind === 'ev' ? +a : 1], r = k => seeded(i * 31 + (kind === 'ev' ? +a : 77), k), spot = kind === 'ev' ? (P.style === 'yali' ? 'sahil' : ['cadde', 'merkez', 'yamac'][i]) : a;
   const look = {...newLook(P), color: kind === 'ev' && !P.glassy && P.style !== 'gok' && P.style !== 'yali' && P.name !== 'Rezidans' ? [P.paint, ...COLORS.slice(0, 5)][Math.floor(r(1) * 6)] : P.paint, wide: .9 + r(2) * .1, deep: .92 + r(3) * .08, roof: P.style ? 'duz' : ['duz', 'kirma', 'teras'][i % 3], balcony: ['tam', 'capraz', 'yan'][i % 3], strip: 'yok', taper: 0, frame: 0xffffff, peyzaj: i !== 1};
-  S = Object.assign(newProject(kind === 'ev' ? +a : 1), {mode: 'photo', ad: kind, yaw: [.52, -.5, .8, -.75][i % 4], spot, queue: [], look, endT: 9, sea: spot === 'sahil', setting: spot, place: keep.place, result: null, old: kind === 'riskli'}); S.step = kind === 'ev' ? S.P.floors + 3 : 0; S.prog = 0;
+  S = Object.assign(newProject(kind === 'ev' ? +a : 1), {mode: 'photo', ad: kind, yaw: [.52, -.5, .8, -.75][i % 4], spot, queue: [], look, endT: 9, sea: spot === 'sahil', setting: spot, place: keep.place, result: null, old: kind === 'riskli'}); { const u = window.parent.PCKATALOG?.(kind, S.P, look, i); if (u) { shots[key] = u; S = keep; return; } } S.step = kind === 'ev' ? S.P.floors + 3 : 0; S.prog = 0;
   const paint = oldB.userData.paint, c0 = paint.color.getHex(), sy = oldB.scale.y; if (kind === 'riskli') { paint.color.setHex([0xb9a58c, 0xa9b0a4, 0xc3a184, 0x9fa9b5][i % 4]); }
   tod = .1; shooting = true; for (const g of [office, hall]) g.visible = false; const n0 = cam.near; cam.near = 2; gl.setPixelRatio(1); gl.setSize(440, 280, false); cam.aspect = 440 / 280; cam.updateProjectionMatrix();
   try { drawScene(3, 0); const x = shotCanvas.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#79b4e6'); g.addColorStop(1, '#dcecf5'); x.fillStyle = g; x.fillRect(0, 0, 440, 280); x.drawImage(canvas, 0, 0, 440, 280); shots[key] = shotCanvas.toDataURL('image/jpeg', .86); }
@@ -5007,7 +5007,7 @@ const photoKey = (id, look) => look ? id + JSON.stringify(look) : String(id);
 function takePhoto(id, look) { // binanın bitmiş hâlini kart resmi olarak çizer
   const keep = S, day = tod, old = view.dist, P = PROJECTS[id];
   S = Object.assign(newProject(id), {mode: 'photo', queue: [], look: look ? {...newLook(P), ...look} : {...newLook(P), color: P.paint, wide: 1, deep: 1, roof: P.style === 'villa' ? 'kirma' : 'duz', balcony: 'tam', strip: 'yok', frame: 0xffffff, accent: 0xff6a13, taper: 0}, endT: 9, sea: P.style === 'yali', place: keep.place, result: keep.result});
-  if (look?.floors) S.P = sized(S.base, look.floors); S.step = S.P.floors + 3; tod = .1; shooting = true; for (const g of [office, hood, hall, clouds, life]) g.visible = false; showLand(false);
+  if (look?.floors) S.P = sized(S.base, look.floors); { const u = window.parent.PCKATALOG?.('bina', S.P, S.look, id); if (u) { photos[photoKey(id, look)] = u; S = keep; return; } } S.step = S.P.floors + 3; tod = .1; shooting = true; for (const g of [office, hood, hall, clouds, life]) g.visible = false; showLand(false);
   const n0 = cam.near; cam.near = 2;
   gl.setPixelRatio(1); gl.setSize(372, 236, false); cam.aspect = 372 / 236; cam.updateProjectionMatrix(); drawScene(3, 0);
   photos[photoKey(id, look)] = canvas.toDataURL('image/png');
@@ -5015,7 +5015,9 @@ function takePhoto(id, look) { // binanın bitmiş hâlini kart resmi olarak çi
   cam.near = n0; life.visible = GFX[gfx.level].life; S = keep; tod = day; shooting = false; view.dist = old; resize(); drawScene(time, 0);
 }
 function fillPhotos() { // her karede bir resim, arayüz takılmasın
+  if (!PCV.see) return;
   const img = [...document.querySelectorAll('img[data-photo]')].find(e => !e.src); if (!img) return;
+  { const f = img.dataset.job !== undefined && window.parent.PCFOTO?.(+img.dataset.job); if (f) { img.src = f; return fillPhotos(); } }
   const id = +img.dataset.photo, look = img.dataset.look ? lookOf(img.dataset.look) : jobs[img.dataset.job]?.look, key = photoKey(id, look);
   if (photos[key]) { img.src = photos[key]; return fillPhotos(); }
   setTimeout(() => { if (!inHub) return; takePhoto(id, look); fillPhotos(); }, 60);
@@ -5034,9 +5036,9 @@ function tick(dt) {
   if (S.result) { const was = S.endT, wait = S.result.kind === 'saglam' ? 4 : 1.8; S.endT += dt; if (S.mode === 'end' && was < wait && S.endT >= wait) showEnd(); }
   if (S.mode !== 'demo') drawUI(dt);
   drawGuide(dt);
-  if (PCV.see) { room === 'hayat' ? drawLife(time, dt) : drawScene(time, dt); drawTag(); }
+  if (PCV.see) { if (PCV.dron) drawTag(); else { room === 'hayat' ? drawLife(time, dt) : drawScene(time, dt); drawTag(); } }
 }
-const PCV = {see: false, hold: false};
+const PCV = {see: false, hold: false, dron: null};
 let broken = 0, slow = 0, tired = 0;
 function loop(now) { // tek bir hata oyunu durdurmasın
   const gap = now - last; last = now;
@@ -5058,12 +5060,17 @@ const inS = (j, f) => { const k = S; S = j; try { return f(); } finally { S = k;
 const pcOut = () => { hideRoom(); $('map-view').hidden = true; if (mini) closeMini(); };
 window.PC = {
   get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]),
-  set see(v) { PCV.see = v; }, set hold(v) { PCV.hold = v; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
+  set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
+  /* dış oyun neyi gösterecek: hangi iş, hangi bölüm, tasarım önizlemesi var mı */
+  sahne() { return {S, oda: room, hub: inHub, tab, ev: room === 'hayat', hayat: room === 'hayat' && C.own.items.some(k => k !== 'kira' && GOODS[k]?.cat !== 'araba'), on: ['tasarim', 'dosya'].includes(S.queue?.[0]), izin: S.permit, son: S.mode === 'end' ? S.result?.kind : ''}; },
+  pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
   frame(dt) { try { tick(Math.min(dt, .1)); } catch (e) { console.error(e); } },
-  start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), name, city, quarter: at, opened: {[city]: [at]}}}); save(); },
+  para0: 15, start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 1}}}); save(); },
+  /* eski kayıt: ilk binasını bitirmemiş şirkete başlangıç parasının farkı bir kere verilir */
+  destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek) return 0; d.destek = 1; if (C.done) { save(); return 0; } const z = PC.para0 - START_CASH; C.cash += z; save(); return z; },
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
-  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : ''}; }),
+  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : ''}; }),
   handDone(j, n, k, {puan, pay: oran, bitti, sure, hedef, tam}) {
     const st = puan > .86 ? 3 : puan > .6 ? 2 : puan > .3 ? 1 : 0;
     return inS(j, () => { (j.hand ??= {})[n] = st + 1; const h = bitti ? .97 : k === 'dig' || k === 'pour' ? Math.max(j.prog, oran * .97) : j.prog + (.97 - j.prog) * oran, d = Math.max(0, Math.min(.97, h) - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [bitti ? 'Bu aşamayı kendi elinle bitirdin.' : d > .01 ? `Bu aşama %${Math.round(d * 100)} ilerledi, kalanı ekip yapar.` : 'Kalanı ekip yapar.'];
