@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
+<head><script>if (/[?&]misafir/.test(parent.location.search)) try { Object.defineProperty(window, "localStorage", {value: sessionStorage}); } catch {}</script>
 <meta charset="utf-8">
 <title>Müteahhit oyunu</title>
 <meta name="claude:search" content="Türkçe, tarayıcıda oynanan low-poly 3D müteahhitlik simülasyonu. Oyuncu şirketini kurar, Türkiye haritasından şehir ve semt seçer, tapu, ruhsat ve sigorta işlemlerini yapar, inşaat sürerken daire satar, binayı deprem testinden geçirip teslim eder. Kazandıkça ofis büyür, yalı, AVM, rezidans ve gökdelen açılır. Tycoon, inşaat ve yönetim oyunu.">
@@ -3288,7 +3288,7 @@ function drawNext() { const e = $('next'); if (!e) return; const n = nextStep(),
 function tabHome() {
   const open = k => got(k), wait = Object.values(GROUPS).flatMap(g => g[1]).filter(k => !open(k)).length, due = C.loans.reduce((s, l) => s + l.pay, 0), flow = [[rentIncome() * MONTH, 'kira', '+'], [expense() * MONTH, 'gider', '−'], [due, 'taksit', '−']].filter(x => x[0] > .005).map(([z, t, s]) => `<span class="${s === '+' ? 'good' : 'bad'}">${s}${cash2(z)} ${t}</span>`).join('');
   sheet(`<div class="homeL"><div class="homeTop"><div><h2>${esc(C.name)}</h2><p>${rank()}${flow ? `<i>Günde</i>${flow}` : ''}</p></div><button id="gear" aria-label="Ayarlar">${icon('gear')}</button></div>
-  ${localStorage.getItem('muteahhitpc-yatay') ? '' : '<button id="turnTip"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M2.500 9a9 9 0 0 0 0 6M21.500 9a9 9 0 0 1 0 6"/></svg>Telefonu yan çevir, her bölüm tam ekran açılsın.</button>'}
+  ${localStorage.getItem('muteahhitpc-yatay') ? '' : '<button id="turnTip"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M2.500 9a9 9 0 0 0 0 6M21.500 9a9 9 0 0 1 0 6"/></svg>Tablette her bölüm tam ekran açılır.</button>'}
   ${storyBanner()}<div id="next" hidden></div>${runsHtml()}</div><div class="homeR">
   <div id="tiles">${GROUPS.map(([t, l]) => [t, l.filter(open)]).filter(g => g[1].length).map(([t, l]) => `<div class="grp"><h3>${t}</h3><div class="tg">${l.map(k => `<button data-go="${k}">${icon(TILES[k][1])}<strong>${TILES[k][0]}</strong><small></small></button>`).join('')}</div></div>`).join('')}${wait ? `<p class="note locked" data-go="">${icon('lock')}Hikâye ilerledikçe ${wait} bölüm daha açılacak.</p>` : ''}</div>
   ${C.done || !jobs.length ? tourCard() : ''}</div>`, true);
@@ -3300,8 +3300,8 @@ function tabHome() {
 function roomSet() {
   $('room').innerHTML = `<div>${roomHead('Ayarlar', 'Ses, görüntü ve kaydın.')}
   <div class="panel"><h3>Ses</h3><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div>
-  <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Telefon ısınırsa ya da takılırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
-  <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
+  <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Bilgisayar zorlanırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
+  <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu tarayıcıda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
   <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 11.04</p></div>`; $('roomBack').onclick = closeRoom;
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhitpc-hikaye'); } catch {} hideRoom(); return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
@@ -5064,12 +5064,16 @@ window.PC = {
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
   stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week, quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : ''}; }),
-  handDone(j, n, k, score) {
-    const st = score > .86 ? 3 : score > .6 ? 2 : score > .3 ? 1 : 0;
-    return inS(j, () => { (j.hand ??= {})[n] = st + 1; const d = Math.min([0, .2, .4, .65][st], .97 - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [st ? `Bu aşama %${Math.round(d * 100)} ilerledi.` : 'Bu sefer olmadı, ekip kaldığı yerden sürdürüyor.'];
-      if (st === 3) { const z = Math.max(.02, j.P.cost * .006); earn(z); out.push(`Malzeme arttı: +${cash2(z)}`); if (k !== 'paint' && k !== 'dig' && (j.craft ?? 0) < 6) { j.craft = (j.craft ?? 0) + 1; j.strength += 1; out.push('Bina biraz daha sağlam oldu.'); } if (k === 'paint') { j.buzz = (j.buzz ?? 1) * 1.01; out.push('Daireler %1 daha değerli.'); } }
-      save(); return {st, title: ['Olmadı', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out}; });
+  handDone(j, n, k, {puan, pay: oran, bitti, sure, hedef, tam}) {
+    const st = puan > .86 ? 3 : puan > .6 ? 2 : puan > .3 ? 1 : 0;
+    return inS(j, () => { (j.hand ??= {})[n] = st + 1; const h = bitti ? .97 : k === 'dig' || k === 'pour' ? Math.max(j.prog, oran * .97) : j.prog + (.97 - j.prog) * oran, d = Math.max(0, Math.min(.97, h) - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [bitti ? 'Bu aşamayı kendi elinle bitirdin.' : d > .01 ? `Bu aşama %${Math.round(d * 100)} ilerledi, kalanı ekip yapar.` : 'Kalanı ekip yapar.'];
+      if (st === 3) { const z = Math.max(.02, j.P.cost * .005); earn(z); out.push(`Malzeme arttı: +${cash2(z)}`); if (k !== 'paint' && k !== 'dig' && (j.craft ?? 0) < 6) { j.craft = (j.craft ?? 0) + 1; j.strength += 1; out.push('Bina biraz daha sağlam oldu.'); } if (k === 'paint') { j.buzz = (j.buzz ?? 1) * 1.01; out.push('Daireler %1 daha değerli.'); } }
+      if (bitti && k !== 'dig' && !j.lead && j.nextAt > S.week + .2) { j.nextAt = S.week + .2; out.push('Semtte konuşuldu, yeni bir müşteri yolda.'); }
+      if (bitti && sure < hedef) { const z = Math.max(.01, j.P.cost * .003 * (1.5 - sure / hedef)); earn(z); out.push(`Hız primi: +${cash2(z)}`); } if (tam > 2) { const z = Math.max(.005, j.P.cost * .0003 * tam); earn(z); out.push(`${tam} tam isabet: +${cash2(z)}`); }
+      save(); return {st, title: ['Kısa sürdü', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out}; });
   },
+  sans: (j, k) => { let h = 7; for (const c of `${j.no ?? ''}${j.pcPlot ?? 0}${j.P?.name ?? ''}${j.start ?? j.born ?? 0}${k}`) h = (h * 31 + c.charCodeAt(0)) % 100003; return n => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; },
+  itibar(n) { rep(n); save(); }, gider(z) { C.cash = Math.max(0, C.cash - z); save(); return cash2(z); }, bulgu(k) { const d = (C.pc ??= {seen: {}, il: {}}); (d.bulgu ??= {})[k] = (d.bulgu[k] ?? 0) + 1; save(); },
   canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
   offers: () => PROJECTS.map((P, i) => i).filter(i => PROJECTS[i].office <= C.office && PROJECTS[i].style !== 'yali'),
   begin(i, plot) { if (jobs.length >= jobLimit() || !useEnergy('insaat')) return false; pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },

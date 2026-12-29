@@ -1,6 +1,9 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
 import * as T from './three.module.min.js';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js';
 export {T};
+/* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28));');
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 export const seeded = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -19,23 +22,32 @@ const TX = {
   wood: [1.6, cv(256, (g, n) => { for (let y = 0; y < 8; y++) { g.fillStyle = `hsl(30,${rnd(38, 46)}%,${rnd(46, 55)}%)`; g.fillRect(0, y * 32, n, 31); g.strokeStyle = '#5a371822'; for (let i = 0; i < 6; i++) { g.beginPath(); const q = y * 32 + rnd(2, 30); g.moveTo(0, q); g.bezierCurveTo(80, q + rnd(-3, 3), 160, q + rnd(-3, 3), n, q); g.stroke(); } } })],
   roof: [2, cv(256, (g, n) => { fill(g, n, '#a34a2c'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = `hsl(14,${rnd(52, 62)}%,${rnd(40, 50)}%)`; g.beginPath(); g.roundRect(x * 32 + (y % 2) * 16 - 8, y * 32 + 2, 30, 34, 8); g.fill(); } })],
 };
-/* kutular büyüyüp küçülse de doku metreye göre aynı kalır */
-const worldUV = (m, size) => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+/* gerçek yüzeyler: renk, kabartma, parlaklık. metre: bir karonun kapladığı alan */
+const LD = new T.TextureLoader(), PBR = {}, SIZE = {grass: 2.6, dirt: 3.2, asphalt: 3.4, paving: 2, concrete: 3, plaster: 2.4, wood: 1.9, roof: 1.6, tile: 1.6};
+const pbr = k => PBR[k] ??= (() => { const f = (e, c) => { const t = LD.load(`./varlik/doku/${k}_${e}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; }; return {map: f('c', 1), normalMap: f('n'), roughnessMap: k === 'grass' || k === 'asphalt' ? null : f('r')}; })();
+const worldUV = (m, size, grass) => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
 #ifdef USE_MAP
 { mat4 wm = modelMatrix;
 #ifdef USE_INSTANCING
  wm = modelMatrix * instanceMatrix;
 #endif
- vec3 wp = (wm * vec4(position, 1.)).xyz, wn = abs(normalize(mat3(wm) * normal)); vMapUv = (wn.y > .6 ? wp.xz : wn.x > .6 ? vec2(wp.z, wp.y) : wp.xy) / ${size.toFixed(2)};
+ vec3 wp = (wm * vec4(position, 1.)).xyz, wn = abs(normalize(mat3(wm) * normal)); vMapUv = (wn.y > .6 ? wp.xz * vec2(1., -1.) : wn.x > .6 ? vec2(wp.z, wp.y) : wp.xy) / ${size.toFixed(2)};
+#ifdef USE_NORMALMAP
+ vNormalMapUv = vMapUv;
+#endif
+#ifdef USE_ROUGHNESSMAP
+ vRoughnessMapUv = vMapUv;
+#endif
 #ifdef USE_EMISSIVEMAP
  vEmissiveMapUv = vMapUv;
 #endif
 }
-#endif`); }; m.customProgramCacheKey = () => 'wuv' + size; return m; };
-const std = (color, o = {}) => new T.MeshStandardMaterial({color, roughness: .85, ...o}), tx = (k, color = 0xffffff, o = {}) => worldUV(std(color, {map: TX[k][1], ...o}), TX[k][0]);
+#endif`);
+  if (grass) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = texture2D(map, vMapUv); float big = texture2D(map, vMapUv * .071).g + texture2D(map, vMapUv * .017).g; sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, texture2D(map, vMapUv * .37).rgb, .4) * (.75 + big * 1.6) * mix(vec3(1.18, 1.05, .8), vec3(.92, 1.06, .95), smoothstep(.1, .5, big));  diffuseColor *= sampledDiffuseColor;'); }; m.customProgramCacheKey = () => 'wuv' + size + !!grass; return m; };
+const std = (color, o = {}) => new T.MeshStandardMaterial({color, roughness: .85, ...o}), tx = (k, color = 0xffffff, o = {}) => SIZE[k] ? worldUV(std(color, {...pbr(k), roughness: 1, normalScale: new T.Vector2(1, 1), ...o}), SIZE[k], k === 'grass') : worldUV(std(color, {map: TX[k][1], ...o}), TX[k][0]);
 export const M = {
-  grass: tx('grass'), dirt: tx('dirt'), asphalt: tx('asphalt', 0xffffff, {roughness: .95}), paving: tx('paving'), concrete: tx('concrete'), brick: tx('brick'), plaster: tx('plaster'), cream: tx('plaster', 0xf3e3c4), sage: tx('plaster', 0xb9cbb0), clay: tx('plaster', 0xd98f63), sky: tx('plaster', 0x9cc0d6), wood: tx('wood'), darkwood: tx('wood', 0x8a6a52), roof: tx('roof'),
-  white: std(0xf7f7f4), line: std(0xf2f2ee, {roughness: .7}), dark: std(0x262c36, {roughness: .6}), steel: std(0x8d97a3, {metalness: .6, roughness: .4}), rebar: std(0x8a4b2f, {roughness: .7}), glass: std(0x9fc7dd, {roughness: .08, metalness: .3, transparent: true, opacity: .42}), yellow: std(0xf4b01c, {roughness: .5}), orange: std(0xf0641e, {roughness: .55}), blue: std(0x2a64ad, {roughness: .6}), red: std(0xc23a2e, {roughness: .55}), green: std(0x2f8f5b), navy: std(0x17233c, {roughness: .5}), rubber: std(0x1b1d21, {roughness: .95}), leaf: std(0x5b9446), leaf2: std(0x76a94e), leaf3: std(0x3f7a44), trunk: std(0x7a5638), wet: std(0x84878a, {roughness: .3}), lamp: std(0xfff1cf, {emissive: 0xffdf9e, emissiveIntensity: 0}), screen: std(0x10182a, {emissive: 0x4d8dff, emissiveIntensity: .7}), fabric: std(0x3f5f8f, {roughness: 1}), water: std(0x3f86a8, {roughness: .12, metalness: .2}), sand: tx('dirt', 0xffe9bd),
+  grass: tx('grass', 0xb9c48c, {roughnessMap: null, roughness: 1, normalScale: new T.Vector2(.45, .45)}), sac: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 4; const g = c.getContext('2d'); for (let x = 0; x < 64; x++) { g.fillStyle = `rgb(${127 + Math.sin(x / 64 * Math.PI * 2) * 105 | 0},128,215)`; g.fillRect(x, 0, 1, 4); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return worldUV(std(0x1f5fa8, {map: TX.plaster[1], normalMap: t, roughness: .45, metalness: .35}), .22); })(), dirt: tx('dirt', 0xcfc2b2), asphalt: tx('asphalt', 0x85888d, {roughnessMap: null, roughness: .93}), paving: tx('paving', 0xd8d4cb), concrete: tx('concrete', 0xd9dcdf), brick: tx('brick'), plaster: tx('plaster'), cream: tx('plaster', 0xf3e3c4), sage: tx('plaster', 0xb9cbb0), clay: tx('plaster', 0xd98f63), sky: tx('plaster', 0x9cc0d6), wood: tx('wood', 0xe8d2b0), darkwood: tx('wood', 0x7a5a44), roof: tx('roof'),
+  ofis: tx('plaster', 0xe4dccb), white: std(0xf7f7f4), line: std(0xf2f2ee, {roughness: .7}), dark: std(0x262c36, {roughness: .6}), steel: std(0x9aa3ad, {metalness: .85, roughness: .38}), rebar: std(0x8a4b2f, {roughness: .7}), glass: std(0x9fb9c6, {roughness: .03, metalness: .65, transparent: true, opacity: .4, envMapIntensity: 1.7}), yellow: std(0xf4b01c, {roughness: .5}), orange: std(0xf0641e, {roughness: .55}), blue: std(0x2a64ad, {roughness: .6}), red: std(0xc23a2e, {roughness: .55}), green: std(0x2f8f5b), navy: std(0x17233c, {roughness: .5}), rubber: std(0x1b1d21, {roughness: .95}), leaf: std(0x5b9446), leaf2: std(0x76a94e), leaf3: std(0x3f7a44), trunk: std(0x7a5638), wet: std(0x84878a, {roughness: .3}), lamp: std(0xfff1cf, {emissive: 0xffdf9e, emissiveIntensity: 0}), screen: std(0x10182a, {emissive: 0x4d8dff, emissiveIntensity: .7}), fabric: std(0x3f5f8f, {roughness: 1}), water: std(0x2c5f74, {roughness: .06, metalness: .5}), sand: tx('concrete', 0xf0deb8, {roughnessMap: null, roughness: 1}),
 };
 const paints = new Map(); export const paintMat = c => { if (!paints.has(c)) paints.set(c, tx('plaster', c)); return paints.get(c); };
 export const colorMat = (c, o) => std(c, o);
@@ -69,17 +81,20 @@ const rcache = new Map(); export function rbox(w, h, d, r = .08) { const k = [w,
 
 /* --- insanlar --- */
 const SKIN = [0xe3b08c, 0xd39a72, 0xb97d56, 0xefc4a4], headG = new T.SphereGeometry(.15, 18, 14), armG = new T.CapsuleGeometry(.055, .46, 4, 10), legG = new T.CapsuleGeometry(.08, .62, 4, 10), hatG = new T.SphereGeometry(.18, 18, 10, 0, 7, 0, 1.65), brimG = new T.CylinderGeometry(.21, .21, .025, 20);
-export function person({shirt = 0x3c6ea8, pants = 0x2c3444, helmet = 0, vest = 0, skin = pick(SKIN), hair = 0x2a2018, belly = 0, tache = false} = {}) {
-  const g = new T.Group(), sk = std(skin), sh = std(shirt), pa = std(pants), limb = (geo, m, x, y, len) => { const p = new T.Group(); p.position.set(x, y, 0); const o = mesh(p, geo, m, 0, -len / 2, 0); g.add(p); return p; };
-  const L = [limb(legG, pa, -.11, .86, .76), limb(legG, pa, .11, .86, .76)]; for (const l of L) mesh(l, rbox(.13, .09, .27, .035), M.rubber, 0, -.8, .05);
-  const body = new T.Group(); g.add(body); const torso = (m, r, len, y) => { const o = mesh(body, new T.CapsuleGeometry(r, len, 6, 18), m, 0, y, belly * .35); o.scale.set(1.12, 1, .78 + belly * 2.4); }; torso(sh, .185, .3, 1.16); if (vest) { torso(std(vest), .195, .22, 1.19); for (const y of [1.12, 1.24]) { const b = mesh(body, new T.CylinderGeometry(.2, .2, .035, 20), M.white, 0, y, belly * .35); b.scale.set(1.12, 1, .78 + belly * 2.4); } } mesh(body, new T.CylinderGeometry(.19, .185, .06, 18), M.dark, 0, .93, 0).scale.set(1, 1, .8); mesh(g, new T.CylinderGeometry(.06, .07, .12, 12), sk, 0, 1.47, 0);
-  const A = [limb(armG, sh, -.245, 1.38, .52), limb(armG, sh, .245, 1.38, .52)]; for (const a of A) mesh(a, new T.SphereGeometry(.062, 10, 8), sk, 0, -.56, 0);
-  const head = new T.Group(); head.position.y = 1.62; g.add(head); mesh(head, headG, sk).scale.set(1, 1.14, 1.02); mesh(head, new T.SphereGeometry(.025, 8, 6), sk, 0, -.01, .155); for (const x of [-.055, .055]) mesh(head, new T.SphereGeometry(.017, 8, 6), M.dark, x, .03, .138); if (tache) mesh(head, rbox(.11, .028, .03, .012), std(hair), 0, -.055, .15);
-  if (helmet) { mesh(head, hatG, std(helmet, {roughness: .35}), 0, .04, 0); mesh(head, brimG, std(helmet, {roughness: .35}), 0, .04, .03); } else { const h = mesh(head, new T.SphereGeometry(.163, 18, 12, 0, 7, 0, 1.5), std(hair), 0, .03, -.015); h.rotation.x = -.25; }
-  let t = Math.random() * 9;
-  g.userData.anim = (dt, speed, work = 0) => { t += dt * (speed ? 4 + speed * 2.2 : work ? 7 : 1.5); const s = speed ? Math.sin(t) * .6 : 0; L[0].rotation.x = s; L[1].rotation.x = -s; A[0].rotation.x = work ? -.95 + Math.sin(t) * .35 : -s * .8; A[1].rotation.x = work ? -.85 + Math.sin(t + .6) * .35 : s * .8; A[0].rotation.z = -.08; A[1].rotation.z = .08; body.scale.y = 1 + (speed ? 0 : Math.sin(t) * .008); head.rotation.y = speed ? 0 : Math.sin(t * .35) * .25; };
-  g.userData.anim(0, 0); return g;
+const SEHIR = ['Male_Adult_02', 'Female_Adult_05', 'Male_Adult_08', 'Female_Adult_09', 'Male_Adult_11', 'Female_Adult_07', 'Male_Adult_13', 'Female_Adult_14', 'Male_Adult_17', 'Female_Adult_01', 'Business_Female_02'], ISCI = ['Construction_Male_07', 'Construction_Male_04', 'Construction_Male_06', 'Construction_Male_02', 'Construction_Female_01'], ESNAF = ['Business_Male_04', 'Business_Male_06', 'Business_Male_07', 'Male_Adult_03', 'Male_Adult_04']; let sira = 0, isci = 0, esn = 0;
+export const GOZ = new T.Vector3(); const klip = {}, ana = new Map(); const clips = k => klip[k] ??= loadClipSet(`./varlik/insan/rocketbox-anims-${k}.glb`); export const bekle = []; export const yuklenen = {n: 0, ok: 0};
+const avatar = id => { if (!ana.has(id)) ana.set(id, loadAvatar(`./varlik/insan/${id}.glb`, {castShadow: true, receiveShadow: true}).then(a => { a.scene.traverse(o => { if (o.isMesh) { o.geometry.morphAttributes = {}; o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined; } }); return a; })); return ana.get(id); };
+export function person({helmet = 0, vest = 0, belly = 0, tache = false, kim = '', hair = 0} = {}) {
+  const g = new T.Group(); kim ||= helmet === 0xffffff ? 'Construction_Male_08' : helmet ? ISCI[isci++ % ISCI.length] : hair === 0x9a9a9a && belly ? 'Male_Adult_14' : hair === 0xd8d8d8 ? 'Female_Adult_06' : tache && !belly ? ESNAF[esn++ % ESNAF.length] : SEHIR[sira++ % SEHIR.length];
+  let A = null, now = '', C = null, u = g.userData; u.kim = kim; u.poz = ''; const cal = (n, o = {}) => { if (now === n || !A) return; now = n; const c = C.clipFor(n, u.av); if (c) A.play(c, {inPlace: true, fade: .3, ...o}); };
+  yuklenen.n++; const p = avatar(kim).then(async a => { const v = a.clone(); C = await clips(clipSkeletonFor(v) ?? (kim.includes('Female') ? 'female' : 'male')); u.av = v; A = new AvatarAnimator(v, {fade: .3}); u.A = A; g.add(v.scene); v.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); now = ''; cal('idle_breathe'); A.update(Math.random() * 4); yuklenen.ok++; }); bekle.push(p);
+  const P0 = new T.Vector3(); let bir = 0; u.cal = cal; u.anim = (dt, speed, work = 0) => { if (!A) return; bir += dt; g.getWorldPosition(P0); const uz = P0.distanceTo(GOZ); u.av.scene.visible = uz < 75; if (uz > 75 || (uz > 28 && bir < .06)) return; dt = bir; bir = 0; cal(u.poz || (speed ? 'walk' : work ? 'work_table' : 'idle_breathe')); A.update(dt * (speed && !u.poz ? clamp(speed / 1.35, .7, 1.8) : 1)); }; return g;
 }
+/* bir grubun kıpırdamayan parçalarını malzemeye göre birleştirir */
+export function birlestir(g, haric = []) { g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), sets = new Map(), sil = []; g.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isBatchedMesh) return; let p = o; while (p && p !== g) { if (haric.includes(p)) return; p = p.parent; } const e = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); e.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld)); for (const k of Object.keys(e.attributes)) if (!['position', 'normal', 'uv'].includes(k)) e.deleteAttribute(k); if (!e.attributes.uv) e.setAttribute('uv', new T.BufferAttribute(new Float32Array(e.attributes.position.count * 2), 2)); (sets.get(o.material) ?? sets.set(o.material, []).get(o.material)).push(e); sil.push(o); }); for (const o of sil) o.parent.remove(o); for (const [m, l] of sets) { const o = new T.Mesh(mergeGeometries(l), m); o.castShadow = o.receiveShadow = true; g.add(o); } return g; }
+/* --- eşyalar --- */
+const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), mal = new Map(); export const esya = ad => { if (!mal.has(ad)) mal.set(ad, gltf.loadAsync(`./varlik/esya/${ad}.glb`).then(q => { q.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return q.scene; })); return mal.get(ad); };
+export const koy = (g, ad, x, y, z, ry = 0, k = 1) => { const h = new T.Group(); h.position.set(x, y, z); h.rotation.y = ry; h.scale.setScalar(k); g.add(h); bekle.push(esya(ad).then(s => h.add(s.clone()))); return h; };
 
 /* --- çarpışma --- */
 export const SOLID = {fixed: [], sets: []}; const base = new Map(), CELL = 10;
