@@ -68,6 +68,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5h-5.400l-1.600-5zM12 3v4.500M16.300 10.600l4.300-1.300M14.700 15.600l2.700 3.700M9.300 15.600l-2.700 3.700M7.700 10.600L3.400 9.300"/></symbol>
 <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v2.700M12 18.500v2.700M2.800 12h2.700M18.500 12h2.700M5.500 5.500l1.900 1.900M16.600 16.600l1.900 1.900M5.500 18.500l1.900-1.900M16.600 7.400l1.900-1.900"/><circle cx="12" cy="12" r="6.600"/></symbol>
+<symbol id="digger" viewBox="0 0 24 24"><path d="M3 18.500h9a1.800 1.800 0 0 0 0-3.600H3a1.800 1.800 0 0 0 0 3.600zM3.500 14.800V11h3.200V7h4l1.300 4v3.800M12 9.500l4.500-5 4 5.500v3M18.300 13h3.700l-.8 3.200h-2.400z"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
 </defs></svg>
 
@@ -626,6 +627,20 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 #room>.tenders{display:flex!important;gap:12px;columns:auto!important}#room>.tenders>.row{position:absolute}.tenders .tcards{display:flex;gap:12px;height:100%;flex:1 0 auto}.tenders .tcard{width:max(222px,calc((100vw - var(--rail) - var(--sr) - 74px)/3));height:100%;border-radius:18px}.tenders .tcard .pic{flex:1 1 0;height:auto;min-height:50px}.tenders .tcard .tx{padding:7px 11px 10px;gap:1px}.tenders .tcard strong{font-size:15px}.tenders .tcard small{font-size:12px}.tenders .tcard .zz{font-size:14px;margin-top:1px}.tenders .tcard button{min-height:38px;margin-top:6px;font-size:14px}.tenders>.note{width:190px;align-self:center;font-size:12.5px;flex:none}
 #room>.bidPage{display:grid!important;columns:auto!important;grid-template-columns:.8fr 1fr;gap:12px}#room>.bidPage>.row{position:absolute}.bidPage .bidPic{height:100%;margin:0;border-radius:18px;grid-column:1}.bidPage .panel{grid-column:2;margin:0!important;height:100%;overflow:hidden;padding:11px 13px!important;display:flex;flex-direction:column;border-radius:18px}.bidPage .panel>*{flex:none}.bidPage .score{margin:0 0 6px!important}.bidPage .score>div{padding:6px 8px!important}.bidPage .score b{font-size:14px!important}.bidPage h3{margin:4px 0 2px!important}.bidPage #bidNote{font-size:12.5px;margin:2px 0 0!important;line-height:1.3;min-height:17px}.bidPage #bid{margin:0!important;height:30px}.bidPage #send{margin-top:auto!important;min-height:40px}.bidPage #nope{min-height:36px;margin-top:6px!important}.bidPage .env{padding:5px 0!important;font-size:13.5px}.bidPage #opened{min-height:40px;margin-top:auto!important}.bidPage p.env{font-size:12.5px}
 }
+@media not all and (orientation:landscape) and (max-height:560px){.park .tcard .pic{height:auto!important;aspect-ratio:16/9}}
+#tiles [data-go=park]{--a:#ffce4a;--b:#d99a06}.cond{height:6px;border-radius:4px;background:#0f1c33;margin:6px 0 2px;overflow:hidden}.cond i{display:block;height:100%;background:#5fd39b;border-radius:4px}.worn .cond i{background:#ff8a5c}.park .tcard.worn{box-shadow:inset 0 0 0 1.5px #c25a34}.park .tcard.worn .tag2{background:#a8431f}
+.acts3{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.tcard .acts3 button{margin:0;min-height:42px;border-radius:12px;background:#35507d;color:#fff;font-weight:700;font-size:13px;padding:4px 6px;width:auto}.tcard .acts3 .soft{grid-column:1/-1;background:none;color:var(--soft);min-height:32px;font-size:12.5px}
+@media (orientation:landscape) and (max-height:560px){.tenders .tcard .acts3{gap:5px;margin-top:3px}.tenders .tcard .acts3 button{min-height:34px;font-size:12px;margin:0}.tenders .tcard .acts3 .soft{min-height:22px;font-size:11.5px;padding:0}.tenders.park .tcard .pic{min-height:70px}
+/* ilanlar: üstte arama ve türler, altta dört kart yan yana */
+#room:has(#shopBody)>div{display:flex!important;columns:auto!important;width:max-content;min-width:100%}#room #shopBody{display:flex!important;gap:12px;height:calc(100% - 88px);margin-top:88px;align-items:stretch}#room #shopBody>*{flex:none}
+#room .shopTabs{position:fixed;z-index:6;left:calc(var(--rail) + 14px);top:58px;width:238px;height:40px;margin:0!important}.shopTabs button{min-height:34px!important;font-size:13px}#shopBody .find{position:fixed;z-index:6;left:calc(var(--rail) + 262px);right:calc(var(--sr) + 14px);top:58px;height:40px;margin:0;padding:3px 3px 3px 12px;border-radius:14px}#shopBody .find input{min-height:34px;font-size:14px;background:none!important}#shopBody .find button{min-height:34px;border-radius:11px;font-size:13px;padding:0 13px}
+#shopBody #adKinds{position:fixed;z-index:6;left:calc(var(--rail) + 14px);top:103px;margin:0!important;flex-wrap:nowrap!important}#shopBody #adKinds button{min-height:32px!important;padding:0 11px!important;font-size:12.5px!important}#adList .sortRow{position:fixed;z-index:6;right:calc(var(--sr) + 14px);top:103px;margin:0!important;height:32px;gap:10px;align-items:center;width:auto}#adList .sortRow span{font-size:12.5px;white-space:nowrap}#adList .sortRow select{min-height:32px;height:32px;width:112px;font-size:12.5px;padding:0 8px;border-radius:10px}
+#room:has(#shopBody)::before{height:142px;background:#0c1628}
+#shopBody #adList{display:flex!important;gap:12px;height:100%}#shopBody .ad{width:calc((100vw - var(--rail) - var(--sr) - 50px - 36px)/4);min-width:158px;height:100%;margin:0!important;border-radius:16px;flex:none}#shopBody .ad .adOpen{display:flex!important;flex-direction:column;height:100%!important}#shopBody .ad .pic{flex:1 1 0;min-height:44px!important;height:auto!important;width:100%}#shopBody .ad .txt{flex:none;padding:6px 10px 8px!important;gap:0}#shopBody .ad .txt strong{font-size:13px!important;padding-right:0!important;line-height:1.25}#shopBody .ad .txt small{font-size:11.5px!important}#shopBody .ad .txt small+small{display:none}#shopBody .ad .price{padding-top:1px!important;margin:0}#shopBody .ad .price b{font-size:15px}#shopBody .ad .price s{font-size:11px}#shopBody .ad .tags{flex-wrap:nowrap;overflow:hidden;height:20px;margin-top:2px}#shopBody .ad .tags>*{font-size:10.5px!important;padding:2px 7px!important;margin:0!important;white-space:nowrap}
+#shopBody .filt{width:330px;height:100%;overflow:auto;margin:0!important;padding:10px 12px!important}#shopBody .newAds,#adList>.plain{width:120px;height:100%;margin:0!important;border-radius:16px;white-space:normal;font-size:13px}#adList>.panel,#shopBody>.panel{width:300px;margin:0!important;height:max-content}#shopBody>.note{width:150px;margin:0!important;align-self:center}
+#dock .panel>#trait,#dock .panel>#alert{padding:3px 10px!important;margin-bottom:5px}#dock .panel>#trait button{min-height:30px!important}#dock .panel>#deal{margin-bottom:5px}#dock #deal button{height:38px!important}#dock .panel>.seg,#dock .seg{margin-bottom:5px!important}#dock .panel{padding:8px 13px!important}#dock #acts button{min-height:38px!important;padding-top:4px;padding-bottom:4px}
+#room #shopBody:not(:has(#adKinds)){height:calc(100% - 46px);margin-top:46px}#room:has(#shopBody):not(:has(#adKinds))::before{height:100px}
+}
 </style>
 
 <script type="module">
@@ -965,8 +980,8 @@ function advance(dt) {
   if (siteBroke()) return;
   if (S.hold > S.week) { S.week += dt / WEEK_SEC; return; } // nakliye ya da kaza bekleniyor
   if (waitingFor(n)) { S.week += dt / WEEK_SEC; return; } // malzeme gelmeden iş yürümez
-  const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
-  S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); if (!AWAY) snagStep(); else if (S.snag && S.week > S.snag.end) S.snag = null;
+  const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * machSpeed() * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
+  S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); machWear(weeks); if (!AWAY) snagStep(); else if (S.snag && S.week > S.snag.end) S.snag = null;
   if (S.prog < 1 - 1e-9) return;
   S.step++; S.prog = 0; if (onScreen()) play('floor'); if (S.tender) payWork();
   const next = stepName(); let card = S.cards[next];
@@ -1052,7 +1067,7 @@ const working = j => j.mode === 'play' && !j.queue.length && !j.halt && j.step <
 function companyTime(weeks) { // takvim her zaman ilerler, yalnız karar anlarında bekler
   if (!flowing() || !weeks) return; const before = C.week, flow = rentIncome() - expense(), idle = !jobs.some(working);
   C.week += weeks; calendarTime(before); dutyTime(weeks); C.cash = Math.max(0, C.cash + flow * weeks); squareUp(); // gider kasayı eksiye düşürmez
-  homeTime(weeks); sponTime(); landTime(weeks); marketTime(weeks); loanTime(); C.rushIn -= weeks * Math.min(2, interest()); if (C.rushIn < 0) { C.rushIn = 34 + Math.random() * 34; if (C.done) rush(); }
+  homeTime(weeks); sponTime(); machTime(weeks); landTime(weeks); marketTime(weeks); loanTime(); C.rushIn -= weeks * Math.min(2, interest()); if (C.rushIn < 0) { C.rushIn = 34 + Math.random() * 34; if (C.done) rush(); }
   if (C.rep > START_REP && !idle) C.rep -= .03 * weeks; // adın zamanla unutulur
   if (C.week > C.ecoUntil) {
     C.eco = pickOne(Object.keys(ECONOMY).filter(k => k !== C.eco)); C.ecoUntil = C.week + 60 + Math.random() * 60; toast(eco().text);
@@ -1396,8 +1411,8 @@ function drawRoom(force) {
     if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; roomDesk(list); $('room').scrollTop = y; }
     document.querySelectorAll('#room [data-c] .line i').forEach((e, i) => { const c = list[i]; if (c) e.style.width = clamp(1 - c.t / c.life) * 100 + '%'; });
   } else { // düğmelerin durumu değişince yeniden çizilir, her kuruşta değil
-    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'ayar' ? 0 : room === 'spor' ? [sponSig(), C.spon && Math.ceil((C.spon.next - C.week) / DAY * 6)] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
-    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar, spor: roomSpor, ayar: roomSet})[room](); $('room').scrollTop = y; } }
+    const sig = JSON.stringify(room === 'ekip' ? [crewPick, crewPick && KINDS.map((q, i) => C.cash < hireOf(crewPick, 0, i)), C.staff, C.who, jobs.length, desk.map(d => d && d.c.who), Object.keys(STAFF).map(k => staff(k) < 3 && C.cash < hireOf(k))] : room === 'tedarik' ? yardSig() : room === 'hedef' ? [C.won] : room === 'takvim' ? [dateText(), dayPart()] : room === 'ayar' ? 0 : room === 'park' ? parkSig() : room === 'spor' ? [sponSig(), C.spon && Math.ceil((C.spon.next - C.week) / DAY * 6)] : room === 'ilan' ? shopSig() : room === 'mulk' ? estateSig() : room === 'magaza' ? storeSig() : room === 'kopru' ? [C.bridge, C.office] : room === 'ihale' ? [opening, bidOn?.i, opening || bidOn ? 0 : [C.tenders?.map(tenderBlock), Math.ceil((C.tenderUntil - C.week) / MONTH), jobs.map(j => j.tender && Math.round(j.tender.paid))]] : room === 'banka' ? [bankPick, C.loans.map(l => [l.left, l.late, C.cash < l.left]), Math.round(C.credit), Object.keys(BANKS).map(k => [loanRoom(k), loanBlock(k)]), C.eco, staff('muhasebe')] : lifeSig());
+    if (force || sig !== roomSig) { roomSig = sig; const y = $('room').scrollTop; ({ekip: roomTeam, banka: roomBank, hayat: roomLife, ihale: roomTender, tedarik: roomSupply, magaza: roomStore, kopru: roomBridge, ilan: roomAds, mulk: roomEstate, hedef: roomGoals, takvim: roomCalendar, spor: roomSpor, ayar: roomSet, park: roomPark})[room](); $('room').scrollTop = y; } }
 }
 const roomHead = (t, d) => `<div class="row"><h2 class="grow">${t}</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><p>${d}</p>`;
 function roomDesk(list) {
@@ -1641,7 +1656,7 @@ function goneRun(at) {
     for (let n = Math.round(days * DAY / w); n > 0; n--) {
       const before = C.week, rent = rentIncome() * w, exp = Math.min(jobs.some(working) ? C.cash + rent : rent, expense() * w); // iş yürümüyorsa gider kasayı eritmez
       C.week += w; C.ecoUntil += w; r.rent += rent; r.out += exp; C.cash += rent - exp; squareUp();
-      calendarTime(before); dutyTime(w); homeTime(w); landTime(w); marketTime(w); sponTime();
+      calendarTime(before); dutyTime(w); homeTime(w); landTime(w); marketTime(w); sponTime(); r.rent += machTime(w);
       for (const l of C.loans) if (C.week >= l.next && C.cash < Math.min(l.pay, l.left * (1 + l.r))) l.next = C.week + DAY; loanTime(); // yokken taksit gecikmiş sayılmaz
       for (const j of [...jobs]) { S = j; if (j.mode === 'play') advance(w * WEEK_SEC); }
     }
@@ -1663,6 +1678,43 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { leftAt = Date.now(); if (playing() && !mini) save(); return; }
   if (!leftAt || !playing() || mini || S.quake || !$('gone').hidden) return; const r = goneRun(leftAt); leftAt = 0; if (r) showGone(r);
 });
+
+/* ================= MAKİNE PARKI: satın alınan makine kendi işinde hız kazandırır, yıpranır, boştaysa kiralanır. Bir makine aynı anda tek şantiyede çalışır ================= */
+const MACH = { // cost: mn ₺, up: hız artışı, on: hangi aşamada çalışır
+  kepce: {name: 'Ekskavatör', cost: 4, up: .3, office: 1, text: 'Yıkım ve kazı', on: n => n === 'yik' || n === 'dig'},
+  damper: {name: 'Damperli kamyon', cost: 3, up: .15, office: 1, text: 'Kazı ve temel', on: n => n === 'dig' || n === 'found'},
+  mikser: {name: 'Beton mikseri', cost: 9, up: .1, office: 2, text: 'Temel ve katlar', on: n => n === 'found' || isFloor(n)},
+  sepet: {name: 'Sepetli platform', cost: 14, up: .22, office: 2, text: 'Cephe ve ince işler', on: n => n === 'finish'},
+  pompa: {name: 'Beton pompası', cost: 32, up: .12, office: 3, text: 'Katlar', on: isFloor},
+  vinc: {name: 'Kule vinç', cost: 75, up: .16, office: 3, text: 'Katlar', on: isFloor},
+};
+const machOf = k => C.mach?.[k], machFit = k => { const m = machOf(k); return !!m && !m.rent && m.c > 0; };
+const atWork = j => j.mode === 'play' && !j.queue.length && !j.halt && !(j.hold > j.week);
+const machJob = k => machFit(k) ? jobs.find(j => atWork(j) && inJob(j, () => { const n = stepName(); return n !== 'ready' && MACH[k].on(n); })) : undefined; // sıradaki ilk uygun şantiye
+const machUp = k => MACH[k].up * (machOf(k).c < 30 ? .5 : 1), machHere = () => Object.keys(C.mach ?? {}).filter(k => machJob(k) === S);
+const machSpeed = () => C.mach ? 1 + machHere().reduce((s, k) => s + machUp(k), 0) : 1;
+const careFee = k => MACH[k].cost * .16 * (1 - machOf(k).c / 100), machRent = k => MACH[k].cost * .0055, machSale = k => MACH[k].cost * (.45 + .2 * machOf(k).c / 100); // kira günlük
+function machWear(w) { // çalıştıkça yıpranır
+  if (!C.mach) return; for (const k of machHere()) { const m = machOf(k), was = m.c; m.c = Math.max(0, m.c - .75 * w * (staff('sef') ? .8 : 1)); if (was >= 30 && m.c < 30) say(`${MACH[k].name} teklemeye başladı, bakım istiyor.`); if (m.c === 0 && was > 0) { say(`${MACH[k].name} bozuldu, bakıma kadar çalışmaz.`); play('bad'); } }
+}
+function machTime(w) { let z = 0; for (const k in C.mach ?? {}) { const m = machOf(k); if (!m.rent) continue; z += machRent(k) * w / DAY; m.c = Math.max(0, m.c - .22 * w); if (m.c < 12) { m.rent = 0; toast(`${MACH[k].name} kiradan yıpranmış döndü.`); } } C.cash += z; return z; }
+function machDo(k, act) {
+  const g = MACH[k], m = machOf(k);
+  if (act === 'al') { if (m || g.office > C.office || C.cash < g.cost) return; C.cash -= g.cost; (C.mach ??= {})[k] = {c: 100, rent: 0}; play('goal'); toast(`${g.name} senin. ${g.text} artık %${Math.round(g.up * 100)} hızlı.`); }
+  if (act === 'bakim') { const z = careFee(k); if (!m || C.cash < z) return; C.cash -= z; m.c = 100; play('coin'); toast(`${g.name} bakımdan çıktı.`); }
+  if (act === 'kira') { m.rent = m.rent ? 0 : 1; toast(m.rent ? `${g.name} kiraya verildi, günde ${cash2(machRent(k))}.` : `${g.name} geri geldi.`); }
+  if (act === 'sat') { C.cash += machSale(k); delete C.mach[k]; play('coin'); toast(`${g.name} satıldı.`); }
+  checkGoals(); save(); drawRoom(true);
+}
+let machSure = '';
+const parkSig = () => [C.office, machSure, ...Object.keys(MACH).map(k => { const m = machOf(k); return m ? [Math.round(m.c), m.rent, C.cash >= careFee(k), jobs.indexOf(machJob(k))] : C.cash >= MACH[k].cost; })];
+function roomPark() {
+  const own = Object.keys(MACH).filter(machOf), list = Object.keys(MACH).sort((a, b) => !!machOf(b) - !!machOf(a) || MACH[a].office - MACH[b].office);
+  $('room').innerHTML = `<div class="tenders park">${roomHead('Makine parkı', own.length ? `${own.length} / ${list.length} makine senin. Her makine aynı anda tek şantiyede çalışır.` : 'Aldığın makine kendi işinde şantiyeyi hızlandırır.')}<div class="tcards">${list.map(k => {
+    const g = MACH[k], m = machOf(k), lock = !m && g.office > C.office, j = machJob(k), tag = !m ? lock ? OFFICES[g.office - 1].name + ' ister' : `+%${Math.round(g.up * 100)} hız` : m.rent ? 'Kirada' : m.c <= 0 ? 'Bozuk' : j ? 'Çalışıyor' : 'Boşta', where = m && (m.rent ? `Günde ${cash2(machRent(k))} getiriyor` : j ? `${j.P.name}, ${district(...placeOf(j.place)).name}` : `${g.text}, +%${Math.round(machUp(k) * 100)} hız`);
+    return `<div class="tcard ${m ? 'mine' : ''} ${lock ? 'no' : ''} ${m && m.c < 30 ? 'worn' : ''}"><div class="pic"><img alt="" data-mach="${k}"><span class="tag2">${tag}</span></div><div class="tx"><strong>${g.name}</strong><small>${m ? where : g.text}</small>${m ? `<div class="cond"><i style="width:${Math.round(m.c)}%"></i></div><div class="acts3"><button data-m="${k}" data-act="bakim" ${m.c > 92 || C.cash < careFee(k) ? 'disabled' : ''}>${m.c > 92 ? 'Bakımlı' : `Bakım ${cash2(careFee(k))}`}</button><button data-m="${k}" data-act="kira" ${m.c < 20 && !m.rent ? 'disabled' : ''}>${m.rent ? 'Geri al' : 'Kiraya ver'}</button><button class="soft" data-m="${k}" data-act="sat">${machSure === k ? 'Emin misin?' : `Sat ${cash2(machSale(k))}`}</button></div>` : `<span class="zz">${money(g.cost)}</span><button class="hire" data-m="${k}" data-act="al" ${lock || C.cash < g.cost ? 'disabled' : ''}>${lock ? 'Kilitli' : C.cash < g.cost ? 'Kasan yetmiyor' : 'Satın al'}</button>`}</div></div>`; }).join('')}</div></div>`;
+  $('roomBack').onclick = closeRoom; document.querySelectorAll('#room [data-act]').forEach(b => b.onclick = () => { const {m, act} = b.dataset; if (act === 'sat' && machSure !== m) { machSure = m; setTimeout(() => { machSure = ''; if (room === 'park') drawRoom(); }, 4000); return drawRoom(true); } machSure = ''; machDo(m, act); }); fillMach();
+}
 
 /* ================= İLAN SİTESİ: arsa, konut, iş yeri ve riskli yapı pazarı ================= */
 /* İlan kaydı küçüktür: no, t tür, place, w yayın zamanı, v gerçek değer (piyasa çarpanı hariç), e bilinen değer, p istenen fiyat, p0 ilk fiyat, r satıcının içinden geçen en düşük oran.
@@ -2060,7 +2112,7 @@ const STORE_BODY = {
 function roomStore() {
   const el = $('room'); if (store.pack) return packPage(store.pack);
   el.innerHTML = `<div class="store"><div class="row"><h2 class="grow">Mağaza</h2><button class="plain" id="roomBack" style="width:auto">Kapat</button></div><div class="chips">${Object.entries(STORE_TABS).map(([k, t]) => `<button data-st="${k}" aria-pressed="${store.tab === k}">${t}${k === 'hediye' && giftReady() ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>${STORE_BODY[store.tab]()}</div>`;
-  $('roomBack').onclick = closeRoom; document.querySelectorAll('[data-st]').forEach(b => { if (b.dataset.st === store.tab) b.parentNode.scrollLeft = b.offsetLeft - 110; b.onclick = () => { store.tab = b.dataset.st; drawRoom(true); el.scrollTop = 0; }; });
+  $('roomBack').onclick = closeRoom; document.querySelectorAll('#room [data-st]').forEach(b => { if (b.dataset.st === store.tab) b.parentNode.scrollLeft = b.offsetLeft - 110; b.onclick = () => { store.tab = b.dataset.st; drawRoom(true); el.scrollTop = 0; }; });
   if ($('gift')) $('gift').onclick = () => { takeGift(); drawRoom(true); }; document.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { store.pack = b.dataset.pack; store.back = el.scrollTop; drawRoom(true); el.scrollTop = 0; });
   document.querySelectorAll('[data-gold],[data-turbo]').forEach(b => b.onclick = () => {
     const cost = b.querySelector('.cost'), j = jobs[b.dataset.turbo], g = WITH_GOLD[b.dataset.gold], n = j ? inJob(j, turboGold) : g[3]; if (purse.gold < n) { toast(`${n - purse.gold} altın eksik.`); store.tab = 'altin'; drawRoom(true); el.scrollTop = 0; return; }
@@ -2121,14 +2173,14 @@ function mosaicGame() {
 }
 /* --- şantiyeye bağlantı: her aşamada bir kez, istersen --- */
 const stageKind = n => n === 'dig' ? 'dig' : n === 'found' ? 'pour' : n === 'finish' ? 'paint' : n[0] === 'f' ? 'crane' : null;
-const handJob = n => S.mode === 'play' && !S.queue.length && !S.quake && !S.turbo && !S.hand?.[n] && S.prog < .85 && !S.halt && !(S.hold > S.week) && !waitingFor(n) ? stageKind(n) : null, HANDS = {dig: 'Kepçeyi sen kullan', pour: 'Betonu sen dök', crane: 'Vinci sen kullan', paint: 'Cepheyi sen boya'};
+const handJob = n => S.mode === 'play' && !S.queue.length && !S.quake && !S.turbo && !S.hand?.[n] && S.prog < .85 && !S.halt && !(S.hold > S.week) && !waitingFor(n) ? stageKind(n) : null, HANDS = {get dig() { return machFit('kepce') ? 'Kendi kepçeni kullan' : 'Kepçeyi sen kullan'; }, pour: 'Betonu sen dök', crane: 'Vinci sen kullan', paint: 'Cepheyi sen boya'};
 function startHand() {
   const j = S, n = stepName(), k = handJob(n); if (!k) return; const color = hex(j.look.color), m = {dig: digGame, pour: pourGame, crane: () => craneGame(+n.slice(1)), paint: () => paintGame(color)}[k]();
   m.done = score => { const st = score > .86 ? 3 : score > .6 ? 2 : score > .3 ? 1 : 0, keep = S; S = j; (j.hand ??= {})[n] = st + 1; const d = Math.min([0, .2, .4, .65][st], .97 - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [st ? `Bu aşama %${Math.round(d * 100)} ilerledi.` : 'Bu sefer olmadı, ekip kaldığı yerden sürdürüyor.'];
     if (st === 3) { const z = Math.max(.02, j.P.cost * .006); earn(z); out.push(`Malzeme arttı: +${cash2(z)}`); if (k !== 'paint' && k !== 'dig' && (j.craft ?? 0) < 6) { j.craft = (j.craft ?? 0) + 1; j.strength += 1; out.push('Bina biraz daha sağlam oldu.'); } if (k === 'paint') { j.buzz = (j.buzz ?? 1) * 1.01; out.push('Daireler %1 daha değerli.'); } } S = keep; save(); setTimeout(() => miniResult(st, ['Olmadı', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out, [['Şantiyeye dön', closeMini, 1]]), 350); }; openMini(m); $('miniX').hidden = false;
 }
 $('hand').onclick = startHand;
-function drawHand(n) { const b = $('hand'), k = handJob(n); b.hidden = !k; if (k && b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = `${icon({dig: 'plot', pour: 'truck', crane: 'crane', paint: 'office'}[k])}${HANDS[k]}`; } }
+function drawHand(n) { const b = $('hand'), k = handJob(n); b.hidden = !k; if (k && b.dataset.k !== HANDS[k]) { b.dataset.k = HANDS[k]; b.innerHTML = `${icon({dig: 'plot', pour: 'truck', crane: 'crane', paint: 'office'}[k])}${HANDS[k]}`; } }
 /* ================= KÖPRÜ İŞLERİ: desteği sen kur, araçlar geçsin ================= */
 /* gap: açıklık, low: yamaçtaki alt ankrajlar, pier: ortadaki ayak, w: aracın ağırlığı, cars: kaç araç, bud: malzeme bütçesi, k: ödeme */
 const BRIDGES = [
@@ -2474,6 +2526,7 @@ const FEAT = { // [ad, simge, ne işe yarar, üç kısa bilgi, dersleri]
   takvim: ['Takvim', 'cal', 'Mevsimler, özel günler, taksitler.', ['Yaklaşan ödemeleri önceden gör', 'Kasanın gün gün hesabı'], ['r-takvim', 'r-takvim2']],
   harita: ['Harita', 'map', 'Türkiye’nin 81 ilinde şube aç.', ['Her ilçenin fiyatı ve maliyeti ayrı', 'Deniz kıyısında yalı yapılır'], ['h-harita', 'h-harita2']],
   ilan: ['İlanlar', 'tag', 'Satılık arsa, ev ve riskli bina.', ['Ara, filtrele, favorine ekle', 'Pazarlık et, ekspertiz yaptır', 'Riskli binayı yık, yenisini yap'], ['r-ilan', 'r-ilan2', 'r-ilan3', 'r-ilanac']],
+  park: ['Makineler', 'digger', 'Kendi makineni al, şantiyen hızlansın.', ['Her makine kendi işinde hız kazandırır', 'Yıpranınca bakım ister', 'Boştaysa kiraya ver'], ['r-park']],
   spor: ['Sponsorluk', 'ball', 'Bir takımı destekle, adın formaya yazılsın.', ['Takım kazandıkça daha çok alıcı gelir', 'Kritik maçta prim verebilirsin', 'Şampiyonlukta kupa primi alırsın'], ['r-spor']],
   kopru: ['Köprüler', 'bridge', 'Köprüyü kendin kur, araçlar geçsin.', ['Destekleri parmağınla çiz', 'Az malzeme kullan, çok yıldız al'], ['r-kopru', 'k-kopru', 'k-kopru2', 'k-kopru3']],
   hayat: ['Hayatım', 'car', 'Kazandığını kendine de harca.', ['Ev, araba, motor, tekne', 'Hepsi senin garajında durur'], ['r-hayat', 'r-hayat2']],
@@ -2504,7 +2557,7 @@ function storyGate(t) { // özelliğe bakıp dönünce hikâye kendiliğinden de
   if (b.goal && b.f()[0] < b.f()[1]) return false; tab = t; hideRoom(); storyNext(); return true;
 }
 /* serbest mod: "Oyunu tanı" kartı, her seferinde bir özellik */
-const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'kopru', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'spor', 'harita'];
+const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'kopru', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'spor', 'park', 'harita'];
 let tourAt = null;
 function tourCard() {
   if (C.story || guide.off) return ''; const left = TOUR.filter(k => !met(k)); if (!left.length) return ''; if (!left.includes(tourAt)) tourAt = left[0];
@@ -2993,7 +3046,7 @@ const STORY = [
   {end: true},
 ];
 const beat = () => STORY[C.story.i], CHAPTERS = STORY.filter(b => b.chapter).length;
-STORY.forEach((b, i) => b.open?.forEach(k => { NEW_AT[k] = i; })); NEW_AT.spor = NEW_AT.ihale; // hikâyede ihaleyle birlikte açılır
+STORY.forEach((b, i) => b.open?.forEach(k => { NEW_AT[k] = i; })); NEW_AT.spor = NEW_AT.ihale; NEW_AT.park = NEW_AT.tedarik; // hikâyede ihaleyle birlikte açılır
 function moveStory(st) { // hikâye uzadıkça eski kayıt aynı sahneye taşınır, açılmış özellik geri kapanmaz
   if (st.v === 3) { if (st.i > 0) st.i++; st.v = 4; } if (st.v === 4) return; const two = STORY.filter(b => !b.n3 && b.m === undefined); for (const b of STORY.filter(b => b.m !== undefined).sort((a, b) => a.m - b.m)) two.splice(b.m, 0, b);
   if (st.v !== 2) { const one = STORY.filter(b => !b.open && !b.n3); if (st.i > 2) st.all = 1; st.i = two.indexOf(one[Math.min(st.i, one.length - 1)]); }
@@ -3181,6 +3234,7 @@ const TILES = { // [ad, simge, alt satır, dikkat isteyen var mı]
   arsa: ['Mülklerim', 'plot', () => C.inbox.length ? `${C.inbox.length} teklif` : `${C.land.length + C.homes.reduce((s, h) => s + h.empty + h.rented, 0)} tapu`, () => C.inbox.length > 0],
   tedarik: ['Tedarikçiler', 'truck', () => { const n = Object.values(C.deals ?? {}).reduce((s, d) => s + Object.keys(d).length, 0); return n ? `${n} anlaşma` : 'Otomatik'; }, () => false],
   hedef: ['Hedefler', 'star', () => `${Object.keys(C.won).length}/${GOALS.length}`, () => false],
+  park: ['Makineler', 'digger', () => { const n = Object.keys(C.mach ?? {}).length; return n ? `${n} makine` : 'Makine al'; }, () => Object.values(C.mach ?? {}).some(m => m.c < 30)],
   spor: ['Sponsorluk', 'ball', () => C.spon ? C.spon.log.length ? `${sponPlace(C.spon)}. sırada` : 'Sezon başlıyor' : 'Takım seç', () => false],
   takvim: ['Takvim', 'cal', () => dateText(C.week, 1), () => false],
   magaza: ['Mağaza', 'gold', () => giftReady() ? 'Hediyen var' : `${purse.gold} altın`, giftReady],
@@ -3191,7 +3245,7 @@ function drawTiles() {
   document.querySelector('#nav [data-tab=ana]').classList.toggle('ready', any && tab !== 'ana'); drawNext();
 }
 /* --- ana sayfa: üç başlık altında on iki kutu, hepsi tek bakışta --- */
-const GROUPS = [['İş bul', ['gorev', 'ilan', 'kopru', 'masa']], ['Şirket', ['ekip', 'ofis', 'tedarik', 'spor']], ['Varlıklar ve plan', ['arsa', 'harita', 'hedef', 'takvim']]];
+const GROUPS = [['İş bul', ['gorev', 'ilan', 'kopru', 'masa']], ['Şirket', ['ekip', 'ofis', 'tedarik', 'park']], ['Varlıklar ve plan', ['arsa', 'harita', 'spor', 'hedef']]];
 function nextStep() { // o an yapılacak en önemli tek iş: [simge, başlık, açıklama, düğme, iş]
   const due = C.duties.filter(dutyDone).length, call = got('masa') ? waiting().length : 0;
   if (C.owe > .05) return ['coin', 'Bekleyen ödemen var', `${money(C.owe)}. Görev yapıp kapatabilirsin.`, 'Görevler', () => showHub('gorev'), got('gorev')];
@@ -3222,7 +3276,7 @@ function roomSet() {
   <div class="panel"><h3>Ses</h3><div class="seg" id="snd">${['Kapalı', 'Efekt', 'Müzik ve efekt'].map((t, i) => `<button data-snd="${i}" aria-pressed="${SES.level === i}">${t}</button>`).join('')}</div>
   <h3 style="margin-top:16px">Görüntü kalitesi</h3><div class="seg" id="gfx">${GFX.map((g, i) => `<button data-g="${i}">${g.name}</button>`).join('')}</div><p class="note" style="margin-top:8px">Telefon ısınırsa ya da takılırsa düşür. Telefonu yan çevirirsen yatay da oynanır.</p></div>
   <div class="panel"><h3>Kaydını koru</h3><p class="note" style="margin-bottom:10px">Kayıt bu telefonda durur. Tarayıcı geçmişini silersen gider. Kodu kopyala, kendine mesaj at.</p><div class="keepPair"><button class="plain" id="keepCopy">Kodu kopyala</button><button class="plain" id="keepPaste">Kodla geri yükle</button></div><div id="keepBox"></div></div>
-  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 03.02</p></div>`; $('roomBack').onclick = closeRoom;
+  <button class="plain" id="teach">Eğitimi yeniden göster</button><button class="plain" id="home" style="margin-top:10px">Giriş ekranına dön</button>${C.story ? '<button class="plain" id="retell" style="margin-top:10px">Hikâyeye baştan başla</button>' : ''}<p class="note" style="margin-top:12px;text-align:center">Sürüm 29 Aralık, 03.24</p></div>`; $('roomBack').onclick = closeRoom;
   if (C.story) $('retell').onclick = () => { if ($('retell').dataset.sure) { try { localStorage.removeItem('muteahhit-hikaye'); } catch {} hideRoom(); return showTitle(); } $('retell').dataset.sure = 1; $('retell').textContent = 'Emin misin? Silmek için bir daha bas'; };
   const mark = () => document.querySelectorAll('#gfx button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx.level));
   document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { if (+b.dataset.g === 2) FX.set(true); setGfx(+b.dataset.g); mark(); }); mark();
@@ -3501,6 +3555,7 @@ const LESSONS = [
   ['r-ekip', () => inRoom('ekip') && !crewPick, '#room .member', 'Herkesin şirkete faydası altında yazar. Ofis küçükse bazılarını alamazsın.'],
   ['r-ekip2', () => inRoom('ekip') && !crewPick, '#room .member .hire', 'Dokununca üç aday gelir. Ucuzu az iş yapar, ustası pahalıdır. Maaşları her gün ödenir.'],
   ['r-hedef', () => inRoom('hedef'), '#room .step', 'Her hedefin ödülü yanında yazar. Tamamladığın an para kasana yatar, almak için bir şey yapmana gerek yok.'],
+  ['r-park', () => inRoom('park'), '#room .tcard', 'Makine kendi işinde şantiyeyi hızlandırır. Çalıştıkça yıpranır, bakımını yapmazsan durur. Boştaysa kiraya ver.'],
   ['r-spor', () => inRoom('spor'), '#room .panel', 'Bir takım seç, bir sezon destekle. Güçlü kadro pahalıdır ama üst sıralarda kalınca binalarına daha çok alıcı gelir.'],
   ['r-takvim', () => inRoom('takvim'), '#room .panel', 'Yaklaşan taksitler ve özel günler burada. Bazı günler satışlar canlanır, ona göre hazırlan.'],
   ['r-takvim2', () => inRoom('takvim'), '#room .season', 'Mevsim de işi etkiler, ne olduğunu burada okursun. Saatin üstüne dokununca da takvim açılır.'],
@@ -4240,7 +4295,7 @@ function buildLift() { // kule vinç, kanca, yük ve yer işareti bir kez kurulu
 function craneGame(floor, ease = 1) {
   const P = liftParts ??= buildLift(), m = {title: 'Vinci sen kullan', hint: 'Parça yerinin üstüne gelince dokun', world: true, n: 0, sum: 0, row: 0, phase: 'swing', pt: 0, th: 0, w: 0, shake: 0, zoom: 1, slots: shuffle(S.P.style === 'site' ? [-4.12, -2.38, 2.38, 4.12] : [-3.75, -1.25, 1.25, 3.75]), rest: []}, need = 4, wide = S.P.style === 'site' ? .7 : 1, base = floor * FH, h = FH - .16, L = 4.6;
   const spot = v => { poleV.set(...v).applyMatrix4(lift.matrixWorld).project(cam); return [(poleV.x + 1) / 2 * m.W, (1 - poleV.y) / 2 * m.H]; }, high = base + 11.5, idle = base + h / 2 + 3.4;
-  m.start = () => { P.panels.forEach(p => { p.visible = false; p.rotation.set(0, 0, 0); p.scale.x = wide; }); m.x = m.tx = -5.5; m.y = idle; }; m.start();
+  m.start = () => { P.panels.forEach(p => { p.visible = false; p.rotation.set(0, 0, 0); p.scale.x = wide; }); m.x = m.tx = -5.5; m.y = idle; }; if (machFit('vinc')) ease *= .85; m.start();
   m.down = () => { if (m.phase !== 'swing' || m.pt < .25) return; m.phase = 'drop'; m.v = 0; m.pt = 0; play('tap'); };
   m.step = dt => { if (!dt) return; m.pt += dt; m.shake = Math.max(0, m.shake - dt * 3); m.zoom += (1 - m.zoom) * Math.min(1, dt * 5); const slot = m.slots[Math.min(m.n, 3)];
     if (m.phase === 'swing') { const sp = (1.15 + m.n * .17) * ease, old = m.tx, a = Math.sin(m.t * sp + m.n * 1.7) * 4.7; m.tx += (a - m.tx) * Math.min(1, dt * 6); const ax = ((m.tx - old) / dt - (m.tv ?? 0)) / dt; m.tv = (m.tx - old) / dt; m.w += (-9.8 / L * Math.sin(m.th) * 1.5 - clamp(ax, -30, 30) / L * .8 - m.w * .55) * dt; m.th = clamp(m.th + m.w * dt, -.5, .5); m.x = m.tx + Math.sin(m.th) * L; m.y = idle + (1 - Math.cos(m.th)) * L; }
@@ -4276,7 +4331,7 @@ function buildDig() {
   P.boom = [pole(g, M.yellow, .3), pole(g, M.yellow, .23)]; P.ram = pole(g, M.dark, .1); P.body = group(g); P.body.position.set(0, 0, -8.6); box(P.body, M.dark, 3.4, .75, 2.9, 0, .4, 0); P.top = group(P.body); box(P.top, M.yellow, 2.7, 1.4, 2.6, .1, 1.55, -.3); box(P.top, M.white, 1.05, 1.35, 1.2, -.85, 2.45, .45); box(P.top, glassM, .85, .85, .08, -.85, 2.6, 1.06); return P;
 }
 function digGame() {
-  const P = sahaParts.dig ??= buildDig(), NX = 7, NZ = 5, m = {title: 'Kepçeyi sen kullan', hint: 'Boruların yerini aklında tut', world: true, saha: 'dig', hit: 0, got: 0, left: 14, look: 2.8, shake: 0, bx: 0, by: 3, bz: -2, load: 0}, at = (x, z) => P.cells[z * NX + x];
+  const P = sahaParts.dig ??= buildDig(), NX = 7, NZ = 5, m = {title: 'Kepçeyi sen kullan', hint: 'Boruların yerini aklında tut', world: true, saha: 'dig', hit: 0, got: 0, left: machFit('kepce') ? 18 : 14, look: 2.8, shake: 0, bx: 0, by: 3, bz: -2, load: 0}, at = (x, z) => P.cells[z * NX + x];
   P.cells.forEach(q => { q.pipe = q.dug = 0; q.h = .3; q.wet = 0; q.b.visible = true; }); let r = 1 + Math.floor(Math.random() * 3); for (let x = 0; x < NX; x++) { at(x, r).pipe = 1; if (x < NX - 1 && Math.random() < .5) { const d = Math.random() < .5 ? -1 : 1, q = r + d; if (q >= 0 && q < NZ) { at(x, q).pipe = 1; r = q; } } }
   P.cells.forEach(q => { q.pipes.visible = !!q.pipe; q.knob.material = P.pipeM; q.arms.forEach(o => { const [dx, dz] = o.userData.d, x = q.i + dx, z = q.j + dz; o.material = P.pipeM; o.visible = x < 0 || x >= NX || (z >= 0 && z < NZ && !!at(x, z).pipe); }); }); const all = P.cells.filter(q => !q.pipe).length;
   const press = (x, y) => { if (m.look > 0 || !rayFrom(m, x, y).ray.intersectPlane(flatY, hitV)) return; m.go = [clamp(hitV.x, -7.5, 7.5), clamp(hitV.z, -5.5, 5.5)]; const i = Math.floor(hitV.x / (12.8 / NX) + NX / 2), j = Math.floor(hitV.z / (9.8 / NZ) + NZ / 2), q = i >= 0 && i < NX && j >= 0 && j < NZ && at(i, j); if (!q || q.dug) return; q.dug = 1; if (q.pipe) { m.hit++; q.wet = 1; q.knob.material = P.badM; q.arms.forEach(o => { o.material = P.badM; }); m.shake = 1; tell(m, 'Boru patladı!', x, y - 50); puff(x, y, 20, '#5cc4ff', 190); play('bad'); } else { m.got++; m.load = 1; puff(x, y, 8, '#a9794a'); play('tap'); } };
@@ -4375,7 +4430,7 @@ function drawScene(t, dt) {
   const dig = P('dig'), found = P('found'), depth = -2.3 * dig;
   pit.position.y = depth - .5 + .04; raft.visible = found > 0; raft.scale.y = Math.max(.01, 2.3 * found); raft.position.y = -2.3 + 1.15 * found + .06;
   const wreck = S.old ? P('yik') : 1; oldB.visible = !!S.old && wreck < 1 && !preview; oldB.position.y = -10 * wreck ** 1.5; oldB.rotation.z = wreck > 0 && wreck < 1 ? Math.sin(t * 9) * .006 : 0;
-  digger.visible = !preview && (now === 'dig' || now === 'yik') && S.mode === 'play';
+  digger.visible = !preview && (now === 'dig' || now === 'yik') && S.mode === 'play'; drawPark3(t, now, S.mode === 'play' && !preview && !shooting);
   arm.rotation.z = -.15 + Math.sin(t * 1.6) * .3 * working; fore.rotation.z = Math.sin(t * 1.6 + 1) * .5 * working;
 
   /* katlar */
@@ -4819,6 +4874,42 @@ function takeGood(k) {
   stage.visible = false; const h = showOn(k, colorOf(k)), shot = new T.PerspectiveCamera(22, 1.6, .5, 60); stand.rotation.y = turnOf(k); stand.position.y = 0; shot.position.set(0, h * .5 + 2.2, 10); shot.lookAt(0, h * .46, 0); studioFloor.position.y = 0;
   gl.setPixelRatio(1); gl.setSize(640, 400, false); film(false); gl.render(studio, shot); film(true); photos[photoOf(k)] = canvas.toDataURL('image/png'); shownKey = ''; resize();
 }
+/* ================= MAKİNE MODELLERİ: hem şantiyede hem kart resminde aynı model ================= */
+const YL = mat(0xf7b718, {roughness: .5}), YD = mat(0xc98c0a, {roughness: .55}), GL = mat(0x20324c, {roughness: .15}), RB = mat(0x1d2126, {roughness: .9}), HB = mat(0xb9c0c8, {roughness: .5}), wheelG = new T.CylinderGeometry(1, 1, 1, 20).rotateX(Math.PI / 2), drumG = new T.CylinderGeometry(.62, 1.02, 2.1, 18, 1).rotateZ(Math.PI / 2), drumB = new T.CylinderGeometry(1.02, .5, .9, 18, 1).rotateZ(Math.PI / 2);
+const tire = (g, x, z, r = .52, w = .42) => { for (const [m, k, d] of [[RB, r, w], [HB, r * .5, w + .04]]) { const o = new T.Mesh(wheelG, m); o.scale.set(k, k, d); o.position.set(x, r, z); o.castShadow = true; g.add(o); } };
+function lorry(g, color = YL) { // ortak kamyon altı ve kabin
+  box(g, RB, 6.4, .28, 1.1, 0, .72, 0); box(g, color, 1.35, 1.25, 1.9, 2.55, 1.55, 0); box(g, color, 1.15, .55, 1.8, 2.45, 2.4, 0); box(g, GL, .08, .62, 1.6, 3.2, 1.95, 0); box(g, GL, .7, .5, 1.94, 2.6, 2.1, 0); box(g, RB, .16, .4, 1.9, 3.26, .8, 0); for (const z of [-.7, .7]) box(g, M.white, .06, .2, .3, 3.27, 1.15, z); box(g, M.orange, .5, .12, .3, 2.4, 2.74, 0);
+  for (const x of [2.3, -1.2, -2.35]) for (const z of [-.82, .82]) tire(g, x, z);
+}
+const MODELS = {
+  kepce(g) {
+    for (const z of [-.85, .85]) { box(g, RB, 3.1, .55, .55, 0, .38, z); for (const x of [-1.45, 1.45]) { const o = new T.Mesh(wheelG, RB); o.scale.set(.38, .38, .56); o.position.set(x, .39, z); g.add(o); const h = o.clone(); h.material = HB; h.scale.set(.18, .18, .6); g.add(h); } for (let i = -2; i < 3; i++) { const o = new T.Mesh(wheelG, HB); o.scale.set(.13, .13, .6); o.position.set(i * .5, .28, z); g.add(o); } }
+    box(g, M.dark, 1, .3, 1, 0, .8, 0); const up = group(g); up.position.y = .95; box(up, YL, 2.5, .8, 1.9, -.35, .42, 0); box(up, YD, .7, .9, 1.9, -1.55, .47, 0); box(up, RB, .9, .1, 1.2, -.9, .88, 0); box(up, YL, 1.1, 1.05, .85, .45, 1.3, -.5); box(up, GL, 1.14, .62, .7, .47, 1.42, -.5); box(up, YL, 1.16, .1, .92, .45, 1.86, -.5);
+    const a = group(up); a.position.set(.75, .55, .35); box(a, YL, 2.9, .42, .36, 1.3, 0, 0); a.rotation.z = .72; const b = group(a); b.position.set(2.7, 0, 0); box(b, YL, 2, .32, .3, .85, 0, 0); b.rotation.z = -1.72; const c = group(b); c.position.set(1.8, 0, 0); box(c, HB, .75, .8, .9, .2, -.15, 0); for (const z of [-.3, 0, .3]) box(c, RB, .3, .1, .1, .62, -.45, z); box(up, HB, 1.7, .1, .1, 1.35, 1.05, .35).rotation.z = 1;
+    g.userData.live = t => { a.rotation.z = .62 + Math.sin(t * 1.4) * .16; b.rotation.z = -1.7 + Math.sin(t * 1.4 + 1.1) * .35; up.rotation.y = Math.sin(t * .45) * .45; };
+  },
+  damper(g) { lorry(g); const d = group(g); d.position.set(-3.1, .95, 0); box(d, YL, 4.5, .16, 2, 2.25, 0, 0); for (const z of [-.97, .97]) { box(d, YL, 4.5, 1.15, .1, 2.25, .6, z); for (let i = 0; i < 5; i++) box(d, YD, .12, 1.15, .06, .5 + i * .88, .6, z * 1.06); } box(d, YL, .12, 1.4, 2, 4.5, .7, 0); box(d, YD, .1, 1, 1.9, 0, .5, 0); box(d, M.dirt, 4.1, .55, 1.75, 2.25, .85, 0); g.userData.live = t => { const k = (t * .16) % 1; d.rotation.z = k > .8 ? Math.sin((k - .8) / .2 * Math.PI) * .55 : 0; }; },
+  mikser(g) { lorry(g, M.white); const r = group(g); r.position.set(-1.05, 2.05, 0); r.rotation.z = -.17; const s = group(r); for (const [q, x, m] of [[drumG, -.55, M.orange], [drumB, .95, M.orange]]) { const o = new T.Mesh(q, m); o.position.x = x; o.castShadow = true; s.add(o); } for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, o = box(s, M.white, 2.6, .07, .3, -.1, Math.cos(a) * .9, Math.sin(a) * .9); o.rotation.x = -a; o.rotation.y = .3; } box(g, HB, .2, 1.1, 1.3, .75, 1.3, 0); box(g, HB, .5, .5, .9, -3, 1.9, 0); box(g, HB, 1, .1, .5, -3.4, 1.35, 0).rotation.z = .6; g.userData.live = t => { s.rotation.x = t * 1.5; }; },
+  sepet(g) { box(g, M.orange, 3, .6, 1.5, 0, .85, 0); for (const x of [-1.05, 1.05]) for (const z of [-.8, .8]) tire(g, x, z, .45, .36); box(g, M.dark, 1, .5, 1.2, -.7, 1.4, 0); const a = group(g); a.position.set(-.9, 1.7, 0); box(a, M.orange, 4.4, .4, .4, 2.1, 0, 0); const b = group(a); b.position.set(4.2, 0, 0); box(b, HB, 3, .28, .28, 1.4, 0, 0); const c = group(b); c.position.set(2.85, 0, 0); box(c, M.orange, 1.2, .1, 1.7, 0, -.3, 0); for (const z of [-.8, .8]) { box(c, M.orange, 1.2, .07, .07, 0, .6, z); box(c, M.orange, 1.2, .07, .07, 0, .15, z); } for (const x of [-.56, .56]) { box(c, M.orange, .07, .07, 1.6, x, .6, 0); for (const z of [-.8, .8]) box(c, M.orange, .07, .95, .07, x, .15, z); } box(c, M.blue, .4, .75, .35, 0, .15, 0); box(c, M.yellow, .34, .2, .34, 0, .65, 0); const pose = u => { a.rotation.z = u; b.rotation.z = .12; c.rotation.z = -u - .12; }; pose(.85); g.userData.live = t => pose(.72 + Math.sin(t * .35) * .22); },
+  pompa(g) { lorry(g, M.white); box(g, M.red, 3.6, .7, 1.7, -1.1, 1.25, 0); box(g, HB, 1, .8, 1.5, -2.9, 1.2, 0); const a = group(g); a.position.set(.7, 1.7, 0); box(a, M.dark, .7, .6, .9, 0, 0, 0); const b = group(a); box(b, M.red, 5.2, .34, .34, 2.5, 0, 0); const c = group(b); c.position.set(5.1, 0, 0); box(c, M.red, 4.4, .28, .28, 2.1, 0, 0); const d = group(c); d.position.set(4.2, 0, 0); box(d, M.red, 2.4, .22, .22, 1.1, 0, 0); box(d, RB, .16, 1.1, .16, 2.2, -.55, 0); const pose = u => { b.rotation.z = 1.35 + u * .08; c.rotation.z = -1.15 + u * .2; d.rotation.z = -.95 + u * .15; }; pose(0); for (const z of [-1.3, 1.3]) { box(g, HB, .2, .16, 1, .9, .9, z); box(g, HB, .2, .9, .2, .9, .45, z * 1.35); } g.userData.live = t => { pose(Math.sin(t * .6)); a.rotation.y = Math.sin(t * .3) * .25; }; },
+  vinc(g) { box(g, M.conc, 2.6, .4, 2.6, 0, .2, 0); for (let y = 0; y < 7.6; y += .95) { for (const x of [-.4, .4]) for (const z of [-.4, .4]) box(g, YL, .12, .95, .12, x, y + .85, z); box(g, YL, .8, .08, .8, 0, y + 1.3, 0); } const j = group(g); j.position.y = 8.2; box(j, YL, 8.4, .28, .4, 3.4, 0, 0); box(j, YL, 8.4, .1, .1, 3.4, .55, 0); for (let i = 0; i < 9; i++) box(j, YL, .08, .62, .08, -.4 + i * .95, .28, 0).rotation.z = i % 2 ? .7 : -.7; box(j, YL, 3, .28, .4, -1.9, 0, 0); box(j, M.conc, .9, 1.1, .8, -3, -.35, 0); box(j, M.white, .8, .9, .8, .5, -.6, .5); box(j, GL, .84, .45, .7, .55, -.5, .55); box(j, YL, .22, 1.7, .22, 0, .9, 0); box(j, M.dark, .05, 3.4, .05, 5.2, -1.7, 0); box(j, M.orange, 1.3, .32, .7, 5.2, -3.5, 0); g.userData.live = t => { j.rotation.y = Math.sin(t * .2) * .8; }; },
+};
+const park3 = group(), park3M = {}, PARK_AT = {damper: [-4.6, 7.2, .35], mikser: [-4.4, 7.3, 0], sepet: [-3.6, 7.6, .15], pompa: [8.1, -1.5, Math.PI / 2 + .1]};
+function machModel(k) { return park3M[k] ??= (() => { const g = group(); MODELS[k](g); g.removeFromParent(); return g; })(); }
+const craneTag = new T.Mesh(new T.PlaneGeometry(3.6, .9), null), digTag = new T.Mesh(new T.PlaneGeometry(1.5, .42), null); jib.add(craneTag); craneTag.position.set(3.4, .75, .3); digger.add(digTag); digTag.position.set(-.2, 1.05, .77); let tagName = '';
+function drawPark3(t, now, show) { // satın alınan makineler kendi aşamasında sahada görünür
+  const here = show && C.mach && !mini ? new Set(machHere()) : new Set(), sx = Math.max(1, bldg.scale.x), sz = Math.max(1, bldg.scale.z);
+  if (tagName !== C.name) { tagName = C.name; for (const [m, w] of [[craneTag, 288], [digTag, 256]]) m.material = label(C.name.toLocaleUpperCase('tr'), '#e8500a', '#ffffff', w); }
+  craneTag.visible = here.has('vinc'); digTag.visible = here.has('kepce');
+  for (const k in PARK_AT) { const on = here.has(k), g = on ? machModel(k) : park3M[k]; if (!g) continue; if (on && g.parent !== park3) { park3.add(g); g.scale.setScalar(k === 'sepet' ? 1.15 : .92); } g.visible = on; if (!on) continue; const [x, z, r] = PARK_AT[k]; g.position.set(k === 'pompa' ? x * sx ** .5 : x, .1, z * (k === 'pompa' ? 1 : sz ** .4)); g.rotation.set(0, r, 0); g.userData.live(t); }
+}
+function takeMach(k) {
+  const g = machModel(k), home = g.parent, keep = [g.visible, g.position.clone(), g.rotation.clone(), g.scale.clone()]; stage.visible = false; stand.clear(); stand.scale.setScalar(1); stand.rotation.set(0, 0, 0); stand.position.y = 0; g.visible = true; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); g.userData.live(k === 'damper' ? 0 : .6); stand.add(g);
+  stand.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g), m = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), s = Math.min(4.7 / Math.max(z.x, 1), 2.9 / z.y), h = z.y * s; g.position.set(-m.x, -b.min.y, -m.z); stand.scale.setScalar(s); stand.rotation.y = -.55;
+  const shot = new T.PerspectiveCamera(22, 1.6, .5, 60); shot.position.set(0, h * .5 + 1.9, 10); shot.lookAt(0, h * .48, 0); studioFloor.position.y = 0; gl.setPixelRatio(1); gl.setSize(560, 350, false); film(false); gl.render(studio, shot); film(true); photos['mach' + k] = canvas.toDataURL('image/png');
+  stand.clear(); g.removeFromParent(); if (home && home !== stand) home.add(g); [g.visible] = keep; g.position.copy(keep[1]); g.rotation.copy(keep[2]); g.scale.copy(keep[3]); shownKey = ''; resize(); drawScene(time, 0);
+}
+function fillMach() { const img = [...document.querySelectorAll('img[data-mach]')].find(e => !e.src); if (!img || room !== 'park') return; const k = img.dataset.mach, key = 'mach' + k; if (photos[key]) { img.src = photos[key]; return fillMach(); } setTimeout(() => { if (room !== 'park') return; takeMach(k); fillMach(); }, 40); }
 function takeOffice(i) { // ofis kartının resmi
   const g = offices[i], keep = [g.visible, g.scale.clone(), g.position.clone()], home = g.parent; stage.visible = false; stand.clear(); stand.scale.setScalar(1); g.visible = true; g.scale.setScalar(1); g.position.set(0, 0, 0); stand.add(g); shownKey = '';
   const h = officeH[i] + 2, k = 4 / Math.max(8, h * 1.25), shot = new T.PerspectiveCamera(22, 1.6, .5, 60); stand.scale.setScalar(k); stand.rotation.y = -.5; shot.position.set(0, h * k * .5 + 2, 10); shot.lookAt(0, h * k * .47, 0); studioFloor.position.y = 0;
@@ -4849,6 +4940,7 @@ for (const id of ['room', 'card']) { // eski kod dikey konumu saklar, yatayda ay
 }
 let fingerOn = false, pagerSig = '';
 function colStep(e) { // bir sütunun genişliği, arası dahil
+  { const q = e.id === 'room' && e.querySelector('.tcards .tcard, #shopBody .ad'); if (q) return q.offsetWidth + 12; }
   if (e.id === 'card' && inHub && tab === 'insaat') return ($('card').querySelector('.jobIntro')?.offsetWidth ?? 222) + 12;
   const f = e.id === 'room' ? e.firstElementChild ?? e : e, c = getComputedStyle(f), gap = parseFloat(c.columnGap) || 0, inner = f.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), want = parseFloat(c.columnWidth), n = c.columnCount !== 'auto' ? +c.columnCount : Math.max(1, Math.floor((inner + gap) / ((want || inner) + gap)));
   return (inner + gap) / n;
