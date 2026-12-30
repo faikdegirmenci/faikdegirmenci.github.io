@@ -1,19 +1,19 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=0604905c';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=0604905c';
-import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=0604905c';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=0604905c';
-import {yerEkrani} from './yer.js?v=0604905c'; import {isYerleri, govde} from './isyeri.js?v=0604905c'; import {satisTuru} from './tur.js?v=0604905c'; import {yolGoster} from './yolbul.js?v=0604905c'; import {arsaEkrani} from './arsa.js?v=0604905c'; import {ogretmen} from './ogret.js?v=0604905c'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=0604905c'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=0604905c';
-import {GOZLEM} from './yolcu.js?v=0604905c';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=0604905c';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=0604905c';
-import {Park, Kapilar} from './park.js?v=0604905c';
-import {dress, makeSky, ORMAN} from './bolge.js?v=0604905c';
-import {isler, IS} from './isler.js?v=0604905c';
-import {haritaAl} from './harita.js?v=0604905c';
-import {haritaResmi, zeminResmi} from './mahalle.js?v=0604905c';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=0604905c';
-import {bildirimler} from './bildirim.js?v=0604905c';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=590c16cc';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=590c16cc';
+import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=590c16cc';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=590c16cc';
+import {yerEkrani} from './yer.js?v=590c16cc'; import {isYerleri, govde} from './isyeri.js?v=590c16cc'; import {satisTuru} from './tur.js?v=590c16cc'; import {yolGoster} from './yolbul.js?v=590c16cc'; import {arsaEkrani} from './arsa.js?v=590c16cc'; import {ogretmen} from './ogret.js?v=590c16cc'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=590c16cc'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=590c16cc';
+import {GOZLEM} from './yolcu.js?v=590c16cc';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=590c16cc';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=590c16cc';
+import {Park, Kapilar} from './park.js?v=590c16cc';
+import {dress, makeSky, ORMAN} from './bolge.js?v=590c16cc';
+import {isler, IS} from './isler.js?v=590c16cc';
+import {haritaAl} from './harita.js?v=590c16cc';
+import {haritaResmi, zeminResmi} from './mahalle.js?v=590c16cc';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=590c16cc';
+import {bildirimler} from './bildirim.js?v=590c16cc';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -59,7 +59,7 @@ function driving(dt) {
   if (hit) { if (Math.abs(drive.v) > 4) { sfx.thud(); if (Math.abs(drive.v) > 9) hint('Arabaya dikkat!'); } drive.v *= -.25; } else { p.x = nx; p.z = nz; } p.y = floorAt(p.x, p.z, .4, .8, 0) + .02; truck.userData.h = drive.h; drive.yat = lerp(drive.yat ?? 0, -clamp(drive.v, 0, 12) * .0016 * f, 1 - Math.exp(-dt * 4)); truck.rotation.set(drive.yat, drive.h, drive.st * drive.v * .003); truck.userData.roll(drive.v * dt, drive.st); hum('motor', .1 + Math.abs(drive.v) * .004, 42 + Math.abs(drive.v) * 6);
   me.x = p.x; me.z = p.z; me.y = p.y;
 }
-const YE = yerEkrani({cam, $, me, sfx, ses: (m, w) => { say(m, null); $('soz').hidden = true; sayT = 0; void w; }}); $('yerKapat').onclick = () => closeDev(); { const s = $('yerSur'); let c = null; s.onpointerdown = e => { c = [e.clientX, e.clientY]; s.setPointerCapture(e.pointerId); }; s.onpointerup = () => { c = null; }; s.onpointermove = e => { if (!c) return; const a = e.clientX - c[0], b = e.clientY - c[1], Y = YE.tanim, V = PC.view; c = [e.clientX, e.clientY]; if (Y?.dron) { V.yaw -= a * .006; V.pitch = clamp(V.pitch + b * .004, .08, 1.2); } else if (Y?.cisim) Y.a = (Y.a ?? Y.cisim.a ?? 0) - a * .006; }; s.onwheel = e => { const Y = YE.tanim, k = Math.exp(e.deltaY * .001); if (Y?.dron) PC.view.zoom = clamp(PC.view.zoom * k, .6, 1.8); else if (Y?.cisim) Y.yak = clamp((Y.yak ?? 1) * k, .65, 1.5); }; }
+const YE = yerEkrani({cam, $, me, sfx, ses: (m, w) => { yuzYuze = 1; say(m, null); yuzYuze = 0; $('soz').hidden = true; sayT = 0; void w; }}); $('yerKapat').onclick = () => closeDev(); { const s = $('yerSur'); let c = null; s.onpointerdown = e => { c = [e.clientX, e.clientY]; s.setPointerCapture(e.pointerId); }; s.onpointerup = () => { c = null; }; s.onpointermove = e => { if (!c) return; const a = e.clientX - c[0], b = e.clientY - c[1], Y = YE.tanim, V = PC.view; c = [e.clientX, e.clientY]; if (Y?.dron) { V.yaw -= a * .006; V.pitch = clamp(V.pitch + b * .004, .08, 1.2); } else if (Y?.cisim) Y.a = (Y.a ?? Y.cisim.a ?? 0) - a * .006; }; s.onwheel = e => { const Y = YE.tanim, k = Math.exp(e.deltaY * .001); if (Y?.dron) PC.view.zoom = clamp(PC.view.zoom * k, .6, 1.8); else if (Y?.cisim) Y.yak = clamp((Y.yak ?? 1) * k, .65, 1.5); }; }
 let camD = 7.6, camY = null, camG = 0, zum = 70; const V = new T.Vector3(), W = new T.Vector3(), eye = () => 1.64 + (me.speed > 1 ? Math.sin(bob * 4) * .025 : 0), dirOf = (yaw, pitch) => V.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
 function camera(dt) {
   zum = 70;
@@ -279,8 +279,8 @@ function arkaDel() { if (!dev || dev === 'yer') return; const e = $('ekran').get
 
 /* --- yazılar --- */
 let hintT = 0, sayT = 0, onceT = 0, tag3 = null; const hint = t => { $('ipucu').textContent = t; $('ipucu').classList.add('on'); hintT = 3.6; }, hintOnce = t => { if (time > onceT) { onceT = time + 3; hint(t); } };
-const say = (t, who) => { if (!t) return; $('soz').textContent = t; $('soz').hidden = false; sayT = 2.2 + t.length * .055; tag3 = who; const k = kod(t); voice?.pause(); if (VO.has(k) && SND.on) { voice = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); } else sfx.babble(t.length, who ? 95 + (who.id % 5) * 14 : 120); };
-let voice = null, vol = load('sesd') ?? .8, sens = load('fare') ?? 1; const VO = new Set(); fetch('./ses/liste.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(k => VO.add(k))).catch(() => {}); SND.level(vol);
+const say = (t, who) => { if (!t) return; $('soz').textContent = t; $('soz').hidden = false; sayT = 2.2 + t.length * .055; tag3 = who; const k = kod(t); /* Hasan Usta anlatırken yoldan geçen usta lafa girmez, yazısı çıkar */ if (ogKonus() && !yuzYuze && dev !== 'yer' && !dlg && !tour) return; voice?.pause(); if (VO.has(k) && SND.on) { voice = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); } else sfx.babble(t.length, who ? 95 + (who.id % 5) * 14 : 120); };
+let ogV = null, ogBek = '', yuzYuze = 0; const ogKonus = () => !!ogV && ogV === voice && !ogV.paused && !ogV.ended; let voice = null, vol = load('sesd') ?? .8, sens = load('fare') ?? 1; const VO = new Set(); fetch('./ses/liste.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(k => VO.add(k))).catch(() => {}); SND.level(vol);
 window.PCTOAST = t => { if (dev === 'yer' && t && !/^(Hedef|Görev|Gün|Rozet|Seviye)|Ödül/.test(t)) { YE.soz(t); return; } if (!on || dev || atla || !t || /iş durdu|aldı: /.test(t)) return; const kotu = /−|zarar|kaza|çatlak|vazgeç|ceza|azaldı|gecik/.test(t), i = t.search(/[.:!] /), [a, b] = i > 0 && i < 44 ? [t.slice(0, i), t.slice(i + 2)] : ['Haber', t]; BIL.bilgi(a, b, /₺|para/.test(t) ? 'para' : 'bilgi', kotu ? 'sari' : 'mavi', 7); };
 /* görev yazısı şantiyenin o anki hâlinden gelir: geçilmiş işi istemez, olmayan yeri göstermez */
 const ISLER = {dig: ['Şantiyeye gir, kepçeyi kullan', p => p.digger], pour: ['Temel betonunu dök', p => p.pump], crane: ['Kule vinci kullan', p => p.crane], paint: ['Boya sepetine çık, cepheyi boya', p => p.lift]};
@@ -355,11 +355,11 @@ function arsayaGit(a) { YOL.koy(null); if (me.tea) { me.tea = 0; tray.visible = 
 const ARS = arsaEkrani({$, get PC() { return PC; }, plots, sfx, foto: (t, n) => PCKATALOG(t, 1, null, n), birak: () => { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); }, tut: () => lock(), git: arsayaGit, yol: a => { if (a.plot === undefined && a.tur !== 'benim') { W0().ara = a.no; sync(); } const p = arsaPlot(a); if (p) { const [x, z] = p.w(2.9, -13.9); YOL.koy({ad: a.tur === 'benim' ? 'Arsan' : 'Seçtiğin arsa', x, z}); } }});
 /* --- Hasan Usta'nın öğrettikleri --- */
 let ogB = 0, ogY = 0, ogYaw = 0, ogX = 0, ogZ = 0, ogHiz = -1;
-const OGR = ogretmen({$, sfx: {tak: () => sfx.click(), iyi: () => sfx.clank()}, sakla: () => PC.save(), kayit: () => W0().ogret ??= {kapali: PC.jobs.length || PC.C.done ? 1 : 0, g: {}}, ses: t => { const k = kod(t); if (VO.has(k) && SND.on) { voice?.pause(); voice = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); } }, durum: () => {
+const OGR = ogretmen({$, sfx: {tak: () => sfx.click(), iyi: () => sfx.clank()}, sakla: () => PC.save(), kayit: () => W0().ogret ??= {kapali: PC.jobs.length || PC.C.done ? 1 : 0, g: {}}, ses: t => { ogBek = t; }, sus: () => { ogBek = ''; if (ogKonus()) ogV.pause(); }, konusuyor: () => !!ogBek || ogKonus(), durum: () => {
   const L = plots.filter(p => p.job && PC.jobs.includes(p.job)).map(p => ({p, s: PC.stage(p.job)})), has = f => L.some(f), q = L.find(x => x.s.q)?.s.q ?? '', H = L.find(x => x.s.hand && !x.s.wait && x.p.siteAt === x.s.at && ISLER[x.s.hand][1](x.p)), m = H && ISLER[H.s.hand][1](H.p); if (ogHiz < 0) ogHiz = PC.pace;
   return {gizli: !on || !$('menu').hidden || !$('sonuc').hidden || YOL.acik || ARS.acik || $('kara').classList.contains('on'), dev, J: L.length, bos: !L.length && !PC.C.done, biten: PC.C.done > 0, q, q0: !!q && !['arsa', 'dosya', 'tasarim', 'bekle'].includes(q), calisiyor: has(x => x.s.mode === 'play' && !x.s.q && !x.s.ready && !x.s.halt), el: H?.s.hand ?? '', makine: !!m && !m.userData.yolda, halt: has(x => x.s.halt), ready: has(x => x.s.ready && !x.s.quake), lead: has(x => x.s.lead), guest: has(x => x.p.guest), tur: !!tour && !tour.yeni, is: !!job, tepsi: me.tea > 0, cay: !!W0().seen.cay, bakis: ogB, yol: ogY, yakin: near?.[3] ?? '', hizDegisti: PC.pace !== ogHiz, harita: YOL.acik, arsalar: ARS.acik, konusma: !!dlg};
 }});
-const ogretAdim = dt => { const a = Math.abs(me.yaw - ogYaw), b = Math.hypot(me.x - ogX, me.z - ogZ); if (a < 1) ogB += a; if (b < 2) ogY += b; ogYaw = me.yaw; ogX = me.x; ogZ = me.z; OGR.adim(dt); };
+const ogretAdim = dt => { const a = Math.abs(me.yaw - ogYaw), b = Math.hypot(me.x - ogX, me.z - ogZ); if (a < 1) ogB += a; if (b < 2) ogY += b; ogYaw = me.yaw; ogX = me.x; ogZ = me.z; OGR.adim(dt); /* sıradaki söz, konuşan biri varsa onu bekler */ if (ogBek && !(voice && !voice.paused && !voice.ended)) { const k = kod(ogBek); ogBek = ''; if (VO.has(k) && SND.on) { voice = ogV = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); } } };
 /* Hasan Usta'nın kartındaki fotoğrafı: oyundaki insan, ayrı bir ışıkta bir kere çekilir */
 async function ustaFoto() { const s = new T.Scene(), u = person({helmet: 0xffffff}); s.environment = scene.environment; s.environmentIntensity = scene.environmentIntensity ?? 1; const g = new T.DirectionalLight(0xfff0dc, 3.2), a = new T.HemisphereLight(0xdfeaff, 0x8a7a66, 1.1); g.position.set(-1.6, 3, 2.4); s.add(g, g.target, a, u); await Promise.race([bekle.at(-1), new Promise(r => setTimeout(r, 6000))]); if (!u.userData.av) return; u.position.copy(GOZ); u.userData.anim(.4, 0); tazele(u); const W = innerWidth, H = innerHeight, c = new T.PerspectiveCamera(24, W / H, .1, 20); c.position.set(GOZ.x + .28, GOZ.y + 1.66, GOZ.z + 1.95); c.lookAt(GOZ.x, GOZ.y + 1.53, GOZ.z); g.position.add(GOZ); g.target.position.copy(GOZ).add(new T.Vector3(0, 1.5, 0)); s.updateMatrixWorld(true); c.updateMatrixWorld(); const v = [gl.toneMapping, gl.toneMappingExposure, gl.autoClear], ca = gl.getClearAlpha(), cc = gl.getClearColor(new T.Color()); gl.setRenderTarget(null); gl.toneMapping = T.AgXToneMapping; gl.toneMappingExposure = 1.3; gl.autoClear = true; gl.setClearColor(0xf29a45, 1); gl.render(s, c); const k = gl.domElement.width / W, h = H, w = h * .8, z = document.createElement('canvas'); z.width = 240; z.height = 300; z.getContext('2d').drawImage(gl.domElement, (W - w) / 2 * k, 0, w * k, h * k, 0, 0, 240, 300); OGR.resim(z.toDataURL('image/jpeg', .88)); [gl.toneMapping, gl.toneMappingExposure, gl.autoClear] = v; gl.setClearColor(cc, ca); }
 const YOL_ = (x, z) => Math.abs(Math.abs(x) - 75) < 4.6 && Math.abs(z) < 90 || SOK.some((s, i) => Math.abs(Math.abs(z) - s) < SOKW[i] / 2 - .3 && Math.abs(x) < 75) || !!HARTA && !!(HARTA.iz.al(x, z) & 1);
@@ -404,5 +404,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value, +$('ilce').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=0604905c'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=590c16cc'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
