@@ -1,16 +1,28 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=3bec3c80';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=3bec3c80';
+import * as T from './three.module.min.js?v=10241d21';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=10241d21';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
-/* gölge iki kademe: yakında ince harita, ötesinde bütün mahalleyi kaplayan ikinci ışığın haritası. İkinci ışık aydınlatmaz. */
-{ const a = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', c = T.ShaderChunk.lights_fragment_begin, i = c.indexOf(a), b = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', j = c.indexOf(b, i); if (i < 0 || j < 0) console.error('gölge parçası'); else T.ShaderChunk.lights_fragment_begin = c.slice(0, i) + `#if UNROLLED_LOOP_INDEX == 0
- if ( directLight.visible && receiveShadow ) { float s0 = getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] );
- #if NUM_DIR_LIGHT_SHADOWS > 1
- vec2 yk = abs( vDirectionalShadowCoord[ 0 ].xy / vDirectionalShadowCoord[ 0 ].w - .5 ); float ke = smoothstep( .40, .494, max( yk.x, yk.y ) ); if ( ke > 0. ) s0 = mix( s0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), ke );
- #endif
- directLight.color *= s0; }
-#endif` + c.slice(i + a.length, j) + `\n#if UNROLLED_LOOP_INDEX == 0 || NUM_DIR_LIGHT_SHADOWS < 2\n${b}\n#endif` + c.slice(j + b.length); }
+/* gölge dört haritadan gelir, dördünün ışığı da karadır: [yakın eski, yakın yeni, uzak eski, uzak yeni]. Güneş ilerledikçe eskisi yenisine yumuşakça geçer; ağırlık shadowIntensity ile gelir. Aydınlatan güneş beşinci ışıktır. */
+T.ShaderChunk.shadowmap_pars_fragment += `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 4
+#define GS(n) getShadow( directionalShadowMap[ n ], directionalLightShadows[ n ].shadowMapSize, directionalLightShadows[ n ].shadowIntensity, directionalLightShadows[ n ].shadowBias, directionalLightShadows[ n ].shadowRadius, vDirectionalShadowCoord[ n ] )
+#define GE(n) max( abs( vDirectionalShadowCoord[ n ].x / vDirectionalShadowCoord[ n ].w - .5 ), abs( vDirectionalShadowCoord[ n ].y / vDirectionalShadowCoord[ n ].w - .5 ) )
+#define GV(n) ( directionalLightShadows[ n ].shadowIntensity > 0. )
+float gunesGolge() { float y = 1., u = 1., k = smoothstep( .40, .494, max( GV( 0 ) ? GE( 0 ) : 0., GV( 1 ) ? GE( 1 ) : 0. ) );
+ if ( k < 1. ) { if ( GV( 0 ) ) y += GS( 0 ) - 1.; if ( GV( 1 ) ) y += GS( 1 ) - 1.; }
+ if ( k > 0. ) { if ( GV( 2 ) ) u += GS( 2 ) - 1.; if ( GV( 3 ) ) u += GS( 3 ) - 1.; }
+ return clamp( mix( y, u, k ), 0., 1. ); }
+#endif
+`;
+{ const c = T.ShaderChunk.lights_fragment_begin, b = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', i = c.indexOf('directionalLight = directionalLights[ i ];'), j = c.indexOf(b, i); if (i < 0 || j < 0) console.error('gölge parçası'); else T.ShaderChunk.lights_fragment_begin = c.slice(0, j) + `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 4 && UNROLLED_LOOP_INDEX == 4
+ if ( receiveShadow ) directLight.color *= gunesGolge();
+#endif
+#if NUM_DIR_LIGHT_SHADOWS != 4 || UNROLLED_LOOP_INDEX > 3
+${b}
+#endif` + c.slice(j + b.length);
+ /* kara ışıkların kendi gölgesi boşuna okunmasın */ T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace('#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )\n\t\tdirectionalLightShadow = directionalLightShadows[ i ];', '#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS ) && NUM_DIR_LIGHT_SHADOWS != 4\n\t\tdirectionalLightShadow = directionalLightShadows[ i ];'); }
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28)); { float lu = dot(color, vec3(.2126, .7152, .0722)); color *= mix(vec3(.955, .985, 1.03), vec3(1.022, 1.003, .968), smoothstep(.1, .68, lu)); color = mix(color, color * color * (3. - 2. * color), .12); }');
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 export const seeded = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };

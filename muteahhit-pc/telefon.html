@@ -37,6 +37,24 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style>html.yer,body.yer{background:transparent!important}html.yer{--rail:var(--yer,38vw)!important}body.yer #view,body.yer #win{opacity:0!important;pointer-events:none}body.yer #nav,body.yer #toast,body.yer #roomBack{display:none!important}body.yer #room>div>.row:first-child>h2{left:calc(var(--rail) + 22px)!important}body.yer #room>div>.row:first-child+p{display:none!important}body.yer #room>.yard{columns:auto!important;display:block!important;height:100%;overflow-y:auto;scrollbar-width:none}body.yer .yard #yardBody>.chips{display:flex!important;flex-wrap:nowrap!important;margin:8px 0 10px!important}body.yer #yardBody>.panel:not(.firm),body.yer #yardBody>h3,body.yer #yardBody>.seg{float:left;clear:left;width:46%!important;box-sizing:border-box;margin:0 0 9px!important}body.yer #yardBody>h3{font-size:13.5px!important}body.yer #yardBody>:is(.sortRow,.firm,#yMore,.note){margin:0 0 9px 48%!important;width:auto!important}body.yer .stepNav,body.yer .stp>.stepNext{display:none!important}body.yer .stp{display:grid!important;min-height:max-content!important;grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:none!important;gap:8px 10px;min-height:0}body.yer .stp>h3{grid-column:1/-1;margin:6px 0 0!important}body.yer .stp #apply{display:block!important;grid-column:1/-1;min-height:46px}body.yer #card:has(.stepNav){display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content;gap:0!important;align-content:start!important;overflow-y:auto!important;padding:16px 18px!important}body.yer #card:has(.stepNav) .stp{margin-bottom:8px}body.yer .stp .floors{padding:3px 10px!important}body.yer #card:has(.stepNav)>h2{margin:0 0 10px!important}body.yer .stp .guess{display:grid!important;grid-template-columns:1fr 1fr 1.15fr;gap:8px;background:none!important;padding:0!important}body.yer .stp .guess span{display:grid!important;gap:2px;background:#1b2d4d;border-radius:14px;padding:10px 12px!important;border:0!important}body.yer .stp .guess b{font-size:16px}body.yer .stp .guess .good{background:#17402f}body.yer #card:has(.swatches){grid-template-rows:none!important;align-content:start!important;gap:14px 12px!important;padding:16px 18px!important}body.yer #leave{display:none!important}body.yer #room{border-radius:26px 0 0 26px;box-shadow:-20px 0 60px #0005}body.yer #room::before{border-radius:26px 0 0 0}body.yer.life #room{left:44vw!important}body.yer.life #room::before{left:44vw}#hand{display:none!important}html.dron,body.dron{background:transparent!important}body.dron #view{opacity:0}.raf>.chips,.raf2>.chips{position:fixed!important;z-index:6;top:58px;flex-wrap:nowrap!important;margin:0!important}.raf>.chips{left:calc(44vw + 14px)}.raf2>.chips{left:calc(var(--rail) + 14px)}body.life #room>div.raf{columns:auto!important;display:block!important;width:max-content;height:100%;box-sizing:content-box;height:calc(100% - 48px);padding:48px 0 0 0}body.life #room:has(.raf){padding-right:calc(var(--sr) + 16px)!important}#room .raf>.goods{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((56vw - 40px - var(--sr))/2);gap:12px!important;height:100%;margin:0!important}#room .raf .good-card{display:flex;flex-direction:column;min-height:0;height:100%;width:100%;margin:0!important}#room .raf .good-card .pic{flex:1;min-height:0;height:auto!important}#room .raf .good-card>*{flex:none}#room .raf .good-card>.pic{flex:1}#room .raf .good-card .pic img{max-height:100%}#room>div.raf2{columns:auto!important;height:100%;box-sizing:border-box;padding-top:50px}#room .raf2>.icerik{columns:300px;column-gap:12px;column-fill:auto;height:100%}#room .raf2>.icerik>h3{margin:0 0 8px}body.hub[data-tab=insaat] .jobIntro,body.hub[data-tab=insaat] #card .job,body.hub[data-tab=insaat] #card .bridgeCard{width:calc((100vw - var(--rail) - 53px - var(--sr))/3)!important}body.hub[data-tab=insaat] #card .bridgeCard{margin-right:22px!important}body.hub[data-tab=ofis] #card h3{display:none}body.hub[data-tab=ofis] #card .goods{break-before:column;display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:200px;gap:12px!important;margin:0!important}body.hub[data-tab=ofis] #card .good-card,body.hub[data-tab=ofis] #card .goods>*{height:200px!important;margin:0!important;overflow:hidden;break-inside:avoid}</style>
+<style>html{--buyut:1;--bas:22px}html:has(body.geri){--bas:122px}
+#roomBack,#room .crumb,.hub #crumb,#leave{display:none!important}
+#geriB{position:fixed;z-index:9;left:calc(var(--rail) + 14px);top:8px;height:42px;padding:0 16px 0 10px;border-radius:14px;background:#e8500a;color:#fff;font:inherit;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;width:auto;min-height:0}#geriB[hidden]{display:none}#geriB:hover{filter:brightness(1.14)}#geriB svg{width:19px;height:19px}body.life #geriB{left:calc(44vw + 14px)}
+/* başlık geri düğmesinin sağında durur */
+#room>div>.row:first-child>h2,#room>div>.crumb+h2,.hub:not([data-tab=ana]) #card>h2:first-child,.hub #crumb+h2,.hub[data-tab=insaat] #pageT,body.yer #room>div>.row:first-child>h2,body.tabbed #room>div>.row:first-child>h2{left:calc(var(--rail) + var(--bas))!important}
+#room>div>.row:first-child+p,body.tabbed #room>div>.row:first-child+p,.hub[data-tab=gorev] #crumb+h2+p,#room .shopHead,.estate>.wealth::before{left:calc(var(--rail) + var(--bas))!important}
+.adPage>.buyBar{left:calc(var(--rail) + var(--bas) - 6px)!important}
+/* panel açıkken altındaki sayfa görünmez */
+body.yer.inroom #sheet,body.yer.inroom #dock{visibility:hidden}
+/* yerdeki ve tabletteki iş kartları pencereye göre büyür */
+body:not(.hub) #sheet #card{zoom:var(--buyut)}body:not(.hub) #dock .panel>*{zoom:var(--buyut)}.homeR>*{zoom:var(--buyut)}
+/* sütunlar eşit dolar */
+html body:not(.life) #room>div:not(.raf):not(.raf2),html .hub:not([data-tab=ana]):not([data-tab=insaat]):not([data-tab=ofis]) #sheet .panel{column-fill:balance!important}
+#room>div>.panel,#room>div>button.panel{break-inside:avoid}
+html body #room>div:has(>.bank-head),html body #room>div:has(>div>.bank-head){columns:1!important;width:min(660px,100%)!important;margin:0!important;zoom:var(--buyut)}
+#pgP,#pgN{width:34px!important;height:72px!important;border-radius:13px!important;box-shadow:0 6px 20px #0007}#pgP::before,#pgN::before{width:12px!important;height:12px!important}
+.score b,.cells b{white-space:nowrap}.score,.cells{column-gap:12px!important}
+</style>
 </head>
 <body>
 <canvas id="view" aria-label="Şantiyenin 3D görünümü"></canvas>
@@ -431,10 +449,10 @@ body:has(#map-view:not([hidden])) :is(#stats,#clock,#hudRow){display:none!import
 #tiles .tg button{background:none;padding:6px 0 4px;min-height:84px;align-content:start;gap:2px;border-radius:16px}#tiles .tg button svg.i{width:50px;height:50px;padding:12.5px;border-radius:18px;margin-bottom:5px}#tiles .tg strong{font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}#tiles .tg small{display:none}#tiles .tg .ready small{display:block;font-size:11px}#tiles .tg .ready::after{top:2px;right:calc(50% - 30px);box-shadow:0 0 0 3px #fff}
 #tiles [data-go=spor]{--a:#ff6f91;--b:#d6295a}#tiles .note.locked{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:14px;padding:11px 13px;margin:14px 0 0;font-size:13.5px}#tiles .note.locked svg.i{width:18px;height:18px;padding:0;margin:0;background:none;color:#a2b3cd;box-shadow:none;flex:none}
 .tour{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 10px 10px 12px;border-radius:18px}.tour .badge{width:40px;height:40px;flex:none}.tour>span:not(.badge){flex:1;min-width:0}.tour b{display:block;font-size:14.5px}.tour small{font-size:12.5px;color:var(--soft)}.tour button{min-height:44px;margin:0;padding:0 13px;font-size:14px;width:auto}.tour .plain{background:none;color:var(--soft)}
-@media not ((orientation:landscape) and (max-height:560px)){.homeL,.homeR{display:contents}}
+@media not ((orientation:landscape) and (max-height:1400px)){.homeL,.homeR{display:contents}}
 #turnTip{display:flex;align-items:center;gap:10px;background:#45301c;border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;font-weight:600;color:#eb9f70}#turnTip svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ================= YATAY: solda menü, üstte tek satır, her bölüm tam ekran ================= */
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:1400px){
 #turnTip{display:none}
 :root{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--rail:calc(70px + var(--sl));--pw:min(410px,48vw)}
 /* üst satır */
@@ -504,7 +522,7 @@ button:disabled{opacity:.55}select,input,textarea{background:#0f1c33!important;c
 #stats{background:#152540!important;backdrop-filter:none!important}#clock,#leave,#siteDay{background:#152540!important}
 #saleTag .sat{color:#1c2430}
 #turnTip{background:#4a2a16;color:#ffd3a8}
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:1400px){
 :root{--sl:max(env(safe-area-inset-left),6px);--sr:max(env(safe-area-inset-right),6px);--rail:calc(64px + var(--sl));--hr:clamp(280px,40vw,350px);--pw:clamp(320px,44vw,400px);--gap:8px;--strip:54px}
 body.life #room{left:calc(var(--rail) + 36vw)!important}
 /* 3D sahne kendi çerçevesinde */
@@ -545,7 +563,7 @@ body.few{--hr:-8px}.homeR:not(:has(.grp)){display:none!important}
 .road path{fill:#30466d;stroke:#152540}.road .lorry path{fill:#fff;stroke:#0c1628}.mapCard path{stroke:#152540}
 .stepNav,.stepNext{display:none}
 #pgP,#pgN{display:none}
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:1400px){
 /* aşağı kaydırma yok: içerik sütunlara dizilir, fazlası yana gider */
 #room,body.life #room,.hub:not([data-tab=ana]) #sheet .panel,body:not(.hub) #sheet .panel{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
 #room{padding-bottom:10px!important;padding-right:calc(var(--sr) + 36px)!important}.hub:not([data-tab=ana]) #sheet .panel{padding-right:calc(var(--sr) + 36px)!important}
@@ -595,7 +613,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 .job .pin{white-space:nowrap;width:max-content;max-width:calc(100% - 16px)}.job.ozel{box-shadow:inset 0 0 0 1.5px #b9782c!important}.job.ozel .pin{background:#e8500a!important;color:#fff}.job .pt{display:none}
 .job .who{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.job .good{color:#5fd39b}
 #pageT{display:none}
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:1400px){
 /* alt boşluğun yalnız çizgiye değen kısmı bırakılır */
 :root{--sb:max(0px,calc(env(safe-area-inset-bottom) - 14px))}.jobIntro .state span{display:none}
 /* inşaat: sütun değil, yan yana gerçek kartlar */
@@ -616,19 +634,19 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 /* oklar yazıyı kapatmasın */
 #pgP,#pgN{width:24px!important;height:56px!important;border-radius:10px!important}#pgP::before,#pgN::before{width:9px;height:9px}
 }
-@media (orientation:landscape) and (max-height:560px){body[data-q=arsa]:not(.hub) #sheet .panel{padding:9px 12px!important}body[data-q=arsa] #card .opt{padding:4px 11px!important;margin-bottom:4px!important}body[data-q=arsa] #card .opt em{margin-top:1px!important;line-height:1.1!important}}
+@media (orientation:landscape) and (max-height:1400px){body[data-q=arsa]:not(.hub) #sheet .panel{padding:9px 12px!important}body[data-q=arsa] #card .opt{padding:4px 11px!important;margin-bottom:4px!important}body[data-q=arsa] #card .opt em{margin-top:1px!important;line-height:1.1!important}}
 .tcards{display:grid;gap:12px}.tcard{display:flex;flex-direction:column;background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.tcard .pic,.bidPic{position:relative;height:140px;background:linear-gradient(#223853,#1e3849);overflow:hidden}.tcard .pic img,.bidPic img{width:100%;height:100%;object-fit:cover;display:block}.tcard .pic img:not([src]),.bidPic img:not([src]){visibility:hidden}
 .tcard .tx{padding:10px 13px 13px;display:flex;flex-direction:column;gap:2px;flex:none}.tcard strong{font-size:16px;line-height:1.2}.tcard small{font-size:13px;color:var(--soft);line-height:1.3}.tcard .zz{font-size:15px;font-weight:800;margin-top:3px}.tcard .zz i{font-style:normal;font-size:12px;font-weight:600;color:var(--soft)}.tcard button{width:100%;margin-top:8px;min-height:44px}.tcard small.bad{color:#ff9c8c}.tcard .line{margin-top:6px}
 .tcard .tag2{position:absolute;left:8px;top:8px;background:#0c1730d9;color:#fff;border-radius:10px;padding:4px 9px;font-size:12.5px;font-weight:700}.tcard.mine{box-shadow:inset 0 0 0 1.5px #3f8f68}.tcard.mine .tag2{background:#12734a}.tcard.no .pic img{opacity:.45}
 .bidPic{border-radius:20px;height:170px;margin-bottom:12px}
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:1400px){
 #room>.tenders{display:flex!important;gap:12px;columns:auto!important}#room>.tenders>.row{position:absolute}.tenders .tcards{display:flex;gap:12px;height:100%;flex:1 0 auto}.tenders .tcard{width:max(222px,calc((100vw - var(--rail) - var(--sr) - 74px)/3));height:100%;border-radius:18px}.tenders .tcard .pic{flex:1 1 0;height:auto;min-height:50px}.tenders .tcard .tx{padding:7px 11px 10px;gap:1px}.tenders .tcard strong{font-size:15px}.tenders .tcard small{font-size:12px}.tenders .tcard .zz{font-size:14px;margin-top:1px}.tenders .tcard button{min-height:38px;margin-top:6px;font-size:14px}.tenders>.note{width:190px;align-self:center;font-size:12.5px;flex:none}
 #room>.bidPage{display:grid!important;columns:auto!important;grid-template-columns:.8fr 1fr;gap:12px}#room>.bidPage>.row{position:absolute}.bidPage .bidPic{height:100%;margin:0;border-radius:18px;grid-column:1}.bidPage .panel{grid-column:2;margin:0!important;height:100%;overflow:hidden;padding:11px 13px!important;display:flex;flex-direction:column;border-radius:18px}.bidPage .panel>*{flex:none}.bidPage .score{margin:0 0 6px!important}.bidPage .score>div{padding:6px 8px!important}.bidPage .score b{font-size:14px!important}.bidPage h3{margin:4px 0 2px!important}.bidPage #bidNote{font-size:12.5px;margin:2px 0 0!important;line-height:1.3;min-height:17px}.bidPage #bid{margin:0!important;height:30px}.bidPage #send{margin-top:auto!important;min-height:40px}.bidPage #nope{min-height:36px;margin-top:6px!important}.bidPage .env{padding:5px 0!important;font-size:13.5px}.bidPage #opened{min-height:40px;margin-top:auto!important}.bidPage p.env{font-size:12.5px}
 }
-@media not all and (orientation:landscape) and (max-height:560px){.park .tcard .pic{height:auto!important;aspect-ratio:16/9}}
+@media not all and (orientation:landscape) and (max-height:1400px){.park .tcard .pic{height:auto!important;aspect-ratio:16/9}}
 #tiles [data-go=park]{--a:#ffce4a;--b:#d99a06}.cond{height:6px;border-radius:4px;background:#0f1c33;margin:6px 0 2px;overflow:hidden}.cond i{display:block;height:100%;background:#5fd39b;border-radius:4px}.worn .cond i{background:#ff8a5c}.park .tcard.worn{box-shadow:inset 0 0 0 1.5px #c25a34}.park .tcard.worn .tag2{background:#a8431f}
 .acts3{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.tcard .acts3 button{margin:0;min-height:42px;border-radius:12px;background:#35507d;color:#fff;font-weight:700;font-size:13px;padding:4px 6px;width:auto}.tcard .acts3 .soft{grid-column:1/-1;background:none;color:var(--soft);min-height:32px;font-size:12.5px}
-@media (orientation:landscape) and (max-height:560px){.tenders .tcard .acts3{gap:5px;margin-top:3px}.tenders .tcard .acts3 button{min-height:34px;font-size:12px;margin:0}.tenders .tcard .acts3 .soft{min-height:22px;font-size:11.5px;padding:0}.tenders.park .tcard .pic{min-height:70px}
+@media (orientation:landscape) and (max-height:1400px){.tenders .tcard .acts3{gap:5px;margin-top:3px}.tenders .tcard .acts3 button{min-height:34px;font-size:12px;margin:0}.tenders .tcard .acts3 .soft{min-height:22px;font-size:11.5px;padding:0}.tenders.park .tcard .pic{min-height:70px}
 /* ilanlar: üstte arama ve türler, altta dört kart yan yana */
 #room:has(#shopBody)>div{display:flex!important;columns:auto!important;width:max-content;min-width:100%}#room #shopBody{display:flex!important;gap:12px;height:calc(100% - 88px);margin-top:88px;align-items:stretch}#room #shopBody>*{flex:none}
 #room .shopTabs{position:fixed;z-index:6;left:calc(var(--rail) + 14px);top:58px;width:238px;height:40px;margin:0!important}.shopTabs button{min-height:34px!important;font-size:13px}#shopBody .find{position:fixed;z-index:6;left:calc(var(--rail) + 262px);right:calc(var(--sr) + 14px);top:58px;height:40px;margin:0;padding:3px 3px 3px 12px;border-radius:14px}#shopBody .find input{min-height:34px;font-size:14px;background:none!important}#shopBody .find button{min-height:34px;border-radius:11px;font-size:13px;padding:0 13px}
@@ -640,11 +658,11 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 #room #shopBody:not(:has(#adKinds)){height:calc(100% - 46px);margin-top:46px}#room:has(#shopBody):not(:has(#adKinds))::before{height:100px}
 }
 #card .tog b.net{text-align:right;font-size:15px;line-height:1.25;color:#7be0ac}#card .tog b.net.bad{color:#ff9d86}#card .tog b.net small{display:block;font-size:12px;font-weight:500;color:var(--soft)}#sumX{margin:0 0 8px;font-size:14px;color:var(--soft)}#sumX b{color:#7be0ac}#sumX b.bad{color:#ff9d86}#card .tog .need1{color:#ffce8a}
-@media (orientation:landscape) and (max-height:560px){body[data-q=tasarim] #card>h2{grid-column:1/2!important;white-space:nowrap}body[data-q=tasarim] #card>#sumX{grid-column:2/-1;margin:0!important;text-align:right;align-self:center;font-size:13px}body[data-q=tasarim] #card .tog b.net{position:static!important;display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-size:13px!important}body[data-q=tasarim] #card .tog b.net small{order:-1;font-size:11px}body[data-q=tasarim] #card .tog span span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-q=tasarim] #card .tog{width:100%!important;padding:4px 9px 5px!important}body[data-q=tasarim] .swatches button{height:22px!important}body[data-q=tasarim] #card .tog b.net{margin-top:0;line-height:1.2;white-space:nowrap}body[data-q=tasarim] #card .tog strong{line-height:1.2}body[data-q=tasarim] #card .tog span span{line-height:1.3}body[data-q=tasarim] #card{overflow:hidden}body[data-q=tasarim]:not(.hub) #sheet .panel{column-gap:8px!important}body[data-q=tasarim] #card .tog b.net{font-size:12.5px!important}body[data-q=tasarim] #card .tog b.net small{font-size:10.5px}body[data-q=tasarim] #card .tog span span:not(.need1){color:var(--soft)!important}}
+@media (orientation:landscape) and (max-height:1400px){body[data-q=tasarim] #card>h2{grid-column:1/2!important;white-space:nowrap}body[data-q=tasarim] #card>#sumX{grid-column:2/-1;margin:0!important;text-align:right;align-self:center;font-size:13px}body[data-q=tasarim] #card .tog b.net{position:static!important;display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-size:13px!important}body[data-q=tasarim] #card .tog b.net small{order:-1;font-size:11px}body[data-q=tasarim] #card .tog span span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-q=tasarim] #card .tog{width:100%!important;padding:4px 9px 5px!important}body[data-q=tasarim] .swatches button{height:22px!important}body[data-q=tasarim] #card .tog b.net{margin-top:0;line-height:1.2;white-space:nowrap}body[data-q=tasarim] #card .tog strong{line-height:1.2}body[data-q=tasarim] #card .tog span span{line-height:1.3}body[data-q=tasarim] #card{overflow:hidden}body[data-q=tasarim]:not(.hub) #sheet .panel{column-gap:8px!important}body[data-q=tasarim] #card .tog b.net{font-size:12.5px!important}body[data-q=tasarim] #card .tog b.net small{font-size:10.5px}body[data-q=tasarim] #card .tog span span:not(.need1){color:var(--soft)!important}}
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=3bec3c80';
+import {TR, TR_H} from './geo.js?v=10241d21';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3622,7 +3640,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=3bec3c80'); }
+try { T = await import('./three.module.min.js?v=10241d21'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -4963,7 +4981,7 @@ function drawLife(t, dt) {
   stage.visible = true; studioFloor.position.y = -.17; if (!fingers.size && !calm) turn += dt * .35; stand.rotation.y = turn; frameLife(studio, 17, 0, shownH * .42, 0, view.yaw - .55, clamp(view.pitch * .7, .12, .9), 'radial-gradient(circle at 50% 22%,#f7fafd,#b9c8d9 62%)', true);
 }
 
-const wideMedia = matchMedia('(orientation:landscape) and (max-height:560px)'); function wideView() { return wideMedia.matches; }
+const wideMedia = matchMedia('(orientation:landscape) and (max-height:1400px)'); function wideView() { return wideMedia.matches; }
 /* --- yatayda aşağı değil yana: sütun sütun ilerler, oklar ve parmak aynı işi yapar --- */
 const sideBox = () => !wideView() || mini || !$('title').hidden || !$('chapter').hidden || !$('map-view').hidden ? null : !$('room').hidden ? $('room') : !$('sheet').hidden && !(inHub && tab === 'ana') ? $('card') : null;
 for (const id of ['room', 'card']) { // eski kod dikey konumu saklar, yatayda aynı satırlar yatay konumu saklasın
@@ -4984,7 +5002,7 @@ function turnPage(k) { const e = sideBox(); if (!e) return; const s = colStep(e)
 $('pgP').onclick = () => turnPage(-1); $('pgN').onclick = () => turnPage(1);
 function drawPager() {
   const e = sideBox(), max = e ? e.scrollWidth - e.clientWidth : 0, r = e?.getBoundingClientRect(), p = max > 24 && e.scrollLeft > 12, n = max > 24 && e.scrollLeft < max - 12, sig = `${p}${n}${r?.left}${r?.right}`; if (sig === pagerSig) return; pagerSig = sig;
-  if ((p || n) && !e.id) return; $('pgP').classList.toggle('on', p); $('pgN').classList.toggle('on', n); if (r) { $('pgP').style.left = Math.max(2, r.left - 9) + 'px'; $('pgN').style.left = Math.min(innerWidth, r.right) - 26 - safeR() + 'px'; }
+  if ((p || n) && !e.id) return; $('pgP').classList.toggle('on', p); $('pgN').classList.toggle('on', n); if (r) { $('pgP').style.left = Math.max(2, r.left + 6) + 'px'; $('pgN').style.left = Math.min(innerWidth, r.right) - 40 - safeR() + 'px'; }
 }
 function freeView() { document.body.classList.toggle('free', !$('title').hidden || !$('chapter').hidden || !$('map-view').hidden); }
 function resize() { gl.setPixelRatio(Math.min(devicePixelRatio, GFX[gfx.level].dpr)); gl.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
@@ -5065,6 +5083,13 @@ function boot(saved) {
 }
 /* ================= PC KÖPRÜSÜ: 3D dünya bu nesneyle konuşur ================= */
 const inS = (j, f) => { const k = S; S = j; try { return f(); } finally { S = k; } };
+/* ortak geri düğmesi: açılan her sayfa yola yazılır, geri bir öncekini açar. Sayfanın kendi içindeki geri (.crumb) önce gelir */
+const YOLUM = []; let yolda = 0; const GERI = document.createElement('button'); GERI.id = 'geriB'; GERI.hidden = true; GERI.innerHTML = `${icon('back')}<span>Geri</span>`; document.body.append(GERI);
+const sayfaEkle = (k, f) => { if (yolda) return; const i = YOLUM.findIndex(y => y.k === k); if (i >= 0) YOLUM.length = i; YOLUM.push({k, f}); }, icKirinti = () => [...document.querySelectorAll('#room:not([hidden]) .crumb')][0];
+const geriVar = () => !!mini || YOLUM.length > 1 || !!icKirinti(), geriCiz = () => { const v = geriVar() && !mini && $('map-view').hidden; if (GERI.hidden === v) { GERI.hidden = !v; document.body.classList.toggle('geri', v); } };
+const geriGit = () => { const c = icKirinti(); if (c) { c.click(); geriCiz(); return true; } if (mini) { closeMini(); return true; } if (YOLUM.length < 2) return false; YOLUM.pop(); const y = YOLUM.at(-1); yolda = 1; try { hideRoom(); $('map-view').hidden = true; y.f(); } finally { yolda = 0; } geriCiz(); return true; };
+GERI.onclick = geriGit; new MutationObserver(geriCiz).observe($('room'), {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+{ const a = openRoom, b = showHub, c = openJob, d = showMap; openRoom = n => { a(n); if (room) { const r = n; sayfaEkle('oda:' + room, () => openRoom(r)); } geriCiz(); }; showHub = (t = tab) => { b(t); if (t === 'ana' && !yolda) YOLUM.length = 0; sayfaEkle('ana:' + t, () => showHub(t)); geriCiz(); }; openJob = j => { c(j); sayfaEkle('is', () => openJob(j)); geriCiz(); }; showMap = (...x) => { d(...x); if (!x.length || x[0] === C.city) sayfaEkle('harita', () => showMap()); geriCiz(); }; closeRoom = () => { if (!geriGit()) { hideRoom(); showHub('ana'); } }; }
 const pcOut = () => { hideRoom(); $('map-view').hidden = true; if (mini) closeMini(); };
 window.PC = {
   get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]), ilceler: k => { const d = TR[k].d; return {ilk: Math.max(0, d.findIndex(x => x[1] >= .9 && x[1] <= 1.25)), ad: d.map(x => x[0])}; },
@@ -5135,10 +5160,11 @@ window.PC = {
   begin(i, plot) { if (jobs.length >= jobLimit() || !useEnergy('insaat')) return false; pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },
   /* caddedeki arsalar yalnız bulunulan ilçenindir; ilan yetmezse aynı ilçeden yenisi çıkar */
   ads: () => { const m = market(), k = placeKey(), yer = a => (a.t === 'arsa' || a.t === 'riskli') && a.place === k; if (!m.ads.length) fillMarket(); if (!C.done && !C.pc?.yerli) { /* ilk bina bitene kadar başka ilin ilanı karşısına çıkmaz */ m.ads = m.ads.filter(a => placeOf(a.place)[0] === C.city); (C.pc ??= {seen: {}, il: {}}).yerli = 1; } for (let i = 0; i < 60 && m.ads.filter(yer).length < 3; i++) { adYer = k; const a = makeAd(Math.random() * 6); adYer = null; if (yer(a)) m.ads.unshift(a); } return m.ads.filter(yer).map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', eski: a.t === 'riskli' ? [d.floors, a.no % 4] : null, who: d.who, dist: d.dist}; }); },
+  buyut(k) { document.documentElement.style.setProperty('--buyut', k); }, geri: () => geriGit(), geriVar: () => geriVar(),
   open(what, arg) {
-    pcOut();
+    pcOut(); YOLUM.length = 0;
     if (what === 'job') return openJob(arg); if (what === 'map') return showMap(); if (what === 'hub') return showHub(arg);
-    showHub('ana'); if (what === 'ad') { openRoom('ilan'); shop.pick = market().ads.find(a => a.no === arg) ?? null; shop.slide = 0; return drawRoom(true); }
+    yolda = 1; try { showHub('ana'); } finally { yolda = 0; } if (what === 'ad') { openRoom('ilan'); shop.pick = market().ads.find(a => a.no === arg) ?? null; shop.slide = 0; return drawRoom(true); }
     openRoom(arg);
   },
   keep(j) { if (j.lead) { j.lead.until = 1e9; j.lead.auto = 0; } }, // gezdirirken müşteri gitmez, satışçı araya girmez

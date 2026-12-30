@@ -1,6 +1,6 @@
 /* ================= YERLERİN KENDİNE ÖZGÜ İŞLERİ: pazarlık, ihale salonu, galeri, kahvehane, ofis ================= */
-import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=3bec3c80';
-import {car} from './dunya.js?v=3bec3c80'; import {galeriAraba} from './mekan.js?v=3bec3c80';
+import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=10241d21';
+import {car} from './dunya.js?v=10241d21'; import {galeriAraba} from './mekan.js?v=10241d21';
 /* 16 arabanın hangi gövdeyle göründüğü */
 export const GOVDE = {eski: 'hb', sehir: 'hb', sedan: 'oto', vagon: 'ticari', pikap: 'pikap', arazi: 'ticari', cip: 'ticari', karavan: 'ticari'}, govde = k => GOVDE[k] ?? 'oto';
 export const isYerleri = X => { // X: {me, sfx, hint, say, YE, openDev, closeDev, world, scene, PC, O, lock}
@@ -22,7 +22,7 @@ export const isYerleri = X => { // X: {me, sfx, hint, say, YE, openDev, closeDev
   const surus = (s, q) => { closeDev(); const g = car(q.renk, govde(q.k)), x = s.on[0], z = -s.f * 3; g.position.set(x, .05, z); g.userData = Object.assign(g.userData, {k: 'deneme', name: q.ad, h: -Math.PI / 2 * s.f}); g.rotation.y = g.userData.h; scene.add(g); deneme = {g, t: 40, s, q}; X.bin(g); hint(`${q.ad}: kırk saniyen var, bir tur at.`); };
   const denemeAdim = dt => { if (!deneme) return; deneme.t -= dt; if (deneme.t > 0 && X.suren === deneme.g) return; const {g, s, q} = deneme; deneme = null; scene.remove(g); X.in(s.on[0], s.on[1] + s.f * 1.4, s.f > 0 ? 0 : Math.PI); hint('Deneme bitti. Nasıldı? İçeride seni bekliyorlar.'); void q; };
   /* --- kahvehane --- */
-  const kahve = s => ac(s, {bos: 1, sol: .5, sec: undefined, fis: {ad: 'Ne lazım?', alt: 'Hayri Dayı mahalledeki her işi bilir', dugme: [{t: 'Panodaki işlere bakayım', alt: 'Fırın tadilatı, park, çatı: ekip gönder, para ve itibar kazan', f: () => pano(s)}, {t: 'Usta arıyorum', alt: 'Ustalar şu masada oturuyor', f: () => ustalar(s)}, {t: me.tea ? 'Elinde zaten çay var' : 'Altı çay ver, ustalara götüreyim', alt: 'Çay içen ekip hızlanır', yok: !!me.tea, f: () => { closeDev(); X.cayAl(s); }}]}}, 'keep');
+  const kahve = s => ac(s, {bos: 1, sol: .5, sec: undefined, fis: {ad: 'Ne lazım?', alt: 'Hayri Dayı mahalledeki her işi bilir', dugme: [{t: 'Panodaki işlere bakayım', alt: 'Fırın tadilatı, park, çatı: ekip gönder, para ve itibar kazan', f: () => pano(s)}, {t: 'Usta arıyorum', alt: 'Ustalar şu masada oturuyor', f: () => ustalar(s)}, {t: me.tea ? 'Elinde zaten çay var' : X.caySay() ? `${X.caySay()} çay ver, ustalara götüreyim` : 'Çay ver, ustalara götüreyim', alt: X.caySay() || me.tea ? 'Çay içen ekip hızlanır' : 'Şu an çay bekleyen usta yok', yok: !!me.tea || !X.caySay(), f: () => { closeDev(); X.cayAl(s); }}]}}, 'keep');
   const bakU = (s, u, v, h, u2, v2, h2) => { const a = s.w(u, v), b = s.w(u2, v2); return {x: a[0], y: a[1] + h, z: a[2], hx: b[0], hy: b[1] + h2, hz: b[2]}; };
   const pano = s => ac(s, {alt: 'İş panosu', kim: null, ad: 'Hayri Dayı', bak: bakU(s, -2.9, 3.8, 1.62, -5.6, 3.8, 1.62), fov: 46, sol: .4, soz: 'İğneyle tutturulanlar yeni iş. Beğendiğine ekip gönder.'}, 'hub', 'gorev');
   const ustalar = s => ac(s, {alt: 'Ustalar masası', kim: s.usta[0], ad: 'Dursun Usta', ayakta: false, bak: bakU(s, -.9, 2.75, 1.36, -.1, 4.7, 1.02), fov: 44, sol: .4, soz: 'Bizim ekip hazır abi. Kaç kişi lazım, ne zaman başlıyoruz?'}, 'room', 'ekip');

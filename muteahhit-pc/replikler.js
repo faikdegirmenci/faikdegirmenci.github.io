@@ -10,7 +10,7 @@ export const SOZ = {
     cay1: 'Eyvallah abi, tam zamanında geldi.', cay2: 'Çaysız kolon dikilmez abi, sağ ol.', cay3: 'İki şeker atmışsın, sen bizi tanıyorsun.', cay4: 'Çay geldi! Bırakın kürekleri!', mal1: 'Malzeme geldi! Eline sağlık abi, nakliyeciden hızlısın.', mal2: 'Tuğlaları şuraya indir abi, belime dokunmasın.', iyi1: 'Vay abi, bu işi daha önce yaptın sen.', kotu1: 'Olsun abi, ilk seferde ben de duvara girmiştim.',
   },
   dede: {ev1: 'Hoş geldin evladım. Kaç daire bana, kaç daire sana, konuşalım.', ev2: 'Bu arsada dedemin erik ağacı vardı. Güzel bir şey dik de içim rahat etsin.', dolu: 'Senin elin dolu evladım. Birini bitir, öyle gel.', yorgun: 'Bugün yorgun görünüyorsun, dinlen de gel.'},
-  esnaf: {hos1: 'Hoş geldin müteahhit bey, buyur.', hos2: 'Buyur abi, çay söyleyeyim mi?', hos3: 'Yine ne inşa ediyoruz bakalım?', cay: 'Altı çay hazır, dökmeden götür ha!', yuk: 'Tuğlaları yükledik abi. Çukurlara dikkat, kırılan sana yazar.'},
+  esnaf: {hos1: 'Hoş geldin müteahhit bey, buyur.', hos2: 'Buyur abi, çay söyleyeyim mi?', hos3: 'Yine ne inşa ediyoruz bakalım?', cay: 'Çay hazır, dökmeden götür ha!', yuk: 'Tuğlaları yükledik abi. Çukurlara dikkat, kırılan sana yazar.'},
   teyze: {
     gel1: 'Müteahhit bey! Bu gürültü ne zaman bitecek? Torun uyuyor torun!', gel2: 'Evladım, çamaşırlarım toz içinde kaldı. Üçüncü kez yıkıyorum!', gel3: 'O vinç benim balkona mı bakıyor, bana mı?',
     iyi: 'Neyse, sen iyi çocuksun. Akşama börek yaparım.', orta: 'Hadi bakalım, bir daha duymayayım.', kotu: 'Ben şimdi belediyeyi arayayım da gör!',
