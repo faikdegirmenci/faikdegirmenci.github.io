@@ -1,8 +1,8 @@
 /* ================= YERLERİN KENDİNE ÖZGÜ İŞLERİ: pazarlık, ihale salonu, galeri, kahvehane, ofis ================= */
-import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=10241d21';
-import {car} from './dunya.js?v=10241d21'; import {galeriAraba} from './mekan.js?v=10241d21';
+import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=5ddc81d5';
+import {car} from './dunya.js?v=5ddc81d5'; import {galeriAraba} from './mekan.js?v=5ddc81d5';
 /* 16 arabanın hangi gövdeyle göründüğü */
-export const GOVDE = {eski: 'hb', sehir: 'hb', sedan: 'oto', vagon: 'ticari', pikap: 'pikap', arazi: 'ticari', cip: 'ticari', karavan: 'ticari'}, govde = k => GOVDE[k] ?? 'oto';
+export const GOVDE = {eski: 'hb', sehir: 'hb', sedan: 'oto', vagon: 'ticari', pikap: 'pikap', arazi: 'suv', cip: 'suv', karavan: 'ticari'}, govde = k => GOVDE[k] ?? 'oto';
 export const isYerleri = X => { // X: {me, sfx, hint, say, YE, openDev, closeDev, world, scene, PC, O, lock}
   const {me, sfx, hint, YE, openDev, closeDev, world, scene, O} = X, PC = () => X.PC, yer = r => world.spots.find(s => s.room === r), rnd = L => L[Math.random() * L.length | 0];
   const ac = (s, ek = {}, ne = 'room', arg = s.room) => { YE.ac({ust: s.name, alt: s.kisi.join(', '), kim: s.man, ad: s.kisi[0], ayakta: s.ayakta ??= !s.man.userData.poz, bak: s.bak, soz: PC().selam(s.room), kapat: s.ayakta ? 'Ayrıl' : 'Kalk', ...ek}); openDev('yer', ne, arg); };

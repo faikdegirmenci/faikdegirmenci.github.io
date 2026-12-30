@@ -1,6 +1,6 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=10241d21';
-import {SOK, GIRIS} from './yol.js?v=10241d21';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=5ddc81d5';
+import {SOK, GIRIS} from './yol.js?v=5ddc81d5';
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};
 export const daireler = (o, x, z, h, hw, on, arka) => { const n = Math.max(1, Math.round((on + arka) / (hw * 1.25))), s = Math.sin(h), c = Math.cos(h); for (let i = 0; i <= n; i++) { const d = lerp(-arka + hw * .9, on - hw * .9, i / n); ENGEL.L.push([x + s * d, z + c * d, hw * 1.02, o]); } };
@@ -23,7 +23,7 @@ const tur = (s, k) => { const z = SOK[k] * s, t = s > 0 ? [[72.5, 3], [72.5, z],
 const gecis = () => { const z = SOK[0], h = new Hat([[-395, 3], [72.5, 3, 5.6], [72.5, z, 5.6], [-72.5, z, 5.6], [-72.5, -3, 7.5], [-395, -3]], 5.6); h.dur = [[h.yakin(-72.5, 13.2), () => [-108, -44, -5, 5], 1], [h.yakin(-65, z), () => [-74.7, -70.3, 42, 62], 0], [h.yakin(67, 3), null, 1, 72.5]]; return h; };
 export class Trafik {
   constructor(sahne, car) { this.hat = {g0: tur(1, 0), g1: tur(1, 1), k0: tur(-1, 0), k1: tur(-1, 1), b: gecis()};
-    const D = [['b', 40, 0xc23a2e, 'oto', 11], ['k1', 60, 0xf1efe8, 'hb', 9], ['g1', 330, 0x3a4350, 'oto', 10], ['k0', 250, 0x2f7d5b, 'ticari', 8.5], ['g0', 90, 0xd9a521, 'hb', 9.5], ['b', 470, 0xb9bfc6, 'ticari', 10.5], ['k1', 380, 0x2a64ad, 'oto', 9]];
+    const D = [['b', 40, 0xc23a2e, 'oto', 11], ['k1', 60, 0xf1efe8, 'hb', 9], ['g1', 330, 0x3a4350, 'suv', 10], ['k0', 250, 0x2f7d5b, 'ticari', 8.5], ['g0', 90, 0xd9a521, 'hb', 9.5], ['b', 470, 0xb9bfc6, 'ticari', 10.5], ['k1', 380, 0x2a64ad, 'oto', 9]];
     this.L = D.map(([h, s, c, k, m]) => { const g = car(c, k); sahne.add(g); const [x, z] = this.hat[h].at(s); g.position.set(x, .03, z); return {g, h: this.hat[h], s, v: 0, m, on: k === 'hb' ? 1.95 : 2.2, bek: 0, korna: 0}; }); }
   /* gerçek haritada ikinci arka sokak yoktur: oradaki arabalar ilk sokağın turuna geçer */ gercek(v) { this.L.forEach((c, i) => { c.h0 ??= c.h; const y = v ? c.h0 === this.hat.g1 ? this.hat.g0 : c.h0 === this.hat.k1 ? this.hat.k0 : c.h0 : c.h0; if (y === c.h) return; c.h = y; let s = (i * 97) % y.L; for (let n = 0; n < 40 && this.L.some(o => o !== c && o.h === y && Math.abs(((o.s - s) % y.L + y.L * 1.5) % y.L - y.L / 2) < 16); n++) s = (s + 13) % y.L; c.s = s; c.v = 0; c.gec = null; const [a, b] = y.at(s); c.g.position.set(a, .03, b); c.g.rotation.y = y.yon(s); }); }
   adim(dt, me, gorunur) { this.L.forEach((c, i) => {

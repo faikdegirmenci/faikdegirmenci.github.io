@@ -1,5 +1,5 @@
 /* ================= İÇ MEKÂNLAR: ev, ofis ve kahvehane önü ================= */
-import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded} from './temel.js?v=10241d21';
+import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded} from './temel.js?v=5ddc81d5';
 /* uzaktan görünmeyen iç eşyalar kapanır */
 export const YAKIN = [], yakinAdim = me => { for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) g.visible = Math.hypot(me.x - x, me.z - z) < r; };
 const P = Math.PI, beyaz = colorMat(0xf3f1ea, {roughness: .6}), tavan = colorMat(0xf5f2ea, {emissive: 0xfff0d8, emissiveIntensity: .32}), ampul = colorMat(0xfff4da, {emissive: 0xffe2a8, emissiveIntensity: 2.2}), yatak = colorMat(0xeeeae0, {roughness: 1}), ortu = colorMat(0x2f5f6b, {roughness: 1}), mese = colorMat(0xb08a5c, {roughness: .55}), ceviz = colorMat(0x5b3d2a, {roughness: .5}), tas = colorMat(0x3a3d42, {roughness: .25}), krom = colorMat(0xc9ced4, {metalness: 1, roughness: .18}), siyah = colorMat(0x15171b, {roughness: .4});

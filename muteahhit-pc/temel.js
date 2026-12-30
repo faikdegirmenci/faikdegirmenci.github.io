@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=10241d21';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=10241d21';
+import * as T from './three.module.min.js?v=5ddc81d5';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=5ddc81d5';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 /* gölge dört haritadan gelir, dördünün ışığı da karadır: [yakın eski, yakın yeni, uzak eski, uzak yeni]. Güneş ilerledikçe eskisi yenisine yumuşakça geçer; ağırlık shadowIntensity ile gelir. Aydınlatan güneş beşinci ışıktır. */
@@ -90,6 +90,8 @@ export function board(w, h, mat) { const m = new T.Mesh(new T.PlaneGeometry(w, h
 
 /* --- ortak malzeme: düz renkli parçaların rengi, parlaklığı ve ışığı köşelerde taşınır; hepsi tek çizimde --- */
 const ortakYap = side => { const m = new T.MeshStandardMaterial({vertexColors: true, side}); m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 rme;varying vec3 vRme;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRme = rme;'); s.fragmentShader = 'varying vec3 vRme;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRme.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRme.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor * vRme.z;'); }; m.customProgramCacheKey = () => 'ortak'; return m; }, ORT = [ortakYap(T.FrontSide), ortakYap(T.DoubleSide)], parlak = m => m.emissiveIntensity * (m.emissive.r + m.emissive.g + m.emissive.b) / 3, nm = new T.Matrix3();
+/* arabaların ortak malzemesi: cam ayna gibi parlar */
+export const aracOrtak = (() => { const m = ortakYap(T.FrontSide), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif (vRme.x < .045) { material.specularColor = vec3(.115); material.specularF90 = 1.; }'); }; m.customProgramCacheKey = () => 'arac'; return m; })(), ortakMi = m => ORT.includes(m);
 export const ortak = m => ORT.includes(m) ? m : m.isMeshStandardMaterial && !m.map && !m.normalMap && !m.emissiveMap && !m.transparent && !m.alphaTest && !m.vertexColors && !m.userData.canli && m.side !== T.BackSide && m.onBeforeCompile === T.Material.prototype.onBeforeCompile ? ORT[m.side === T.DoubleSide ? 1 : 0] : null;
 /* --- kutu toplayıcı: aynı malzemeden bütün kutular tek çizimde --- */
 const cube = new T.BoxGeometry(1, 1, 1), mx = new T.Matrix4(), q0 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v0 = new T.Vector3(), v1 = new T.Vector3();
@@ -133,7 +135,9 @@ export function birlestir(g, haric = []) { g.updateMatrixWorld(true); const inv 
 /* bir aracın bütün tekerleri tek çizimde döner. L: [x, y, z, direksiyonla döner mi] */
 export function tekerler(g, kalip, L, r, {eksen = 'x', olcek = null} = {}) { const k = kalip.isMesh ? kalip : kalip.children[0], o = new T.InstancedMesh(k.geometry, k.material, L.length), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = olcek ? new T.Vector3(...olcek) : new T.Vector3(1, 1, 1); let a = 0; const yaz = d => { L.forEach(([x, y, z, on], i) => { eksen === 'x' ? e.set(a, on ? d : 0, 0, 'YXZ') : e.set(0, Math.PI / 2 + (on ? d : 0), -a, 'YXZ'); o.setMatrixAt(i, m.compose(p.set(x, y, z), q.setFromEuler(e), s)); }); o.instanceMatrix.needsUpdate = true; }; yaz(0); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); let sd = 0; return (d, don = 0) => { if (!d && don === sd) return; a = (a + d / r) % (Math.PI * 2); sd = don; yaz(don); }; }
 /* --- eşyalar --- */
-const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), mal = new Map(); export const esya = ad => { if (!mal.has(ad)) mal.set(ad, gltf.loadAsync(`./varlik/esya/${ad}.glb`).then(q => { q.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return q.scene; })); return mal.get(ad); };
+const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), mal = new Map(); export const esya = ad => { if (!mal.has(ad)) mal.set(ad, gltf.loadAsync(`./varlik/esya/${ad}.glb`).then(q => { q.scene.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; /* ışık geçiren cam bütün sahneyi ikinci kez çizdirir: sıradan saydam cama çevrilir */ if (o.material.transmission > 0) { o.material = new T.MeshStandardMaterial({name: o.material.name, color: 0x1b2328, roughness: .08, metalness: .3, transparent: true, opacity: .55}); o.castShadow = false; } }); return q.scene; })); return mal.get(ad); };
+/* aynı eşyanın çok kopyası tek çizimde. L: [x, y, z, yön, ölçek] */
+export const koyCok = (g, ad, L) => bekle.push(esya(ad).then(s => { s.updateMatrixWorld(true); const m = new T.Matrix4(), q = new T.Quaternion(), y = new T.Vector3(0, 1, 0); s.traverse(o => { if (!o.isMesh) return; const I = new T.InstancedMesh(o.geometry, o.material, L.length); L.forEach(([a, b, c, r = 0, k = 1], i) => I.setMatrixAt(i, m.compose(new T.Vector3(a, b, c), q.setFromAxisAngle(y, r), new T.Vector3(k, k, k)).multiply(o.matrixWorld))); I.castShadow = o.castShadow; I.receiveShadow = true; I.userData.canli = 1; I.computeBoundingSphere(); g.add(I); tazele(I); }); }));
 export const koy = (g, ad, x, y, z, ry = 0, k = 1) => { const h = new T.Group(); h.position.set(x, y, z); h.rotation.y = ry; h.scale.setScalar(k); g.add(h); bekle.push(esya(ad).then(s => { h.add(s.clone()); tazele(h); })); return h; };
 
 /* --- çarpışma --- */

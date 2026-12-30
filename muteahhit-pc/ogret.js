@@ -1,5 +1,5 @@
 /* ================= ÖĞRETME: Hasan Usta ilk binada adım adım yol gösterir ================= */
-import {ekSoz} from './replikler.js?v=10241d21';
+import {ekSoz} from './replikler.js?v=5ddc81d5';
 /* [ad, ne zaman çıkar, söz, tuşlar ve ne yapılacağı, ne zaman biter, {halka: parlatılan yer, sure: kendiliğinden geçme süresi, is: elde iş varken de görünür}] */
 const el = (k, D) => D.el === k && D.makine;
 const DERS = [
@@ -35,16 +35,16 @@ const FARE = '<svg viewBox="0 0 24 30" width="19" height="24"><rect x="2" y="2" 
 export const ogretmen = X => {
   const {$} = X, kutu = $('ogret'), halka = $('ogretHalka'); let simdi = null, t = 0, gecen = 0, ara = 1.2, oldu = 0, bekle = 0, resim = '';
   const K = () => X.kayit(), kapat = () => { simdi = null; kutu.classList.remove('on'); halka.hidden = true; };
-  const yaz = d => { const [, , soz, [tus, is]] = d; kutu.innerHTML = `${resim ? `<img alt="" src="${resim}">` : ''}<div><b>Hasan Usta</b><p>${soz}</p><span class="is"><i class="tik"></i>${tus === 'fare' ? `<kbd>${FARE}</kbd>` : tus ? tus.split(' ').map(k => `<kbd>${k}</kbd>`).join('') : ''}<u>${is}</u></span><small><kbd>Enter</kbd>geç</small></div>`; kutu.classList.remove('oldu'); kutu.classList.add('on'); X.sfx.tak?.(); X.ses(soz); };
+  const yaz = d => { const [, , soz, [tus, is]] = d; kutu.innerHTML = `${resim ? `<img alt="" src="${resim}">` : ''}<div><b>Hasan Usta</b><p>${soz}</p><span class="is"><i class="tik"></i>${tus === 'fare' ? `<kbd>${FARE}</kbd>` : tus ? tus.split(' ').map(k => `<kbd>${k}</kbd>`).join('') : ''}<u>${is}</u></span><small><kbd>Enter</kbd>geç</small></div>`; kutu.classList.remove('oldu'); kutu.classList.add('on'); X.sfx.tak?.(); const n = (K().n ??= {}); n[d[0]] = (n[d[0]] ?? 0) + 1; if (n[d[0]] === 1) X.ses(soz); };
   const bitir = () => { K().g[simdi[0]] = 1; X.sakla(); oldu = 1; bekle = 0; kutu.classList.add('oldu'); halka.hidden = true; X.sfx.iyi?.(); if (simdi[0] === 'son') K().kapali = 1; };
   const O = {
     get acik() { return !!simdi; }, get ders() { return simdi?.[0] ?? ''; }, DERS,
     resim(u) { resim = u; }, kapali: () => !!K().kapali,
-    gec() { X.sus(); if (simdi && !oldu) bitir(); }, kapat() { X.sus(); K().kapali = 1; X.sakla(); kapat(); }, bastan() { Object.assign(K(), {kapali: 0, g: {}}); X.sakla(); kapat(); ara = .6; },
+    gec() { X.sus(); if (simdi && !oldu) bitir(); }, kapat() { X.sus(); K().kapali = 1; X.sakla(); kapat(); }, bastan() { Object.assign(K(), {kapali: 0, g: {}, n: {}}); X.sakla(); kapat(); ara = .6; },
     adim(dt) {
       if (oldu) { oldu -= dt; /* lafı yarıda kesilmez */ if (oldu <= 0 && X.konusuyor() && (bekle += dt) < 7) { oldu = .001; return; } if (oldu <= 0) { oldu = 0; ara = .5; kapat(); } return; } t -= dt; if (t > 0) return; const d1 = .15 - t; t = .15; const k = K(); if (k.kapali) { if (simdi) kapat(); return; }
       const D = X.durum(); D.bitti = a => !!k.g[a]; const gizli = D.gizli || D.dev && D.dev !== 'yer' || simdi && !simdi[5]?.is && (D.is || D.dev === 'yer'); /* öğrenmeden yaptıysa o ders bir daha çıkmaz */
-      if (simdi) { gecen += gizli ? 0 : d1; kutu.classList.toggle('gizli', !!gizli); kutu.classList.toggle('yerde', D.dev === 'yer'); if (simdi[4](D) || simdi[5]?.sure && gecen > simdi[5].sure) return bitir(); if (!simdi[1](D) && !D.gizli) { simdi = null; kapat(); ara = .4; return; } const h = simdi[5]?.halka, e = h && !gizli && $(h.slice(1)), r = e && e.getBoundingClientRect(); halka.hidden = !(r && r.width); if (r && r.width) Object.assign(halka.style, {left: r.left - 7 + 'px', top: r.top - 7 + 'px', width: r.width + 14 + 'px', height: r.height + 14 + 'px'}); return; }
+      if (simdi) { gecen += gizli ? 0 : d1; kutu.classList.toggle('gizli', !!gizli); kutu.classList.toggle('yerde', D.dev === 'yer'); if (simdi[4](D) || simdi[5]?.sure && gecen > simdi[5].sure) return bitir(); if (!simdi[1](D) && !D.gizli) { /* okunduysa ya da ikinci kez çıktıysa bir daha çıkmaz */ if (gecen > 5 || (k.n?.[simdi[0]] ?? 0) > 1) { k.g[simdi[0]] = 1; X.sakla(); } simdi = null; kapat(); ara = 1.5; return; } if (gecen > 45) { k.g[simdi[0]] = 1; X.sakla(); simdi = null; kapat(); ara = 6; return; } const h = simdi[5]?.halka, e = h && !gizli && $(h.slice(1)), r = e && e.getBoundingClientRect(); halka.hidden = !(r && r.width); if (r && r.width) Object.assign(halka.style, {left: r.left - 7 + 'px', top: r.top - 7 + 'px', width: r.width + 14 + 'px', height: r.height + 14 + 'px'}); return; }
       ara -= d1; if (ara > 0 || D.gizli || D.dev && D.dev !== 'yer' || D.konusma) return; for (const d of DERS) { if (k.g[d[0]] || !d[1](D)) continue; if (d[4](D)) { k.g[d[0]] = 1; continue; } if ((D.is || D.dev === 'yer') && !d[5]?.is) continue; simdi = d; gecen = 0; yaz(d); break; }
     }
   }; return O;

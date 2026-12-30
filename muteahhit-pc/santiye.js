@@ -1,20 +1,20 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=10241d21';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=10241d21';
-import {wall} from './dunya.js?v=10241d21';
-import {excavator} from './kepce.js?v=10241d21';
-import {kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=10241d21';
-import {agacAl} from './orman.js?v=10241d21';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=10241d21';
-import {Beton} from './beton.js?v=10241d21';
-import {Dokum} from './dokum.js?v=10241d21';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=10241d21';
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=10241d21';
-import {ornek} from './tur.js?v=10241d21'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=10241d21';
-import {Izgara} from './gezin.js?v=10241d21';
-import {daireler} from './trafik.js?v=10241d21';
-import {micir} from './yol.js?v=10241d21';
-import {farTak, kirlet} from './gorunum.js?v=10241d21';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=5ddc81d5';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=5ddc81d5';
+import {wall} from './dunya.js?v=5ddc81d5';
+import {excavator} from './kepce.js?v=5ddc81d5';
+import {kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=5ddc81d5';
+import {agacAl} from './orman.js?v=5ddc81d5';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=5ddc81d5';
+import {Beton} from './beton.js?v=5ddc81d5';
+import {Dokum} from './dokum.js?v=5ddc81d5';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=5ddc81d5';
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=5ddc81d5';
+import {ornek} from './tur.js?v=5ddc81d5'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=5ddc81d5';
+import {Izgara} from './gezin.js?v=5ddc81d5';
+import {daireler} from './trafik.js?v=5ddc81d5';
+import {micir} from './yol.js?v=5ddc81d5';
+import {farTak, kirlet} from './gorunum.js?v=5ddc81d5';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
@@ -42,7 +42,7 @@ export class Plot {
   height(X, Z) { const [x, z] = this.l(X, Z), a = (x - PIT.x0) / CELL, b = (z - PIT.z0) / CELL; if (a < 0 || b < 0 || a >= NX || b >= NZ) return 0; const i = a | 0, j = b | 0, u = a - i, v = b - j, q = (p, r) => this.h[r * (NX + 1) + p]; return lerp(lerp(q(i, j), q(i + 1, j), u), lerp(q(i, j + 1), q(i + 1, j + 1), u), v); }
   relief() { const p = this.tile.geometry.attributes.position; const C = this.tile.geometry.attributes.color; for (let i = 0; i < this.h.length; i++) { const d = clamp(-this.h[i] / DEEP, 0, 1), k = 1 - d * (.5 + seeded(i, 7) * .12); p.setY(i, this.h[i]); C.setXYZ(i, k, k * (1 - d * .1), k * (1 - d * .2)); } C.needsUpdate = true; p.needsUpdate = true; this.tile.geometry.computeVertexNormals(); this.tile.geometry.computeBoundingSphere(); }
   autoDig(k) { // ekip kazdıkça çukur önden arkaya iner; oyuncunun kazdığı yer geri dolmaz
-    let ch = false; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const x = PIT.x0 + i * CELL, z = PIT.z0 + j * CELL; if (!inDig(x, z)) continue; const o = (x - DIG.x0) / (DIG.x1 - DIG.x0) * .8 + seeded(i, j) * .1, y = -DEEP * clamp((k - o * .8) * 5, 0, 1); const n = j * (NX + 1) + i; if (y < this.h[n] - .02) { this.h[n] = y; ch = true; } } if (ch) this.relief();
+    let ch = false; /* kepçenin bastığı yer, kepçe geri çekilmeden kazılmaz */ const g = this.n === 'dig' && this.digger?.parent ? this.digger : null, sin = g ? g.position.x - 2.7 : 99; this.kazSin = 0; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const x = PIT.x0 + i * CELL, z = PIT.z0 + j * CELL; if (!inDig(x, z)) continue; if (x > sin) { if (k - (x - DIG.x0) / (DIG.x1 - DIG.x0) * .64 > .14) this.kazSin = 1; continue; } const o = (x - DIG.x0) / (DIG.x1 - DIG.x0) * .8 + seeded(i, j) * .1, y = -DEEP * clamp((k - o * .8) * 5, 0, 1); const n = j * (NX + 1) + i; if (y < this.h[n] - .02) { this.h[n] = y; ch = true; } } if (ch) this.relief();
   }
   dig(X, Z, r, amt) { // verilen noktayı kazar: [çizgi içi, çizgi dışı] toprak
     const [x, z] = this.l(X, Z); let good = 0, bad = 0; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const a = PIT.x0 + i * CELL, b = PIT.z0 + j * CELL, d = Math.hypot(a - x, b - z); if (d > r || !i || !j || i === NX || j === NZ) continue; const n = j * (NX + 1) + i, ok = inDig(a, b), lim = ok ? -DEEP : -.7, y = Math.max(lim, this.h[n] - amt * (1 - d / r * .5)); if (y < this.h[n]) { ok ? good += this.h[n] - y : bad += this.h[n] - y; this.h[n] = y; } } if (good || bad) this.relief(); return [good, bad];
@@ -63,7 +63,7 @@ export class Plot {
   harita(acik) { const n = this.n, A = []; if (n === 'dig' || n === 'found') A.push([DIG.x0 - .5, DIG.x1 + .4, DIG.z0 - .5, DIG.z1 + .4]); if (n === 'yik') A.push([-12.6, 2.2, -3.4, 8.6]); if (!acik && (this.siteSt?.floor >= 0 || n === 'finish')) A.push([BC[0] - 7.4, BC[0] + 7.4, BC[1] - 5.9, BC[1] + 5.9]); for (const {o} of this.arac) if (!o.userData.yolda && o.parent && o.visible) { const [hw, on, ar] = o.userData.boy, {x, z} = o.position, s = Math.abs(Math.sin(o.rotation.y)) > .7, L = Math.max(on, ar); A.push(s ? [x - L, x + L, z - hw, z + hw] : [x - hw, x + hw, z - L, z + L]); } this.iz.kur(A); }
   /* bu aşamanın makinesi hâlâ yolda mı? öyleyse iş onu bekler, en çok kırk beş saniye */
   makineYolda(n) { const Y = o => o?.userData.yolda; if (n === 'finish' && this.pk > .5 && Y(this.sil)) return true; return n === 'dig' || n === 'yik' ? Y(this.digger) : n === 'found' ? Y(this.pump) || Y(this.mix) : n === 'finish' ? Y(this.lift) : this.siteSt?.floor === 0 ? Y(this.crane) : false; }
-  bekler(prog) { if (this.n === 'finish' && !this.done && prog > .565 && prog < .6 && this.sil?.userData.yolda && (this.mb ?? 0) < 45) return true; return !this.done && (this.mb ?? 0) < 45 && prog > ({found: .27, finish: .44, dig: .01, yik: .01}[this.n] ?? .02) && !!this.makineYolda(this.n); }
+  bekler(prog) { if (this.n === 'finish' && !this.done && prog > .565 && prog < .6 && this.sil?.userData.yolda && (this.mb ?? 0) < 45) return true; if (this.n === 'dig' && this.kazSin && prog < .99 && (this.ks ?? 0) < 40) return true; return !this.done && (this.mb ?? 0) < 45 && prog > ({found: .27, finish: .44, dig: .01, yik: .01}[this.n] ?? .02) && !!this.makineYolda(this.n); }
   /* f. katın merdiveninden bir üst kata çıkan yol: [x, y, z] noktaları */
   merdiven(f) { const [cx, cz] = BC, y = .32 + f * FH, z = cz + 5.5 - 1.16; return [[cx, y, cz - .9], [cx, y, cz + 2.9], [cx - 2.55, y, z], [cx + 2.15, y + FH, z], [cx + 2.35, y + FH, cz + 2.9], [cx, y + FH, cz + 2.6], [cx, y + FH, cz - .9]]; }
   katYolu(a, b) { const l = []; if (b > a) for (let f = a; f < b; f++) l.push(...this.merdiven(f)); else for (let f = a - 1; f >= b; f--) l.push(...this.merdiven(f).reverse()); return l; }
@@ -148,13 +148,13 @@ export class Plot {
   ekipIs(dt, k, n, is, uzak) {
     if (this.yukler?.length && !this.yukler[0].tepe && k > .3) { this.yukler.shift().o.visible = false; } if (n === 'finish' && !is && this.facade && this.calisiyor !== false) this.boyaIs(dt, k, uzak); if (this.boyaci && is) { this.boyaci.m.visible = this.boyaci.r.visible = this.boyaci.sap.visible = false; } else if (this.boyaci) this.boyaci.m.visible = true;
     if (n === 'finish' && !this.done) this.asfaltIs(dt, k, uzak);
-    if (is || uzak) return; const cal = this.calisiyor !== false; if (n === 'dig' && this.digger && !this.digger.userData.yolda && k < .97 && cal) this.kepceIs(dt); if (n === 'yik' && this.digger && !this.digger.userData.yolda && k < .96 && cal) this.yikIs(dt, k); if (n === 'found' && this.pump) { const dokuyor = k > .3 && k < .765 && cal && !this.pump.userData.yolda && !this.mix?.userData.yolda && this.ekip; if (dokuyor && !this.dokum) this.dokum = new Dokum(this, -DEEP, true); if (!dokuyor && this.dokum) this.dokum.bitir(); if (this.dokum) { const L = this.seviye(k), t = this.dokum.zaman; this.dokum.adim(dt, clamp(BC[0] - 6.9 + L * 14.2, BC[0] - 6.4, BC[0] + 6.4), BC[1] + Math.sin(t * .42) * 4.2, k > .34, {hiz: 1.5}); } this.beton.ciz(); }
+    if (n === 'dig') { this.ks = this.kazSin ? (this.ks ?? 0) + dt : 0; if (uzak && this.kazSin && this.digger && !this.digger.userData.yolda) this.digger.position.x = this.durak(this.sira()); } if (is || uzak) return; const cal = this.calisiyor !== false; if (n === 'dig' && this.digger && !this.digger.userData.yolda && (k < .97 || this.kazSin) && (cal || this.kazSin)) this.kepceIs(dt); if (n === 'yik' && this.digger && !this.digger.userData.yolda && k < .96 && cal) this.yikIs(dt, k); if (n === 'found' && this.pump) { const dokuyor = k > .3 && k < .765 && cal && !this.pump.userData.yolda && !this.mix?.userData.yolda && this.ekip; if (dokuyor && !this.dokum) this.dokum = new Dokum(this, -DEEP, true); if (!dokuyor && this.dokum) this.dokum.bitir(); if (this.dokum) { const L = this.seviye(k), t = this.dokum.zaman; this.dokum.adim(dt, clamp(BC[0] - 6.9 + L * 14.2, BC[0] - 6.4, BC[0] + 6.4), BC[1] + Math.sin(t * .42) * 4.2, k > .34, {hiz: 1.5}); } this.beton.ciz(); }
   }
   /* dolan kamyon gider, boşaltıp yeni yerine yanaşır */
   gonder(tr) { if (tr.userData.yolda) return; this.yolcu.push(gidis(this, tr, () => { tr.userData.doldur(0); if (this.truck === tr && this.n === 'dig') this.yolcu.push(gelis(this, tr, this.parkX = this.durak(this.sira()) + 4.9, -.4, Math.PI, {bekle: 1})); else tr.parent?.remove(tr); }, .4, 11)); }
   yikIs(dt, k) { const g = this.digger, U = g.userData, t = this.yt = (this.yt ?? 0) + dt, u = t % 3.4 / 3.4, y = lerp(5.4, 1.1, k), vur = u > .45 && u < .62, dx = (vur ? -1.4 : u < .45 ? .8 : .2) - g.position.x + .9, dz = 2.6 + Math.sin(Math.floor(t / 3.4) * 2.1) * 3 - g.position.z; U.aim(-dz * Math.sin(g.rotation.y) + dx * Math.cos(g.rotation.y), dx * Math.sin(g.rotation.y) + dz * Math.cos(g.rotation.y), vur ? y - .9 : y + .7, dt * (vur ? 1.8 : 1)); U.bucket.rotation.x = lerp(U.bucket.rotation.x, vur ? 1.2 : -.3, dt * 6); g.position.x = lerp(g.position.x, lerp(6.4, 3.4, k), dt); }
   kepceIs(dt) {
-    const g = this.digger, U = g.userData, K = this.ki ??= {s: 0, t: 0, z: 3.5, dolu: 0}, c = this.sira(), hx = this.durak(c), [a, b] = this.serit(c), kol = (x, z, y, q) => { const dx = x - g.position.x, dz = z - g.position.z, r = g.rotation.y; return U.aim(dx * Math.cos(r) - dz * Math.sin(r), dx * Math.sin(r) + dz * Math.cos(r), y, q * 1.1); }; const mx = (a + b) / 2, tr = this.truck, hal = !tr || !tr.parent ? '' : !tr.userData.yolda ? 'duran' : this.yolcu.find(y => y.o === tr)?.gelen ? 'gelen' : 'giden', dar = hal === 'giden' ? Math.abs(tr.position.x - hx) < 4.3 && tr.position.z > -7.5 : hal && Math.abs(this.parkX - hx) < 4.3, kam = hal === 'duran' && !dar; if (dar) { if (hal === 'duran') this.gonder(tr); } else { const d = clamp(hx - g.position.x, -dt * 1.4, dt * 1.4); g.position.x += d; if (d) U.roll?.(d); } K.t += dt;
+    const g = this.digger, U = g.userData, K = this.ki ??= {s: 0, t: 0, z: 3.5, dolu: 0}, c = this.sira(), hx = this.durak(c), [a, b] = this.serit(c), kol = (x, z, y, q) => { const dx = x - g.position.x, dz = z - g.position.z, r = g.rotation.y; return U.aim(dx * Math.cos(r) - dz * Math.sin(r), dx * Math.sin(r) + dz * Math.cos(r), y, q * 1.1); }; const mx = (a + b) / 2, tr = this.truck, hal = !tr || !tr.parent ? '' : !tr.userData.yolda ? 'duran' : this.yolcu.find(y => y.o === tr)?.gelen ? 'gelen' : 'giden', dar = hal === 'giden' ? Math.abs(tr.position.x - hx) < 4.3 && tr.position.z > -4.5 : hal && Math.abs(this.parkX - hx) < 4.3, kam = hal === 'duran' && !dar; if (dar) { if (hal === 'duran') this.gonder(tr); else if (hal === 'gelen') { /* kamyon daha yola çıkmadıysa yeni şeridin yanına çağrılır */ const i = this.yolcu.findIndex(y => y.o === tr); if (!this.yolcu[i].basladi) this.yolcu[i] = gelis(this, tr, this.parkX = hx + 4.9, -.4, Math.PI, {bekle: .6}); } } else { const d = clamp(hx - g.position.x, -dt * 2.4, dt * 2.4); g.position.x += d; if (d) U.roll?.(d); } K.t += dt;
     if (K.s === 0) { const e = kol(mx - 1.4, K.z, -.4, dt); U.bucket.rotation.x = lerp(U.bucket.rotation.x, .2, dt * 5); if ((e < .1 && K.t > .8) || K.t > 2.6) { K.s = 1; K.t = 0; } } else if (K.s === 1) { const u = clamp(K.t / 1.3, 0, 1); kol(lerp(mx - 1.5, mx + 1.4, u), K.z, -1 - Math.sin(u * 3.1) * .7, dt); U.bucket.rotation.x = lerp(.2, 1.55, u); U.soil.scale.y = Math.max(.01, u * .95); if (u >= 1) { K.s = 2; K.t = 0; } } else if (K.s === 2) { const e = kol(kam ? tr.position.x : mx + 5, kam ? 1.1 : -1.6, 3.7, dt); if ((e < .16 && K.t > .9 && kam) || (!kam && K.t > 6)) { K.s = 3; K.t = 0; } } else { kol(kam ? tr.position.x : mx + 5, 1.1, 3.6, dt); U.bucket.rotation.x = lerp(U.bucket.rotation.x, -1, dt * 9); if (K.t > .25) U.soil.scale.y = Math.max(.01, U.soil.scale.y - dt * 2.6); if (K.t > .75) { K.s = 0; K.t = 0; K.z = DIG.z0 + 2 + Math.random() * (DIG.z1 - DIG.z0 - 4); if (kam) { K.dolu += .22; tr.userData.doldur(Math.min(1, K.dolu)); if (K.dolu >= 1) { K.dolu = 0; const {x, z} = tr.position; this.gonder(tr); } } } }
   }
 

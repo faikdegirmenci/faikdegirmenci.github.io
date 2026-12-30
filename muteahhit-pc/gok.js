@@ -1,5 +1,5 @@
 /* ================= GÖKYÜZÜ VE IŞIK: gerçek gökyüzü fotoğrafları saate ve havaya göre birbirine geçer ================= */
-import {T, clamp, lerp} from './temel.js?v=10241d21';
+import {T, clamp, lerp} from './temel.js?v=5ddc81d5';
 const AD = ['sabah', 'gunduz', 'ikindi', 'aksam', 'kapali'], BIL = await fetch('./varlik/gok/gok.json').then(r => r.json()), LD = new T.TextureLoader();
 export const gokHazir = []; const RES = Object.fromEntries(AD.map(k => { let ok; gokHazir.push(new Promise(r => { ok = r; })); const t = LD.load(`./varlik/gok/${k}.jpg`, ok, undefined, ok); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return [k, t]; }));
 // saat, gökyüzü, ışık gücü, güneş gücü, güneş rengi, gece payı
@@ -44,7 +44,7 @@ void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(a
     A.setRGB(...BIL[P.k].uf); B.setRGB(...BIL[Q.k].uf); A.lerp(B, k); A.setRGB(A.r * api.tint[0], A.g * api.tint[1], A.b * api.tint[2]); B.setRGB(...BIL.kapali.uf).multiplyScalar(1.5); A.lerp(B, w).multiplyScalar(day); B.setRGB(.022, .034, .07); A.lerp(B, gece * .92); u.f.value.copy(A); scene.fog.color.copy(A); /* gerçek dağlar varken hava kilometrelerce açıktır */ scene.fog.near = api.acik ? 20 : 150 - w * 110; scene.fog.far = api.acik ? 6200 - w * 5300 : 1250 - w * 640;
     u.z.value.setRGB(.17, .16, .125); if (api.kar) u.z.value.lerp(KAR, .5 * api.kar);
     sun.color.lerpColors(P.c, Q.c, k); sun.intensity = lerp(P.s, Q.s, k) * (1 - w * .86); sun.target.position.copy(at); sun.position.copy(at).addScaledVector(s, 115); golgeYon(s, at, zaman); kubbe.position.copy(at); api.night = gece; scene.environmentIntensity = lerp(lerp(.95, 1.15, w), 1.95, gece);
-    const g = [h * 5 | 0, w * 8 | 0, api.tint, api.kar].join(); if (g !== imza && (zaman - son > 3 || zaman < son || !env)) { imza = g; son = zaman; cevre(); }
+    const g = [h * 5 | 0, w * 8 | 0, api.tint, api.kar].join(); if (g !== imza && (zaman - son > 3 || zaman < son || !env)) { imza = g; son = zaman; api.isikNo = g; cevre(); }
   };
   api.yenile = () => { imza = ''; son = -9; api.golgeYenile = 1; }; return api;
 }
