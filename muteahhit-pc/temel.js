@@ -1,7 +1,9 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=6c3c1990';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=6c3c1990';
+import * as T from './three.module.min.js?v=b190e041';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=b190e041';
 export {T};
+/* resim gelmezse yeniden istenir: kapkara duvar, desensiz yol kalmaz */
+{ const asil = T.ImageLoader.prototype.load; T.ImageLoader.prototype.load = function (u, ok, pr, er) { let n = 0; const dene = () => asil.call(this, u, ok, pr, e => n++ < 6 ? setTimeout(dene, 300 * 1.8 ** n + Math.random() * 300) : er?.(e)); return dene(); }; }
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 /* gölge dört haritadan gelir, dördünün ışığı da karadır: [yakın eski, yakın yeni, uzak eski, uzak yeni]. Güneş ilerledikçe eskisi yenisine yumuşakça geçer; ağırlık shadowIntensity ile gelir. Aydınlatan güneş beşinci ışıktır. */
 T.ShaderChunk.shadowmap_pars_fragment += `
