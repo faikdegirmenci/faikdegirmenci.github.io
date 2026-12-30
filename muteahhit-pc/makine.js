@@ -1,8 +1,8 @@
 /* ================= MAKİNELER: hafriyat kamyonu, mikser, beton pompası, makaslı platform, kule vinç, şantiye malzemesi ================= */
-import {T, M, clamp, lerp, mesh, bx, rbox, colorMat, birlestir, boxes, board, sign, seeded, tekerler, yerel} from './temel.js?v=cb7a43d1';
-import {sari, koyu, palet, celik, asinmis, camK, prof, egri, pim} from './kepce.js?v=cb7a43d1';
-import {modelKoy} from './model.js?v=cb7a43d1';
-import {kirlet} from './gorunum.js?v=cb7a43d1';
+import {T, M, clamp, lerp, mesh, bx, rbox, colorMat, birlestir, boxes, board, sign, seeded, tekerler, yerel} from './temel.js?v=1825ea0d';
+import {sari, koyu, palet, celik, asinmis, camK, prof, egri, pim} from './kepce.js?v=1825ea0d';
+import {modelKoy} from './model.js?v=1825ea0d';
+import {kirlet} from './gorunum.js?v=1825ea0d';
 const P = Math.PI, turuncu = colorMat(0xd9541a, {roughness: .4, metalness: .15}), beyaz = colorMat(0xeceae4, {roughness: .38, metalness: .1}), lacivert = colorMat(0x1f3f6d, {roughness: .4, metalness: .2}), lastik = colorMat(0x17181a, {roughness: .93}), jant = colorMat(0xb4babf, {metalness: .75, roughness: .35}), kasaM = colorMat(0x8f979d, {metalness: .45, roughness: .5}), far = colorMat(0xf4f7ff, {emissive: 0xffffff, emissiveIntensity: .55, roughness: .1}), stop = colorMat(0xb0170f, {emissive: 0xff2010, emissiveIntensity: .35}), sinyal = colorMat(0xe8871a, {emissive: 0xff8a10, emissiveIntensity: .3}), kirmizi = colorMat(0xb02a20, {roughness: .45, metalness: .2});
 /* tekerler: ön akslar tek, arka akslar çift. L: [x, y, z, döner mi] */
 const teker = kirlet(birlestir(modelKoy(new T.Group(), 'teker')), 9, .34, 0x9a7a55), aks = (o, a) => [...o.flatMap(z => [-1, 1].map(s => [s, .525, z, false])), ...a.flatMap(z => [-1, 1].flatMap(s => [[s * 1.08, .525, z, false], [s * .72, .525, z, false]]))];
@@ -37,6 +37,8 @@ export function pompa(renk = beyaz) {
       const top = UZ.reduce((a, b) => a + b), h = Math.sqrt(Math.max(4, (top * .97) ** 2 - R * R)) * .72; n[0].set(0, 0); for (let i = 1; i < 4; i++) { const t = i / 4; n[i].set(R * t, Y * t + Math.sin(t * P) * h); } n[4].set(R, Y); for (let k = 0; k < 14; k++) { n[4].set(R, Y); for (let i = 3; i >= 0; i--) { const d = Math.max(.001, n[i].distanceTo(n[i + 1])); n[i].lerpVectors(n[i + 1], n[i].clone(), UZ[i] / d); } n[0].set(0, 0); for (let i = 1; i < 5; i++) { const d = Math.max(.001, n[i].distanceTo(n[i - 1])); n[i].lerpVectors(n[i - 1], n[i].clone(), UZ[i - 1] / d); } }
       kol.forEach((q, i) => { q.position.set(0, .55 + n[i].y, n[i].x); q.rotation.x = -Math.atan2(n[i + 1].y - n[i].y, n[i + 1].x - n[i].x); }); const a = kule.rotation.y, tx = Math.sin(a) * n[4].x, tz = .75 + Math.cos(a) * n[4].x, ty = 2.75 + n[4].y; u.tepe.set(tx, ty, tz); hort.position.set(tx, ty - 1.05, tz); hort.rotation.set(sal * .06, 0, sal * .05); uc.position.set(tx + sal * .1, ty - 2.15, tz); uc.rotation.copy(hort.rotation); u.uc.copy(uc.position); }}; u.uzan(0, 5.5, -7, 1); return g;
 }
+/* asfalt silindiri: iki çelik tambur, tenteli */
+let tamburK = null; export function silindir(renk = turuncu) { const g = new T.Group(), sab = new T.Group(); g.add(sab); modelKoy(sab, 'silindir_govde', {boya: renk}); birlestir(sab); tamburK ??= birlestir(modelKoy(new T.Group(), 'silindir_tambur', {boya: renk})); const roll = tekerler(g, tamburK, [[0, .36, .86, false], [0, .36, -.86, false]], .36); g.userData = {roll, burunIce: true}; return g; }
 /* makaslı platform: yüksekliği değişince makaslar açılır */
 export function makasli() {
   const g = new T.Group(), taban = new T.Group(), sepet = new T.Group(); g.add(taban, sepet); mesh(taban, rbox(1.35, .42, 2.9, .06), turuncu, 0, .5, 0); bx(taban, koyu, 1.38, .1, 2.6, 0, .74, 0); for (const s of [-1, 1]) for (const z of [-1, 1]) { mesh(taban, new T.CylinderGeometry(.27, .27, .2, 22).rotateZ(P / 2), lastik, s * .68, .27, z); mesh(taban, new T.CylinderGeometry(.14, .14, .22, 16).rotateZ(P / 2), jant, s * .68, .27, z); } for (let i = 0; i < 4; i++) bx(taban, koyu, .01, .24, .1, .68, .5, -.45 + i * .3); { const l = board(1, .22, sign([['MAKASLI PLATFORM', 60]], {w: 512, h: 112, bg: '#d9541a', fg: '#fff'})); l.position.set(-.681, .52, 0); l.rotation.y = -P / 2; taban.add(l); } birlestir(taban);

@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=cb7a43d1';
+import {TR, TR_H} from './geo.js?v=1825ea0d';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -671,7 +671,7 @@ const PROJECTS = [
   {name: 'Semt hastanesi', extras: ['otopark', 'gunes', 'peyzaj'], office: 4, style: 'hastane', unit: 'Klinik', floors: 5, price: 22, cost: 96, fw: 5.5, paint: 0xc9d8b4, balcony: false, size: [1.1, 1.05]},
   {name: 'Plaza', extras: ['lobi', 'helipad', 'isik', 'otopark'], office: 5, style: 'gok', unit: 'Ofis', lot: 3, floors: 20, price: 20, cost: 290, fw: 3, paint: 0x5b6675, balcony: false},
 ];
-for (const P of PROJECTS) P.cost = Math.round(P.cost * (P.office === 1 ? 1.1 : 1.22) * 2) / 2; // kâr payı dar: hesapsız iş zarar ettirir
+for (const P of PROJECTS) { P.cost = Math.round(P.cost * (P.office === 1 ? 1.1 : 1.22) * 2) / 2; P.price = Math.round(P.price * 135) / 100; } // kâr payı dar: hesapsız iş zarar ettirir
 /* 81 il: open: şube bedeli, often: o bölgede sık çıkan olay, storm: fırtına ihtimali */
 const REGIONS = {
   Marmara: {often: 'komsu', storm: .3, note: 'Komşular her şeyden şikâyetçi.'}, Ege: {often: 'zam', storm: .3, note: 'Malzeme fiyatı oynak.'},
@@ -838,7 +838,7 @@ const flaw = (points, text) => { S.strength -= points; S.flaws.push(text); };
 const FEE = .03, SITE_INS = .03, TRUST_INS = .035, STORM_LOSS = .12; // proje maliyetine oranla
 
 /* arsanın bedeli: kat karşılığında arsa sahibine kalacak dairelerin değerine göre */
-const LAND = 1, landPrice = () => (flatsOf(proj()) - Math.ceil(flatsOf(proj()) / 2)) * proj().price * LAND * (S.m2 ? sizeCost(S.m2 / NEED_M2[S.id]) : 1);
+const LAND = .74, landPrice = () => (flatsOf(proj()) - Math.ceil(flatsOf(proj()) / 2)) * proj().price * LAND * (S.m2 ? sizeCost(S.m2 / NEED_M2[S.id]) : 1);
 /* Seçenek: [başlık, açıklama, [görünen etkiler], sonuç(), kapalı mı] — sonuç bir bildirim metni döndürür */
 const CARDS = {
   arsa: () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), land = landPrice(), all = flatsOf(proj()); return [S.risk ? 'Bina sakinleri masada' : 'Arsa sahibi masada', `Arsa ${SETTINGS[S.setting ?? 'cadde'][0]}.${S.spotNo ? ` ${fitText(placeFit(S.id, S.spotNo, S.place, S.setting))}</p>${whereView(S.spotNo, S.place, S.setting, false)}<p class="wish" style="margin-bottom:10px">${sizeText(S.id, S.m2 || spotM2(S.spotNo, S.id))}. ${likeOf(S.id)[3]}.` : ''}`, [
@@ -3622,7 +3622,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=cb7a43d1'); }
+try { T = await import('./three.module.min.js?v=1825ea0d'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5035,7 +5035,7 @@ function tick(dt) {
   time += dt; if (mini) { drawMini(dt); return drawGuide(dt); } // sahada oynarken oyunun saati durur
   if (S.mode !== 'demo') {
     const g = tip || PCV.hold || !$('gone').hidden ? 0 : dt * PACE[pace]; // eğitim konuşurken saat durur
-    companyTime(g / WEEK_SEC); if (g) deskTime(dt * .15);
+    companyTime(g / WEEK_SEC); if (g) deskTime(dt * .45);
     for (const j of [...jobs]) { const keep = S; S = j; if (j.turbo && !tip) for (let k = 0; k < 30 && jobs.includes(j) && !j.queue.length && stepName() !== 'ready'; k++) advance(dt * .5); else advance(g); if (stepName() === 'ready') delete j.turbo; if (S === j) S = keep; }
     drawClock();
   }

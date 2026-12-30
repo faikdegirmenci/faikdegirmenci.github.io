@@ -1,6 +1,6 @@
 /* ================= YÜZ YÜZE KARARLAR: her olayın bir muhatabı, bir sözü var ================= */
 /* kim: [model, adı, ne olduğu]. usta: şantiyenin kendi ustabaşısı konuşur, yoksa kapıya gelir */
-import {ekSoz} from './replikler.js?v=cb7a43d1';
+import {ekSoz} from './replikler.js?v=1825ea0d';
 const USTA = ['Construction_Male_07', 'Mehmet Kalfa', 'Kalfa'];
 export const MUHATAP = {
   arsa: ['Male_Adult_14', 'Kemal Dede', 'Arsa sahibi'], usta: [...USTA, 1], zam: [...USTA, 1], yagmur: [...USTA, 1], komsu: ['Female_Adult_06', 'Nermin Teyze', 'Komşu'], kapora: ['Male_Adult_08', 'Serdar Bey', 'Alıcı'], denetim: ['Business_Male_06', 'Tarık Bey', 'Yapı denetçisi'], kolon: ['Male_Adult_17', 'Bakkal Cevat', 'Zemin katı alan esnaf'],
