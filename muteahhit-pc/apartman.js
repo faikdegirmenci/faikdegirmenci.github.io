@@ -1,7 +1,7 @@
 /* ================= APARTMAN: haritadaki her binaya kat planı, çıkma, balkon, dükkân ve çatı verir =================
    Bina iki kez kurulabilir: önce kabuğu (uzaktan da görünen her şey), yaklaşınca ince işleri (denizlik, klima, çanak, çamaşır, boru). Aynı tohumdan çıktıkları için birbirini tutar. */
-import {T, seeded, clamp} from './temel.js?v=58039eef';
-import {K, D, B} from './cephe.js?v=58039eef';
+import {T, seeded, clamp} from './temel.js?v=b71267a0';
+import {K, D, B} from './cephe.js?v=b71267a0';
 const h = c => new T.Color(c), BEYAZ = h(0xdedcd5), KOYU = h(0x3a3e44), TASR = h(0xa9a49a);
 /* renkler: [gövde, çıkma, ikinci renk] */
 const PAL = {
@@ -23,7 +23,7 @@ const duzen = (w, t, tip) => { if (tip === 'tam') return Array(w).fill('B'); if 
 
 /* b: {p, x, z, a, n, t, t2}. Y: kabuk yığınları {kare, kork, cati, tabela} ya da null. U: ince iş yığını ya da null. o: {q, region, yol(x, z, nx, nz), dolu(x, z), snow, ust} */
 export function apartman(b, Y, U, o) {
-  const {q} = o, s = i => seeded(b.x * 1.37 + i * 7.1, b.z * 1.73 - i * 3.3), n = b.n, N = b.p.length, KR = Y?.kare, KO = Y?.kork, CT = Y?.cati;
+  const {q} = o, tx0 = b.x + (b.toh ?? 0) * 13.7, tz0 = b.z - (b.toh ?? 0) * 9.1, s = i => seeded(tx0 * 1.37 + i * 7.1, tz0 * 1.73 - i * 3.3), n = b.n, N = b.p.length, KR = Y?.kare, KO = Y?.kork, CT = Y?.cati;
   /* --- üslup --- */ const kucuk = n < 3 || b.a < 85, r0 = s(1); let tip = q.win.arch ? 'tas' : q.win.shut ? 'ege' : kucuk ? (o.region === 'Karadeniz' && r0 < .3 ? 'ahsap' : 'boya') : n > 8 ? (r0 < .5 ? 'yeni' : r0 < .8 ? 'manto' : 'boya') : r0 < .36 ? 'boya' : r0 < .62 ? 'manto' : r0 < .8 ? 'mozaik' : 'yeni';
   let [r1, r2, r3] = PAL[tip][s(2) * PAL[tip].length | 0]; if (tip === 'boya' && s(3) < .3) { const c = h(q.pal[s(4) * q.pal.length | 0]); c.multiplyScalar(.74); r1 = c; }
   const ton = .8 + s(5) * .24; [r1, r2] = [r1, r2].map(c => c.clone().multiplyScalar(ton)); const yas = {boya: .35 + s(6) * .6, manto: .1 + s(6) * .3, mozaik: .5 + s(6) * .45, yeni: .05 + s(6) * .15, tas: .4 + s(6) * .4, ege: .15 + s(6) * .3, ahsap: .5 + s(6) * .4}[tip];

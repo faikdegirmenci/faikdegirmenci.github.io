@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=58039eef';
-import {agacAl} from './orman.js?v=58039eef'; import {daglarYap} from './daglar.js?v=58039eef';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=58039eef';
-import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=58039eef'; import {GECE} from './cephe.js?v=58039eef'; import {tabelaIsik} from './ince.js?v=58039eef';
-import {mergeGeometries} from './kit.js?v=58039eef';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=58039eef';
+import {AGAC, sertMi} from './yol.js?v=b71267a0';
+import {agacAl} from './orman.js?v=b71267a0'; import {daglarYap} from './daglar.js?v=b71267a0';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=b71267a0';
+import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=b71267a0'; import {GECE} from './cephe.js?v=b71267a0'; import {tabelaIsik} from './ince.js?v=b71267a0';
+import {mergeGeometries} from './kit.js?v=b71267a0';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=b71267a0';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -76,7 +76,7 @@ export function dress(scene, {city, region, sea}, winter, H = null) { // mahalle
   if (q.peri && !H) for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, x = -230 + seeded(i, 3) * 420, z = s * (150 + seeded(i, 4) * 90), h = 14 + seeded(i, 6) * 16; mesh(g, new T.ConeGeometry(4.6, h, 10), TUF, x, h / 2, z); mesh(g, new T.ConeGeometry(2.6, 4.4, 10), TUF2, x, h * .93, z); } if (q.peri) for (let i = 0; i < 9; i++) { const b = new T.Group(), c = pick([M.red, M.yellow, M.blue, M.orange]); const s = mesh(b, new T.SphereGeometry(6, 20, 16), c); s.scale.y = 1.12; mesh(b, new T.CylinderGeometry(3, 1, 3.4, 16), M.white, 0, -6.6, 0); bx(b, M.wood, 1.5, 1.2, 1.5, 0, -10, 0); b.position.set(-210 + i * 50, 50 + seeded(i, 2) * 45, (i % 2 ? 1 : -1) * (90 + seeded(i) * 90)); g.add(b); }
   if (q.degirmen && !H) for (const [x, z] of [[-140, 142], [-100, 150], [120, 145]]) { const y = q.terrace * 2; mesh(g, new T.CylinderGeometry(3, 3.6, 9, 18), M.white, x, y + 4.5, z); mesh(g, new T.ConeGeometry(3.5, 3, 18), M.roof, x, y + 10.5, z); for (let i = 0; i < 4; i++) { const o = bx(g, M.wood, .5, 14, .15, x, y + 8.4, z - 3.6); o.rotation.z = i * Math.PI / 4 + .3; } }
   if (HM) { HM.B.done(g); solids.push(...HM.solids); } const kal = HM ? g.children.filter(o => o.isMesh && (o.renderOrder || o.userData.kalsin)) : []; B.done(g); birlestir(g, [dag, ...kal]); dondur(g); g.updateMatrixWorld = () => {}; setSkin(solids);
-  if (HM?.ince) ORMAN.push(HM.ince); /* dükkânların üstü daire: belediye tek başına durur */ for (const [i] of SHOPS) if (i !== 15) { const L = LOTS[i], G = new T.Group(); G.position.set(L.x, 7.98, L.z - L.s * 4); G.rotation.y = L.s > 0 ? 0 : P; ustKur(G, q, {snow, region, no: i}); g.add(G); birlestir(G); dondur(G); G.updateMatrixWorld(true); G.updateMatrixWorld = () => {}; }
+  if (HM?.ince) ORMAN.push(HM.ince); /* dükkânların üstü daire: belediye tek başına durur */ for (const [i] of SHOPS) if (i !== 15) { const L = LOTS[i], G = new T.Group(); G.position.set(L.x, 4.33, L.z - L.s * 4); G.rotation.y = L.s > 0 ? 0 : P; ustKur(G, q, {snow, region, no: i}); g.add(G); birlestir(G); dondur(G); G.updateMatrixWorld(true); G.updateMatrixWorld = () => {}; }
   return {q, snow, H, komsu: (g, no, sert) => komsuKur(g, q, {snow, region, no, sert}), duran: HM?.duran ?? [], lamba: HM?.lamba ?? [], isik(v) { GECE.value = v; tabelaIsik(v); }, remove() { scene.remove(g); g.traverse(o => { if (o.isInstancedMesh || o.isBatchedMesh) o.dispose(); else if (o.isMesh && (o.parent === g || o.userData.kalsin)) o.geometry.dispose(); }); }};
 }
 /* çok uzaktaki ağaç: birkaç büyük yaprak kartı ve beş köşeli gövde */
