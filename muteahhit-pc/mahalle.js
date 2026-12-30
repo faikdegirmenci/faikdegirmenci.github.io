@@ -1,7 +1,7 @@
 /* ================= GERÇEK MAHALLE: haritadan gelen yollar, binalar, ağaçlar üç boyuta döner ================= */
-import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign} from './temel.js?v=c2518b1f';
-import {modelDizi} from './model.js?v=c2518b1f';
-import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=c2518b1f';
+import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign} from './temel.js?v=cb7a43d1';
+import {modelDizi} from './model.js?v=cb7a43d1';
+import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=cb7a43d1';
 const P = Math.PI, v2 = p => new T.Vector2(p[0], p[1]);
 /* boyasıyla, yağmurdaki ıslaklığıyla aynı malzeme; yer katmanı olduğu için derinliğe yazmaz */
 const katman = (m, ek = {}) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.depthWrite = false; c.userData = {canli: 1}; Object.assign(c, ek); return c; };

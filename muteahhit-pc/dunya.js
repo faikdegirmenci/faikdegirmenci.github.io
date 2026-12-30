@@ -1,11 +1,11 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {modelKoy, modelDizi} from './model.js?v=c2518b1f';
-import {yollar, LAMBA, BANK} from './yol.js?v=c2518b1f'; import {kabuk, dukkanIci, IC, afis, AFISLER} from './mekan.js?v=c2518b1f';
-import {kirlet} from './gorunum.js?v=c2518b1f';
-import {gokYap} from './gok.js?v=c2518b1f';
-import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=c2518b1f';
-import {T, M, SOLID, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler, CATI} from './temel.js?v=c2518b1f';
-export * from './yerler.js?v=c2518b1f'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, PARK, toW} from './yerler.js?v=c2518b1f'; import {makinePark} from './makinepark.js?v=c2518b1f';
+import {modelKoy, modelDizi} from './model.js?v=cb7a43d1';
+import {yollar, LAMBA, BANK} from './yol.js?v=cb7a43d1'; import {kabuk, dukkanIci, IC, afis, AFISLER} from './mekan.js?v=cb7a43d1';
+import {kirlet} from './gorunum.js?v=cb7a43d1';
+import {gokYap} from './gok.js?v=cb7a43d1';
+import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=cb7a43d1';
+import {T, M, SOLID, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler, CATI} from './temel.js?v=cb7a43d1';
+export * from './yerler.js?v=cb7a43d1'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, PARK, toW} from './yerler.js?v=cb7a43d1'; import {makinePark} from './makinepark.js?v=cb7a43d1';
 export function wall(B, m, axis, c, a0, a1, y, h, th, holes = [], glass = null, cer = M.white, G = B) { // c: duvarın yeri, holes: [a, b, alt, üst, cam]
   const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? B.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : B.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard));
   let at = a0; for (const [a, b, lo, hi, g] of [...holes].sort((p, q) => p[0] - q[0])) { put(at, a, y, y + h, m); put(a, b, y, y + lo, m); put(a, b, y + hi, y + h, m); if (g && glass) { const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? G.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : G.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard)); put(a, b, y + lo, y + hi, glass, true, .05); const f = cer, e = th + .06; put(a, b, y + lo, y + lo + .07, f, false, e); put(a, b, y + hi - .07, y + hi, f, false, e); put(a, a + .07, y + lo, y + hi, f, false, e); put(b - .07, b, y + lo, y + hi, f, false, e); put((a + b) / 2 - .03, (a + b) / 2 + .03, y + lo, y + hi, f, false, e - .03); } at = b; } put(at, a1, y, y + h, m);
@@ -78,8 +78,10 @@ const boyaM = (color, ek = {}) => new T.MeshPhysicalMaterial({color, roughness: 
 /* uzaktaki duran araba: aynı biçimin sade hâli */
 export function arabaSade(kind = 'oto') { return birlestir(modelKoy(new T.Group(), kind + '_u', {boya: boyaM(0xffffff)})); }
 let plNo = 0; const plaka = () => { if (!plNo++) return '34 TY 061'; const H = 'ABCDEFGHJKLMNPRSTUVYZ', r = k => seeded(plNo, k); return `34 ${H[r(1) * 21 | 0]}${H[r(2) * 21 | 0]} ${String(100 + r(3) * 899 | 0)}`; };
+/* sokaktaki arabalar bulunulan ilin plakasını taşır; oyuncunun pikabı kendi plakasında kalır */ const PLK = [], IL_KOD = 'adana adiyaman afyonkarahisar agri amasya ankara antalya artvin aydin balikesir bilecik bingol bitlis bolu burdur bursa canakkale cankiri corum denizli diyarbakir edirne elazig erzincan erzurum eskisehir gaziantep giresun gumushane hakkari hatay isparta mersin istanbul izmir kars kastamonu kayseri kirklareli kirsehir kocaeli konya kutahya malatya manisa kahramanmaras mardin mugla mus nevsehir nigde ordu rize sakarya samsun siirt sinop sivas tekirdag tokat trabzon tunceli sanliurfa usak van yozgat zonguldak aksaray bayburt karaman kirikkale batman sirnak bartin ardahan igdir yalova karabuk kilis osmaniye duzce'.split(' '); export const plakaIl = il => { const n = String(IL_KOD.indexOf(il) + 1 || 34).padStart(2, '0'); for (const q of PLK) { if (q.n === n) continue; q.n = n; const m = plakaM(q.y.replace(/^\d+/, n)); q.m.map.image = m.map.image; q.m.map.needsUpdate = true; } };
+const plakaM = y => sign([[y, 74]], {w: 330, h: 76, bg: '#f7f7f4', fg: '#111'});
 export function car(color = 0xc23a2e, kind = 'oto') {
-  const g = new T.Group(), P = PRO[kind] ?? PRO.oto, W = []; modelKoy(g, kind, {boya: boyaM(color)}); const pl = sign([[plaka(), 74]], {w: 330, h: 76, bg: '#f7f7f4', fg: '#111'}); for (const s of [0, 1]) { const o = board(.5, .115, pl); o.position.set(0, P.p[s * 2], P.p[s * 2 + 1]); o.rotation.y = s * Math.PI; g.add(o); }
+  const g = new T.Group(), P = PRO[kind] ?? PRO.oto, W = []; modelKoy(g, kind, {boya: boyaM(color)}); const yz = plaka(), pl = plakaM(yz); if (plNo > 1) PLK.push({m: pl, y: yz, n: '34'}); for (const s of [0, 1]) { const o = board(.5, .115, pl); o.position.set(0, P.p[s * 2], P.p[s * 2 + 1]); o.rotation.y = s * Math.PI; g.add(o); }
   for (const z of [P.ark, P.on]) for (const s of [-1, 1]) W.push([s * (P.w / 2 - .115), P.r, z, z > 0]);
   birlestir(g); kirlet(g, .62, kind === 'pikap' ? .42 : .24); g.userData.roll = tekerler(g, JANT, W, P.r, {eksen: 'z', olcek: [P.r, P.r, .22]}); return g;
 }

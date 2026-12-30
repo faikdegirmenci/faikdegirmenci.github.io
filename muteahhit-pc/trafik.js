@@ -1,6 +1,6 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=c2518b1f';
-import {SOK, GIRIS} from './yol.js?v=c2518b1f';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=cb7a43d1';
+import {SOK, GIRIS} from './yol.js?v=cb7a43d1';
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};
 export const daireler = (o, x, z, h, hw, on, arka) => { const n = Math.max(1, Math.round((on + arka) / (hw * 1.25))), s = Math.sin(h), c = Math.cos(h); for (let i = 0; i <= n; i++) { const d = lerp(-arka + hw * .9, on - hw * .9, i / n); ENGEL.L.push([x + s * d, z + c * d, hw * 1.02, o]); } };

@@ -1,5 +1,5 @@
 /* Akan inşaat: her parçanın ne zaman geleceği köşesinde yazılı, ekran kartı ilerlemeye göre yerine koyar. Sahne yeniden kurulmaz, hiçbir şey ışınlanmaz. */
-import {T, M, ortak, clamp, lerp, seeded} from './temel.js?v=c2518b1f';
+import {T, M, ortak, clamp, lerp, seeded} from './temel.js?v=cb7a43d1';
 
 const KOD = `vec3 transformed = vec3(position);
 { float g = clamp((uK - aT.x) / max(.0001, aT.y - aT.x), 0., 1.), c = 1. - clamp((uK - aT.z) / max(.0001, aT.w - aT.z), 0., 1.); g = g * g * (3. - 2. * g);
