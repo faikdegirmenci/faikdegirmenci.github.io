@@ -1,7 +1,7 @@
 /* ================= İLERLEME: unvan, günün işi, gün özeti, alet ustalığı ve Hedefler ekranı =================
    Oyuncunun önünde her an beş hedef durur: elindeki iş, bugün, bu bina, sonraki unvan, yedi bölge. */
-import {clamp, sfx, tone} from './temel.js?v=76a88c9a';
-import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=76a88c9a';
+import {clamp, sfx, tone} from './temel.js?v=e5d055ae';
+import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=e5d055ae';
 export const UNVAN = [
   {ad: 'Çırak', p: 0, renk: '#7d93b8', is: 'Kiralık makineyle çalışırsın, elle işi sen yaparsın.', odul: []},
   {ad: 'Kalfa', p: 120, renk: '#f0641e', is: 'Artık kendi kepçen var.', odul: [['Kendi kepçen', 'Kazı hızlanır, kepçe her şantiyene gelir']], ver: PC => PC.hediye('kepce')},
@@ -23,6 +23,8 @@ const GUNLUK = [
   {id: 'usta', k: 'usta', z: 0, n: 1, t: 'Ustabaşıyla konuş', a: 'Şantiyede, ekibin başında', olur: d => d.calisan > 0},
   {id: 'surus', k: 'surus', z: 0, n: 400, t: 'Araçla 400 metre dolaş', a: 'Pikabın evinin önünde', olur: () => true, br: 'm'},
   {id: 'pazar', k: 'pazar', z: 0, n: 1, t: 'Yapı markette pazarlık et', a: 'Tezgâhtaki satıcıyla konuş', olur: d => d.pazar},
+  {id: 'ikram', k: 'ikram', z: 0, n: 1, t: d => `Pazardan ekibe ${d.ikram} götür`, a: 'Pazar ofisinin önünde', olur: d => d.calisan > 0 && !!d.ikram},
+  {id: 'yore', k: 'yore', z: 1, n: 1, t: d => `Bölge işi: ${d.yore}`, a: 'Şantiyede bekleyen kişiyle konuş', olur: d => !!d.yore},
   {id: 'bak', k: 'arsaBak', z: 0, n: 1, t: 'Bir arsa ilanına bak', a: 'L ile listeyi aç, başına git', olur: d => !d.J},
   {id: 'tasima', k: 'tasima', z: 1, n: 1, t: 'Şantiyeye tuğla taşı', a: 'Yapı marketten pikaba yükle', olur: d => d.mal},
   {id: 'satis', k: 'satis', z: 1, n: 1, t: 'Bir daire sat', a: 'Müşteri kapıya gelir', olur: d => d.satilik},
@@ -50,7 +52,7 @@ export const ilerleme = X => {
   const primOf = g => PC().isBaz() * PRIM[g.z] * (1 + .1 * Math.min(10, K().seri));
   const gunTamam = g => { g.ok = 1; g.prim = primOf(g); K().seri++; const z = PC().prim(g.prim); ist.prim = (ist.prim ?? 0) + g.prim; X.vurgu('Günün işi tamam!', `+${z}, ${GP[g.z]} puan${K().seri > 1 ? `, üst üste ${K().seri} gün` : ''}`, 'tam'); [659, 784, 988, 1319].forEach((f, i) => tone(f, .2, .1, 'triangle', f, i * .09)); puanVer(GP[g.z]); PC().save(); };
   /* her sabah üç iş: biri kolay, biri orta, biri zor; bugün yapılamayacak iş çıkmaz */
-  const uret = () => { const d = X.durum(), once = (K().gun?.L ?? []).map(q => q.id), L = []; for (const z of [0, 1, 2]) { const a = GUNLUK.filter(q => q.z === z && q.olur(d) && !L.some(b => b.id === q.id)), b = a.filter(q => !once.includes(q.id)), h = b.length ? b : a, q = h[Math.random() * h.length | 0]; if (q) L.push(q); } for (const q of GUNLUK) if (L.length < 3 && q.olur(d) && !L.some(b => b.id === q.id || b.k === q.k)) L.push(q); return L.slice(0, 3).map(({id, k, z, n, t, a, br}) => ({id, k, z, n, t, a, br, say: 0})); };
+  const uret = () => { const d = X.durum(), once = (K().gun?.L ?? []).map(q => q.id), L = []; for (const z of [0, 1, 2]) { const a = GUNLUK.filter(q => q.z === z && q.olur(d) && !L.some(b => b.id === q.id)), b = a.filter(q => !once.includes(q.id)), h = b.length ? b : a, q = h[Math.random() * h.length | 0]; if (q) L.push(q); } for (const q of GUNLUK) if (L.length < 3 && q.olur(d) && !L.some(b => b.id === q.id || b.k === q.k)) L.push(q); return L.slice(0, 3).map(({id, k, z, n, t, a, br}) => ({id, k, z, n, t: typeof t === 'function' ? t(d) : t, a, br, say: 0})); };
   const gunBasla = () => { const k = K(), g = k.gun; if (g && !(g.L[g.s]?.ok)) k.seri = 0; const L = uret(); k.gun = {no: PC().gun(), L, s: !PC().C.done && !PC().jobs.length ? Math.max(0, L.findIndex(q => q.k === 'anlasma')) : 0}; ist = {}; kasaG = PC().C.cash; PC().save(); };
   const ozetSatir = () => { const f = PC().C.cash - kasaG, g = secili(); return [['Kasan', `${f < 0 ? '−' : '+'}${PC().kasaYaz(f)}`, f < 0 ? 'eksi' : 'arti'], ['Satılan daire', ist.satis ?? 0], ['Biten aşama', ist.asama ?? 0], ['Elle işte yıldız', ist.yildiz ?? 0], ...(ist.teslim ? [['Teslim edilen bina', ist.teslim, 'arti']] : []), ['Kazandığın puan', ist.puan ?? 0], ['Günün işi', g ? g.ok ? `${g.t}. Prim ${PC().kasaYaz(g.prim)}` : `${g.t}, ${Math.floor(g.say)} / ${g.n}` : '', g?.ok ? 'arti' : '']]; };
 

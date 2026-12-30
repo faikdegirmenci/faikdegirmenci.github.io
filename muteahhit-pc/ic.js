@@ -1,8 +1,8 @@
 /* ================= İÇ MEKÂNLAR: ev, ofis ve kahvehane önü ================= */
-import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele} from './temel.js?v=76a88c9a';
-import {BULUNTU, buluntuModel} from './buluntu.js?v=76a88c9a';
+import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele} from './temel.js?v=e5d055ae';
+import {BULUNTU, buluntuModel} from './buluntu.js?v=e5d055ae';
 /* uzaktan görünmeyen iç eşyalar kapanır */
-export const YAKIN = [], yakinAdim = me => { for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) g.visible = Math.hypot(me.x - x, me.z - z) < r; };
+export const YAKIN = [], yakinAdim = me => { for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) g.visible = !g.userData.kapali && Math.hypot(me.x - x, me.z - z) < r; };
 const P = Math.PI, beyaz = colorMat(0xf3f1ea, {roughness: .6}), tavan = colorMat(0xf5f2ea, {emissive: 0xfff0d8, emissiveIntensity: .32}), ampul = colorMat(0xfff4da, {emissive: 0xffe2a8, emissiveIntensity: 2.2}), yatak = colorMat(0xeeeae0, {roughness: 1}), ortu = colorMat(0x2f5f6b, {roughness: 1}), mese = colorMat(0xb08a5c, {roughness: .55}), ceviz = colorMat(0x5b3d2a, {roughness: .5}), tas = colorMat(0x3a3d42, {roughness: .25}), krom = colorMat(0xc9ced4, {metalness: 1, roughness: .18}), siyah = colorMat(0x15171b, {roughness: .4});
 const dok = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 /* perde: dalgalı kumaş */
@@ -14,7 +14,7 @@ const tablo = (g, x, y, z, w, h, ry, f) => { const q = new T.Group(); q.position
 const manzara = (a, b, c) => (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let k = 0; k < 4; k++) { g.fillStyle = `hsla(${c + k * 6},32%,${44 - k * 9}%,.95)`; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 6) g.lineTo(x, h * (.5 + k * .12) + Math.sin(x / (38 + k * 11) + k * 2) * 16 + Math.sin(x / 13 + k) * 4); g.lineTo(w, h); g.fill(); } };
 const avize = (g, x, y, z) => { mesh(g, new T.CylinderGeometry(.008, .008, .5, 6), siyah, x, y - .25, z); mesh(g, new T.CylinderGeometry(.09, .24, .2, 24, 1, true), colorMat(0x20262e, {side: T.DoubleSide}), x, y - .55, z); mesh(g, new T.SphereGeometry(.07, 14, 10), ampul, x, y - .6, z).castShadow = false; };
 const iskemle = (g, x, y, z, r) => { const q = new T.Group(); q.position.set(x, y, z); q.rotation.y = r; mesh(q, rbox(.42, .04, .42, .015), mese, 0, .45, 0); for (const a of [-.17, .17]) { mesh(q, new T.CylinderGeometry(.018, .014, .44, 8), ceviz, a, .22, .17); const k = mesh(q, new T.CylinderGeometry(.018, .014, .92, 8), ceviz, a, .46, -.18); k.rotation.x = .07; } for (const h of [.62, .75, .88]) mesh(q, rbox(.36, .07, .02, .008), mese, 0, h, -.2 - (h - .45) * .07); g.add(birlestir(q)); };
-export const EV = {hali, perde, tablo, manzara, avize, iskemle, beyaz, siyah, krom, mese, ceviz, tas, yatak, ortu, ampul, tavan, dok};
+export const EV = {hali, perde, tablo, manzara, avize, iskemle, beyaz, siyah, krom, mese, ceviz, tas, yatak, ortu, ampul, tavan, dok, kilim, haliM, perdeM};
 export function evIci(town, B, x, z, y) { // x, z: evin ortası; güney yüzü kapı
   const g = new T.Group(); town.add(g); YAKIN.push([g, x, z]); y += .04;
   bx(g, tavan, 11.7, .02, 8.7, x, y + 2.93, z).castShadow = false; for (const [w, d, a, b] of [[11.6, .02, 0, 4.38], [.02, 8.6, -5.88, 0], [.02, 8.6, 5.88, 0], [4.2, .02, 3.78, -1.12], [4.2, .02, 3.78, -1.28], [.02, 1.4, 1.52, -.44], [.02, 3, 1.52, 2.9]]) bx(g, beyaz, w, .1, d, x + a, y + .05, z + b);
@@ -31,6 +31,7 @@ export function evIci(town, B, x, z, y) { // x, z: evin ortası; güney yüzü k
     const b2 = new T.Group(), kap = colorMat(0xe9ecee, {metalness: .3, roughness: .3}); b2.position.set(x + 5.48, y, z - 3.2); mesh(b2, rbox(.7, 1.9, .68, .03), kap, 0, .96, 0); bx(b2, siyah, .005, .012, .66, -.352, 1.25, 0); for (const h of [1.05, 1.5]) bx(b2, krom, .03, .32, .025, -.38, h, -.24); g.add(birlestir(b2)); B.solid(.7, 1.9, .7, x + 5.48, y, z - 3.2); avize(g, x + 3.6, y + 2.92, z - 2.4); void fay; }
   /* yatak odası */
   { const q = new T.Group(); q.position.set(x + 4.3, y, z + 2.9); bx(q, ceviz, 1.9, .26, 2.15, 0, .17, 0); mesh(q, rbox(1.84, .24, 2.08, .07), yatak, 0, .42, 0); mesh(q, rbox(1.94, .13, 1.45, .05), ortu, 0, .53, -.36); mesh(q, rbox(1.94, 1.05, .09, .04), ceviz, 0, .62, 1.1); for (const s of [-.46, .46]) { const k = mesh(q, rbox(.7, .15, .42, .07), beyaz, s, .61, .78); k.rotation.x = -.18; } for (const s of [-1.25, 1.25]) { bx(q, ceviz, .42, .46, .38, s, .23, .88); mesh(q, new T.CylinderGeometry(.03, .06, .2, 12), krom, s, .56, .9); mesh(q, new T.CylinderGeometry(.08, .13, .18, 20, 1, true), colorMat(0xf6e6c4, {side: T.DoubleSide, emissive: 0xffd590, emissiveIntensity: .7}), s, .74, .9); } g.add(birlestir(q)); B.solid(1.9, .6, 2.2, x + 4.3, y, z + 2.9); const d = new T.Group(); d.position.set(x + 2.02, y, z + 3.4); bx(d, mese, .58, 2.15, 1.7, 0, 1.08, 0); for (const s of [-.42, .42]) { bx(d, beyaz, .02, 2.02, .8, .3, 1.08, s); bx(d, krom, .02, .3, .02, .32, 1.05, s * .2); } g.add(birlestir(d)); B.solid(.58, 2.1, 1.7, x + 2.02, y, z + 3.4); tablo(g, x + 5.86, y + 1.8, z + 2.9, .7, .5, -P / 2, manzara('#26466b', '#d98d6a', 210)); }
+  return g;
 }
 export function ofisIci(town, B, x, z, y) {
   const g = new T.Group(); town.add(g); YAKIN.push([g, x, z]); y += .05; bx(g, tavan, 11.7, .02, 8.7, x, y + 3.12, z).castShadow = false; for (const a of [-3, 2.6]) for (const b of [-2, 1.8]) { bx(g, ampul, 1.2, .03, .3, x + a, y + 3.1, z + b).castShadow = false; }

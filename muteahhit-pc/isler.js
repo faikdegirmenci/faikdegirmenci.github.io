@@ -1,11 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=76a88c9a';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=76a88c9a';
-import {YUK} from './makine.js?v=76a88c9a';
-import {Dokum} from './dokum.js?v=76a88c9a';
-import {KALIN} from './beton.js?v=76a88c9a';
-import {usta as ustaYap} from './usta.js?v=76a88c9a';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=e5d055ae';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=e5d055ae';
+import {YUK} from './makine.js?v=e5d055ae';
+import {Dokum} from './dokum.js?v=e5d055ae';
+import {KALIN} from './beton.js?v=e5d055ae';
+import {usta as ustaYap} from './usta.js?v=e5d055ae';
+import {YIS, yoreIsler} from './yoreis.js?v=e5d055ae';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},
@@ -13,6 +14,7 @@ export const IS = {
   crane: {ad: 'Kule vinç', tus: 'Fare: kancayı gezdir   ·   Sol tık: yükü al, yeşil yere indir   ·   E: ekibe bırak', sure: 48},
   paint: {ad: 'Cephe boyası', tus: 'Fare: ruloyu gezdir   ·   Sol tuş basılı: boya   ·   Q: boş yer   ·   E: ekibe bırak', sure: 42},
 };
+Object.assign(IS, YIS);
 export function isler(X) {
   const {scene, cam, me, $, hint, puff} = X, v = new T.Vector3(), w = new T.Vector3(), PC = () => X.PC();
   /* --- ortak parçalar --- */
@@ -121,5 +123,6 @@ export function isler(X) {
     o.kamera = dt => bak(p, [px + 11.2, Math.max(3.4, y * .75 + 3.6), lerp(BC[1], z, .5) - 3.4], [px, Math.max(2.4, lerp(F.H * .5 - .6, y + 1.6, .6)), lerp(BC[1], z, .6)], dt, 4); return o;
   }
   const T0 = new T.Vector3(), T1 = new T.Vector3();
-  return {ac(k, p, j, st) { bak.ilk = true; return {dig: kaz, pour: dok, crane: vinc, paint: boya}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
+  const YORE = yoreIsler(X, {vurgu, sac, gezgin, bak, seriYap, kadran, cerceve});
+  return {ac(k, p, j, st) { bak.ilk = true; return {dig: kaz, pour: dok, crane: vinc, paint: boya, ...YORE}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
 }

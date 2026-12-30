@@ -1,6 +1,6 @@
 /* Tasarımda seçilen her şey binada görünür: çatı, balkon, renkler, ekler. Tablette ne görüyorsan arsada o durur. */
-import {T, M, mesh, rbox, colorMat, board, sign, seeded, tazele, birlestir} from './temel.js?v=76a88c9a';
-import {agacAl} from './orman.js?v=76a88c9a'; import {vurgu as vurguR} from './giydir.js?v=76a88c9a';
+import {T, M, mesh, rbox, colorMat, board, sign, seeded, tazele, birlestir} from './temel.js?v=e5d055ae';
+import {agacAl} from './orman.js?v=e5d055ae'; import {hatira} from './yorehatira.js?v=e5d055ae'; import {vurgu as vurguR} from './giydir.js?v=e5d055ae';
 const P = Math.PI, RENK = new Map(); export const renk = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RENK.has(k)) RENK.set(k, colorMat(c, {roughness: .55, ...o})); return RENK.get(k); };
 export const catiTuru = (S, l = {}) => { const ust = l.catihavuz || l.sinema || l.helipad; return S === 'villa' || S === 'yali' ? l.roof === 'duz' ? 'duz' : 'kirma' : S || ust ? 'duz' : l.roof ?? 'duz'; };
 export const camli = P => P.style === 'gok' || !!P.glassy || P.name === 'Rezidans';
@@ -24,6 +24,7 @@ function parcalar(B, g, ana, BC, D, j, {fin, y}) { // y: çatı döşemesinin ü
   if (l.lobi) { for (const x of [-2.4, 2.4]) { B.box(M.glass, .06, 3.3, 2.4, cx + x, .2, Z0 - 1.2); for (const z of [-.05, -2.4]) B.box(M.dark, .12, 3.4, .12, cx + x, .15, Z0 + z, false); } for (const x of [-1.65, 1.65]) B.box(M.glass, 1.5, 3.3, .06, cx + x, .2, Z0 - 2.4); B.box(M.dark, 5.1, .16, 2.7, cx, 3.5, Z0 - 1.2, false); B.box(M.lamp, 3.6, .05, .3, cx, 3.44, Z0 - 1.2, false); } else { B.box(M.sove, 3.3, .14, 1.5, cx, 2.94, Z0 - .75, false); B.box(M.dark, 3.34, .05, 1.54, cx, 2.9, Z0 - .75, false); B.box(M.lamp, .3, .02, .3, cx, 2.89, Z0 - .8, false); }
   if (D.n > 1) levha(g, 2.7, .36, [cx, 3.28 + (l.lobi ? .55 : 0), Z0 - (l.lobi ? 2.6 : 1.53)], [[j.P.name.toLocaleUpperCase('tr'), 62]], {w: 640, h: 86, bg: '#' + vurguR(l).toString(16).padStart(6, '0'), fg: '#ffffff'});
   if (!fin) return;
+  /* bölge işinin hatırası */ if (l.yore) { hatira(g, l.yore); if (l.yore === 'y_kemer') for (const s of [-1, 1]) B.solid(.62, 2, .6, -5 + s * 1.86, 0, -14.1); else B.solid(1.3, 1.6, 1.1, -1.2, 0, -13.2); }
   /* bahçe */
   if (l.havuz) { B.box(M.paving, 7.4, .1, 9, 9.7, .05, 1.6, false); B.box(M.white, 5.7, .06, 7.3, 9.7, .12, 1.6, false); B.box(M.water, 5.2, .06, 6.8, 9.7, .15, 1.6, false); for (const z of [-1.2, .6, 2.4]) { B.box(M.white, 1.7, .28, .6, 6.1, .15, z, false); B.box(M.white, .12, .5, .6, 5.3, .4, z, false); } mesh(g, new T.ConeGeometry(1.25, .5, 10), vurgu, 6.1, 2.55, 4.4); B.box(M.steel, .05, 2.5, .05, 6.1, 0, 4.4, false); }
   if (l.garaj) { const c = renk(l.color); B.box(c, 4.8, 2.7, 5.4, 12.2, .05, -5.6); B.box(M.white, 5.1, .18, 5.7, 12.2, 2.75, -5.6, false); for (let i = 0; i < 5; i++) B.box(M.white, 3.4, .4, .08, 12.2, .1 + i * .43, -8.34, false); }

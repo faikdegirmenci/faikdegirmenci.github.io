@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=76a88c9a';
+import {TR, TR_H} from './geo.js?v=e5d055ae';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3640,7 +3640,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=76a88c9a'); }
+try { T = await import('./three.module.min.js?v=e5d055ae'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5095,7 +5095,7 @@ window.PC = {
   get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]), ilceler: k => { const d = TR[k].d; return {ilk: Math.max(0, d.findIndex(x => x[1] >= .9 && x[1] <= 1.25)), ad: d.map(x => x[0])}; },
   set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
   /* sıradaki karar: başlık, açıklama, seçenekler. kararVer aynı seçenekleri uygular */
-  karar(j) { return inS(j, () => { const id = S.queue[0]; if (!id || ['dosya', 'tasarim', 'bekle', 'hikaye'].includes(id)) return null; const [h, p, opts] = (CARDS[id] ?? EVENTS[id].q)(), poor = poorFor(opts.map(o => Math.max(0, ...o[2].map(x => /^−/.test(x) ? priceIn(x) : 0)))); PC.sirada = {j, id, opts}; const duz = t => String(t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return {id, h: duz(h), p: duz(String(p ?? '').split('</p>')[0]), opts: opts.map(([t, d, tags, , off], i) => ({t: duz(t), d: duz(poor[i] && !off ? 'Kasan buna yetmiyor.' : d), tags: tags.map(duz), yok: !!(off || poor[i])}))}; }); },
+  karar(j) { return inS(j, () => { const id = S.queue[0]; if (!id || ['dosya', 'tasarim', 'bekle', 'hikaye'].includes(id)) return null; const [h, p, opts] = (CARDS[id] ?? EVENTS[id].q)(), poor = poorFor(opts.map(o => Math.max(0, ...o[2].map(x => /^−/.test(x) ? priceIn(x) : 0)))); PC.sirada = {j, id, opts}; const duz = t => String(t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return {id, h: duz(h), p: duz(String(p ?? '').split('</p>')[0]), opts: opts.map(([t, d, tags, , off], i) => ({t: duz(t), d: duz(poor[i] && !off ? 'Kasan buna yetmiyor.' : d), tags: tags.map(x => duz(x).replace(/^\+(\d+) itibar$/, (_, n) => '+' + String(Math.max(1, Math.round(repGain(+n)))) + ' itibar')), yok: !!(off || poor[i])}))}; }); },
   kararVer(j, i) { const s = PC.sirada; if (s?.j !== j || j.queue[0] !== s.id) return ''; return inS(j, () => { S.queue.shift(); S.raining = false; const m = String(s.opts[i][3]() ?? ''); PC.sirada = null; showCard(); save(); return m; }); },
   /* arsa sahibiyle pazarlık: hangi sözü söylediğine göre şansı değişir */
   pazarlik(j, k) { return inS(j, () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), z = proj().cost * .004, sans = {is: .3 + C.rep / 250 + Math.min(.22, (C.done ?? 0) * .04), kira: .74, rest: .4}[k]; if (k === 'kira') pay(z); S.queue.shift(); const oldu = Math.random() < sans; if (oldu) { const other = shuffle([...Array(flatsOf(proj())).keys()].filter(i => !S.mine.includes(i))).slice(0, extra); S.won = true; S.mine = [...S.mine, ...other].sort((a, b) => a - b); } else { S.week += k === 'rest' ? 4 : 2; } showCard(); save(); return {oldu, n: myFlats(), birim: unit(), kira: cash2(z), saat: oldu ? 0 : k === 'rest' ? 16 : 8}; }); },
@@ -5153,6 +5153,9 @@ window.PC = {
       if (bitti && sure < hedef) { const z = Math.max(.01, j.P.cost * .003 * (1.5 - sure / hedef)); earn(z); out.push(`Hız primi: +${cash2(z)}`); } if (tam > 2) { const z = Math.max(.005, j.P.cost * .0003 * tam); earn(z); out.push(`${tam} tam isabet: +${cash2(z)}`); }
       save(); return {st, title: ['Kısa sürdü', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out}; });
   },
+  /* bölge işi: hatırası bahçede kalır, daireler değerlenir */
+  yoreBitti(j, k, st, ozet) { if (!st) return ['İş yarım kaldı, istersen yeniden dene.']; return inS(j, () => { j.yore = st + 1; j.look.yore = k; j.buzz = (j.buzz ?? 1) * (1 + .01 * st); const z = Math.max(.02, j.P.cost * .0035 * st), out = [ozet, `Daireler %${st} daha değerli.`, `Bölge primi: +${cash2(z)}`]; earn(z); if (st > 2) { rep(1); out.push('Mahalle bunu konuşuyor, itibarın arttı.'); } save(); return out; }); },
+  ikram(j) { const g = C.week / DAY | 0; if (j.ikram === g) return 0; j.ikram = g; return inS(j, () => { const n = stepName(), d = Math.min(.07, .97 - j.prog); if (n === 'ready' || d <= 0) return 0; j.prog += d; pay(stepCost(n) * d); save(); return d; }); },
   sans: (j, k) => { let h = 7; for (const c of `${j.no ?? ''}${j.pcPlot ?? 0}${j.P?.name ?? ''}${j.start ?? j.born ?? 0}${k}`) h = (h * 31 + c.charCodeAt(0)) % 100003; return n => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; },
   /* --- ilerleme: unvan ödülleri, prim, bölge rozetleri, ustabaşına bırakılan iş --- */
   prim(z) { C.cash += z; save(); return cash2(z); }, isBaz: () => { const L = jobs.length ? jobs.map(j => j.P.cost) : PROJECTS.filter(P => P.office <= C.office && P.style !== 'yali').map(P => P.cost); return L.reduce((a, b) => a + b, 0) / Math.max(1, L.length); }, gun: () => Math.floor(dayT() - .25), kasaYaz: z => cash2(Math.abs(z)),
@@ -5190,6 +5193,33 @@ window.PC = {
   goTo(c, q) { C.city = c; C.quarter = q; save(); },
   skip(h) { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } save(); },
 };
+/* ================= YÖRENİN OLAYLARI: her bölgede başka dert, başka çözüm. Sözleri yoresoz.js'te ================= */
+{
+  const bolge = b => () => CITIES[C.city]?.region === b, kisMi = () => [11, 12, 1, 2, 3].includes(dateOf(C.week).m), mn = k => '−' + money(cost(k));
+  const ekle = {
+    b_vapur: ['Marmara', () => ['Demir köprünün öbür yakasında kaldı', '', [['Vapurla getir', '', [mn(.014), '−8 saat'], () => { pay(cost(.014)); S.week = Math.max(0, S.week - 2); return 'Demir öğlene şantiyedeydi.'; }], ['Kamyonu bekle', '', ['8 saat'], () => { S.week += 2; return 'Kamyon akşama vardı.'; }]]]],
+    b_lodos: ['Marmara', () => ['Lodos uyarısı var', 'Brandalar iskelede.', [['Topla, bağla', '', ['4 saat'], () => { S.week += 1; return 'Lodos geçti, bir çivi bile uçmadı.'; }], ['Bir şey olmaz', 'Yarı yarıya ihtimal.', [mn(.03)], () => { if (Math.random() < .5) return 'Lodos yön değiştirdi, şanslıydın.'; pay(cost(.03)); return 'Brandalar karşı sokakta bulundu.'; }]]]],
+    b_hasat: ['Ege', () => ['Zeytin hasadı kapının önünden geçecek', '', [['Yolu aç, yardım et', '', ['4 saat', '+5 itibar'], () => { S.week += 1; rep(5); return 'Halil Amca ekibe bir teneke zeytinyağı bıraktı.'; }], ['Başka yol göster', '', ['−2 itibar'], () => { rep(-2); return 'Traktör dolandı, köyde konuşuldu.'; }]]]],
+    b_ogle: ['Ege', () => ['Komşu öğle sessizliği istiyor', '', [['Öğlen ara ver', '', ['6 saat', '+5 itibar'], () => { S.week += 1.5; rep(5); return 'Mahalle uyudu, ekip dinlendi.'; }], ['Sessiz makine kirala', '', [mn(.018), '+3 itibar'], () => { pay(cost(.018)); rep(3); return 'İş durmadı, kimse uyanmadı.'; }], ['Uyumasınlar', '', ['−4 itibar'], () => { rep(-4); return 'Mualla Hanım kapıları çalmaya başladı.'; }]]]],
+    b_sicak: ['Akdeniz', () => ['Gölgede kırk iki derece', '', [['Gece çalışın', 'Işık ve mesai parası.', [mn(.016)], () => { pay(cost(.016)); return 'Gece serin, iş hızlı.'; }], ['Öğleni boş geçin', '', ['8 saat', '+4 itibar'], () => { S.week += 2; rep(4); return 'Kimseyi güneş çarpmadı.'; }]]]],
+    b_otel: ['Akdeniz', () => ['Otel cephene örtü istiyor', 'Örtüye reklam basılacak.', [['Örtüyü çek, reklamı al', '', ['+' + money(cost(.012)), '+2 itibar'], () => { earn(cost(.012)); rep(2); return 'Toz kesildi, reklam parası geldi.'; }], ['Sade örtü olsun', '', [mn(.008), '+6 itibar'], () => { pay(cost(.008)); rep(6); return 'Sokak temiz, otel müşteri gönderiyor.'; }]]]],
+    b_yamac: ['Karadeniz', () => ['Yamaç suya doydu', 'Toprak inebilir.', [['İstinat duvarı ör', '', [mn(.032), '+4 itibar'], () => { pay(cost(.032)); rep(4); return 'Gece toprak indi, duvar tuttu.'; }], ['Yağmurun dinmesini bekle', '', ['12 saat'], () => { S.week += 3; return 'Yağmur dindi, yamaç kurudu.'; }], ['Devam edin', '', [], () => { flaw(26, 'Yamaca önlem alınmadan devam edildi.'); return 'Şimdilik bir şey olmadı.'; }]]]],
+    b_hamsi: ['Karadeniz', () => ['Reis bir kasa hamsi getirdi', '', [['Paydos, tavayı kurun', '', ['4 saat', '+6 itibar'], () => { S.week += 1; rep(6); return 'Bütün sokak şantiyede yedi.'; }], ['Akşama kalsın', '', ['+2 itibar'], () => { rep(2); return 'Akşam yediler, tadı hâlâ konuşuluyor.'; }]]]],
+    b_ruzgar: ['İç Anadolu', () => ['Rüzgâr vinci sallıyor', '', [['Vinci durdur', '', ['8 saat'], () => { S.week += 2; return 'Rüzgâr dindi, vinç sağlam.'; }], ['Halatları ikile', '', [mn(.02)], () => { pay(cost(.02)); return 'Vinç kıpırdamadı.'; }], ['Yavaş yavaş çalışın', 'Üçte bir ihtimalle yük düşer.', [mn(.045)], () => { if (Math.random() > .34) return 'Zor oldu ama bitti.'; pay(cost(.045)); return 'Palet düştü, neyse ki altında kimse yoktu.'; }]]]],
+    b_obruk: ['İç Anadolu', () => ['Arsanın köşesi çöktü', 'Altında boşluk var.', [['Zemin raporu ve dolgu', '', [mn(.036), '+4 itibar'], () => { pay(cost(.036)); rep(4); return 'Boşluk betonla doldu, rapor elinde.'; }], ['Taşla doldur, geç', '', [mn(.006)], () => { pay(cost(.006)); flaw(30, 'Çöken köşe taşla dolduruldu.'); return 'Üstü düz görünüyor.'; }]]]],
+    b_kar: ['Doğu Anadolu', () => ['Kar yolu kapattı', 'Çimento aşağıda kaldı.', [['Kar aracı çağır', '', [mn(.018)], () => { pay(cost(.018)); return 'Yol bir saatte açıldı.'; }], ['Kızakla taşıyın', '', ['6 saat', '+5 itibar'], () => { S.week += 1.5; rep(5); return 'Çocuklar da yardım etti, kızak yarışı oldu.'; }], ['Yolun açılmasını bekle', '', ['14 saat'], () => { S.week += 3.5; return 'Ertesi gün yol açıldı.'; }]]], kisMi],
+    b_sofra: ['Doğu Anadolu', () => ['Gülizar Ana ekibi sofraya çağırıyor', '', [['Hep birlikte gidin', '', ['4 saat', '+7 itibar'], () => { S.week += 1; rep(7); return 'Sofra üç metreydi, kimse aç kalkmadı.'; }], ['Bir çay içip dönün', '', ['+2 itibar'], () => { rep(2); return 'Çayla bırakmadı, tencereyi de gönderdi.'; }]]]],
+    b_tas: ['Güneydoğu', () => ['Davut Usta girişe sarı taş örmek istiyor', '', [['Örün', '', [mn(.026), 'Fiyat +%6'], () => { pay(cost(.026)); S.buzz = (S.buzz ?? 1) * 1.06; return 'Giriş sokağın en güzeli oldu.'; }], ['Boya yeter', '', [], () => 'Davut Usta başını salladı, gitti.']]]],
+    b_fistik: ['Güneydoğu', () => ['Ustalar fıstık hasadına gitmek istiyor', '', [['İzin ver', '', ['10 saat', '+6 itibar'], () => { S.week += 2.5; rep(6); return 'Döndüler, bir çuval fıstıkla.'; }], ['Zam ver, kalsınlar', '', [mn(.022)], () => { pay(cost(.022)); return 'İş aksamadı.'; }]]]],
+  };
+  for (const [k, [b, q, w]] of Object.entries(ekle)) EVENTS[k] = {when: () => bolge(b)() && (!w || w()), q, bolge: b};
+  /* yörenin olayı önce gelir: görülmemişse yarı yarıya ihtimalle. Başka bölgenin olayı kuraya girmez */
+  const eski = pickEvent; pickEvent = city => {
+    if (Math.random() < .5) { const L = Object.keys(ekle).filter(k => EVENTS[k].when() && !C.seen.includes(k)); if (L.length) { const e = pickOne(L); C.seen = [...C.seen, e].slice(-24); return e; } }
+    for (let i = 0; i < 40; i++) { const e = eski(city); if (!EVENTS[e]?.bolge || EVENTS[e].when()) return e; } return city.often;
+  };
+}
+
 boot((() => { try { return JSON.parse(localStorage.getItem('muteahhitpc-3')); } catch { return null; } })());
 </script>
 </body>
