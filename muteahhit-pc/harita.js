@@ -1,6 +1,6 @@
 /* ================= GERÇEK HARİTA: seçilen ilçenin OpenStreetMap verisi iner, oyunun mahallesine yerleşir =================
    Veri: OpenFreeMap © OpenMapTiles, OpenStreetMap katkıda bulunanlar (ODbL). Yalnız seçilen ilçenin merkezi iner, tarayıcıda saklanır. */
-import {ILCE} from './ilce.js?v=590c16cc';
+import {ILCE} from './ilce.js?v=2ce71cb6';
 const Z = 14, N = 2 ** Z, KAYNAK = 'https://tiles.openfreemap.org/planet', DEPO = 'muteahhitpc-harita-1';
 
 /* --- karo okuma: Mapbox vektör karosu --- */
@@ -112,5 +112,5 @@ export function yerlestir(H, ad = '') {
     /* blok içleri */ const yy = L.flatMap(y => { const q = ornekle(y.p, 12), o = []; for (let i = 1; i < q.length; i++) o.push([q[i][0], q[i][1], Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0])]); return o; }); for (let x = -R; x < R; x += 21) for (let z = -R; z < R; z += 19) { if (say >= HED || Math.hypot(x, z) > R) continue; const t = tohum(x, z), t2 = tohum(z, x); if (t > (sik ? .8 : .62)) continue; const X = x + t2 * 6, Z = z + t * 6; let en = 1e9, a = 0; for (const q of yy) { const m = (q[0] - X) ** 2 + (q[1] - Z) ** 2; if (m < en) { en = m; a = q[2]; } } if (en > 95 ** 2) continue; const ux = Math.cos(a), uz = Math.sin(a), w = 12 + Math.round(t2 * 4) * 1.5, d = 10.5 + Math.round(t * 3) * 1.5, k = (e, g) => [X + ux * (w / 2 + 3.4) * e - uz * (d / 2 + 3.4) * g, Z + uz * (w / 2 + 3.4) * e + ux * (d / 2 + 3.4) * g]; if (!iz.bos([k(-1, -1), k(1, -1), k(1, 1), k(-1, 1)], 1 | 2 | 4 | 8 | 16)) continue; const p = ek(X, Z, ux, uz, w, d, 0); if (p) iz.doldur(p, 2); } }
   /* sokak adları */ const adlar = []; for (const y of H.ad) { const p = cev(y.p); for (const q of ornekle(p, 30)) if (Math.abs(q[0]) < 420 && Math.abs(q[1]) < 420) { adlar.push({ad: y.ad, x: q[0], z: q[1], c: y.c}); } } let cadde = null, ed = 40; for (const a of adlar) if (Math.abs(a.x) < 200 && Math.abs(a.z) < ed) { ed = Math.abs(a.z); cadde = a.ad; }
   const cami = H.cami.map(f).filter(([x, z]) => Math.hypot(x, z) < 520);
-  yol = yol.filter(y => !y.giz); return {ad, yol, bina, su, yesil, cami, adlar, cadde, iz, kuzey: E.a, W: E.W, gercek: bina.filter(b => b.g).length};
+  yol = yol.filter(y => !y.giz); return {ad, yol, bina, su, yesil, cami, adlar, cadde, iz, kuzey: E.a, W: E.W, E: {x: E.x, z: E.z, a: E.a}, gercek: bina.filter(b => b.g).length};
 }

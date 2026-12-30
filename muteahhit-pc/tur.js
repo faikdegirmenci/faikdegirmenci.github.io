@@ -1,6 +1,6 @@
 /* ================= SATIŞ TURU: döşeli örnek daire, oda düğmeleri, kapılardan geçerek kayan kamera ================= */
-import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=590c16cc';
-import {EV} from './ic.js?v=590c16cc'; import {wall} from './dunya.js?v=590c16cc'; import {balkonlar} from './ekler.js?v=590c16cc';
+import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=2ce71cb6';
+import {EV} from './ic.js?v=2ce71cb6'; import {wall} from './dunya.js?v=2ce71cb6'; import {balkonlar} from './ekler.js?v=2ce71cb6';
 const P = Math.PI, {hali, perde, tablo, manzara, avize, iskemle, beyaz, siyah, krom, mese, ceviz, tas, yatak, ortu, tavan, dok} = EV, sac = new T.Vector3();
 /* örnek dairenin katı ve balkonu */
 export const ornek = j => { const n = j.P.floors, b = f => f > 0 && !!j.P.balcony && balkonlar(j.look, f).includes(5), L = [1, 2, 3, 0].filter(f => f < n); const f = L.find(b) ?? L[0] ?? 0; return {f, balkon: b(f)}; };

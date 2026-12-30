@@ -1,16 +1,16 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=590c16cc';
-import {agacAl} from './orman.js?v=590c16cc';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=590c16cc';
-import {mahalleKur, komsuKur, ustKur, vitrinIsik} from './mahalle.js?v=590c16cc';
-import {mergeGeometries} from './kit.js?v=590c16cc';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=590c16cc';
+import {AGAC, sertMi} from './yol.js?v=2ce71cb6';
+import {agacAl} from './orman.js?v=2ce71cb6'; import {daglarYap} from './daglar.js?v=2ce71cb6';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=2ce71cb6';
+import {mahalleKur, komsuKur, ustKur, vitrinIsik} from './mahalle.js?v=2ce71cb6';
+import {mergeGeometries} from './kit.js?v=2ce71cb6';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=2ce71cb6';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
   Ege: {n: [2, 3], pal: [0xffffff, 0xfbfaf5, 0xf6f3ea, 0xffffff, 0xf3efe3], roof: 0, win: {shut: '#2f6fae'}, tree: 'zeytin', yer: [1.3, 1.02, .85], tepe: [0x8f9a5a, 46, 380], yagis: .08, terrace: 1.6, flower: 1, sky: [.92, 1.02, 1.1]},
   Akdeniz: {n: [4, 9], pal: [0xffffff, 0xfdf1dc, 0xf7dcc0, 0xe8f1f5, 0xfbe6c8], roof: .25, win: {}, tree: 'palmiye', yer: [1.08, 1, .8], tepe: [0x6d8796, 120, 440], yagis: .1, terrace: 0, sky: [.92, 1.02, 1.12]},
-  Karadeniz: {n: [2, 4], pal: [0xc9a27a, 0xe9dcc4, 0x9fb58f, 0xb98563, 0xd9c3a0, 0x8fa7a2], roof: 1, steep: 1.5, win: {}, tree: 'cam', yer: [.62, .95, .62], tepe: [0x2f7a45, 110, 300], yagis: .6, terrace: 6, tea: 1, sky: [.9, .95, .98]},
+  Karadeniz: {n: [2, 4], pal: [0xc9a27a, 0xe9dcc4, 0x9fb58f, 0xb98563, 0xd9c3a0, 0x8fa7a2], roof: 1, steep: 1.5, win: {}, tree: 'cam', yer: [.80, .95, .62], tepe: [0x2f7a45, 110, 300], yagis: .6, terrace: 6, tea: 1, sky: [.9, .95, .98]},
   'İç Anadolu': {n: [5, 11], pal: [0xe9dcc4, 0xd7c3a2, 0xcfb18c, 0xdedad0, 0xc7a88a, 0xb9b5ab], roof: .3, win: {}, tree: 'kavak', yer: [1.85, 1.16, .95], tepe: [0xb39a5c, 24, 400], yagis: .12, terrace: 0, sky: [1, 1, 1]},
   'Doğu Anadolu': {n: [2, 5], pal: [0x8d8579, 0xa39a8c, 0xb9ad9a, 0x7a746c, 0xc4b49a], roof: .8, steep: .8, win: {}, tree: 'cam', yer: [1.4, 1.05, 1], tepe: [0xeef3f8, 150, 440], yagis: .4, kar: 1, terrace: 0, sky: [.98, 1, 1.05]},
   'Güneydoğu': {n: [2, 4], pal: [0xe8c98c, 0xdcb873, 0xf0d9a4, 0xd1a861, 0xe3c283], roof: 0, win: {arch: 1}, tree: 'fistik', yer: [2.05, 1.2, 1], tepe: [0xc79f5c, 34, 390], yagis: .03, terrace: 2.2, sky: [1.03, 1, .95]},
@@ -66,7 +66,7 @@ function dagYap(g, q, sea, snow, uzak = 0) {
 
 export const ORMAN = [];
 export function dress(scene, {city, region, sea}, winter, H = null) { // mahallenin bölgeye göre değişen her şeyi. H: gerçek harita, yoksa mahalle uydurulur
-  const q = themeOf(city, region), g = new T.Group(), solids = [], B = boxes(solids), snow = !!q.kar && winter; scene.add(g); ORMAN.length = 0; snow ? M.grass.color.setHex(0xf4f8ff) : M.grass.color.setRGB(...q.yer); M.grass.userData.map ??= M.grass.map; M.grass.map = snow ? M.plaster.map : M.grass.userData.map;
+  const q = themeOf(city, region), g = new T.Group(), solids = [], B = boxes(solids), snow = !!q.kar && winter; scene.add(g); ORMAN.length = 0; snow ? M.grass.color.setHex(0xd3dbe6) : M.grass.color.setRGB(...q.yer); M.grass.userData.map ??= M.grass.map; M.grass.map = snow ? M.plaster.map : M.grass.userData.map;
   const FC = cephe(q.win), fac = new T.MeshStandardMaterial({color: 0xffffff, roughness: 1, metalness: 1, map: FC.map, normalMap: FC.nor, roughnessMap: FC.orm, metalnessMap: FC.orm, emissiveMap: FC.gece, emissive: 0xffffff, emissiveIntensity: 0, envMapIntensity: 1}); fac.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ mat4 wm = modelMatrix * instanceMatrix; vec3 wp = (wm * vec4(position, 1.)).xyz, wn = abs(normal); vec3 olc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)), lp = (position + .5) * olc; vMapUv = wn.y > .6 ? vec2(.02) : (wn.x > .6 ? vec2(lp.z, lp.y) : lp.xy) / 12.; vEmissiveMapUv = vMapUv; vNormalMapUv = vMapUv; vRoughnessMapUv = vMapUv; vMetalnessMapUv = vMapUv; }'); };
   const floors = (a, b, far) => q.n[0] + Math.floor(seeded(a, b) * (q.n[1] - q.n[0] + 1)) + (far && !q.terrace ? 1 : 0), spots = [], T0 = r => r > 1 ? (r - 1) * q.terrace : 0;
   const HM = H && mahalleKur(g, H, q, {snow, fac, region}); if (HM) q.terrace = 0;
@@ -94,7 +94,7 @@ export function dress(scene, {city, region, sea}, winter, H = null) { // mahalle
     for (const a of city === 'istanbul' || city === 'konya' ? [-1, 1] : [1]) { const X = x + a * 9.4; B.solid(1.8, 20, 1.8, X, 0, z - 4); for (const [r, h, y] of [[1, 6, 3], [.72, 15, 13.5], [.6, 5, 24.4]]) mesh(g, new T.CylinderGeometry(r * .95, r, h, 14), st, X, y, z - 4); mesh(g, new T.CylinderGeometry(1.25, .8, .8, 14), M.white, X, 21.3, z - 4); mesh(g, new T.ConeGeometry(.72, 4.4, 14), lead, X, 29, z - 4); } }
   /* deniz ya da ova */
   if (!sea && !H) { const f = mesh(g, new T.PlaneGeometry(700, 900), M.grass, 654, .02, 0); f.rotation.x = -Math.PI / 2; f.castShadow = false; B.box(M.wood, .12, 1, 180, 305, 0, 0); for (let i = 0; i < 60; i++) { const o = mesh(g, new T.CylinderGeometry(.7, .7, 1.4, 12).rotateX(Math.PI / 2), snow ? M.white : HAY, 316 + seeded(i, 1) * 110, .7, -160 + seeded(i, 2) * 320); o.rotation.y = seeded(i) * 3; } }
-  const dag = dagYap(g, q, sea, snow, H ? 1 : 0);
+  const dag = H?.dag ? daglarYap(H.dag, H.E, {bolge: region, il: city, kar: snow, api: H.api, sahne: scene}) : dagYap(g, q, sea, snow, H ? 1 : 0); if (H?.dag) g.add(dag); if (H?.api) H.api.acik = !!H.dag;
   /* illere özel */
   if (q.bogaz && !H) { const X = 470, iron = colorMat(0xb8c2cc, {metalness: .4, roughness: .5}); for (const z of [-90, 90]) for (const e of [-6, 6]) bx(g, iron, 4, 92, 4, X + e, 45, z); bx(g, iron, 14, 2, 420, X, 24, 0); for (const e of [-6, 6]) for (let i = -30; i < 30; i++) { const z = i * 7, y = Math.abs(z) < 90 ? 28 + (z / 90) ** 2 * 60 : 88 - (Math.abs(z) - 90) * .53, z2 = z + 7, y2 = Math.abs(z2) < 90.1 ? 28 + (z2 / 90) ** 2 * 60 : 88 - (Math.abs(z2) - 90) * .53, o = bx(g, iron, .7, .7, Math.hypot(7, y2 - y) + .2, X + e, (y + y2) / 2, z + 3.5); o.rotation.x = -Math.atan2(y2 - y, 7); if (Math.abs(z) < 90) bx(g, iron, .22, y - 24, .22, X + e, (y + 24) / 2, z); } for (const z of [-1, 1]) for (let k = 0; k < 7; k++) { const o = mesh(g, blob, YAMAC, X + 20 + k * 55 - 120, -6, z * (255 + seeded(k, z) * 40)); o.scale.set(60, 40, 46); o.castShadow = false; } }
   if (q.peri && !H) for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, x = -230 + seeded(i, 3) * 420, z = s * (150 + seeded(i, 4) * 90), h = 14 + seeded(i, 6) * 16; mesh(g, new T.ConeGeometry(4.6, h, 10), TUF, x, h / 2, z); mesh(g, new T.ConeGeometry(2.6, 4.4, 10), TUF2, x, h * .93, z); } if (q.peri) for (let i = 0; i < 9; i++) { const b = new T.Group(), c = pick([M.red, M.yellow, M.blue, M.orange]); const s = mesh(b, new T.SphereGeometry(6, 20, 16), c); s.scale.y = 1.12; mesh(b, new T.CylinderGeometry(3, 1, 3.4, 16), M.white, 0, -6.6, 0); bx(b, M.wood, 1.5, 1.2, 1.5, 0, -10, 0); b.position.set(-210 + i * 50, 50 + seeded(i, 2) * 45, (i % 2 ? 1 : -1) * (90 + seeded(i) * 90)); g.add(b); }

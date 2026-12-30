@@ -1,9 +1,17 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=590c16cc';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=590c16cc';
+import * as T from './three.module.min.js?v=2ce71cb6';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=2ce71cb6';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
-T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28)); { float lu = dot(color, vec3(.2126, .7152, .0722)); color *= mix(vec3(.915, .978, 1.075), vec3(1.022, 1.003, .968), smoothstep(.1, .68, lu)); color = mix(color, color * color * (3. - 2. * color), .12); }');
+/* gölge iki kademe: yakında ince harita, ötesinde bütün mahalleyi kaplayan ikinci ışığın haritası. İkinci ışık aydınlatmaz. */
+{ const a = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', c = T.ShaderChunk.lights_fragment_begin, i = c.indexOf(a), b = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', j = c.indexOf(b, i); if (i < 0 || j < 0) console.error('gölge parçası'); else T.ShaderChunk.lights_fragment_begin = c.slice(0, i) + `#if UNROLLED_LOOP_INDEX == 0
+ if ( directLight.visible && receiveShadow ) { float s0 = getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] );
+ #if NUM_DIR_LIGHT_SHADOWS > 1
+ vec2 yk = abs( vDirectionalShadowCoord[ 0 ].xy / vDirectionalShadowCoord[ 0 ].w - .5 ); float ke = smoothstep( .40, .494, max( yk.x, yk.y ) ); if ( ke > 0. ) s0 = mix( s0, getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), ke );
+ #endif
+ directLight.color *= s0; }
+#endif` + c.slice(i + a.length, j) + `\n#if UNROLLED_LOOP_INDEX == 0 || NUM_DIR_LIGHT_SHADOWS < 2\n${b}\n#endif` + c.slice(j + b.length); }
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28)); { float lu = dot(color, vec3(.2126, .7152, .0722)); color *= mix(vec3(.955, .985, 1.03), vec3(1.022, 1.003, .968), smoothstep(.1, .68, lu)); color = mix(color, color * color * (3. - 2. * color), .12); }');
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 export const seeded = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 
