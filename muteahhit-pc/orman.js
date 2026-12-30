@@ -1,5 +1,5 @@
 /* gerçek ağaçlar: önceden hazırlanmış dal ve yaprak modelleri, yakın ve uzak hâlleriyle (EZ-Tree, MIT) */
-import * as T from './three.module.min.js?v=1c53c67b'; import {GLTFLoader, MeshoptDecoder} from './kit.js?v=1c53c67b';
+import * as T from './three.module.min.js?v=9e8837b3'; import {GLTFLoader, MeshoptDecoder} from './kit.js?v=9e8837b3';
 const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kap = {}, RENK = {cinar: 0xd9e6a8, zeytin: 0xc9d6b4, cam: 0xffffff, kavak: 0x8fc46a, fistik: 0xdfe6b0};
 const BOY = {kavak: [.72, 1.75], zeytin: [.82, .72], fistik: [.9, .78], cam: [1, 1.15]};
 const karli = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat kr = (viewMatrix[1].x * vNormal.x + viewMatrix[1].y * vNormal.y + viewMatrix[1].z * vNormal.z); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, 1.), smoothstep(-.1, .6, kr) * .85);'); }; m.customProgramCacheKey = () => 'karli'; return m; };

@@ -1,19 +1,19 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=1c53c67b';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar} from './temel.js?v=1c53c67b';
-import {makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=1c53c67b';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=1c53c67b';
-import {yerEkrani} from './yer.js?v=1c53c67b'; import {isYerleri, govde} from './isyeri.js?v=1c53c67b'; import {satisTuru} from './tur.js?v=1c53c67b'; import {yolGoster} from './yolbul.js?v=1c53c67b'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=1c53c67b'; import {evPark, duranlar, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=1c53c67b';
-import {GOZLEM} from './yolcu.js?v=1c53c67b';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=1c53c67b';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=1c53c67b';
-import {Park, Kapilar} from './park.js?v=1c53c67b';
-import {dress, makeSky, ORMAN} from './bolge.js?v=1c53c67b';
-import {isler, IS} from './isler.js?v=1c53c67b';
-import {haritaAl} from './harita.js?v=1c53c67b';
-import {haritaResmi} from './mahalle.js?v=1c53c67b';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=1c53c67b';
-import {bildirimler} from './bildirim.js?v=1c53c67b';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=9e8837b3';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar} from './temel.js?v=9e8837b3';
+import {makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=9e8837b3';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=9e8837b3';
+import {yerEkrani} from './yer.js?v=9e8837b3'; import {isYerleri, govde} from './isyeri.js?v=9e8837b3'; import {satisTuru} from './tur.js?v=9e8837b3'; import {yolGoster} from './yolbul.js?v=9e8837b3'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=9e8837b3'; import {evPark, duranlar, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=9e8837b3';
+import {GOZLEM} from './yolcu.js?v=9e8837b3';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=9e8837b3';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=9e8837b3';
+import {Park, Kapilar} from './park.js?v=9e8837b3';
+import {dress, makeSky, ORMAN} from './bolge.js?v=9e8837b3';
+import {isler, IS} from './isler.js?v=9e8837b3';
+import {haritaAl} from './harita.js?v=9e8837b3';
+import {haritaResmi} from './mahalle.js?v=9e8837b3';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=9e8837b3';
+import {bildirimler} from './bildirim.js?v=9e8837b3';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -115,7 +115,13 @@ const inside = p => Math.abs(me.x - p.L.x) < 16 && Math.abs(me.z - p.L.z) < 17, 
 
 /* --- ne yapabilirim: en yakın şey --- */
 const CAY = s => { const q = s.w(3.4, 5.1); return [q[0], q[2]]; }, yerAc = s => { if (tour) return hint('Müşteriyi yarı yolda bırakma.'); IY.dukkan(s); };
-const arsaBak = (p, ust, alt, ne, arg) => { YE.ac({ust, alt, cisim: {x: p.L.x, y: 0, z: p.L.z, h: 9.5, hy: .8, uz: 25, a: (p.L.s > 0 ? Math.PI : 0) + .5}, sol: .4, kapat: 'Çekil'}); openDev('yer', ne, arg); };
+const arsaBak = (p, ust, alt, ne, arg) => { YE.ac({ust, alt, cisim: {x: p.L.x, y: 0, z: p.L.z, h: 9.5, hy: .8, uz: 25, a: (p.L.s > 0 ? Math.PI : 0) + .5}, sol: .58, kapat: 'Çekil'}); openDev('yer', 'keep'); (ne === 'ad' ? ilanKart : arsaKart)(p, arg); };
+/* arsanın başında: ilan pazarlığı, satın alma, kat karşılığı ve ne dikileceği */
+const arsaIs = (p, j) => { j.pcPlot = p.i; p.sig = ''; sync(); sfx.ok(); YE.fis({ad: 'Proje hazır', alt: j.P.name, yazi: 'Sıra proje dosyasında: kat, malzeme ve sigortayı seçip belediyeye verirsin.', dugme: [{t: 'Proje dosyasını aç', f: () => dosyaAc(p)}, {t: 'Sonra bakarım', f: () => closeDev()}]}); };
+const planKart = (p, L, ad, geri, yap) => YE.fis({ad, alt: L.length ? 'En kârlısı üstte' : '', yazi: L.length ? '' : 'Bu arsaya uygun bina için ofisini büyütmen gerek.', dugme: [...L.map(o => ({t: o.ad, alt: o.alt, tag: o.tag, yok: o.yok, f: () => { const j = yap(o.id); j ? arsaIs(p, j) : (sfx.bad(), YE.soz('Olmadı. Kasan, enerjin ya da şantiye sınırın yetmiyor.')); }})), {t: 'Geri', f: geri}]});
+function ilanKart(p, no) { const d = PC.ilan(no); if (!d) return closeDev(); const geri = () => ilanKart(p, no); let emin = 0; YE.tanim.ad = d.kisi; YE.soz(d.sorun && d.baktin ? `Ekspertiz: ${d.sorun}` : d.soz);
+  const kart = () => YE.fis({ad: d.ad, alt: `${d.kisi}, ${d.kim.toLocaleLowerCase('tr')}`, buyuk: d.fiyat, satir: [...d.satir, ['Kasan', d.kasa]], yazi: d.blok, dugme: [{t: d.blok ? 'Yerin dolu' : !d.yeter ? 'Kasan yetmiyor' : emin ? 'Emin misin? Bir daha bas' : 'Satın al', em: d.toplam, yok: !!d.blok || !d.yeter, f: () => { if (!emin) { emin = 1; return kart(); } const l = PC.ilanYap(no, 'al'); if (!l) return sfx.bad(); l.pcPlot = p.i; p.sig = ''; sync(); sfx.coin(); YE.soz('Tapu senin, hayırlı olsun.'); arsaKart(p, l.no); }}, ...(d.kat ? [{t: 'Kat karşılığı anlaş', alt: 'Arsaya para vermezsin, dairelerin yarısı onların', yok: d.katYok, f: () => planKart(p, PC.ilanYap(no, 'planlar'), 'Yerine ne yapalım?', geri, id => PC.ilanYap(no, 'kat', id))}] : []), ...(d.pazar ? [{t: 'Pazarlık et', f: () => YE.fis({ad: 'Ne teklif edeceksin?', alt: 'İki kez reddederse konu kapanır', dugme: [...d.teklif.map(([k, z]) => ({t: z, alt: `%${Math.round(k * 100)} altı`, f: () => { const s = PC.ilanYap(no, 'teklif', k); PC.ilan(no)?.eski ? sfx.ok() : sfx.bad(); geri(); YE.soz(s); }})), {t: 'Geri', f: geri}]})}] : []), ...(d.baktin ? [] : [{t: 'Ekspertiz yaptır', alt: 'Gizli sorun var mı, öğren', em: d.bak, yok: !d.bakYeter, f: () => { PC.ilanYap(no, 'bak'); sfx.click(); geri(); }}])]}); kart(); }
+function arsaKart(p, no) { const d = PC.arsam(no); if (!d) return closeDev(); let emin = 0; const kart = () => YE.fis({ad: d.risk ? 'Riskli bina senin' : 'Arsa senin', alt: d.ad, buyuk: d.deger, satir: [...d.satir, ['Kasan', d.kasa]], yazi: d.sorun, dugme: [{t: d.risk ? 'Yık, yerine yenisini yap' : 'Bina dik', alt: d.dolu ? 'Şantiye sınırın dolu, önce biri bitsin' : '', yok: d.dolu, f: () => planKart(p, d.planlar, 'Ne dikelim?', () => arsaKart(p, no), id => PC.arsaYap(no, 'yap', id))}, {t: d.satista ? 'Satış ilanını kaldır' : 'İlana koy', alt: d.satista ? 'Alıcı bekleniyor' : 'Değerine alıcı bekle', f: () => { PC.arsaYap(no, 'ilan'); sfx.click(); arsaKart(p, no); }}, {t: emin ? 'Emin misin? Bir daha bas' : 'Hemen sat', em: d.hemen, f: () => { if (!emin) { emin = 1; return kart(); } PC.arsaYap(no, 'sat'); sfx.coin(); p.sig = ''; closeDev(); sync(); }}]}); kart(); }
 /* makine parkı: makinenin çevresinde dönülür, al, bakım, kira, sat kartı açılır */
 const makineBak = (s, m) => { let emin = 0; const kart = () => { const b = PC.makineBilgi(m.k), yap = a => () => { PC.makineYap(m.k, a); kart(); }; YE.fis({ad: b.ad, alt: b.is, buyuk: b.senin ? b.durum : b.fiyat, cubuk: b.senin ? b.saglam / 100 : undefined, satir: b.senin ? [['Sağlamlık', `%${b.saglam}`], ['Etkisi', `%${b.hiz} hız`], ['Kiraya verirsen günde', b.kira]] : [['Şantiyeye etkisi', `%${b.hiz} daha hızlı`], ['Çalıştığı iş', b.is], ['Kiraya verirsen günde', b.kira], ['Kasan', b.kasa]], yazi: b.kilit ? `Bu makine için ${b.kilit} gerekiyor.` : '', dugme: b.senin ? [{t: 'Bakım yaptır', em: b.bakim, yok: b.saglam > 92 || !b.bakimYeter, f: yap('bakim')}, {t: b.kirada ? 'Kiradan geri al' : 'Kiraya ver', f: yap('kira')}, {t: emin ? 'Emin misin? Bir daha bas' : 'Sat', em: b.satis, f: () => { if (!emin) { emin = 1; return kart(); } emin = 0; yap('sat')(); }}] : [{t: b.kilit ? 'Kilitli' : b.yeter ? 'Satın al' : 'Kasan yetmiyor', em: b.fiyat, yok: !!b.kilit || !b.yeter, f: yap('al')}]}); }; YE.ac({ust: s.name, alt: s.kisi.join(', '), ad: s.kisi[0], cisim: {x: m.x, y: 0, z: m.z, h: m.yk + 1.2, hy: m.h, uz: m.uz, a: Math.PI + .6}, sol: .62, kapat: 'Geri çekil', soz: PC.makineSoz(m.k)}); openDev('yer', 'keep'); kart(); };
 const spot = (p, x, z, r, text, go) => { const [X, Z] = p.w(x, z); return [X, Z, r, text, go]; };
@@ -129,7 +135,7 @@ function around() {
   for (const p of plots) { if (Math.abs(me.x - p.L.x) > 22 || Math.abs(me.z - p.L.z) > 24) continue;
     if (p.kind === 'owner') L.push(spot(p, 2.9, -14.6, 3.4, 'Arsa sahibiyle konuş', () => { if (!PC.canStart()) return say(SOZ.dede.dolu, p.man); say(soz('dede', 'ev'), p.man); if (PC.begin(p.id, p.i)) { delete IL().lots[p.i]; seen('arsa'); sync(); kararAc(p); } else { say(SOZ.dede.yorgun, p.man); hint('Enerjin yetmedi. Biraz bekle ya da evinde uyu.'); } }));
     if (p.kind === 'ad') L.push(spot(p, 0, -14.2, 3.4, `İlana bak: ${p.ad.m2} m², ${p.ad.p}`, () => arsaBak(p, p.ad.old ? 'KENTSEL DÖNÜŞÜM' : 'SATILIK ARSA', `${p.ad.m2} m², ${p.ad.p}`, 'ad', p.ad.no)));
-    if (p.kind === 'land') L.push(spot(p, 0, -14.2, 3.4, 'Arsan: bina dik ya da sat', () => arsaBak(p, 'ARSAN', PC.where(), 'room', 'arsa')));
+    if (p.kind === 'land') L.push(spot(p, 0, -14.2, 3.4, 'Arsan: bina dik ya da sat', () => { const l = PC.C.land.find(l => l.pcPlot === p.i && l.place === shown); l ? arsaBak(p, 'ARSAN', PC.where(), 'arsa', l.no) : openDev('tab', 'room', 'arsa'); }));
     if (p.kind === 'deal') L.push(spot(p, 2.9, -14.6, 3.6, p.st?.q === 'arsa' ? 'Arsa sahibiyle konuş' : p.st?.q === 'bekle' ? 'Ruhsat bekleniyor' : 'Proje dosyasını aç', () => p.job.queue[0] === 'arsa' ? kararAc(p) : dosyaAc(p)));
     if (p.kind === 'job') { const st = p.st = PC.stage(p.job); L.push(spot(p, 4.8, -13.6, 2.4, st.ready ? 'Şantiye panosu: teste sok, teslim et' : 'Şantiye panosu', () => panelAc(p)));
       const boss = p.men[0]; if (boss) L.push(spot(p, boss.position.x, boss.position.z, 1.9, 'Ustabaşıyla konuş', () => say(soz('usta', st.halt ? 'halt' : st.floor >= 0 ? 'f' : st.n), boss)));
@@ -284,7 +290,7 @@ function gorevSec() {
   if (q = bul(q => q.s.halt)) return q.p.guest ? ['Kasa boş, iş durdu. Kapıdaki müşteriye daire sat', [q.p.guest.g.position.x, q.p.guest.g.position.z]] : q.s.lead ? ['Kasa boş, iş durdu. Şantiye panosundaki teklife bak, daire sat', q.p.panel] : ['Kasa boş, iş durdu. Bankadan kredi al ya da özel iş yap', dukkan('banka')];
   if (q = bul(q => q.s.ready)) return ['Bina bitti: şantiye panosundan teste sok, teslim et', q.p.panel];
   if (q = bul(q => q.p.guest)) return ['Müşteri kapıda: daireyi gezdir', [q.p.guest.g.position.x, q.p.guest.g.position.z]];
-  if (me.tea && (q = bul(q => q.p.men.length))) return ['Çayları şantiyedeki ustalara dağıt', q.p.w(8.3, -12)];
+  if (me.tea && (q = bul(q => q.p.men.some(m => !m.userData.tea)))) { /* sıradaki çaysız usta */ let en = null, ed = 1e9; for (const m of q.p.men) { if (m.userData.tea) continue; const [x, z] = q.p.w(m.position.x, m.position.z), d = Math.hypot(x - me.x, z - me.z) + Math.abs(m.position.y - me.y) * 9; if (d < ed) { ed = d; en = [x, z, m.position.y]; } } return [`Ustalara çay dağıt, elinde ${me.tea} çay var`, en]; }
   if (cargo.visible && (q = bul(q => PC.haulFor().includes(q.j)))) return ['Tuğlaları şantiyeye götür, pikabın yanında indir', q.p.w(8.3, -12)];
   if (q = bul(q => q.s.hand && !q.s.wait && q.p.siteAt === q.s.at && ISLER[q.s.hand][1](q.p))) { const [t, f] = ISLER[q.s.hand], o = f(q.p), m = o.position; return o.userData.yolda ? [{pour: 'Demirler bağlanıyor, beton pompası geliyor', crane: 'Kule vinç kuruluyor', dig: 'Kepçe şantiyeye geliyor', paint: 'Boya platformu geliyor'}[q.s.hand], null] : [t, q.p.w(m.x, m.z)]; }
   if (q = bul(q => q.s.lead)) return ['Bir alıcı teklif verdi, şantiye panosuna bak', q.p.panel];
@@ -378,5 +384,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=1c53c67b'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=9e8837b3'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
