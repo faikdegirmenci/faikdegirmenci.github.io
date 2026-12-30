@@ -1,20 +1,20 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy} from './temel.js?v=ae3a4aea';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=ae3a4aea';
-import {wall} from './dunya.js?v=ae3a4aea';
-import {excavator} from './kepce.js?v=ae3a4aea';
-import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=ae3a4aea';
-import {agacAl} from './orman.js?v=ae3a4aea';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=ae3a4aea';
-import {Beton} from './beton.js?v=ae3a4aea';
-import {Dokum} from './dokum.js?v=ae3a4aea';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=ae3a4aea';
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=ae3a4aea';
-import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=ae3a4aea';
-import {Izgara} from './gezin.js?v=ae3a4aea';
-import {daireler} from './trafik.js?v=ae3a4aea';
-import {micir} from './yol.js?v=ae3a4aea';
-import {farTak, kirlet} from './gorunum.js?v=ae3a4aea';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy} from './temel.js?v=1c53c67b';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=1c53c67b';
+import {wall} from './dunya.js?v=1c53c67b';
+import {excavator} from './kepce.js?v=1c53c67b';
+import {kamyon, mikser, pompa, makasli, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=1c53c67b';
+import {agacAl} from './orman.js?v=1c53c67b';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=1c53c67b';
+import {Beton} from './beton.js?v=1c53c67b';
+import {Dokum} from './dokum.js?v=1c53c67b';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=1c53c67b';
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=1c53c67b';
+import {ornek} from './tur.js?v=1c53c67b'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=1c53c67b';
+import {Izgara} from './gezin.js?v=1c53c67b';
+import {daireler} from './trafik.js?v=1c53c67b';
+import {micir} from './yol.js?v=1c53c67b';
+import {farTak, kirlet} from './gorunum.js?v=1c53c67b';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
@@ -88,7 +88,7 @@ export class Plot {
     const n = st.n, live = st.mode === 'play', done = n === 'ready' || !live, ilk = canli && this.kind !== 'job'; if (canli) this.ayril(n); else { for (const y of this.yolcu) this.g.remove(y.o); this.yolcu = []; } const kalan = this.yolcu;
     if (canli && done && this.ekip) ORTAK.ugurla?.(this, this.ekip); this.clear(); this.yolcu = kalan; const D = dims(j), w2 = (x, z) => this.w(x, z), B = boxes(this.set.list, w2); this.D = D; this.n = n; this.done = done; this.buyuyen = []; this.enAz = 0; this.bitir = false; this.uk = {value: 0}; this.uz = {value: canli ? 0 : 1}; this.pk = done ? 1 : canli ? 0 : st.prog; this.uk.value = this.pk;
     const C = canliKutu(this.uk, this.set.list, w2), K = canliKutu(this.uz, this.set.list, w2); this.C = C; this.K = K; this.canliZ = canli; this.tile.material = toprakM; const dirt = this.dirt = mesh(this.dyn, new T.PlaneGeometry(31, 33), M.dirt, 0, .02, 0); dirt.rotation.x = -Math.PI / 2; dirt.castShadow = false;
-    { const g = new T.Shape([[-15.5, -16.5], [15.5, -16.5], [15.5, 16.5], [-15.5, 16.5]].map(p => new T.Vector2(...p))); g.holes.push(new T.Path([[PIT.x0, -PIT.z1], [PIT.x0, -PIT.z0], [PIT.x1, -PIT.z0], [PIT.x1, -PIT.z1]].map(p => new T.Vector2(...p)))); dirt.geometry = new T.ShapeGeometry(g); }
+    { const g = new T.Shape([[-15.5, -16.5], [15.5, -16.5], [15.5, 16.5], [-15.5, 16.5]].map(p => new T.Vector2(...p))); g.holes.push(new T.Path([[PIT.x0, -PIT.z1], [PIT.x0, -PIT.z0], [PIT.x1, -PIT.z0], [PIT.x1, -PIT.z1]].map(p => new T.Vector2(...p)))); dirt.geometry = new T.ShapeGeometry(g); /* çukur kenarında toprağın altı görünmesin */ const x0 = PIT.x0, x1 = PIT.x1, z0 = PIT.z0, z1 = PIT.z1; for (const [w, d, x, z] of [[x1 - x0 + .2, .1, (x0 + x1) / 2, z0 - .05], [x1 - x0 + .2, .1, (x0 + x1) / 2, z1 + .05], [.1, z1 - z0, x0 - .05, (z0 + z1) / 2], [.1, z1 - z0, x1 + .05, (z0 + z1) / 2]]) mesh(this.dyn, new T.BoxGeometry(w, .12, d), dirt.material, x, -.041, z).castShadow = false; }
     if (done) this.ekip = null; if (!done || canli) { const F = ilk || done ? K : B; if (done) K.sabit = [-1, 0, 1, 0, .22]; else if (ilk) K.oto = (x, y, z) => [.05 + (x + 16) / 32 * .4, .2 + (x + 16) / 32 * .4, 1]; this.cit(F, !done); if (!done) this.giris(F); K.sabit = K.oto = null; if (!done) this.yazilar(j, me); }
     if (!done) { micir(this.dyn, 5.1, 11.4, -18, 12.4); if (n === 'dig' || n === 'yik') micir(this.dyn, -3, 7, -9.4, -4.4, .029); }
     const [px, pz] = done && j.look?.otopark ? [2.95, -11.4] : [4.55, -13.6]; for (const z of [-.55, .55]) B.box(M.wood, .09, 1.6, .09, px, 0, pz + z); B.box(M.wood, .07, .95, 1.5, px, .85, pz); const bd = board(1.35, .8, sign([['ŞANTİYE PANOSU', 44], ['satış, karar, durum', 32]], {w: 400, h: 236, bg: '#fffdf4', fg: '#17233c', r: 5})); bd.position.set(px + .06, 1.33, pz); bd.rotation.y = Math.PI / 2; this.dyn.add(bd); this.panel = this.w(px + .85, pz);
@@ -171,7 +171,7 @@ export class Plot {
         if (all) { canliB.box(trim, w + .16, .16, d + .16, cx, y + h + .03, cz, false); if (f && j.P.balcony) for (const x of balkonlar(j.look, f)) { canliB.box(M.concrete, 3, .16, 1.3, cx + x, y - .16, Z0 - .65); canliB.box(kork, 3, .85, .04, cx + x, y + .05, Z0 - 1.27); canliB.box(M.steel, 3.04, .05, .07, cx + x, y + .92, Z0 - 1.27, false); for (const q of [-1.5, 1.5]) canliB.box(kork === M.glass ? M.steel : kork, .05, .9, 1.3, cx + x + q, y, Z0 - .65, false); } }
       }
     }
-    if (all && n <= 8) for (let f = 0; f < n; f++) { const y = base + .17 + f * FH; for (const s of [-1, 1]) { const x = cx + s * 4.8; canliB.box(M.wood, 4.1, .03, 6.3, x, y, cz - 1.75, false); const km = s > 0 ? M.fabric : M.sage, kx = cx + s * 3.18, kz = cz - 3; canliB.box(km, .85, .4, 2.1, kx, y + .05, kz); canliB.box(km, .2, .46, 2.1, cx + s * 2.82, y + .42, kz, false); for (const q of [-1.02, 1.02]) canliB.box(km, .85, .22, .16, kx, y + .42, kz + q, false); for (const q of [-.5, .5]) canliB.box(M.cream, .16, .34, .9, cx + s * 3, y + .47, kz + q, false); canliB.box(M.darkwood, .6, .05, 1, cx + s * 4.5, y + .36, kz); for (const [a, b] of [[-.25, -.44], [.25, -.44], [-.25, .44], [.25, .44]]) canliB.box(M.darkwood, .05, .34, .05, cx + s * 4.5 + a, y + .02, kz + b, false); canliB.box(M.clay, 1.9, .02, 2.5, cx + s * 4.4, y + .035, kz, false); canliB.box(M.white, .6, .88, 2.2, cx + s * 6.4, y + .02, cz - 3.9); canliB.box(M.dark, .62, .05, 2.2, cx + s * 6.4, y + .9, cz - 3.9, false); canliB.box(M.white, .65, 1.8, .65, cx + s * 6.4, y + .02, cz - 2.2); } }
+    if (all && n <= 8) for (let f = 0; f < n; f++) { const y = base + .17 + f * FH, or = ornek(j).f; for (const s of [-1, 1]) { if (s > 0 && f === or) continue; /* örnek daire satış turunda döşenir */ const x = cx + s * 4.8; canliB.box(M.wood, 4.1, .03, 6.3, x, y, cz - 1.75, false); const km = s > 0 ? M.fabric : M.sage, kx = cx + s * 3.18, kz = cz - 3; canliB.box(km, .85, .4, 2.1, kx, y + .05, kz); canliB.box(km, .2, .46, 2.1, cx + s * 2.82, y + .42, kz, false); for (const q of [-1.02, 1.02]) canliB.box(km, .85, .22, .16, kx, y + .42, kz + q, false); for (const q of [-.5, .5]) canliB.box(M.cream, .16, .34, .9, cx + s * 3, y + .47, kz + q, false); canliB.box(M.darkwood, .6, .05, 1, cx + s * 4.5, y + .36, kz); for (const [a, b] of [[-.25, -.44], [.25, -.44], [-.25, .44], [.25, .44]]) canliB.box(M.darkwood, .05, .34, .05, cx + s * 4.5 + a, y + .02, kz + b, false); canliB.box(M.clay, 1.9, .02, 2.5, cx + s * 4.4, y + .035, kz, false); canliB.box(M.white, .6, .88, 2.2, cx + s * 6.4, y + .02, cz - 3.9); canliB.box(M.dark, .62, .05, 2.2, cx + s * 6.4, y + .9, cz - 3.9, false); canliB.box(M.white, .65, 1.8, .65, cx + s * 6.4, y + .02, cz - 2.2); } }
     if (st.mode !== 'play' && n <= 30) for (let f = 0; f < n; f++) { const y = base + .17 + f * FH, bal = j.P.balcony && f ? balkonlar(j.look, f) : []; for (const [x, z] of [[-5, 0], [0, 0], [5, 0], [-4.8, 1], [4.8, 1]]) { if ((!f && !x) || seeded(this.i * 7 + f, x + z * 31) > .66) continue; const boy = !z && (bal.includes(x) || !x) ? 2.2 : 1.36, yz = z ? Z1 - .27 : Z0 + .27; for (const s of [-1, 1]) B.box(GECE_PERDE, .56, boy, .03, cx + x + s * .5, y + 2.33 - boy, yz, false); } }
     if (all) this.kapilar(D, bit); if (all) { const y = base + .17 + n * FH; if (D.hip) { const r = new T.CylinderGeometry(.01, 1, 1, 4, 1); r.rotateY(Math.PI / 4); const R = mesh(this.dyn, r, M.roof, cx, y + 1.2, cz); R.scale.set(w * .78, 2.6, d * .8); if (bit) { R.userData.canli = 1; this.catiY = [R, y + 1.2, 2.6]; } canliB.box(M.white, w + 1.2, .18, d + 1.2, cx, y - .1, cz, false); } else { for (const z of [Z0, Z1]) canliB.box(trim, w + .3, .8, .22, cx, y - .02, z); for (const x of [X0, X1]) canliB.box(trim, .22, .8, d, x, y - .02, cz); canliB.box(M.concrete, 3, 2.2, 2.4, cx, y, cz + 3.6); if (D.cati === 'duz' && !j.look.sinema) for (const x of [-4, 4]) canliB.box(M.steel, 1.4, 1.2, .9, cx + x, y, cz + 4, false); }
       { const gec = fin && this.canliZ, Q = gec ? K : canliB; if (gec) K.oto = (x, Y, z) => Y > 3.4 ? [-1, 0, 0] : (k => [k, k + .1, 0])(.12 + Math.hypot(x - cx, z - cz) / 24 * .62); if (bit) C.oto = (o => (x, Y, z) => Y < 3 && z < Z0 - .3 ? [.7 - z * .012, .74 - z * .012, 0] : Y > ust - .1 ? [.52 + (x - X0) / w * .2 + (z - Z0) / d * .06, .56 + (x - X0) / w * .2 + (z - Z0) / d * .06, 0] : o(x, Y, z))(C.oto); Q.box(M.paving, 3, .12, 15.7, cx, .02, -10.15, false, 0, 0, bit ? [.62, .8, 3] : null); this.avlu(Q, B, j, bit, fin); const once = this.dyn.children.length; ekler(Q, this.dyn, BC, D, j, {fin, y}); this.ekG = bit || gec ? this.dyn.children.slice(once) : null; if (this.ekG) for (const o of this.ekG) o.userData.canli = 1; }

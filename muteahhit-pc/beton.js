@@ -1,6 +1,6 @@
 /* Radye betonu: ince aralıklı yükseklik haritası. Beton yığılır, eğimi tutmayınca akar, vibratör yumuşatır, mastar düzler.
    Yüzeyin kabartması ekran kartında çıkar: taze beton pütürlü ve ıslak, mastarlanan yer düz ve mat. */
-import {T, M, clamp, lerp, seeded, mesh, colorMat} from './temel.js?v=ae3a4aea';
+import {T, M, clamp, lerp, seeded, mesh, colorMat} from './temel.js?v=1c53c67b';
 export const KALIN = .62; // radyenin kalınlığı, metre
 const NX = 84, NZ = 66, half = T.DataUtils.toHalfFloat;
 export class Beton {

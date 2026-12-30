@@ -1,10 +1,10 @@
 /* ================= YOLLAR: sokaklar, kaldırımlar, her binanın kendi girişi, park yerleri ================= */
-import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=ae3a4aea';
-import {mergeGeometries} from './kit.js?v=ae3a4aea';
-import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS} from './yerler.js?v=ae3a4aea';
+import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=1c53c67b';
+import {mergeGeometries} from './kit.js?v=1c53c67b';
+import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=1c53c67b';
 /* s: yolun hangi yanı, a-b: kaldırımın kesildiği aralık, k: ne girişi */
 const loc = (L, a, b) => { const p = L.x + L.s * a, q = L.x + L.s * b; return [Math.min(p, q), Math.max(p, q)]; };
-export const GIRIS = [...PLOT_IDS.map(i => [i, 'santiye', 4.7, 13.4]), [HOME, 'ev', 7, 15.4], [OFFICE, 'ofis', 8, 14.6], ...SHOPS.map(s => [s[0], 'dukkan', 10.4, 15.2])].map(([i, k, p, q]) => { const L = LOTS[i], [a, b] = loc(L, p, q); return {i, k, s: L.s, a, b, L}; }); for (const s of [-1, 1]) for (let x = -178; x > -250; x -= 21) GIRIS.push({i: -1, k: 'bati', s, a: x + 3.4, b: x + 6.8, L: null}); // batıdaki evlerin park yeri
+export const GIRIS = [...PLOT_IDS.map(i => [i, 'santiye', 4.7, 13.4]), [HOME, 'ev', 7, 15.4], [OFFICE, 'ofis', 8, 14.6], [PARK, 'dukkan', 3.4, 9.6], ...SHOPS.map(s => [s[0], 'dukkan', 10.4, 15.2])].map(([i, k, p, q]) => { const L = LOTS[i], [a, b] = loc(L, p, q); return {i, k, s: L.s, a, b, L}; }); for (const s of [-1, 1]) for (let x = -178; x > -250; x -= 21) GIRIS.push({i: -1, k: 'bati', s, a: x + 3.4, b: x + 6.8, L: null}); // batıdaki evlerin park yeri
 export const YAN = [-75, 75], SOK = [46.3, 72.9], SOKW = [4.8, 4.6], DOGU = [50.4, 78.6], KAL = .17, ASF = .03, YUK_ = .9;
 const KAPI_ONU = [HOME, OFFICE, ...SHOPS.map(s => s[0])].map(i => [LOTS[i].x, LOTS[i].s]); const ARSA_ONU = PLOT_IDS.flatMap(i => [[LOTS[i].x, LOTS[i].s], [LOTS[i].x - 5 * LOTS[i].s, LOTS[i].s]]); const icinde = (x, s, r) => GIRIS.some(g => g.s === s && x > g.a - r && x < g.b + r) || YAN.some(q => Math.abs(x - q) < 8 + r) || KAPI_ONU.some(([p, k]) => k === s && Math.abs(x - p) < 2.4 + r) || ARSA_ONU.some(([p, k]) => k === s && Math.abs(x - p) < 1.5 + r * .5); /* kapının, tabelanın ve bina yolunun önü açık kalır */
 /* sokak eşyası: girişin üstüne düşen, en yakın boş yere kayar */
@@ -38,7 +38,7 @@ export function yollar(town, B, D, dis) {
   /* yan yolların kaldırımı arka sokaklarda kesilir */
   for (const q of YAN) for (const s of [-1, 1]) for (const e of [-6.2, 6.2]) for (const [a, b] of kes(9, 95, SOK.map((z, i) => [z - SOKW[i] / 2, z + SOKW[i] / 2]))) { (a > 45 ? D : B).box(M.paving, 2.4, KAL, b - a, q + e, 0, s * (a + b) / 2); sert(q + e - 1.2, q + e + 1.2, s * a, s * b); }
   /* arka sokaklar: ilk sokak arsaların arkasından, ikincisi iki bina sırasının arasından geçer */
-  for (const s of [-1, 1]) SOK.forEach((z, i) => { const w = SOKW[i] / 2, k0 = z + w, k1 = i ? 77 : 50; for (const [a, b, dd] of [[-258, IC.x, 1], [IC.x, -80], [-70, 70], [80, 179]]) { const l = Math.min(s * (z - w), s * (z + w)); yol(a, b, l, l + 2 * w, M.asphalt, i || dd ? D : B); D.box(M.paving, b - a, KAL, k1 - k0, (a + b) / 2, 0, s * (k0 + k1) / 2); sert(a, b, s * k0, s * k1); (i || dd ? D : B).box(M.concrete, b - a, .16, .16, (a + b) / 2, 0, s * (z - w - .06), false); } });
+  for (const s of [-1, 1]) SOK.forEach((z, i) => { const w = SOKW[i] / 2, k0 = z + w, k1 = i ? 77 : 50; for (const [a, b, dd] of [[-258, IC.x, 1], [IC.x, -80], [-70, 70], [80, 172], [172, 179, 1]]) { const l = Math.min(s * (z - w), s * (z + w)); yol(a, b, l, l + 2 * w, M.asphalt, i || dd ? D : B); D.box(M.paving, b - a, KAL, k1 - k0, (a + b) / 2, 0, s * (k0 + k1) / 2); sert(a, b, s * k0, s * k1); (i || dd ? D : B).box(M.concrete, b - a, .16, .16, (a + b) / 2, 0, s * (z - w - .06), false); } });
   for (const s of [-1, 1]) { yol(288, 292, Math.min(s * 6, s * IC.dogu), Math.max(s * 6, s * IC.dogu)); yol(288, 292, Math.min(s * IC.dogu, s * 81), Math.max(s * IC.dogu, s * 81), M.asphalt, D); for (const z of DOGU) { yol(218, 288, Math.min(s * (z - 2.4), s * (z + 2.4)), Math.max(s * (z - 2.4), s * (z + 2.4)), M.asphalt, z < 60 ? B : D); const k1 = z < 60 ? 55.8 : 82.8; D.box(M.paving, 70, KAL, k1 - z - 2.4, 253, 0, s * (z + 2.4 + k1) / 2); sert(218, 288, s * (z + 2.4), s * k1); } }
   /* arsa girişleri: kaldırımın arkasından çite kadar mıcır */
   for (const g of GIRIS) if (g.k === 'santiye') sert(g.L.x - 15.6, g.L.x + 15.6, g.s * 9, g.s * 43.6);

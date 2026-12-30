@@ -1,6 +1,6 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, noiseHit, tone, GOZ} from './temel.js?v=ae3a4aea';
-import {modelKoy} from './model.js?v=ae3a4aea';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, noiseHit, tone, GOZ} from './temel.js?v=1c53c67b';
+import {modelKoy} from './model.js?v=1c53c67b';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {
@@ -11,12 +11,12 @@ class Kopya {
 }
 const RENK = [0xf1efe8, 0x9aa0a6, 0x2b3038, 0xc23a2e, 0x2a64ad, 0xe9e4d6, 0x4b5a4e, 0x7a1f2b, 0xb9bfc6, 0x1d3a5a];
 export class Park {
-  constructor(sahne, car, sade) { this.g = new T.Group(); sahne.add(this.g); const tur = ['oto', 'hb', 'ticari']; this.yakin = tur.map(k => new Kopya(this.g, car(0xffffff, k, true), 14, true)); this.uzak = tur.map(k => new Kopya(this.g, sade(k), 70, true)); this.gr = new Map(); this.t = 0; }
+  constructor(sahne, car, sade) { this.g = new T.Group(); sahne.add(this.g); const tur = ['oto', 'hb', 'ticari']; this.yakin = tur.map(k => new Kopya(this.g, car(0xffffff, k, true), 14, true)); this.uzak = tur.map(k => new Kopya(this.g, sade(k), 130, true)); this.gr = new Map(); this.t = 0; }
   /* L: [x, z, yön, tohum]; list: çarpışma listesi */
-  ekle(ad, L, list) { this.sil(ad); const o = []; for (const [x, z, r, t = x * 7.3 + z] of L) { const a = Math.abs(Math.sin(t * 12.9898) * 43758.5), c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)), w = .92 * c + 2.15 * n, d = .92 * n + 2.15 * c; o.push({x, z, tur: Math.floor(a) % 3, renk: RENK[Math.floor(a * 7) % RENK.length], M: m1.compose(p.set(x, .035, z), q.setFromAxisAngle(s.set(0, 1, 0), r), s.set(1, 1, 1)).clone(), k: null, i: -1}); list.push({x0: x - w, x1: x + w, y0: 0, y1: 1.45, z0: z - d, z1: z + d}); } this.gr.set(ad, o); this.t = 0; }
-  sil(ad) { for (const a of this.gr.get(ad) ?? []) a.k?.sil(a.i); this.gr.delete(ad); }
+  ekle(ad, L, list) { this.sil(ad); const o = []; o.list = list; /* çarpışma yalnız çizilen aracındır: kut, adim'da listeye girer */ for (const [x, z, r, t = x * 7.3 + z] of L) { const a = Math.abs(Math.sin(t * 12.9898) * 43758.5), c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)), w = .92 * c + 2.15 * n, d = .92 * n + 2.15 * c; o.push({x, z, tur: Math.floor(a) % 3, renk: RENK[Math.floor(a * 7) % RENK.length], kut: [], M: m1.compose(p.set(x, .035, z), q.setFromAxisAngle(s.set(0, 1, 0), r), s.set(1, 1, 1)).clone(), k: null, i: -1}); if (Math.min(c, n) < .03) o.at(-1).kut.push({x0: x - w, x1: x + w, y0: 0, y1: 1.45, z0: z - d, z1: z + d}); else for (let i = -2; i < 3; i++) { const X = x + Math.sin(r) * i * .71, Z = z + Math.cos(r) * i * .71, k = .44 * c * n, hx = .9 * c + .43 * n - k, hz = .9 * n + .43 * c - k; o.at(-1).kut.push({x0: X - hx, x1: X + hx, y0: 0, y1: 1.45, z0: Z - hz, z1: Z + hz}); } } this.gr.set(ad, o); this.t = 0; }
+  sil(ad) { const G = this.gr.get(ad); for (const a of G ?? []) { a.k?.sil(a.i); if (a.kat) for (const q of a.kut) { const n = G.list.indexOf(q); if (n >= 0) G.list.splice(n, 1); } } this.gr.delete(ad); }
   /* yakındaki ayrıntılı, uzaktaki sade modele geçer; çok uzaktaki çizilmez */
-  adim(dt) { if ((this.t -= dt) > 0) return; this.t = .4; for (const L of this.gr.values()) for (const a of L) { const d = Math.hypot(a.x - GOZ.x, a.z - GOZ.z), k = d < (a.k === this.yakin[a.tur] ? 34 : 30) ? this.yakin[a.tur] : d < 210 ? this.uzak[a.tur] : null; if (k === a.k) continue; const i = k ? k.al() : -1; if (k && i < 0) continue; a.k?.sil(a.i); a.k = k; a.i = i; if (k) k.koy(i, a.M, a.renk); } }
+  adim(dt) { if ((this.t -= dt) > 0) return; this.t = .4; for (const L of this.gr.values()) for (const a of L) { const d = Math.hypot(a.x - GOZ.x, a.z - GOZ.z), u = this.uzak[a.tur]; let k = d < (a.k === this.yakin[a.tur] ? 34 : 30) ? this.yakin[a.tur] : d < 210 ? u : null; if (k === a.k) continue; let i = k ? k.al() : -1; if (k && i < 0) { if (a.k || k === u) continue; k = u; i = k.al(); if (i < 0) continue; } a.k?.sil(a.i); a.k = k; a.i = i; if (k) k.koy(i, a.M, a.renk); if (!!k !== !!a.kat) { a.kat = !!k; if (k) L.list.push(...a.kut); else for (const q of a.kut) { const n = L.list.indexOf(q); if (n >= 0) L.list.splice(n, 1); } } } }
 }
 /* --- kapılar: kasası, kanadı, kolu olan gerçek kapı; biri yaklaşınca ondan uzağa doğru açılır, arkasından kapanır --- */
 const kutu = (g, m, w, h, d, x, y, z) => { const o = mesh(g, new T.BoxGeometry(w, h, d), m, x, y, z); return o; };
@@ -38,11 +38,12 @@ export class Kapilar {
   birak(d) { if (!d.S) return; d.S.kanat.sil(d.i); if (d.j >= 0) d.S.kasa.sil(d.j); d.S = null; }
   yaz(d) { if (!d.gor) return d.S.kanat.koy(d.i, YOK); m1.compose(p.set(d.hx, d.y, d.hz), q.setFromEuler(e.set(0, d.r + (d.ay < 0 ? P : 0) + d.a, 0)), s.set(d.ox, d.oy, 1)); d.S.kanat.koy(d.i, m1.clone()); }
   kasaYaz(d) { d.S.kasa.koy(d.j, d.gor ? m1.compose(p.set(d.hx, d.y, d.hz), q.setFromEuler(e.set(0, d.r, 0)), s.set(d.ox, d.oy, 1)).clone() : YOK); }
+  kilitle(ad, v) { for (const d of this.gr.get(ad) ?? []) d.kilit = v; }
   goster(ad, v) { for (const d of this.gr.get(ad) ?? []) if (d.gor !== v) { d.gor = v; this.yaz(d); if (d.j >= 0) this.kasaYaz(d); } }
   sil(ad) { const G = this.gr.get(ad); if (!G) return; for (const d of G) this.birak(d); this.gr.delete(ad); this.L = this.L.filter(d => d.ad !== ad); }
   adim(dt, K) { // K: [x, y, z] kişiler
     if ((this.sn -= dt) <= 0) { this.sn = .25; for (const d of this.L) if (d.K.uzak) { const u = Math.hypot(d.x - GOZ.x, d.y + 1 - GOZ.y, d.z - GOZ.z); if (d.S === d.K.uzak ? u < 11 : u > 13) this.sec(d, d.S === d.K.uzak ? d.K.yakin : d.K.uzak); } }
-    for (const d of this.L) { if (!d.gor || Math.abs(d.x - GOZ.x) + Math.abs(d.z - GOZ.z) > 60) continue; let en = 9, k = null; for (const o of K) { if (Math.abs(o[1] - d.y) > 1.3) continue; const u = Math.hypot(o[0] - d.x, o[2] - d.z); if (u < en) { en = u; k = o; } }
+    for (const d of this.L) { if (d.kilit) { if (d.a) { d.a = d.hed = 0; this.yaz(d); } continue; } if (!d.gor || Math.abs(d.x - GOZ.x) + Math.abs(d.z - GOZ.z) > 60) continue; let en = 9, k = null; for (const o of K) { if (Math.abs(o[1] - d.y) > 1.3) continue; const u = Math.hypot(o[0] - d.x, o[2] - d.z); if (u < en) { en = u; k = o; } }
       if (en < 1.7 && !d.hed) { const on = (k[0] - d.x) * Math.sin(d.r) + (k[2] - d.z) * Math.cos(d.r) > 0 ? 1 : -1; d.hed = 1.75 * on * d.ay; if (en < 3 && k === K[0]) { noiseHit(1900, .05, .14); tone(210, .16, .018, 'sawtooth', 160, .06); } } else if (en > 2.5 && d.hed) { d.hed = 0; d.kap = 1; }
       if (d.a !== d.hed) { const f = d.hed - d.a, v = Math.sign(f) * Math.min(Math.abs(f), Math.max(.12, Math.abs(f) * (d.hed ? 5 : 3)) * dt); d.a = Math.abs(f) < .004 ? d.hed : d.a + v; if (d.kap && !d.hed && Math.abs(d.a) < .03) { d.kap = 0; if (Math.hypot(GOZ.x - d.x, GOZ.z - d.z) < 9) noiseHit(320, .09, .16, 'lowpass'); } this.yaz(d); } }
   }

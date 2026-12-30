@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=ae3a4aea';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=ae3a4aea';
+import * as T from './three.module.min.js?v=1c53c67b';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=1c53c67b';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );', 'color = agxDefaultContrastApprox( color ); color = pow(max(color, vec3(0.)), vec3(1.14)); color = max(vec3(0.), mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.28)); { float lu = dot(color, vec3(.2126, .7152, .0722)); color *= mix(vec3(.915, .978, 1.075), vec3(1.022, 1.003, .968), smoothstep(.1, .68, lu)); color = mix(color, color * color * (3. - 2. * color), .12); }');
@@ -116,6 +116,9 @@ export const SOLID = {fixed: [], sets: []}; const base = new Map(), CELL = 10;
 export function addFixed(list, cells = base) { for (const b of list) for (let x = Math.floor(b.x0 / CELL); x <= Math.floor(b.x1 / CELL); x++) for (let z = Math.floor(b.z0 / CELL); z <= Math.floor(b.z1 / CELL); z++) { const k = x + ',' + z; (cells.get(k) ?? cells.set(k, []).get(k)).push(b); } }
 const skin = new Map(); export function setSkin(list) { skin.clear(); addFixed(list, skin); }
 const NONE = []; export function near(x, z, f) { for (let i = -1; i < 2; i += 2) for (let j = -1; j < 2; j += 2) { const k = Math.floor((x + i * .5) / CELL) + ',' + Math.floor((z + j * .5) / CELL); for (const b of base.get(k) ?? NONE) if (f(b)) return true; for (const b of skin.get(k) ?? NONE) if (f(b)) return true; } for (const s of SOLID.sets) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) for (const b of s.list) if (f(b)) return true; return false; }
+/* bir noktanın üstündeki en yüksek katı: yağmur oradan aşağı inmez. CATI: çarpışması olmayan çatılar [x0, x1, z0, z1, y] */
+export const CATI = []; const ustB = new Map(); let ustN = 0; export const ustSil = () => ustB.clear(); export function ustu(x, z) { const a = Math.floor(x), b = Math.floor(z), k = (a + 4000) * 16384 + b + 4000; let v = ustB.get(k); if (v !== undefined) return v; const X = a + .5, Z = b + .5; v = -9; for (const c of CATI) if (X > c[0] && X < c[1] && Z > c[2] && Z < c[3] && c[4] > v) v = c[4]; near(X, Z, q => { if (X > q.x0 && X < q.x1 && Z > q.z0 && Z < q.z1 && q.y1 > 1.9 && q.y1 > v && q.y1 < 200) v = q.y1; }); if (ustB.size > 6000) ustB.clear(); ustB.set(k, v); void ustN; return v; }
+export const katilar = f => { const g = new Set(); for (const M of [base, skin]) for (const l of M.values()) for (const b of l) if (!g.has(b)) { g.add(b); f(b, M === base ? 'sabit' : 'mahalle'); } for (const s of SOLID.sets) for (const b of s.list) f(b, 'takım'); };
 export const blocked = (x, z, y0, y1, r) => near(x, z, b => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y1 > b.y0 && y0 < b.y1);
 export function floorAt(x, z, top, r, base) { let y = base; near(x, z, b => { if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && b.y1 <= top && b.y1 > y) y = b.y1; }); return y; }
 
