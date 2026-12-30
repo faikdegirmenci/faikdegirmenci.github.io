@@ -1,25 +1,25 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=1825ea0d';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=1825ea0d';
-import {wall} from './dunya.js?v=1825ea0d';
-import {excavator} from './kepce.js?v=1825ea0d';
-import {kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=1825ea0d';
-import {agacAl} from './orman.js?v=1825ea0d';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=1825ea0d';
-import {Beton} from './beton.js?v=1825ea0d';
-import {Dokum} from './dokum.js?v=1825ea0d';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=1825ea0d';
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=1825ea0d';
-import {ornek} from './tur.js?v=1825ea0d'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=1825ea0d';
-import {Izgara} from './gezin.js?v=1825ea0d';
-import {daireler} from './trafik.js?v=1825ea0d';
-import {micir} from './yol.js?v=1825ea0d';
-import {farTak, kirlet} from './gorunum.js?v=1825ea0d';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=0604905c';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=0604905c';
+import {wall} from './dunya.js?v=0604905c';
+import {excavator} from './kepce.js?v=0604905c';
+import {kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=0604905c';
+import {agacAl} from './orman.js?v=0604905c';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=0604905c';
+import {Beton} from './beton.js?v=0604905c';
+import {Dokum} from './dokum.js?v=0604905c';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=0604905c';
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=0604905c';
+import {ornek} from './tur.js?v=0604905c'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=0604905c';
+import {Izgara} from './gezin.js?v=0604905c';
+import {daireler} from './trafik.js?v=0604905c';
+import {micir} from './yol.js?v=0604905c';
+import {farTak, kirlet} from './gorunum.js?v=0604905c';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
 const etriye = (C, x, y, z, r, tm) => { for (const s of [-1, 1]) { C.box(M.rebar, 2 * r, .016, .016, x, y, z + s * r, false, 0, 0, tm); C.box(M.rebar, .016, .016, 2 * r, x + s * r, y, z, false, 0, 0, tm); } };
-const eskiM = paintMat(0xc9b490), kalipM = renk(0xc79a55, {roughness: .7}), kacakM = renk(0xd2503f, {roughness: .7});
+const eskiMs = [0xc9b490, 0xbfa39a, 0x9fb1a5, 0xc6bda8].map(c => paintMat(c)), kalipM = renk(0xc79a55, {roughness: .7}), kacakM = renk(0xd2503f, {roughness: .7});
 yukariAyar(kat => [BC[0] + 3.4, .2 + kat * FH + .22, BC[1] - 1.8]);
 export const dims = j => { const P = j.P, cati = catiTuru(P.style, j.look); return {w: 14, d: 11, n: P.floors, style: P.style, cati, hip: cati === 'kirma'}; };
 const inDig = (x, z) => x > DIG.x0 && x < DIG.x1 && z > DIG.z0 && z < DIG.z1;
@@ -71,10 +71,11 @@ export class Plot {
   engelYaz() { for (const y of this.yolcu) y.engelYaz(); for (const {o} of this.arac) if (!o.userData.yolda && o.parent && o.visible) { const [X, Z] = this.w(o.position.x, o.position.z); daireler(o, X, Z, o.rotation.y + (this.L.s > 0 ? 0 : Math.PI), ...o.userData.boy); } }
 
   /* yıkılacak eski bina. k: ayakta kalan pay */
-  eski(B, k = 1, yik = false) { const cx = -5, cz = 2.6, w = 11, d = 8.4, X0 = cx - w / 2, X1 = cx + w / 2, Z0 = cz - d / 2, Z1 = cz + d / 2, m = eskiM; let no = 0; void k;
-    for (let f = 0; f < 2; f++) { const y = f * 3, h = 3, hol = (a, b) => [[a, b, .9, 2.2, 1]], W = (ax, c, a0, a1, H) => { if (!yik) return wall(B, m, ax, c, a0, a1, y, h, .25, H, M.glass, M.darkwood); const s = no++ * .02; orgu(B, m, ax, c, a0, a1, y, h, .25, H, (u, v) => { const t = clamp(.86 - (y + v * 3) / 6 * .74 + u * .07 + s * .5 + seeded(u * 91 + f, v * 37) * .05, .03, .95); return [-1, 0, 0, t, t + .035]; }, {en: 1.35, boy: .5}); };
-      W('x', Z0, X0, X1, [...hol(cx - 4, cx - 2.6), ...(f ? hol(cx - .7, cx + .7) : [[cx - .6, cx + .6, 0, 2.2]]), ...hol(cx + 2.6, cx + 4)]); W('x', Z1, X0, X1, [...hol(cx - 3.6, cx - 2.2), ...hol(cx + 2.2, cx + 3.6)]); for (const x of [X0, X1]) W('z', x, Z0, Z1, hol(cz - .7, cz + .7)); if (yik) { for (let i = 0; i < 5; i++) for (let q = 0; q < 4; q++) B.box(M.concrete, w / 5, .16, d / 4, X0 + (i + .5) * w / 5, y + 2.86, Z0 + (q + .5) * d / 4, false, 0, 0, [-1, 0, 0, (f ? .1 : .5) + (i + q * .5) * .03, (f ? .14 : .54) + (i + q * .5) * .03]); } else B.box(M.concrete, w + .3, .16, d + .3, cx, y + 2.86, cz, false); }
-    const cati = new T.CylinderGeometry(.01, 1, 1, 4, 1); cati.rotateY(Math.PI / 4); const r = mesh(this.dyn, cati, M.roof, cx, 6.95, cz); r.scale.set(w * .8, 2, d * .82); if (yik) { r.userData.canli = 1; this.catiE = r; return; } B.box(M.concrete, 2.8, .14, 1.1, cx + 3.3, 2.95, Z0 - .6, false); for (let i = 0; i < 7; i++) B.box(M.rebar, .03, .85, .03, cx + 2.05 + i * .42, 3.1, Z0 - 1.1, false); B.box(M.rebar, 2.7, .04, .04, cx + 3.3, 3.95, Z0 - 1.1, false); for (const [x, y, a] of [[-3.3, 1.2, .5], [-1.6, 3.6, -.6], [4.6, 2.2, .7], [1.7, 4.3, .4]]) for (let i = 0; i < 4; i++) B.box(M.dark, .035, .5, .02, cx + x + Math.sin(i * 2.1) * .12 + i * a * .12, y + i * .42, Z0 - .135, false, 0, (i % 2 ? .4 : -.45) * a); for (const [x, y, q, h] of [[-4.6, .1, 1.1, .8], [2, .1, 1.7, .5], [-.4, 3.1, 1.2, .4]]) B.box(M.brick, q, h, .02, cx + x, y, Z0 - .13, false); }
+  /* eskiB: [kat, renk]. İlandaki bina ile yıkılan bina aynı olsun diye arsada saklanır */
+  eski(B, k = 1, yik = false) { const cx = -5, cz = 2.6, w = 11, d = 8.4, X0 = cx - w / 2, X1 = cx + w / 2, Z0 = cz - d / 2, Z1 = cz + d / 2, [N, renkNo] = this.eskiB ?? [2, 0], m = eskiMs[renkNo % 4]; let no = 0; void k;
+    for (let f = 0; f < N; f++) { const y = f * 3, h = 3, hol = (a, b) => [[a, b, .9, 2.2, 1]], W = (ax, c, a0, a1, H) => { if (!yik) return wall(B, m, ax, c, a0, a1, y, h, .25, H, M.glass, M.darkwood); const s = no++ * .02; orgu(B, m, ax, c, a0, a1, y, h, .25, H, (u, v) => { const t = clamp(.86 - (y + v * 3) / (N * 3) * .74 + u * .07 + s * .5 + seeded(u * 91 + f, v * 37) * .05, .03, .95); return [-1, 0, 0, t, t + .035]; }, {en: 1.35, boy: .5}); };
+      W('x', Z0, X0, X1, [...hol(cx - 4, cx - 2.6), ...(f ? hol(cx - .7, cx + .7) : [[cx - .6, cx + .6, 0, 2.2]]), ...hol(cx + 2.6, cx + 4)]); W('x', Z1, X0, X1, [...hol(cx - 3.6, cx - 2.2), ...hol(cx + 2.2, cx + 3.6)]); for (const x of [X0, X1]) W('z', x, Z0, Z1, hol(cz - .7, cz + .7)); if (yik) { for (let i = 0; i < 5; i++) for (let q = 0; q < 4; q++) B.box(M.concrete, w / 5, .16, d / 4, X0 + (i + .5) * w / 5, y + 2.86, Z0 + (q + .5) * d / 4, false, 0, 0, [-1, 0, 0, (N - 1 - f) / N * .8 + .1 + (i + q * .5) * .03, (N - 1 - f) / N * .8 + .14 + (i + q * .5) * .03]); } else B.box(M.concrete, w + .3, .16, d + .3, cx, y + 2.86, cz, false); }
+    const cati = new T.CylinderGeometry(.01, 1, 1, 4, 1); cati.rotateY(Math.PI / 4); const r = mesh(this.dyn, cati, M.roof, cx, this.catiH = N * 3 + .95, cz); r.scale.set(w * .8, 2, d * .82); if (yik) { r.userData.canli = 1; this.catiE = r; return; } B.box(M.concrete, 2.8, .14, 1.1, cx + 3.3, 2.95, Z0 - .6, false); for (let i = 0; i < 7; i++) B.box(M.rebar, .03, .85, .03, cx + 2.05 + i * .42, 3.1, Z0 - 1.1, false); B.box(M.rebar, 2.7, .04, .04, cx + 3.3, 3.95, Z0 - 1.1, false); for (const [x, y, a] of [[-3.3, 1.2, .5], [-1.6, 3.6, -.6], [4.6, 2.2, .7], [1.7, 4.3, .4]]) for (let i = 0; i < 4; i++) B.box(M.dark, .035, .5, .02, cx + x + Math.sin(i * 2.1) * .12 + i * a * .12, y + i * .42, Z0 - .135, false, 0, (i % 2 ? .4 : -.45) * a); for (const [x, y, q, h] of [[-4.6, .1, 1.1, .8], [2, .1, 1.7, .5], [-.4, 3.1, 1.2, .4]]) B.box(M.brick, q, h, .02, cx + x, y, Z0 - .13, false); }
 
   /* satılık değil: üstünde oturulan bir mahalle binası var */
   dolu(yap, no) { USTU[this.i] = 0; for (const y of this.yolcu) this.g.remove(y.o); this.yolcu = []; this.buyuyen = []; this.uz.value = this.uk.value = this.pk = 1; this.done = true; this.n = ''; this.clear(); this.ekip = null; this.flat(); this.tile.material = M.grass; const G = new T.Group(); this.dyn.add(G); yap(G, no, e => { const [a, b] = this.w(e.x0, e.z0), [c, d] = this.w(e.x1, e.z1); this.set.list.push({x0: Math.min(a, c), x1: Math.max(a, c), y0: e.y0, y1: e.y1, z0: Math.min(b, d), z1: Math.max(b, d)}); }); birlestir(G); this.man = null; this.tag = [0, 3.7, -13.4]; dondur(this.dyn); }
@@ -139,7 +140,7 @@ export class Plot {
     /* hızlı zamanda herkes biraz hızlanır ama kamyon uçmaz */ if (this.yolcu.length || this.yeniYolcu) { const L = this.yolcu, h = hiz > 1 ? 1 + (hiz - 1) * .36 : 1; this.sirada = L; this.yolcu = []; const kalan = L.filter(y => !y.adim(dt * h, dt * Math.max(1, hiz))); this.yolcu = kalan.concat(this.yolcu, this.yeniYolcu ?? []); this.yeniYolcu = this.sirada = null; } this.mb = this.makineYolda(this.n) ? (this.mb ?? 0) + dt : this.mb ?? 0; if (this.uz.value < 1) { this.uz.value = Math.min(1, this.uz.value + dt / 4.2); for (const b of this.buyuyen) { const u = clamp((this.uz.value - b.t) * 4, 0, 1); b.o.scale.setScalar(Math.max(.001, b.s * (u * u * (3 - 2 * u)))); } if (this.done && this.ekG) this.ekKoy(clamp((this.uz.value - .55) * 3, 0, 1)); }
     /* oturanların arabaları makineler gidince, kimse bakmıyorken gelir */ if (this.parkL && !this.yolcu.length && this.parkL.every(([x, z]) => ORTAK.gizli(x, z, 60))) { ORTAK.park?.ekle('p' + this.i, this.parkL, this.set.list); this.parkL = null; }
     if (this.done || !this.C) return; if (!is) { const h = this.bitir ? 1 : Math.max(gercek, this.enAz), f = h - this.pk; if (f > 0) this.pk = uzak ? h : Math.min(h, this.pk + Math.min(Math.max(f * 2.2, .004), this.bitir ? .5 : .2 * Math.max(1, hiz * .6)) * dt); this.uk.value = this.pk; } const k = this.pk, n = this.n; this.sn = (this.sn ?? 0) - dt; if (this.sn > 0 || is) return this.ekipIs(dt, k, n, is, uzak); this.sn = .12;
-    if (n === 'dig') this.autoDig(k); if (n === 'found') { this.beton.doldur(this.seviye(k)); if (k > .83) this.dolgu((k - .83) / .17 * 1.05); this.beton.m.visible = k < .985; } if (this.catiE) { const u = clamp((k - .02) * 14, 0, 1); this.catiE.visible = u < 1; this.catiE.position.y = 6.95 - u * 3; this.catiE.scale.y = 2 * (1 - u) + .01; } if (this.catiY) { const [R, y, h] = this.catiY, u = clamp((k - .48) * 8, 0, 1); R.visible = u > 0; R.scale.y = Math.max(.01, h * u); R.position.y = y - h / 2 * (1 - u); } if (n === 'finish' && this.kapiEsik) ORTAK.kapi?.goster('p' + this.i, k > this.kapiEsik); if (this.ekG && n === 'finish') this.ekKoy(clamp((k - .7) * 9, 0, 1)); this.ekipIs(dt, k, n, is, uzak);
+    if (n === 'dig') this.autoDig(k); if (n === 'found') { this.beton.doldur(this.seviye(k)); if (k > .83) this.dolgu((k - .83) / .17 * 1.05); this.beton.m.visible = k < .985; } if (this.catiE) { const u = clamp((k - .02) * 14, 0, 1); this.catiE.visible = u < 1; this.catiE.position.y = this.catiH - u * 3; this.catiE.scale.y = 2 * (1 - u) + .01; } if (this.catiY) { const [R, y, h] = this.catiY, u = clamp((k - .48) * 8, 0, 1); R.visible = u > 0; R.scale.y = Math.max(.01, h * u); R.position.y = y - h / 2 * (1 - u); } if (n === 'finish' && this.kapiEsik) ORTAK.kapi?.goster('p' + this.i, k > this.kapiEsik); if (this.ekG && n === 'finish') this.ekKoy(clamp((k - .7) * 9, 0, 1)); this.ekipIs(dt, k, n, is, uzak);
   }
   /* bahçe ve çatı eşyası yukarıdan yerine konur; katların içinden geçmez */
   ekKoy(u) { for (const o of this.ekG) { o.visible = u > 0; o.position.y = (1 - u) ** 2 * 1.4; } }
