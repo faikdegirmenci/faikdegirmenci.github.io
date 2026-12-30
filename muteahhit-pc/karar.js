@@ -1,5 +1,6 @@
 /* ================= YÜZ YÜZE KARARLAR: her olayın bir muhatabı, bir sözü var ================= */
 /* kim: [model, adı, ne olduğu]. usta: şantiyenin kendi ustabaşısı konuşur, yoksa kapıya gelir */
+import {ekSoz} from './replikler.js?v=c2518b1f';
 const USTA = ['Construction_Male_07', 'Mehmet Kalfa', 'Kalfa'];
 export const MUHATAP = {
   arsa: ['Male_Adult_14', 'Kemal Dede', 'Arsa sahibi'], usta: [...USTA, 1], zam: [...USTA, 1], yagmur: [...USTA, 1], komsu: ['Female_Adult_06', 'Nermin Teyze', 'Komşu'], kapora: ['Male_Adult_08', 'Serdar Bey', 'Alıcı'], denetim: ['Business_Male_06', 'Tarık Bey', 'Yapı denetçisi'], kolon: ['Male_Adult_17', 'Bakkal Cevat', 'Zemin katı alan esnaf'],
@@ -21,5 +22,7 @@ export const PAZARLIK = [
   {k: 'rest', t: 'Bu şartla olmazsa ben gideyim dede', alt: 'Tutarsa bedava, tutmazsa küser'},
 ];
 export const DEDE = {
-  ac: ['Bu arsada dedemin erik ağacı vardı. Güzel bir şey dikeceksen konuşalım.', 'Hoş geldin evladım. Kaç daire bana, kaç daire sana, açık konuşalım.', 'Üç müteahhit geldi gitti. Gözüm seni tuttu, otur bakalım.'], pazar: 'Hele bir anlat bakalım, neden sana fazla vereyim?', evet: {is: 'Gördüm o binayı, eline sağlık. Hadi senin dediğin olsun.', kira: 'Kiramı düşünen adama hayır denmez. Tamam evladım.', rest: 'Dur dur, gitme hemen. Olsun, dediğin gibi olsun.'}, hayir: {is: 'Güzel de evladım, bizim hanım yarısından aşağı olmaz diyor.', kira: 'Kira iyi hoş ama toprağın değeri başka. Yarı yarıya, son sözüm.', rest: 'Bana rest çekme evladım! Yarı yarıya, o kadar.'}, tamam: 'Hayırlı olsun evladım. Noterde imzaları attık, sıra projede.', satin: 'Tapu artık senin. Erik ağacını unutma ha.', baska: 'Sen bilirsin evladım. Yan sokakta da arsa var, bir bak.',
+  pazar: 'Hele bir anlat bakalım, neden sana fazla vereyim?', evet: {is: 'Gördüm o binayı, eline sağlık. Hadi senin dediğin olsun.', kira: 'Kiramı düşünen adama hayır denmez. Tamam evladım.', rest: 'Dur dur, gitme hemen. Olsun, dediğin gibi olsun.'}, hayir: {is: 'Güzel de evladım, bizim hanım yarısından aşağı olmaz diyor.', kira: 'Kira iyi hoş ama toprağın değeri başka. Yarı yarıya, son sözüm.', rest: 'Bana rest çekme evladım! Yarı yarıya, o kadar.'}, tamam: 'Hayırlı olsun evladım. Noterde imzaları attık, sıra projede.', satin: 'Tapu artık senin. Erik ağacını unutma ha.', baska: 'Sen bilirsin evladım. Yan sokakta da arsa var, bir bak.',
 };
+/* kaydı olan sözler dosyasından çalar: dede_…, olay_… */
+for (const [k, v] of Object.entries(DEDE)) if (typeof v === 'string') ekSoz('dede_' + k, v); else if (!Array.isArray(v)) for (const [q, t] of Object.entries(v)) ekSoz(`dede_${k}_${q}`, t); for (const [k, t] of Object.entries(SOZU)) ekSoz('olay_' + k, t);

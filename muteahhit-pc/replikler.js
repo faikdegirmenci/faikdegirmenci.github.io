@@ -31,4 +31,4 @@ export const SORU = {
   teyze: {gel1: [['Haklısın teyze, öğlen uykusunda çalışmayız.', 2], ['Az kaldı teyze, dayan.', 0], ['Torun da inşaatçı olur işte.', -1]], gel2: [['Kusura bakma, yolu sulatıyorum. Yıkamacı da benden.', 2], ['Rüzgâr yapıyor onu teyze.', 0], ['Toz değil o, altın tozu.', -1]], gel3: [['Vinci öbür tarafa çevirteyim teyze.', 2], ['Manzaraya bakıyor teyze.', 1], ['Vinççi biraz meraklı.', -1]]},
 };
 const by = new Map(); for (const [k, o] of Object.entries(SOZ)) for (const [id, t] of Object.entries(o)) by.set(t, `${k}_${id}`);
-export const kod = t => by.get(t); export const soz = (kim, bas) => { const l = Object.entries(SOZ[kim]).filter(([k]) => k === bas || k.replace(/\d+$/, '') === bas); return l[Math.random() * l.length | 0]?.[1] ?? ''; };
+export const kod = t => by.get(t); export const ekSoz = (id, t) => by.set(t, id); export const soz = (kim, bas) => { const l = Object.entries(SOZ[kim]).filter(([k]) => k === bas || k.replace(/\d+$/, '') === bas); return l[Math.random() * l.length | 0]?.[1] ?? ''; };

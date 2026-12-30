@@ -644,7 +644,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=9e8837b3';
+import {TR, TR_H} from './geo.js?v=c2518b1f';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -1678,7 +1678,7 @@ function roomSpor() {
   $('roomBack').onclick = closeRoom; if ($('boost')) $('boost').onclick = boostTeam; document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => signTeam(+b.dataset.team));
 }
 /* ================= SEN YOKKEN: 1 gerçek saat 1 oyun günü eder, en çok 12 gün birikir. Kararlar, satışlar ve deprem testi seni bekler ================= */
-const GONE_MAX = 12, GONE_MIN = .5;
+const GONE_MAX = 12, GONE_MIN = 1e9;
 function goneRun(at) {
   const h = (Date.now() - (at ?? Infinity)) / 36e5; if (!(h >= GONE_MIN) || !C.city) return null;
   const days = Math.min(GONE_MAX, h), keep = S, hub = inHub, w = .25, r = {h, days, full: h >= GONE_MAX, rent: 0, out: 0, build: 0, jobs: [], duties: C.duties.filter(dutyDone).length, homes: C.homes.reduce((s, x) => s + x.rented, 0), wins: C.spon ? C.spon.log.length : 0, spon: C.spon?.k};
@@ -1766,7 +1766,9 @@ const plain = t => t.toLocaleLowerCase('tr').replace(/[ıİ]/g, 'i').normalize('
 const market = () => C.mk ??= {no: 1200 + Math.floor(Math.random() * 700), ads: [], sold: [], fav: [], alert: null, step: 0};
 const kindUnit = id => (PROJECTS[id].unit ?? 'Daire').toLocaleLowerCase('tr');
 
-function adPlace() { // ilanların yarısı bulunduğun ilden, kalanı şubelerinden ve bütün Türkiye'den
+let adYer = null;
+function adPlace() { // ilk bina bitene kadar bütün ilanlar kendi ilinden
+  if (adYer) return adYer; if (!C.done && C.city) return Math.random() < .5 ? placeKey() : C.city + ':' + Math.floor(Math.random() * TR[C.city].d.length);
   const r = Math.random(), mine = Object.keys(C.opened), city = r < .5 || !mine.length ? C.city : r < .68 ? pickOne(mine) : pickOne(Object.keys(CITIES)), l = C.opened[city];
   return city + ':' + (l?.length && Math.random() < .35 ? pickOne(l) : Math.floor(Math.random() * TR[city].d.length));
 }
@@ -3620,7 +3622,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=9e8837b3'); }
+try { T = await import('./three.module.min.js?v=c2518b1f'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5065,7 +5067,7 @@ function boot(saved) {
 const inS = (j, f) => { const k = S; S = j; try { return f(); } finally { S = k; } };
 const pcOut = () => { hideRoom(); $('map-view').hidden = true; if (mini) closeMini(); };
 window.PC = {
-  get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]),
+  get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]), ilceler: k => { const d = TR[k].d; return {ilk: Math.max(0, d.findIndex(x => x[1] >= .9 && x[1] <= 1.25)), ad: d.map(x => x[0])}; },
   set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
   /* sıradaki karar: başlık, açıklama, seçenekler. kararVer aynı seçenekleri uygular */
   karar(j) { return inS(j, () => { const id = S.queue[0]; if (!id || ['dosya', 'tasarim', 'bekle', 'hikaye'].includes(id)) return null; const [h, p, opts] = (CARDS[id] ?? EVENTS[id].q)(), poor = poorFor(opts.map(o => Math.max(0, ...o[2].map(x => /^−/.test(x) ? priceIn(x) : 0)))); PC.sirada = {j, id, opts}; const duz = t => String(t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return {id, h: duz(h), p: duz(String(p ?? '').split('</p>')[0]), opts: opts.map(([t, d, tags, , off], i) => ({t: duz(t), d: duz(poor[i] && !off ? 'Kasan buna yetmiyor.' : d), tags: tags.map(duz), yok: !!(off || poor[i])}))}; }); },
@@ -5106,9 +5108,9 @@ window.PC = {
   sahne() { return {S, oda: room, hub: inHub, tab, ev: room === 'hayat', hayat: room === 'hayat' && C.own.items.some(k => k !== 'kira' && GOODS[k]?.cat !== 'araba'), on: ['tasarim', 'dosya'].includes(S.queue?.[0]), izin: S.permit, son: S.mode === 'end' ? S.result?.kind : ''}; },
   pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, set makine(f) { PCV.makine = f; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
   frame(dt) { try { tick(Math.min(dt, .1)); } catch (e) { console.error(e); } },
-  para0: 15, get pace() { return pace; }, set pace(n) { setPace(n); }, start(name, city) { const d = TR[city].d, q = d.findIndex(x => x[1] >= .9 && x[1] <= 1.25), at = Math.max(0, q); enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 1}}}); save(); },
+  para0: 20, get pace() { return pace; }, set pace(n) { setPace(n); }, start(name, city, q) { const at = q ?? PC.ilceler(city).ilk; enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 2}}}); save(); },
   /* eski kayıt: ilk binasını bitirmemiş şirkete başlangıç parasının farkı bir kere verilir */
-  destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek) return 0; d.destek = 1; if (C.done) { save(); return 0; } const z = PC.para0 - START_CASH; C.cash += z; save(); return z; },
+  destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek === 2) return 0; const z = PC.para0 - (d.destek ? 15 : START_CASH); d.destek = 2; if (C.done) { save(); return 0; } C.cash += z; save(); return z; },
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
   stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week || (S.mode === 'play' && !!waitingFor(n)), quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : S.mode === 'play' && waitingFor(n) ? waitText(waitingFor(n)) : ''}; }),
@@ -5125,7 +5127,8 @@ window.PC = {
   canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
   offers: () => PROJECTS.map((P, i) => i).filter(i => PROJECTS[i].office <= C.office && PROJECTS[i].style !== 'yali'),
   begin(i, plot) { if (jobs.length >= jobLimit() || !useEnergy('insaat')) return false; pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },
-  ads: () => { if (!market().ads.length) fillMarket(); return market().ads.filter(a => (a.t === 'arsa' || a.t === 'riskli') && placeOf(a.place)[0] === C.city).map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', who: d.who, dist: d.dist}; }); },
+  /* caddedeki arsalar yalnız bulunulan ilçenindir; ilan yetmezse aynı ilçeden yenisi çıkar */
+  ads: () => { const m = market(), k = placeKey(), yer = a => (a.t === 'arsa' || a.t === 'riskli') && a.place === k; if (!m.ads.length) fillMarket(); if (!C.done && !C.pc?.yerli) { /* ilk bina bitene kadar başka ilin ilanı karşısına çıkmaz */ m.ads = m.ads.filter(a => placeOf(a.place)[0] === C.city); (C.pc ??= {seen: {}, il: {}}).yerli = 1; } for (let i = 0; i < 60 && m.ads.filter(yer).length < 3; i++) { adYer = k; const a = makeAd(Math.random() * 6); adYer = null; if (yer(a)) m.ads.unshift(a); } return m.ads.filter(yer).map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', who: d.who, dist: d.dist}; }); },
   open(what, arg) {
     pcOut();
     if (what === 'job') return openJob(arg); if (what === 'map') return showMap(); if (what === 'hub') return showHub(arg);

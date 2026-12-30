@@ -1,6 +1,6 @@
 /* gelen ve giden makineler: yoldan girer, yol verir, geri geri yanaşır, işi bitince kapıdan çıkıp trafiğe karışır. Vinç kurulur ve sökülür. */
-import {T, clamp, lerp} from './temel.js?v=9e8837b3';
-import {ENGEL, daireler, bosluk, alanBos} from './trafik.js?v=9e8837b3';
+import {T, clamp, lerp} from './temel.js?v=c2518b1f';
+import {ENGEL, daireler, bosluk, alanBos} from './trafik.js?v=c2518b1f';
 const v = new T.Vector3(), KAPI = [7.9, -17.2];
 /* oyuncu görmüyor mu? sahne bunu doldurur; makineler yalnız görünmeyen yerde belirir ve kaybolur */ export const GOZLEM = {gizli: () => true, uyar: () => {}};
 /* metre metre örneklenmiş yumuşak yol, arsanın kendi ölçüsünde */
@@ -52,7 +52,7 @@ export function gidis(p, o, bitince, bekle = 0, hiz = 11) { if (o.userData.burun
   const kz = Math.min(-12.4, z - 1), cik = ters ? [[KAPI[0], kz], [KAPI[0], -17.6], [6.2, -23.4], [1, -28], [-6, -30]] : [[KAPI[0], kz], [KAPI[0], -17], [10.2, -22.2], [18, -24]], son = yolSonu(p, ters ? -1 : 1), yol = ters ? [[-6, -30], [-30, -30], [son, -30]] : [[18, -24], [44, -24], [son, -24]];
   const y = new Yolcu(p, o, [{c: new Egri(ic), hiz: Math.min(hiz, 4), dur: true}, {c: new Egri(cik), hiz: Math.min(hiz, 4.6), bos: ters ? [-20, 24, -32.4, -21.6] : [-14, 20, -26, -21.8]}, {c: new Egri(yol), hiz, bitis: true}], {bekle, bitince}); y.cikSon = 2; y.ayirA = ters ? [[-2, 13, -24, 1, 'cik'], [-14, 9, -30, -1, 'cik']] : [[2, 19, -24, 1, 'cik']]; return y; }
 /* yoldan gelir; ileri: burnuyla girer, değilse kapıyı geçip geri geri yanaşır */
-export function gelis(p, o, x, z, son, {bekle = 0, ileri = false, hiz = 11, bitince = null} = {}) { const L = p.L, ters = L.s < 0 && L.x > 20, uz = Math.min(170, Math.abs(yolSonu(p, ters ? 1 : -1)));
+export function gelis(p, o, x, z, son, {bekle = 0, ileri = false, hiz = 11, bitince = null, uzk = 170} = {}) { const L = p.L, ters = L.s < 0 && L.x > 20, uz = Math.min(uzk, Math.abs(yolSonu(p, ters ? 1 : -1)));
   const on = ters ? {yol: [[uz, -30], [Math.min(40, uz * .5), -30], ileri ? [15, -30] : [-3.4, -30]], ileri: [[15, -30], [9.6, -27], [KAPI[0], -21], [KAPI[0], -15], [KAPI[0], -11]], geri: [[-3.4, -30], [4.4, -28], [KAPI[0] - .2, -21.6], [KAPI[0], -15], [KAPI[0], -11.4]]} : {yol: [[-uz, -24], [-Math.min(40, uz * .5), -24], ileri ? [.5, -24] : [18.6, -24]], ileri: [[.5, -24], [6, -21.8], [KAPI[0] + .1, -17], [KAPI[0], -11]], geri: [[18.6, -24], [10.8, -22.4], [KAPI[0] + .2, -17.4], [KAPI[0], -11.4]]};
   const ic = q => [...q, [lerp(x, KAPI[0], .45), lerp(z, -11, .55)], [x, z - (ileri || son === null ? 1.6 : 2.6)], [x, z]], b = ileri ? [{c: new Egri(on.yol), hiz}, {c: new Egri(ic(on.ileri)), hiz: Math.min(hiz, 4), dur: true, bos: ters ? [-6, 34, -26, -21.8] : null}] : [{c: new Egri(on.yol), hiz, dur: true}, {c: new Egri(ic(on.geri)), geri: true, hiz: 3.4, dur: true, bos: ters ? [-8, 34, -26, -21.8] : null}]; const y = new Yolcu(p, o, b, {bekle, son, bitince, gelen: true}); if (!ileri) y.ayirA = ters ? [[-4, 14, -30, -1, 'gel'], [-2, 14, -24, 1, 'gec']] : [[2, 20, -24, 1, 'gel']]; return y; }
 /* vinç kendi gövdesini yukarı iter; sökülürken aynı yoldan iner */
