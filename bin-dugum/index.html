@@ -82,12 +82,12 @@ header div{flex:1}header small{font-size:14px}
 <style>
 #sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 20px max(20px,var(--bottom));text-align:center}
 h2{font-size:29px;font-weight:800;line-height:1.1;margin:0 0 5px}
-#sheet p{margin:0 0 14px}#sheet .lives{margin:-4px 0 14px}
+#sheet p{margin:0 0 14px}#near{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;font-weight:700}#near[hidden]{display:none}#near i{position:relative;flex:1 1 140px;max-width:220px;height:16px;border-radius:8px;background:#e2d2b2;overflow:hidden}#near b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--red,#d8412f);animation:near .7s .1s cubic-bezier(.2,.8,.3,1) backwards}#near u{position:absolute;top:0;bottom:0;width:3px;margin-left:-3px;background:var(--ink)}@keyframes near{from{width:0}}@media (prefers-reduced-motion:reduce){#near b{animation:none}}#sheet .lives{margin:-4px 0 14px}
 #skip{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:#ead9bb;font-weight:700}
 #back{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:var(--wall);color:#fff;font-weight:700}
 #go{width:100%;min-height:56px;border-radius:17px;background:var(--red);color:#fff;font-weight:800;font-size:20px;box-shadow:0 5px 0 #97281b}
 </style>
-<div id="sheet" hidden><h2 id="head"></h2><p id="text"></p><div class="lives"></div><button id="skip"></button><button id="back"></button><button id="go"></button></div>
+<div id="sheet" hidden><h2 id="head"></h2><p id="text"></p><div id="near" hidden><i aria-hidden="true"><b></b><u></u></i><span></span></div><div class="lives"></div><button id="skip"></button><button id="back"></button><button id="go"></button></div>
 <canvas id="threads"></canvas>
 
 <style>
@@ -304,6 +304,7 @@ const WORDS = {tr:{}, en:{
   'Altın saçağı hak ettin. Usta kilimlerin: {0} / {1}.':'You earned the gold fringe. Master kilims: {0} / {1}.',
   'Sonucunu paylaş':'Share your result', 'Paylaş':'Share', 'Bugünkü sonucun':'Your result today', 'İlk denemede':'First try', '{0}. denemede':'Try {0}', 'geri almadan':'no undo', '{0} geri almayla':'{0} undo', '1 ek askıyla':'1 extra peg',
   '{0} gün üst üste':'{0} days in a row', 'Yazı ve link kopyalandı':'Text and link copied', 'Paylaşılamadı, ekran görüntüsü alabilirsin':'Could not share. You can take a screenshot',
+  '%{0} bitti, en iyin %{1}':'{0}% woven, best {1}%', '%{0} bitti, en iyi denemen':'{0}% woven, your best yet', '%{0} bitti':'{0}% woven',
   'Tezgâh tıkandı':'The loom is jammed', 'Tekrar dene':'Try again', 'Son hamleyi geri al ({0})':'Undo last move ({0})',
   'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.':'The pegs are full and no yarn fits the next stitch.',
   'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.':'The remaining balls are sealed and no yarn can reach the bead.',
@@ -1112,7 +1113,7 @@ function firstOpen() { // hepsi bittiyse -1, yalnızca atlananlar kaldıysa ilk 
 }
 
 // ---------- Ses ----------
-let audio, soundOn = load('kilim-sound') !== '0', lastNote = 0;
+let audio, soundOn = load('kilim-sound') !== '0', lastNote = 0, streakNow = 0; // streakNow: geri almadan art arda alınan yumak
 const SCALE = [0,2,4,7,9,12,14,16,19,21,24];
 function note(step, at = 0, len = .25, vol = .07) {
   if (!soundOn || !audio) return;
@@ -1328,6 +1329,24 @@ function addPeg(rug) {
   $('sheet').hidden = true; $('pegs').classList.remove('jam'); drawAll();
   $('tip').textContent = t('Bir askı eklendi, kaldığın yerden sür'); [0,7,12].forEach((n, i) => note(n, i*.09, .4, .08));
 }
+// "Az kaldı": tıkanınca kilimin gerçekten dokunan kısmı ve en iyi deneme görünür. Kayıt kilim bitince silinir
+let nearest = {}; try { nearest = JSON.parse(load('kilim-yakin')) || {}; } catch {}
+const NEAR_FROM = 25; // çok erken tıkanınca çubuk çıkmaz
+const nearKey = rug => (rug.day ? '#' + rug.day : rug.name) + (rug.master ? '*' : '');
+function showNear(rug) {
+  const now = Math.floor(G.done.reduce((a, b) => a + b)/(W*H)*100), key = nearKey(rug), best = nearest[key] || 0;
+  if (now < NEAR_FROM) return;
+  const [bar, mark] = $('near').firstChild.children;
+  bar.style.width = now + '%'; mark.style.left = best + '%'; mark.hidden = best <= now;
+  $('near').lastChild.textContent = t(best > now ? '%{0} bitti, en iyin %{1}' : best && best < now ? '%{0} bitti, en iyi denemen' : '%{0} bitti', now, best);
+  $('near').hidden = false;
+  if (now > best) saveNear(key, now);
+}
+function saveNear(key, value) { // geçmiş günlerin kaydı tutulmaz
+  for (const k in nearest) if (k[0] === '#' && k !== key) delete nearest[k];
+  if (value) nearest[key] = value; else delete nearest[key];
+  save('kilim-yakin', JSON.stringify(nearest));
+}
 function offerJoker(rug) { // tıkanınca çıkan joker düğmesi: işe yarayacaksa askı, yoksa kilimi geçme
   const b = $('skip'), peg = bag.met && !rug.master && !G.extra && pegHelps();
   b.hidden = !peg && !canSkip(rug); b.textContent = t(peg ? '1 askı daha, devam et (1 joker)' : 'Bu kilimi geç ({0} joker)', bag.joker);
@@ -1416,7 +1435,7 @@ function play(rug) {
   drawAll();
 }
 function showSheet(head, text, label, action, backLabel, backAction) {
-  $('sheet').querySelector('.lives').hidden = $('skip').hidden = true;
+  $('sheet').querySelector('.lives').hidden = $('skip').hidden = $('near').hidden = true;
   $('head').textContent = head; $('text').textContent = text;
   $('go').textContent = label; $('go').onclick = action;
   $('back').textContent = backLabel; $('back').onclick = backAction;
@@ -1499,6 +1518,7 @@ function goHome() {
 }
 // Yarım kalan bölüm kaldığı yerden sürer
 function enter(rug) {
+  streakNow = 0;
   if (isShut(chapterOf(rug))) return showGate(chapterOf(rug));
   if (costs(rug) && !lives()) return outOfLives(rug);
   $('home').hidden = $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
@@ -1832,10 +1852,10 @@ function finish() {
       if (G.state !== 'jam') return;
       showSheet(t('Tezgâh tıkandı'), t(G.pegs.length === hooks() ? 'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.' : G.rack.some((_, c) => group(G.rack, c).length) ? 'Tek boş askı kaldı, bağlı yumaklar iki askı ister.' : 'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.') + (costs(rug) ? ' ' + t(G.undos ? '1 can gitti, hamleyi geri alırsan döner.' : '1 can gitti.') : ''), t('Tekrar dene'), () => enter(rug),
         ...(G.undos ? [t('Son hamleyi geri al ({0})', G.undos), undoMove] : [t('Ana sayfa'), goHome]));
-      $('sheet').querySelector('.lives').hidden = !costs(rug); offerJoker(rug);
+      $('sheet').querySelector('.lives').hidden = !costs(rug); showNear(rug); offerJoker(rug);
     }, 750);
   }
-  native?.win();
+  native?.win(); if (nearest[nearKey(rug)]) saveNear(nearKey(rug));
   if (rug.master) { mastered.add(rug.name); save('kilim-usta', [...mastered].join()); }
   const own = !RUGS.includes(rug), isNew = !own && !finished.has(rug.name);
   if (!own) { finished.add(rug.name); save('kilim-done', [...finished].join()); if (skipped.delete(rug.name)) save('kilim-skip', [...skipped].join()); }
@@ -1867,7 +1887,7 @@ function undoMove() {
   const refund = G.state === 'jam' && costs(G.rug);
   if (!undo()) return;
   if (refund) addLives(1);
-  $('sheet').hidden = true; $('pegs').classList.remove('jam'); flying = []; note(-5); drawAll();
+  $('sheet').hidden = true; $('pegs').classList.remove('jam'); flying = []; streakNow = 0; note(-5); drawAll();
 }
 $('undo').onclick = undoMove;
 const soundButtons = document.querySelectorAll('.sound');
@@ -1877,7 +1897,7 @@ showSound();
 $('rack').onclick = e => {
   const b = e.target.closest('[data-col]');
   if (!b || demo) return;
-  if (pick(+b.dataset.col)) { native?.tap(); $('tip').textContent = busy ? t(IN_LINE) : ''; note(-5, 0, .15); drawPegs(); drawRack(); }
+  if (pick(+b.dataset.col)) { native?.tap(); $('tip').textContent = busy ? t(IN_LINE) : ''; note(SCALE[Math.min(streakNow++, SCALE.length - 1)] - 5, 0, .2, .08); drawPegs(); drawRack(); }
   else if (!isFree(G.rack[b.dataset.col][0]) || G.rack[b.dataset.col][0].tie) {
     const s = G.rack[b.dataset.col][0];
     $('tip').textContent = t(s.seal ? 'Mühürlü: önce kilimdeki boncuğu dokut' : s.knot ? 'Önce yanındaki yumağı al, düğüm çözülsün'
