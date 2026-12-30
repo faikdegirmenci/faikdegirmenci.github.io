@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=b71267a0';
+import {TR, TR_H} from './geo.js?v=61791356';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -775,7 +775,7 @@ const icon = n => `<svg class="i"><use href="#${n}"/></svg>`;
 
 let C, S; // C: şirket (kalıcı), S: ekrandaki proje
 let jobs = [], viewed = null, inHub = false; // jobs: süren şantiyeler, viewed: ekranda açık olan
-const jobLimit = () => C.office + 1;
+const jobLimit = () => C.office + 1 + (C.pc?.sinir ?? 0);
 const onScreen = () => S === viewed && !inHub;
 const say = t => toast(onScreen() ? t : `${proj().name}: ${t}`);
 const newCompany = () => ({name: 'Temel Yapı', cash: START_CASH, rep: START_REP, office: 1, done: 0, profit: 0, v: 3, city: null, quarter: 0, opened: {}, built: {},
@@ -1229,7 +1229,7 @@ const GOALS = [
   ['Riskli bir binayı yenile', () => C.renewed >= 1, 3], ['10 riskli binayı yenile', () => C.renewed >= 10, 50], ['İlandan ilk tapunu al', () => C.bought >= 1, 1], ['İlk köprünü kur', () => Object.keys(C.bridge ?? {}).length >= 1, 1], ['Bütün köprüleri kur', () => Object.keys(C.bridge ?? {}).length >= BRIDGES.length, 40],
 ];
 const RANKS = [[0, 'Çırak'], [3, 'Kalfa'], [8, 'Usta'], [18, 'Müteahhit'], [35, 'Büyük müteahhit'], [60, 'İnşaat patronu'], [100, 'Efsane']];
-const rank = () => RANKS.filter(r => C.done >= r[0]).pop()[1], nextRank = () => RANKS.find(r => C.done < r[0]);
+const rank = () => window.parent.PCUNVAN?.() ?? RANKS.filter(r => C.done >= r[0]).pop()[1], nextRank = () => RANKS.find(r => C.done < r[0]);
 const LOAN_GOAL = GOALS.findIndex(g => g[0].startsWith('Bir krediyi'));
 for (const g of GOALS) if (g[2] > 3) g[2] = g[2] <= 5 ? 3 : Math.round(g[2] / 7) + 2; // para hedeften değil, bina yapmaktan kazanılır
 function checkGoals(silent) {
@@ -3640,7 +3640,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=b71267a0'); }
+try { T = await import('./three.module.min.js?v=61791356'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5154,6 +5154,13 @@ window.PC = {
       save(); return {st, title: ['Kısa sürdü', 'Fena değil', 'Eline sağlık', 'Usta işi!'][st], out}; });
   },
   sans: (j, k) => { let h = 7; for (const c of `${j.no ?? ''}${j.pcPlot ?? 0}${j.P?.name ?? ''}${j.start ?? j.born ?? 0}${k}`) h = (h * 31 + c.charCodeAt(0)) % 100003; return n => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; },
+  /* --- ilerleme: unvan ödülleri, prim, bölge rozetleri, ustabaşına bırakılan iş --- */
+  prim(z) { C.cash += z; save(); return cash2(z); }, isBaz: () => { const L = jobs.length ? jobs.map(j => j.P.cost) : PROJECTS.filter(P => P.office <= C.office && P.style !== 'yali').map(P => P.cost); return L.reduce((a, b) => a + b, 0) / Math.max(1, L.length); }, gun: () => Math.floor(dayT() - .25), kasaYaz: z => cash2(Math.abs(z)),
+  hediye(k) { if (machOf(k)) { machOf(k).c = 100; save(); return false; } (C.mach ??= {})[k] = {c: 100, rent: 0}; checkGoals(); save(); return true; }, sinirArtir(n) { const d = (C.pc ??= {seen: {}, il: {}}); d.sinir = Math.max(d.sinir ?? 0, n); save(); },
+  bolgeler: () => { const r = {}; for (const [k, l] of Object.entries(C.built)) { const b = CITIES[placeOf(k)[0]]?.region; if (b && l.length) r[b] = (r[b] ?? 0) + l.length; } return r; },
+  haritaSvg(dolu, ben) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${k === ben ? '#ffc52e' : dolu[v.r] ? '#e8500a' : '#2a3d60'}" stroke="#0e182b" stroke-width="1.8"/>`).join('')}</svg>`; },
+  ustaYap(j, yildiz) { return inS(j, () => { const n = stepName(), k = handJob(n); return k ? {k, ...PC.handDone(j, n, k, {puan: yildiz > 2 ? .9 : .7, pay: 1, bitti: true, sure: 1e9, hedef: 1, tam: 0})} : null; }); },
+  bitenIs(j) { const r = j.result; return r ? {tur: r.kind, kar: cash2(Math.abs(r.profit)), zarar: r.profit < 0, ad: j.P.name, kat: j.P.floors, daire: r.left !== undefined ? flatsOf(j.P) : 0, gun: Math.max(1, Math.round((C.week - (j.pcBas ?? C.week)) / DAY)), temiz: !(j.flaws?.length), saglam: Math.round(clamp(j.strength, 0, 100)), not: String(r.taskNote || r.setback || '').replace(/<[^>]+>/g, ''), kalan: r.left ? `${r.left} ${unitOf(j.P).toLocaleLowerCase('tr')} ${r.keep ? 'kiraya çıktı' : 'satışta kaldı'}, değeri ${money(r.worth)}.` : 'Hepsi satıldı.', eller: Object.values(j.hand ?? {}).map(x => x - 1), bagli: r.profit < 0 && r.left > 0} : null; },
   itibar(n) { rep(n); save(); }, gider(z) { C.cash = Math.max(0, C.cash - z); save(); return cash2(z); }, bulgu(k) { const d = (C.pc ??= {seen: {}, il: {}}); (d.bulgu ??= {})[k] = (d.bulgu[k] ?? 0) + 1; save(); },
   canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
   offers: () => PROJECTS.map((P, i) => i).filter(i => PROJECTS[i].office <= C.office && PROJECTS[i].style !== 'yali'),

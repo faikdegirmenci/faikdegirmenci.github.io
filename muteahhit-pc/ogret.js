@@ -1,5 +1,5 @@
 /* ================= ÖĞRETME: Hasan Usta ilk binada adım adım yol gösterir ================= */
-import {ekSoz} from './replikler.js?v=b71267a0';
+import {ekSoz} from './replikler.js?v=61791356';
 /* [ad, ne zaman çıkar, söz, tuşlar ve ne yapılacağı, ne zaman biter, {halka: parlatılan yer, sure: kendiliğinden geçme süresi, is: elde iş varken de görünür}] */
 const el = (k, D) => D.el === k && D.makine;
 const DERS = [
@@ -14,6 +14,7 @@ const DERS = [
   ['kaz', D => el('dig', D), 'Kepçe hazır. Kendin kazarsan iş çabuk biter. Canın istemezse bırak, operatör halleder.', ['E', 'Kepçenin yanına git, bin'], D => D.is || D.el !== 'dig'],
   ['cay', D => D.J && D.calisiyor && !D.cay && !D.tepsi && !D.el && !D.q0, 'Ekip çalışıyor. Çay götürürsen iş hızlanır. Kahvehanenin yeri haritada yazıyor.', ['E', 'Kahvehane tezgâhından çay al'], D => D.tepsi || D.cay],
   ['cay2', D => D.tepsi && !D.cay, 'Çayları ustalara tek tek ver. Üçüncüden sonra ekip canlanır.', ['E', 'Ustaya yaklaş, çayını ver'], D => D.cay],
+  ['gun', D => D.J && D.calisiyor && !D.q0 && !D.el, 'Her gün sana üç iş çıkar, birini seç. Bitirince primi hemen kasana girer. Unvanın ve aletlerin de bu ekranda.', ['G', 'Hedefler ekranını aç'], D => D.hedefler, {halka: '#yolS', sure: 15}],
   ['harita', D => D.J && D.calisiyor && !D.q0 && !D.el, 'Banka, belediye, yapı market nerede diye bakarsan harita burada. Seçtiğin yere yolu çizer.', ['M', 'Mahalle haritasını aç'], D => D.harita, {halka: '#haritaTus', sure: 15}],
   ['tablet', D => D.J && D.calisiyor && !D.q0 && !D.el, 'Şantiyenin durumu, kasan ve satışların tablette. İşin başında değilken buradan bakarsın.', ['Tab', 'Tableti aç'], D => D.dev === 'tab', {halka: '#telKisa', sure: 15}],
   ['arsalar', D => D.J && D.calisiyor && !D.q0 && !D.el, 'Yeni arsa bakmak istersen hepsi burada: satılıklar, eski binalar, fiyatları. Bütçene göre süz, seni başına götüreyim.', ['L', 'Arsalar ekranını aç'], D => D.arsalar, {halka: '#arsaTus', sure: 15}],
