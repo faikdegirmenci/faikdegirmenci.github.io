@@ -1,5 +1,5 @@
 /* ================= YER EKRANI: karşında görevli ya da makine, yanında iş. tablet çerçevesi yok, dünya canlı ================= */
-import {T, clamp, lerp} from './temel.js?v=61791356';
+import {T, clamp, lerp} from './temel.js?v=62e3b080';
 export const yerEkrani = ({cam, $, me, sfx, ses, SAAT}) => {
   let Y = null, t = 0, sy = 0; const P0 = new T.Vector3(), Q0 = new T.Quaternion(), P1 = new T.Vector3(), H1 = new T.Vector3(), M = new T.Matrix4(), Q1 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), kis = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const poz = p => { if (Y?.kim?.userData && Y.ayakta) Y.kim.userData.poz = p; };
@@ -23,7 +23,7 @@ export const yerEkrani = ({cam, $, me, sfx, ses, SAAT}) => {
     /* kamera: kişiye oturur ya da cismin çevresinde ağır ağır döner; sahne sol boşluğun ortasına gelir */
     kam(dt) {
       if (!Y) return false; if (Y.kam) { Y.kam(dt); return true; } t = Math.min(1, t + dt * 1.7); const k = t * t * (3 - 2 * t), b = Y.bak, c = Y.cisim, W = innerWidth, H = innerHeight, sol = Y.sol ?? .4; if (Y.sus > 0 && (Y.sus -= dt) <= 0) poz('listen');
-      if (c) { Y.a = (Y.a ?? c.a ?? 0) + dt * .07; const d = c.uz * (Y.yak ?? 1); P1.set(c.x + Math.sin(Y.a) * d, c.y + c.h, c.z + Math.cos(Y.a) * d); H1.set(c.x, c.y + (c.hy ?? c.h * .6), c.z); } else { P1.set(b.x, b.y, b.z); H1.set(b.hx, b.hy, b.hz); }
+      if (c) { Y.a = (Y.a ?? c.a ?? 0) + dt * .07 * (Y.yon ?? 1); /* dar yerde kamera duvarın dışına çıkmaz, iki açı arasında gidip gelir */ if (c.sal) { const [m, g] = c.sal; if (Y.a > m + g) Y.yon = -1; if (Y.a < m - g) Y.yon = 1; Y.a = clamp(Y.a, m - g - .02, m + g + .02); } const d = c.uz * (Y.yak ?? 1); P1.set(c.x + Math.sin(Y.a) * d, c.y + c.h, c.z + Math.cos(Y.a) * d); H1.set(c.x, c.y + (c.hy ?? c.h * .6), c.z); } else { P1.set(b.x, b.y, b.z); H1.set(b.hx, b.hy, b.hz); }
       M.lookAt(P1, H1, UP); Q1.setFromRotationMatrix(M); cam.position.lerpVectors(P0, P1, k); cam.quaternion.slerpQuaternions(Q0, Q1, k); cam.fov = lerp(sy, Y.fov ?? (c ? 46 : 40), k); cam.setViewOffset(W, H, (W / 2 - sol * W / 2) * k, H * (Y.asagi ?? (c ? .02 : .06)) * k, W, H); cam.updateProjectionMatrix();
       if (Y.ayakta && Y.kim) { const g = Y.kim, p = g.getWorldPosition(new T.Vector3()), r = Math.atan2(P1.x - p.x, P1.z - p.z) - (g.parent?.rotation.y ?? 0); g.rotation.y += Math.atan2(Math.sin(r - g.rotation.y), Math.cos(r - g.rotation.y)) * Math.min(1, dt * 5); } return true;
     },

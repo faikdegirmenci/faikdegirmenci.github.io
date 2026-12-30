@@ -1,7 +1,7 @@
 /* ================= DAĞLAR: mahallenin çevresindeki gerçek arazi, bir ucu evlerin arkasında, bir ucu ufukta =================
    Önce gökyüzü, sonra bu arazi kendi uzak derinliğiyle çizilir (25 metre ile 40 kilometre arası); ardından derinlik silinir ve
    mahalle üstüne gelir. Böylece uzaktaki ev, ağaç ve yamaç birbirine karışmaz, mahalle de hep önde kalır. */
-import {T, clamp, seeded} from './temel.js?v=61791356';
+import {T, clamp, seeded} from './temel.js?v=62e3b080';
 const N = 256, R1 = 640, SON = 27000, LD = new T.TextureLoader(), dk = (ad, srgb) => { const t = LD.load(`./varlik/doku/${ad}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; }; let D = null;
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (seeded(i, j) * (1 - a) + seeded(i + 1, j) * a) * (1 - b) + (seeded(i, j + 1) * (1 - a) + seeded(i + 1, j + 1) * a) * b; }, fbm = (x, y, n = 3) => { let s = 0, k = .5, t = 0; for (let i = 0; i < n; i++) { s += k * vn(x + i * 17.3, y - i * 9.1); t += k; k *= .5; x *= 2.03; y *= 2.03; } return s / t; };
 const yum = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

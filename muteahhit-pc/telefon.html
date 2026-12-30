@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=61791356';
+import {TR, TR_H} from './geo.js?v=62e3b080';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3640,7 +3640,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=61791356'); }
+try { T = await import('./three.module.min.js?v=62e3b080'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5184,6 +5184,7 @@ window.PC = {
   angry: j => j.tr?.k === 'gurultu' && (j.tr.p < .75 || j.tr.ban) ? 1 : 0,
   calm(j, s) { const t = j.tr; if (t?.k === 'gurultu') { t.p = clamp(t.p + (s > 1 ? .5 : s > 0 ? .25 : s < 0 ? -.2 : .05)); if (s > 1) t.ban = 0; } if (s) inS(j, () => rep(s > 1 ? 2 : s < 0 ? -2 : 0)); save(); },
   bridge() { const l = Object.keys(C.bridge ?? {}).map(Number); if (!l.length) return null; const i = Math.max(...l), L = BRIDGES[i]; return {i, n: l.length, name: L.n, gap: L.gap, deck: bridgeBase(L).deck, beams: C.bridgeWork?.[i] ?? []}; },
+  araclar: () => C.own.items.filter(k => ['araba', 'motor'].includes(GOODS[k]?.cat)).sort((a, b) => GOODS[b].cost - GOODS[a].cost).map(k => ({k, tur: GOODS[k].cat, name: GOODS[k].name, c: colorOf(k), asil: GOODS[k].color})), renkOf: k => [colorOf(k), GOODS[k].color], turOf: k => GOODS[k]?.cat, adOf: k => GOODS[k]?.name ?? '',
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
   here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, ilce: district(C.city, C.quarter).name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
   goTo(c, q) { C.city = c; C.quarter = q; save(); },
