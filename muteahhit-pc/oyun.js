@@ -1,19 +1,19 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=2ce71cb6';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=2ce71cb6';
-import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=2ce71cb6';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=2ce71cb6';
-import {yerEkrani} from './yer.js?v=2ce71cb6'; import {isYerleri, govde} from './isyeri.js?v=2ce71cb6'; import {satisTuru} from './tur.js?v=2ce71cb6'; import {yolGoster} from './yolbul.js?v=2ce71cb6'; import {arsaEkrani} from './arsa.js?v=2ce71cb6'; import {ogretmen} from './ogret.js?v=2ce71cb6'; import {dagAl} from './dagveri.js?v=2ce71cb6'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=2ce71cb6'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=2ce71cb6';
-import {GOZLEM} from './yolcu.js?v=2ce71cb6';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=2ce71cb6';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=2ce71cb6';
-import {Park, Kapilar} from './park.js?v=2ce71cb6';
-import {dress, makeSky, ORMAN} from './bolge.js?v=2ce71cb6';
-import {isler, IS} from './isler.js?v=2ce71cb6';
-import {haritaAl} from './harita.js?v=2ce71cb6';
-import {haritaResmi, zeminResmi} from './mahalle.js?v=2ce71cb6';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=2ce71cb6';
-import {bildirimler} from './bildirim.js?v=2ce71cb6';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=3bec3c80';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=3bec3c80';
+import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=3bec3c80';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=3bec3c80';
+import {yerEkrani} from './yer.js?v=3bec3c80'; import {isYerleri, govde} from './isyeri.js?v=3bec3c80'; import {satisTuru} from './tur.js?v=3bec3c80'; import {yolGoster} from './yolbul.js?v=3bec3c80'; import {arsaEkrani} from './arsa.js?v=3bec3c80'; import {ogretmen} from './ogret.js?v=3bec3c80'; import {dagAl} from './dagveri.js?v=3bec3c80'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=3bec3c80'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=3bec3c80';
+import {GOZLEM} from './yolcu.js?v=3bec3c80';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=3bec3c80';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=3bec3c80';
+import {Park, Kapilar} from './park.js?v=3bec3c80';
+import {dress, makeSky, ORMAN} from './bolge.js?v=3bec3c80';
+import {isler, IS} from './isler.js?v=3bec3c80';
+import {haritaAl} from './harita.js?v=3bec3c80';
+import {haritaResmi, zeminResmi} from './mahalle.js?v=3bec3c80';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=3bec3c80';
+import {bildirimler} from './bildirim.js?v=3bec3c80';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -268,9 +268,9 @@ function fotoCek() { const W = innerWidth, H = innerHeight, h = H * .8, w = h * 
 window.PCKATALOG = (tur, P, look, n = 0) => {
   if (!dev && !ARS.acik || !shown || !P) return ''; const kat = 2 + (n >> 2); const g = dron ?? me, q = plots.filter(p => !p.job && p.kind !== 'built' && 'p' + p.i !== dron?.k).sort((a, b) => Math.hypot(b.L.x - g.x, b.L.z - g.z) - Math.hypot(a.L.x - g.x, a.L.z - g.z))[0]; if (!q) return '';
   try { const bina = tur === 'bina' || tur === 'ev'; if (bina) q.site({P, look}, {n: 'ready', mode: 'done', prog: 1, floor: -1}, PC.C.name); else q.eskiB = [kat, n % 4], q.empty('ad', {old: tur === 'riskli', sign: tur === 'kat' ? sign([['KAT KARŞILIĞI', 72], ['MÜTEAHHİDE VERİLECEK', 44]], {r: 8}) : sign([[tur === 'riskli' ? 'KENTSEL DÖNÜŞÜM' : 'SATILIK ARSA', tur === 'riskli' ? 62 : 74], ['sahibinden', 48]], {bg: '#d6322c', fg: '#fff', r: 8})});
-    const W = innerWidth, H = innerHeight, h = H * .8, w = h * 1.57, k = gl.domElement.width / W, v = cam.view?.enabled; arrow.visible = false; world.light(10.5, at.set(q.L.x, 0, q.L.z), time); cam.position.set(q.L.x, 9, q.L.z); ORMAN.forEach(f => f(cam.position)); kamDron({x: q.w(bina ? -3 : tur === 'riskli' ? -3.4 : 0, 0)[0], z: q.w(0, bina ? 0 : tur === 'riskli' ? -1 : -8)[1], s: q.L.s, h: bina ? P.floors * FH + 1 : tur === 'riskli' ? kat * 3 + 1 : 3, r: bina ? 10 : tur === 'riskli' ? 8 : 6}, [.52, -.5, .8, -.75][n % 4], bina ? .3 : .34, tur === 'bina' ? 1.05 : .84, W, H, [(W - w) / 2, (H - h) / 2, w, h]); cam.updateMatrixWorld(); tazele(q.g); gl.shadowMap.needsUpdate = true; kn = 0; ciz(); void v;
+    const W = innerWidth, H = innerHeight, h = H * .8, w = h * 1.57, k = gl.domElement.width / W, v = cam.view?.enabled; arrow.visible = false; world.api.sabit = 1; world.light(10.5, at.set(q.L.x, 0, q.L.z), time); cam.position.set(q.L.x, 9, q.L.z); ORMAN.forEach(f => f(cam.position)); kamDron({x: q.w(bina ? -3 : tur === 'riskli' ? -3.4 : 0, 0)[0], z: q.w(0, bina ? 0 : tur === 'riskli' ? -1 : -8)[1], s: q.L.s, h: bina ? P.floors * FH + 1 : tur === 'riskli' ? kat * 3 + 1 : 3, r: bina ? 10 : tur === 'riskli' ? 8 : 6}, [.52, -.5, .8, -.75][n % 4], bina ? .3 : .34, tur === 'bina' ? 1.05 : .84, W, H, [(W - w) / 2, (H - h) / 2, w, h]); cam.updateMatrixWorld(); tazele(q.g); gl.shadowMap.needsUpdate = true; kn = 0; ciz(); void v;
     const c = document.createElement('canvas'); c.width = 440; c.height = 280; c.getContext('2d').drawImage(gl.domElement, (W - w) / 2 * k, (H - h) / 2 * k, w * k, h * k, 0, 0, 440, 280); return c.toDataURL('image/jpeg', .85);
-  } catch (e) { console.error(e); return ''; } finally { q.sig = ''; q.kind = ''; sync(); world.light(window.SAAT ?? PC.hour(), at.set((dron ?? me).x, 0, (dron ?? me).z), time); if (dron) dronKam(.0001); else { cam.clearViewOffset(); cam.fov = 70; cam.updateProjectionMatrix(); if (dev === 'yer' && !YE.tanim?.dron) YE.kam(0); else camera(.001); } if (dev === 'yer') { cam.updateMatrixWorld(); ciz(); } }
+  } catch (e) { console.error(e); return ''; } finally { q.sig = ''; q.kind = ''; sync(); world.api.sabit = 0; world.light(window.SAAT ?? PC.hour(), at.set((dron ?? me).x, 0, (dron ?? me).z), time); if (dron) dronKam(.0001); else { cam.clearViewOffset(); cam.fov = 70; cam.updateProjectionMatrix(); if (dev === 'yer' && !YE.tanim?.dron) YE.kam(0); else camera(.001); } if (dev === 'yer') { cam.updateMatrixWorld(); ciz(); } }
 };
 window.PCFOTO = i => FOTO[PC.jobs[i]?.pcPlot]?.url;
 /* tabletin arkasında dünya donuk durur: son kare alınır, ekranın yeri delinir */
@@ -404,5 +404,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value, +$('ilce').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-frame.src = './telefon.html?v=2ce71cb6'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+frame.src = './telefon.html?v=3bec3c80'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }

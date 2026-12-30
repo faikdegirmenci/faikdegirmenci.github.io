@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=2ce71cb6';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=2ce71cb6';
+import * as T from './three.module.min.js?v=3bec3c80';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=3bec3c80';
 export {T};
 /* AgX biraz solgun kalır: aynı eğrinin canlı hâli */
 /* gölge iki kademe: yakında ince harita, ötesinde bütün mahalleyi kaplayan ikinci ışığın haritası. İkinci ışık aydınlatmaz. */
