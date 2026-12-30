@@ -1,11 +1,11 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=b190e041';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=b190e041';
-import {YUK} from './makine.js?v=b190e041';
-import {Dokum} from './dokum.js?v=b190e041';
-import {KALIN} from './beton.js?v=b190e041';
-import {usta as ustaYap} from './usta.js?v=b190e041';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=25a70fab';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=25a70fab';
+import {YUK} from './makine.js?v=25a70fab';
+import {Dokum} from './dokum.js?v=25a70fab';
+import {KALIN} from './beton.js?v=25a70fab';
+import {usta as ustaYap} from './usta.js?v=25a70fab';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},

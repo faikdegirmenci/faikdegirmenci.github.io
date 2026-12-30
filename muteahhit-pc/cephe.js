@@ -2,7 +2,7 @@
    Her pencere tek bir düz karedir. Derinliği, çerçevesini, tülünü ve arkasındaki odayı gölgelendirici bakış açısına göre
    hesaplar: yakından içeri doğru girintili görünür, uzaktan titremez, binlercesi tek çizimde biter.
    Oda arkası yöntemi: J. van Dongen, "Interior Mapping" (2008). */
-import {T, bekle} from './temel.js?v=b190e041';
+import {T, bekle} from './temel.js?v=25a70fab';
 export const GECE = {value: 0};
 /* kare türleri */
 export const K = {DUZ: 0, P2: 1, P3: 2, P1: 3, KAPIP: 4, FRANSIZ: 5, MERDIVEN: 6, VITRIN: 7, DUKKAN: 8, GIRIS: 9, KEPENK: 10, KAPALI: 12, KEMER: 13, PARAPET: 14, UZUN: 15};
@@ -83,7 +83,7 @@ vec3 cephe() {
   vec2 r = q - q0; float pw = bo.x / np, no2 = floor(clamp(r.x / pw, 0., np - .01)), a = r.x - no2 * pw, lo = alt, hi = bo.y - ust; if (r.y > hi) { lo = hi; hi = bo.y; } if (k == 4 && no2 > .5) lo = r.y > .78 ? .78 : 0.; bool pano = (alt > 0. && r.y < alt) || (k == 4 && no2 > .5 && r.y < .78);
   if (pano) { lo = 0.; hi = k == 4 ? .78 : alt; } float e = min(min(a, pw - a), min(r.y - lo, hi - r.y)), g = smoothstep(th - fm * .55, th + fm * .55, e);
   vec3 cr = cer == 0 ? vec3(.78, .79, .78) : cer == 1 ? vec3(.17, .085, .045) : cer == 2 ? vec3(.055, .06, .068) : cer == 3 ? vec3(.36, .37, .38) : vec3(.5, .35, .2); float yk = clamp(1.5 - fm * 60., 0., 1.); cr *= 1. - .55 * yk * (1. - smoothstep(.0015, .004 + fm, e)); cr *= 1. - .35 * yk * ara(e, th - .012, th + .004, fm); ro = cer == 3 ? .35 : .38; me = cer == 3 ? .5 : 0.;
-  float s1 = h1(toh * 7.31 + vM.x * 3.7 + vM.y * 1.9), s2 = h1(toh * 3.17 + vM.x * 9.1 + vM.y * 5.3), s3 = h1(s1 * 91.7 + no2 * 5.1 + 3.), s4 = h1(s2 * 37.9 + 11.);
+  vec2 tk = floor(vM.xy * 20. + .5) / 20.; toh = floor(toh + .5); float s1 = h1(toh * 7.31 + tk.x * 3.7 + tk.y * 1.9), s2 = h1(toh * 3.17 + tk.x * 9.1 + tk.y * 5.3), s3 = h1(s1 * 91.7 + no2 * 5.1 + 3.), s4 = h1(s2 * 37.9 + 11.);
   if (pano) { R = mix(cr, cr * .92, g); }
   else {
    vec3 ng = normalize(cN + cT * ((s3 - .5) * .022 + sin(q.y * 2.3 + s3 * 9.) * .0035) + cY * ((h1(s3 * 51.) - .5) * .018 + sin(q.x * 3.1 + s3 * 7.) * .003));
@@ -111,6 +111,8 @@ vec3 cephe() {
 float cepheGolge(vec3 l) { if (gIc < .01) return 1.; float z = dot(l, normalize(vNormal)); if (z < .02) return 1. - gIc; vec2 s = gVur.xy + vec2(dot(l, cT), dot(l, cY)) / z * gVur.z; float f = .012 + gVur.z * .06; return mix(1., ara(s.x, gDel.x, gDel.y, f) * ara(s.y, gDel.z, gDel.w, f), gIc); }
 `.replace('s_(vR.a)', 'mix(vec3(.02), vec3(.6), step(.5, vR.a))');
 
+/* düz değişken Windows'ta köşe sırası uymazsa çok yavaş taklit edilir (karede 60 ms). Sıra ekran kartınınkine çevrilir; çevrilemiyorsa düz değişken hiç kullanılmaz */
+let duz = true; export const cepheHazir = gl => { const e = gl.getContext().getExtension('WEBGL_provoking_vertex'); if (e) e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); duz = !!e; };
 const yama = (m, tur) => { m.onBeforeCompile = s => {
   Object.assign(s.uniforms, un()); s.vertexShader = VS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU; vM = aM; vK = aK; vR = aR; vA = aA; vYer = (modelMatrix * vec4(position, 1.)).y;');
   if (tur === 'cephe') s.fragmentShader = s.fragmentShader.replace('void main() {', FS + 'void main() {').replace('#include <map_fragment>', 'diffuseColor.rgb = cephe();').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = cRo;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cMe;').replace('#include <normal_fragment_maps>', 'normal = cN;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = cEm;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = mix(vec3(cSp), diffuseColor.rgb, metalnessFactor); material.specularF90 = 1.;')
@@ -121,7 +123,7 @@ const yama = (m, tur) => { m.onBeforeCompile = s => {
    else if (k == 1) a = max(max(cizgi(p.y - .1, .165, .022, f.y), di), ku);
    else if (k == 2) { a = max(max(ku, di), 0.); float fr = 1. - abs(dot(normalize(vViewPosition), normalize(vNormal))); fr *= fr * fr; vec3 c = mix(vec3(.2, .26, .27), vec3(.42, .52, .62), fr); r = mix(c, r, a); a = max(a, mix(.3, .72, fr)); }
    else { float x = mod(p.x + .17, .34) - .17, y = p.y - H * .52; float h = length(vec2(x, y)) - .1, h2 = length(vec2(x, abs(y) - .24)) - .055; a = max(max(cizgi(p.x + .17, .34, .016, f.x) * step(.07, p.y), ku), max(1. - smoothstep(.006, .008 + f.x, abs(h)), 1. - smoothstep(.006, .008 + f.x, abs(h2)))); a = mix(a, .2, clamp(f.x * 9. - .4, 0., 1.)); }
-   diffuseColor = vec4(r, clamp(a, 0., 1.)); if (a < .01) discard; }`);};
+   diffuseColor = vec4(r, clamp(a, 0., 1.)); if (a < .01) discard; }`); if (!duz) for (const k of ['vertexShader', 'fragmentShader']) s[k] = s[k].replaceAll('flat varying', 'varying'); };
   m.customProgramCacheKey = () => 'cephe-' + tur; m.userData.canli = 1; return m; };
 let CM = null, KM = null;
 export const cepheM = () => CM ??= yama(new T.MeshStandardMaterial({color: 0xffffff}), 'cephe');
