@@ -1,8 +1,8 @@
 /* ================= GERÇEK MAHALLE: haritadan gelen yollar, binalar, ağaçlar üç boyuta döner ================= */
-import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=62e3b080';
-import {modelDizi} from './model.js?v=62e3b080';
-import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=62e3b080';
-import {Kare, cepheM, korkulukM, GECE} from './cephe.js?v=62e3b080'; import {apartman} from './apartman.js?v=62e3b080'; import {tabelaYigin, inceKur} from './ince.js?v=62e3b080';
+import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=76a88c9a';
+import {modelDizi} from './model.js?v=76a88c9a';
+import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=76a88c9a';
+import {Kare, cepheM, korkulukM, GECE} from './cephe.js?v=76a88c9a'; import {apartman} from './apartman.js?v=76a88c9a'; import {tabelaYigin, inceKur} from './ince.js?v=76a88c9a';
 const P = Math.PI, v2 = p => new T.Vector2(p[0], p[1]);
 /* boyasıyla, yağmurdaki ıslaklığıyla aynı malzeme; yer katmanı olduğu için derinliğe yazmaz */
 const katman = (m, ek = {}) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.depthWrite = false; c.userData = {canli: 1}; Object.assign(c, ek); return c; };

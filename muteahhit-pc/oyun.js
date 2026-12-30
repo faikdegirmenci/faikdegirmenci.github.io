@@ -1,22 +1,22 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=62e3b080';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=62e3b080';
-import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=62e3b080';
-import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=62e3b080';
-import {sokakYansimasi} from './yansima.js?v=62e3b080'; import {cepheHazir} from './cephe.js?v=62e3b080'; import {yerEkrani} from './yer.js?v=62e3b080'; import {malDunyasi, aracYap, SLOT, MSLOT, KIYIDA} from './mal.js?v=62e3b080'; import {denizTuru} from './deniz.js?v=62e3b080'; import {isYerleri} from './isyeri.js?v=62e3b080'; import {satisTuru} from './tur.js?v=62e3b080'; import {yolGoster} from './yolbul.js?v=62e3b080'; import {arsaEkrani} from './arsa.js?v=62e3b080'; import {ogretmen} from './ogret.js?v=62e3b080'; import {dagAl} from './dagveri.js?v=62e3b080'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=62e3b080'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=62e3b080';
-import {GOZLEM} from './yolcu.js?v=62e3b080';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=62e3b080';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=62e3b080';
-import {Park, Kapilar} from './park.js?v=62e3b080';
-import {dress, makeSky, ORMAN} from './bolge.js?v=62e3b080';
-import {isler, IS} from './isler.js?v=62e3b080';
-import {haritaAl} from './harita.js?v=62e3b080';
-import {haritaResmi, zeminResmi} from './mahalle.js?v=62e3b080';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=62e3b080';
-import {bildirimler} from './bildirim.js?v=62e3b080';
-import {ilerleme} from './ilerleme.js?v=62e3b080';
-import {buluntuModel} from './buluntu.js?v=62e3b080';
-import {binaFilmi} from './film.js?v=62e3b080';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=76a88c9a';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=76a88c9a';
+import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=76a88c9a';
+import {Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=76a88c9a';
+import {sokakYansimasi} from './yansima.js?v=76a88c9a'; import {cepheHazir} from './cephe.js?v=76a88c9a'; import {yerEkrani} from './yer.js?v=76a88c9a'; import {malDunyasi, aracYap, SLOT, MSLOT, KIYIDA} from './mal.js?v=76a88c9a'; import {denizTuru} from './deniz.js?v=76a88c9a'; import {isYerleri} from './isyeri.js?v=76a88c9a'; import {satisTuru} from './tur.js?v=76a88c9a'; import {yolGoster} from './yolbul.js?v=76a88c9a'; import {arsaEkrani} from './arsa.js?v=76a88c9a'; import {ogretmen} from './ogret.js?v=76a88c9a'; import {dagAl} from './dagveri.js?v=76a88c9a'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=76a88c9a'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=76a88c9a';
+import {GOZLEM} from './yolcu.js?v=76a88c9a';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=76a88c9a';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=76a88c9a';
+import {Park, Kapilar} from './park.js?v=76a88c9a';
+import {dress, makeSky, ORMAN} from './bolge.js?v=76a88c9a';
+import {isler, IS} from './isler.js?v=76a88c9a';
+import {haritaAl} from './harita.js?v=76a88c9a';
+import {haritaResmi, zeminResmi} from './mahalle.js?v=76a88c9a';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=76a88c9a';
+import {bildirimler} from './bildirim.js?v=76a88c9a';
+import {ilerleme} from './ilerleme.js?v=76a88c9a';
+import {buluntuModel} from './buluntu.js?v=76a88c9a';
+import {binaFilmi} from './film.js?v=76a88c9a';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -157,7 +157,7 @@ function around() {
     if (p.kind === 'land') L.push(spot(p, 0, -14.2, 3.4, 'Arsan: bina dik ya da sat', () => { const l = PC.C.land.find(l => l.pcPlot === p.i && l.place === shown); l ? arsaBak(p, 'ARSAN', PC.where(), 'arsa', l.no) : openDev('tab', 'room', 'arsa'); }));
     if (p.kind === 'deal') L.push(spot(p, 2.9, -14.6, 3.6, p.st?.q === 'arsa' ? 'Arsa sahibiyle konuş' : p.st?.q === 'bekle' ? 'Ruhsat bekleniyor' : 'Proje dosyasını aç', () => p.job.queue[0] === 'arsa' ? kararAc(p) : dosyaAc(p)));
     if (p.kind === 'job') { const st = p.st = PC.stage(p.job); L.push(spot(p, 4.8, -13.6, 2.4, st.ready ? 'Şantiye panosu: teste sok, teslim et' : 'Şantiye panosu', () => panelAc(p)));
-      const boss = p.men[0]; if (boss) L.push(spot(p, boss.position.x, boss.position.z, 1.9, ...(YK.unvan > 1 && st.hand && !st.wait && !st.halt && p.siteAt === st.at && ISLER[st.hand][1](p) && !ISLER[st.hand][1](p).userData.yolda ? [`Ustabaşına bırak: ${IS[st.hand].ad.toLocaleLowerCase('tr')}`, () => { const r = PC.ustaYap(p.job, YK.unvan > 3 ? 3 : 2); if (!r) return; YK.puanVer(r.st * 2, 'ekip işi'); sync(); sfx.ok(); say('Sen git patron, bu iş bende.', boss); BIL.bilgi(`${IS[r.k].ad} ustabaşında`, `${r.st} yıldızla bitiriyor. ${r.out.at(-1)}`, 'is', 'yesil', 6); }] : ['Ustabaşıyla konuş', () => { YK.olay('usta'); say(soz('usta', st.halt ? 'halt' : st.floor >= 0 ? 'f' : st.n), boss); }])));
+      const boss = p.men[0]; if (boss) L.push(spot(p, boss.position.x, boss.position.z, 1.9, ...(YK.unvan > 1 && st.hand && !st.wait && !st.halt && p.siteAt === st.at && ISLER[st.hand][1](p) && !ISLER[st.hand][1](p).userData.yolda ? [`Ustabaşına bırak: ${IS[st.hand].ad.toLocaleLowerCase('tr')}`, () => { const r = PC.ustaYap(p.job, YK.unvan > 3 ? 3 : 2); if (!r) return; YK.puanVer(r.st * 2, 'ekip işi'); sync(); sfx.ok(); say(soz('usta', 'devral'), boss); BIL.bilgi(`${IS[r.k].ad} ustabaşında`, `${r.st} yıldızla bitiriyor. ${r.out.at(-1)}`, 'is', 'yesil', 6); }] : ['Ustabaşıyla konuş', () => { YK.olay('usta'); say(soz('usta', st.halt ? 'halt' : st.floor >= 0 ? 'f' : st.n), boss); }])));
       if (me.tea) for (const m of p.men) if (!m.userData.tea) { const [X, Z] = p.w(m.position.x, m.position.z); if (Math.abs(me.y - m.position.y) < 1.5) L.unshift([X, Z, 2.3, 'Çay ver', () => giveTea(p, m), 1]); else if (m.position.y > me.y) L.push([X, Z, 5, 'Yukarı seslen, çayını gönder', () => giveTea(p, m), 1]); }
       if (cargo.visible && Math.hypot(tp.x - p.L.x, tp.z - p.L.z) < 30 && PC.haulFor().includes(p.job)) L.push([tp.x, tp.z, 3.8, 'Malzemeyi indir', () => { cargo.visible = false; const z = PC.haul(p.job); YK.olay('tasima'); YK.puanVer(5, 'nakliye'); sfx.thud(); sfx.coin(); say(soz('usta', 'mal'), p.men[0]); hint(`Nakliyeyi kendin yaptın, ${z} cebinde kaldı.`); seen('yuk'); }, 1]);
       if (p.elci) { const g = p.elci.g.position; L.push([g.x, g.z, 3, `${p.elci.m[1]}, ${p.elci.m[2].toLocaleLowerCase('tr')}: konuş`, () => kararAc(p), 1]); }
@@ -313,6 +313,7 @@ function arkaDel() { if (!dev || dev === 'yer') return; const e = $('ekran').get
 /* --- yazılar --- */
 let hintT = 0, sayT = 0, onceT = 0, tag3 = null; const hint = t => { $('ipucu').textContent = t; $('ipucu').classList.add('on'); hintT = 3.6; }, hintOnce = t => { if (time > onceT) { onceT = time + 3; hint(t); } };
 const dendi = new Map(), say = (t, who) => { if (!t) return; $('soz').textContent = t; $('soz').hidden = false; sayT = 2.2 + t.length * .055; tag3 = who; const k = kod(t); /* Hasan Usta anlatırken yoldan geçen usta lafa girmez, yazısı çıkar */ if (ogKonus() && !yuzYuze && dev !== 'yer' && !dlg && !tour) return; /* aynı cümle yarım saat içinde ikinci kez sesli söylenmez, yalnız yazısı çıkar */ if (!dlg && !tour) { const n = performance.now() / 1000; if (n - (dendi.get(k ?? t) ?? -1e9) < 1800) return; dendi.set(k ?? t, n); } voice?.pause(); if (VO.has(k) && SND.on) { voice = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); } else sfx.babble(t.length, who ? 95 + (who.id % 5) * 14 : 120); };
+/* yazısı başka yerde duran söz: yalnız sesi çalar */ const seslendir = t => { const k = kod(t); if (!t || !VO.has(k) || !SND.on) return; voice?.pause(); voice = new Audio(`./ses/${k}.mp3`); voice.volume = vol; voice.play().catch(() => {}); };
 let ogV = null, ogBek = '', yuzYuze = 0; const ogKonus = () => !!ogV && ogV === voice && !ogV.paused && !ogV.ended; let voice = null, vol = load('sesd') ?? .8, sens = load('fare') ?? 1; const VO = new Set(); fetch('./ses/liste.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(k => VO.add(k))).catch(() => {}); SND.level(vol);
 window.PCTOAST = t => { if (dev === 'yer' && t && !/^(Hedef|Görev|Gün|Rozet|Seviye)|Ödül/.test(t)) { YE.soz(t); return; } if (!on || dev || atla || !t || /iş durdu|aldı: /.test(t)) return; const kotu = /−|zarar|kaza|çatlak|vazgeç|ceza|azaldı|gecik/.test(t), i = t.search(/[.:!] /), [a, b] = i > 0 && i < 44 ? [t.slice(0, i), t.slice(i + 2)] : ['Haber', t]; BIL.bilgi(a, b, /₺|para/.test(t) ? 'para' : 'bilgi', kotu ? 'sari' : 'mavi', 7); };
 /* görev yazısı şantiyenin o anki hâlinden gelir: geçilmiş işi istemez, olmayan yeri göstermez */
@@ -388,13 +389,13 @@ function arsayaGit(a) { YOL.koy(null); if (me.tea) { me.tea = 0; tepsiDiz(); } i
 const ARS = arsaEkrani({$, get PC() { return PC; }, plots, sfx, foto: (t, n) => PCKATALOG(t, 1, null, n), birak: () => { for (const k in keys) keys[k] = false; document.exitPointerLock?.(); }, tut: () => lock(), git: arsayaGit, yol: a => { if (a.plot === undefined && a.tur !== 'benim') { W0().ara = a.no; sync(); } const p = arsaPlot(a); if (p) { const [x, z] = p.w(2.9, -13.9); YOL.koy({ad: a.tur === 'benim' ? 'Arsan' : 'Seçtiğin arsa', x, z}); } }});
 const MAL = malDunyasi({scene, me, goz: cam.position, get PC() { return PC; }, world, kapi, hint: t => hint(t), karart, mesgul: () => mode !== 'walk' || !!dev || !on || !!tour});
 /* --- ilerleme: unvan, günün işi, aletler --- */
-const bResim = new Map(), YK = ilerleme({$, get PC() { return PC; }, vurgu: (a, b, c) => EL.vurgu(a, b, c), haber: (a, b) => BIL.bilgi(a, b, 'bilgi', 'yesil', 9), birak: () => { for (const k in keys) keys[k] = false; held = false; document.exitPointerLock?.(); }, tut: () => lock(), isYazi: () => gorevSec()[0], unvanDegisti: () => tabelaYaz(), teslim: (j, r) => teslimFilm(j, r),
+const bResim = new Map(), YK = ilerleme({$, get PC() { return PC; }, vurgu: (a, b, c) => EL.vurgu(a, b, c), haber: (a, b) => BIL.bilgi(a, b, 'bilgi', 'yesil', 9), birak: () => { for (const k in keys) keys[k] = false; held = false; document.exitPointerLock?.(); }, tut: () => lock(), isYazi: () => gorevSec()[0], soyle: k => seslendir(soz('usta', k)), unvanDegisti: () => tabelaYaz(), teslim: (j, r) => teslimFilm(j, r),
   resim: k => { if (!bResim.has(k)) bResim.set(k, esyaFoto(buluntuModel(k))); return bResim.get(k); },
   durum: () => { const L = plots.filter(p => p.job && PC.jobs.includes(p.job)).map(p => ({p, s: PC.stage(p.job)})); return {J: L.length, calisan: L.reduce((n, {p, s}) => n + (s.mode === 'play' && !s.halt && !s.ready && !s.q ? p.men?.length ?? 0 : 0), 0), el: L.some(({p, s}) => s.hand && p.kind === 'job'), satilik: L.some(({s}) => ['finish', 'ready'].includes(s.n) && s.mine > s.sold), mal: PC.haulFor().length > 0, pazar: PC.pazarVar(), yer: PC.canStart()}; },
   binalar: () => PC.jobs.map(j => { const s = PC.stage(j), d = PC.panel(j); return {ad: j.P.name, is: s.q === 'arsa' ? 'Arsa sahibiyle anlaş' : s.q === 'dosya' || s.q === 'tasarim' ? 'Proje dosyasını tamamla' : `${d.asama}, ${d.satilan} / ${d.benim} daire satıldı`, eller: Object.values(j.hand ?? {}).map(x => x - 1), oran: clamp((s.at + (s.ready ? 0 : s.prog)) / Math.max(1, s.of - 1), 0, 1)}; })});
 /* teslim: önce şantiyenin filmi, sonra biten bina ve hesabı */
 const FILM = binaFilmi({$, gl, scene, cam, plots, saat: () => window.SAAT ?? PC.hour(), oran: p => { const s = PC.stage(p.job); return (s.at + (s.ready ? 1 : p.pk ?? s.prog)) / Math.max(1, s.of); }, gun: j => Math.max(1, Math.floor((PC.C.week - (j.pcBas ?? PC.C.week)) / 6) + 1), hizli: () => !!job || !!tour, gizle: () => { const L = [arrow, goalMark, ...cayIz].filter(o => o.visible); for (const o of L) o.visible = false; return () => { for (const o of L) o.visible = true; }; }, hazirla: k => park.ayikla(k, false), birak: () => { for (const k in keys) keys[k] = false; held = false; document.exitPointerLock?.(); }, tut: () => lock()});
-let filmSaat = 0; function teslimFilm(j, r) { if (r.tur !== 'saglam') return; const p = plots.find(p => p.i === j.pcPlot); if (!p || j.place !== shown || mode === 'is') return; if (dev) closeDev(); p.job ??= j; const y = r.eller.filter(x => x > 0), ort = y.length ? Math.round(y.reduce((a, b) => a + b, 0) / y.length) : 0; PC.hold = true; filmSaat = 17.6;
+let filmSaat = 0; function teslimFilm(j, r) { if (r.tur !== 'saglam') return; const p = plots.find(p => p.i === j.pcPlot); if (!p || j.place !== shown || mode === 'is') return; if (dev) closeDev(); p.job ??= j; const y = r.eller.filter(x => x > 0), ort = y.length ? Math.round(y.reduce((a, b) => a + b, 0) / y.length) : 0; PC.hold = true; filmSaat = 17.6; setTimeout(() => seslendir(soz('usta', 'teslim')), 2600);
   FILM.oyna(p, j, `<div class="fk"><small>Teslim edildi, ${r.gun} günde bitti</small><h2>${r.ad}</h2><p>${r.kat} kat. ${r.kalan}</p><dl><div><dt>${r.zarar ? r.bagli ? 'Dairelere bağlı' : 'Zarar' : 'Kâr'}</dt><dd class="${r.zarar ? r.bagli ? '' : 'kotu' : 'iyi'}">${r.kar}</dd></div><div><dt>Sağlamlık</dt><dd>${r.saglam} / 100</dd></div><div><dt>Elle iş</dt><dd>${ort ? '★'.repeat(ort) + '☆'.repeat(3 - ort) : 'ekip yaptı'}</dd></div></dl>${r.not ? `<p class="nt">${r.not}</p>` : ''}<button class="ana"><kbd>E</kbd>Devam et</button></div>`, () => { PC.hold = false; filmSaat = 0; sync(); }); if (p.job === j && !PC.jobs.includes(j)) p.job = null; }
 const tabelaYaz = () => world.setName(PC.C.name + (YK.unvan > 3 && !/holding/i.test(PC.C.name) ? ' HOLDİNG' : ''));
 /* küçük eşyanın saydam zeminli fotoğrafı */
@@ -464,5 +465,5 @@ window.PCREADY = () => setTimeout(() => {
 }, 0);
 $('yeni').onsubmit = e => { e.preventDefault(); PC.start($('firma').value.trim() || 'Temel Yapı', $('sehir').value, +$('ilce').value); begin(); };
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-{ let n = 0; frame.addEventListener('load', () => { const d = frame.contentDocument; if (!d || d.URL === 'about:blank') return; const yok = !d.getElementById('sheet'); setTimeout(() => { if (!PC && n++ < 5) frame.contentWindow.location.reload(); }, yok ? 700 * (n + 1) : 15000); }); } frame.src = './telefon.html?v=62e3b080'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+{ let n = 0; frame.addEventListener('load', () => { const d = frame.contentDocument; if (!d || d.URL === 'about:blank') return; const yok = !d.getElementById('sheet'); setTimeout(() => { if (!PC && n++ < 5) frame.contentWindow.location.reload(); }, yok ? 700 * (n + 1) : 15000); }); } frame.src = './telefon.html?v=76a88c9a'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
