@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=29e6e383';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=29e6e383';
+import * as T from './three.module.min.js?v=12246131';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=12246131';
 export {T};
 /* resim gelmezse yeniden istenir: kapkara duvar, desensiz yol kalmaz */
 { const asil = T.ImageLoader.prototype.load; T.ImageLoader.prototype.load = function (u, ok, pr, er) { let n = 0; const dene = () => asil.call(this, u, ok, pr, e => n++ < 6 ? setTimeout(dene, 300 * 1.8 ** n + Math.random() * 300) : er?.(e)); return dene(); }; }
@@ -157,16 +157,5 @@ export const katilar = f => { const g = new Set(); for (const M of [base, skin])
 export const blocked = (x, z, y0, y1, r) => near(x, z, b => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y1 > b.y0 && y0 < b.y1);
 export function floorAt(x, z, top, r, base) { let y = base; near(x, z, b => { if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && b.y1 <= top && b.y1 > y) y = b.y1; }); return y; }
 
-/* --- ses: hepsi tarayıcıda üretilir --- */
-let ac = null, out = null, nb = null; const loops = {};
-export const SND = {on: true, wake() { if (ac) { ac.resume?.(); return; } try { ac = new AudioContext(); } catch { return; } out = ac.createGain(); out.gain.value = SND.on ? SND.lv : 0; out.connect(ac.destination); nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
-  lv: .55, level(v) { SND.lv = v * .7; if (out && SND.on) out.gain.value = SND.lv; }, mute(v) { SND.on = !v; if (out) out.gain.value = v ? 0 : SND.lv; }};
-const env = (t, a, d, v) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(out); return g; };
-export function noiseHit(freq = 800, len = .1, vol = .2, type = 'bandpass', q = .8) { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = nb; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(env(t, .004, len, vol)); s.start(t, Math.random()); s.stop(t + len + .1); }
-export function tone(freq, len = .15, vol = .15, type = 'sine', to = freq, at = 0) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); o.connect(env(t, .008, len, vol)); o.start(t); o.stop(t + len + .1); }
-export const sfx = {step: g => noiseHit(g ? 500 : 1100, .06, .09), coin: () => { tone(880, .1, .12, 'triangle'); tone(1320, .22, .12, 'triangle', 1320, .08); }, ok: () => [523, 659, 784].forEach((f, i) => tone(f, .25, .12, 'triangle', f, i * .08)), bad: () => tone(220, .4, .16, 'sawtooth', 110), click: () => noiseHit(2400, .03, .16), thud: () => { tone(90, .3, .4, 'sine', 40); noiseHit(300, .2, .3, 'lowpass'); }, clank: () => { tone(620, .18, .1, 'square', 580); tone(1430, .2, .07, 'triangle', 1400); }, phone: () => { tone(1180, .08, .08); tone(1560, .1, .08, 'sine', 1560, .07); },
-  babble(n, base = 120) { for (let i = 0; i < Math.min(16, n / 4); i++) tone(base * rnd(.85, 1.3), .07, .07, 'sawtooth', base * rnd(.8, 1.2), i * .085 + rnd(0, .02)); }};
-export function hum(k, vol, freq = 60) { // motor, mikser, beton: sürekli ses
-  if (!ac) return; let L = loops[k]; if (!L) { if (vol <= 0) return; const o = ac.createOscillator(), n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), ng = ac.createGain(); o.type = 'sawtooth'; n.buffer = nb; n.loop = true; f.type = 'lowpass'; f.frequency.value = k === 'yagmur' ? 5200 : k === 'beton' || k === 'rulo' ? 1500 : 420; ng.gain.value = k === 'beton' || k === 'rulo' || k === 'yagmur' ? 1 : .35; g.gain.value = 0; if (k !== 'beton' && k !== 'rulo' && k !== 'yagmur') o.connect(f); n.connect(ng); ng.connect(f); f.connect(g); g.connect(out); o.start(); n.start(); L = loops[k] = {o, g}; }
-  L.g.gain.setTargetAtTime(vol, ac.currentTime, .08); L.o.frequency.setTargetAtTime(freq, ac.currentTime, .1);
-}
+/* --- ses: kayıtlar, sürekli sesler ve müzik sesler.js'te --- */
+export {SND, sfx, hum, tone, noiseHit, cal} from './sesler.js?v=12246131';

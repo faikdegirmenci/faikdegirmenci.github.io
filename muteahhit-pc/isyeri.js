@@ -1,6 +1,6 @@
 /* ================= YERLERİN KENDİNE ÖZGÜ İŞLERİ: pazarlık, ihale salonu, galeri, kahvehane, ofis ================= */
-import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=29e6e383';
-import {car} from './dunya.js?v=29e6e383'; import {galeriAraba} from './mekan.js?v=29e6e383'; import {aracYap, maket} from './mal.js?v=29e6e383';
+import {T, person, clamp, tazele, sign, board, bx, mesh, colorMat, M, birlestir} from './temel.js?v=12246131';
+import {car} from './dunya.js?v=12246131'; import {galeriAraba} from './mekan.js?v=12246131'; import {aracYap, maket} from './mal.js?v=12246131';
 /* 16 arabanın hangi gövdeyle göründüğü */
 export const isYerleri = X => { // X: {me, sfx, hint, say, YE, openDev, closeDev, world, scene, PC, O, lock}
   const {me, sfx, hint, YE, openDev, closeDev, world, scene, O} = X, PC = () => X.PC, yer = r => world.spots.find(s => s.room === r), rnd = L => L[Math.random() * L.length | 0];

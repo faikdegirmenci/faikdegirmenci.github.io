@@ -1,6 +1,6 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, noiseHit, tone, GOZ} from './temel.js?v=29e6e383';
-import {modelKoy} from './model.js?v=29e6e383'; import {yansit} from './yansima.js?v=29e6e383'; import {odaKapi} from './oda.js?v=29e6e383';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ} from './temel.js?v=12246131';
+import {modelKoy} from './model.js?v=12246131'; import {yansit} from './yansima.js?v=12246131'; import {odaKapi} from './oda.js?v=12246131';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {
@@ -49,8 +49,8 @@ export class Kapilar {
   adim(dt, K) { // K: [x, y, z] kişiler
     if ((this.sn -= dt) <= 0) { this.sn = .25; for (const d of this.L) if (d.K.uzak) { const u = Math.hypot(d.x - GOZ.x, d.y + 1 - GOZ.y, d.z - GOZ.z); if (d.S === d.K.uzak ? u < 11 : u > 13) this.sec(d, d.S === d.K.uzak ? d.K.yakin : d.K.uzak); } }
     for (const d of this.L) { if (d.kilit) { if (d.a) { d.a = d.hed = 0; this.yaz(d); } continue; } if (!d.gor || Math.abs(d.x - GOZ.x) + Math.abs(d.z - GOZ.z) > 60) continue; let en = 9, k = null; for (const o of K) { if (Math.abs(o[1] - d.y) > 1.3) continue; const u = Math.hypot(o[0] - d.x, o[2] - d.z); if (u < en) { en = u; k = o; } }
-      if (en < 1.7 && !d.hed) { const on = (k[0] - d.x) * Math.sin(d.r) + (k[2] - d.z) * Math.cos(d.r) > 0 ? 1 : -1; d.hed = 1.75 * on * d.ay; if (en < 3 && k === K[0]) { noiseHit(1900, .05, .14); tone(210, .16, .018, 'sawtooth', 160, .06); } } else if (en > 2.5 && d.hed) { d.hed = 0; d.kap = 1; }
-      if (d.a !== d.hed) { const f = d.hed - d.a, v = Math.sign(f) * Math.min(Math.abs(f), Math.max(.12, Math.abs(f) * (d.hed ? 5 : 3)) * dt); d.a = Math.abs(f) < .004 ? d.hed : d.a + v; if (d.kap && !d.hed && Math.abs(d.a) < .03) { d.kap = 0; if (Math.hypot(GOZ.x - d.x, GOZ.z - d.z) < 9) noiseHit(320, .09, .16, 'lowpass'); } this.yaz(d); } }
+      if (en < 1.7 && !d.hed) { const on = (k[0] - d.x) * Math.sin(d.r) + (k[2] - d.z) * Math.cos(d.r) > 0 ? 1 : -1; d.hed = 1.75 * on * d.ay; if (en < 3 && k === K[0]) { d.duyul = 1; sfx.kapi(0); } } else if (en > 2.5 && d.hed) { d.hed = 0; d.kap = 1; }
+      if (d.a !== d.hed) { const f = d.hed - d.a, v = Math.sign(f) * Math.min(Math.abs(f), Math.max(.12, Math.abs(f) * (d.hed ? 5 : 3)) * dt); d.a = Math.abs(f) < .004 ? d.hed : d.a + v; if (d.kap && !d.hed && Math.abs(d.a) < .03) { d.kap = 0; if (d.ay > 0 && Math.hypot(GOZ.x - d.x, GOZ.z - d.z) < 9) sfx.kapi(1); } this.yaz(d); } }
   }
 }
 void clamp; void lerp; void addFixed; void tazele;
