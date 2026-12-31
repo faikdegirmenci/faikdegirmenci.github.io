@@ -1,6 +1,6 @@
 /* ================= DENİZ: kendi teknenle açılırsın, adaların arasında istediğin kadar dolaşırsın ================= */
-import {T, M, mesh, bx, clamp, lerp, seeded, colorMat, birlestir, tazele, noiseHit, tone, sfx, person} from './temel.js?v=664ab9d6';
-import {malAl} from './mal.js?v=664ab9d6';
+import {T, M, mesh, bx, clamp, lerp, seeded, colorMat, birlestir, tazele, noiseHit, tone, sfx, person} from './temel.js?v=a12642db';
+import {malAl} from './mal.js?v=a12642db';
 const P = Math.PI, CZ = 4200, R = 620;
 /* hız (m/sn), dönüş, kamera uzaklığı, kamera yüksekliği, ölçek, su çekimi */
 const TEKNE = {jetski: [21, 1.5, 6.6, 2.3, 1.5, -.1], surat: [25, 1.1, 10, 3.2, 1.6, -.15], yelken: [10, .6, 20, 6, 2.1, .1], tekne: [16, .62, 24, 7.5, 2.4, -.25], megayat: [13, .34, 47, 15, 3.4, -.35]};

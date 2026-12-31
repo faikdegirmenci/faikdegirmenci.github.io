@@ -2,7 +2,7 @@
    Her pencere tek bir düz karedir. Derinliği, çerçevesini, tülünü ve arkasındaki odayı gölgelendirici bakış açısına göre
    hesaplar: yakından içeri doğru girintili görünür, uzaktan titremez, binlercesi tek çizimde biter.
    Oda arkası yöntemi: J. van Dongen, "Interior Mapping" (2008). */
-import {T, bekle} from './temel.js?v=664ab9d6';
+import {T, bekle} from './temel.js?v=a12642db';
 export const GECE = {value: 0};
 /* kare türleri */
 export const K = {DUZ: 0, P2: 1, P3: 2, P1: 3, KAPIP: 4, FRANSIZ: 5, MERDIVEN: 6, VITRIN: 7, DUKKAN: 8, GIRIS: 9, KEPENK: 10, KAPALI: 12, KEMER: 13, PARAPET: 14, UZUN: 15};

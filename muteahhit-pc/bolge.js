@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=664ab9d6';
-import {agacAl} from './orman.js?v=664ab9d6'; import {daglarYap} from './daglar.js?v=664ab9d6';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=664ab9d6';
-import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=664ab9d6'; import {GECE} from './cephe.js?v=664ab9d6'; import {tabelaIsik} from './ince.js?v=664ab9d6';
-import {mergeGeometries} from './kit.js?v=664ab9d6';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=664ab9d6';
+import {AGAC, sertMi} from './yol.js?v=a12642db';
+import {agacAl} from './orman.js?v=a12642db'; import {daglarYap} from './daglar.js?v=a12642db';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=a12642db';
+import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=a12642db'; import {GECE} from './cephe.js?v=a12642db'; import {tabelaIsik} from './ince.js?v=a12642db';
+import {mergeGeometries} from './kit.js?v=a12642db';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=a12642db';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},

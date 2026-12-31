@@ -1,24 +1,24 @@
 /* ================= OYUN: karakter, araçlar, elle yapılan işler, tablet ================= */
-import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=664ab9d6';
-import {muzikYap, ortamAdim, RADYO, cal} from './sesler.js?v=664ab9d6';
-import {menuYap, SURUM} from './menu.js?v=664ab9d6';
-import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=664ab9d6';
-import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=664ab9d6';
-import {eskiAyar, Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=664ab9d6';
-import {sokakYansimasi} from './yansima.js?v=664ab9d6'; import {parcaHazir} from './parca.js?v=664ab9d6'; import {cepheHazir} from './cephe.js?v=664ab9d6'; import {yerEkrani} from './yer.js?v=664ab9d6'; import {malDunyasi, aracYap, SLOT, MSLOT, KIYIDA} from './mal.js?v=664ab9d6'; import {denizTuru} from './deniz.js?v=664ab9d6'; import {yoreKur, yoreSes} from './yore.js?v=664ab9d6'; import {YIS, BOLGE_IS} from './yoreis.js?v=664ab9d6'; import {kopruDunya, kopruPano, KADIM, KSON, KGIR} from './koprusan.js?v=664ab9d6'; import {iz, yakindi, cifte} from './cifte.js?v=664ab9d6'; import {yoreArac} from './yorearac.js?v=664ab9d6'; import {isYerleri} from './isyeri.js?v=664ab9d6'; import {satisTuru} from './tur.js?v=664ab9d6'; import {yolGoster} from './yolbul.js?v=664ab9d6'; import {arsaEkrani} from './arsa.js?v=664ab9d6'; import {ogretmen} from './ogret.js?v=664ab9d6'; import {dagAl} from './dagveri.js?v=664ab9d6'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=664ab9d6'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=664ab9d6';
-import {GOZLEM} from './yolcu.js?v=664ab9d6';
-import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=664ab9d6';
-import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=664ab9d6';
-import {Park, Kapilar} from './park.js?v=664ab9d6';
-import {dress, makeSky, ORMAN} from './bolge.js?v=664ab9d6';
-import {isler, IS} from './isler.js?v=664ab9d6';
-import {haritaAl} from './harita.js?v=664ab9d6';
-import {haritaResmi, zeminResmi} from './mahalle.js?v=664ab9d6';
-import {kod, soz, SORU, SOZ} from './replikler.js?v=664ab9d6'; import {DEDEY, GECEN} from './yoresoz.js?v=664ab9d6';
-import {bildirimler} from './bildirim.js?v=664ab9d6';
-import {ilerleme} from './ilerleme.js?v=664ab9d6';
-import {buluntuModel} from './buluntu.js?v=664ab9d6';
-import {binaFilmi} from './film.js?v=664ab9d6';
+import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, VignetteEffect, HueSaturationEffect, N8AOPostPass} from './kit.js?v=a12642db';
+import {muzikYap, ortamAdim, RADYO, cal} from './sesler.js?v=a12642db';
+import {menuYap, SURUM} from './menu.js?v=a12642db';
+import {T, M, clamp, lerp, rnd, pick, seeded, bx, mesh, person, blocked, floorAt, SND, SOLID, tone, sfx, hum, sign, noiseHit, rbox, colorMat, bekle, yuklenen, koy, esya, tazele, yerel, GOZ, addFixed, ustu, katilar, kentZemin} from './temel.js?v=a12642db';
+import {plakaIl, makeTown, LOTS, PARK, PLOT_IDS, HOME, OFFICE, SHOPS, XS, car, arabaSade} from './dunya.js?v=a12642db';
+import {eskiAyar, Plot, BC, FH, DEEP, ORTAK, GECE_PERDE} from './santiye.js?v=a12642db';
+import {sokakYansimasi} from './yansima.js?v=a12642db'; import {parcaHazir} from './parca.js?v=a12642db'; import {cepheHazir} from './cephe.js?v=a12642db'; import {yerEkrani} from './yer.js?v=a12642db'; import {malDunyasi, aracYap, SLOT, MSLOT, KIYIDA} from './mal.js?v=a12642db'; import {denizTuru} from './deniz.js?v=a12642db'; import {yoreKur, yoreSes} from './yore.js?v=a12642db'; import {YIS, BOLGE_IS} from './yoreis.js?v=a12642db'; import {kopruDunya, kopruPano, KADIM, KSON, KGIR} from './koprusan.js?v=a12642db'; import {iz, yakindi, cifte} from './cifte.js?v=a12642db'; import {yoreArac} from './yorearac.js?v=a12642db'; import {isYerleri} from './isyeri.js?v=a12642db'; import {satisTuru} from './tur.js?v=a12642db'; import {yolGoster} from './yolbul.js?v=a12642db'; import {arsaEkrani} from './arsa.js?v=a12642db'; import {ogretmen} from './ogret.js?v=a12642db'; import {dagAl} from './dagveri.js?v=a12642db'; import {muhatap, SOZU, PAZARLIK, DEDE} from './karar.js?v=a12642db'; import {evPark, duranlar, caddePark, kaldirimY, SOK, SOKW, DOGU, GIRIS, LAMBA} from './yol.js?v=a12642db';
+import {GOZLEM} from './yolcu.js?v=a12642db';
+import {YER_, Ayna, Sinema, farTak, farAc, lambaKoni, geceIsik, kirlet} from './gorunum.js?v=a12642db';
+import {Trafik, ENGEL, daireler, yayaBekle, bosluk} from './trafik.js?v=a12642db';
+import {Park, Kapilar} from './park.js?v=a12642db';
+import {dress, makeSky, ORMAN} from './bolge.js?v=a12642db';
+import {isler, IS} from './isler.js?v=a12642db';
+import {haritaAl} from './harita.js?v=a12642db';
+import {haritaResmi, zeminResmi} from './mahalle.js?v=a12642db';
+import {kod, soz, SORU, SOZ} from './replikler.js?v=a12642db'; import {DEDEY, GECEN} from './yoresoz.js?v=a12642db';
+import {bildirimler} from './bildirim.js?v=a12642db';
+import {ilerleme} from './ilerleme.js?v=a12642db';
+import {buluntuModel} from './buluntu.js?v=a12642db';
+import {binaFilmi} from './film.js?v=a12642db';
 const $ = id => document.getElementById(id), frame = $('tel'), KEY = 'muteahhitpc-';
 let PC = null, on = false, dev = '', time = 0;
 const load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -511,7 +511,7 @@ const MUZ = muzikYap({konusuyor: () => !!voice && !voice.paused && !voice.ended,
 const label = () => { if (MENU?.mola) MENU.ciz(); };
 const gun_ = () => { const h = PC.here(); return `${h.ilce}, ${h.name}`; }, dak = s => s < 5400 ? `${Math.round(s / 60)} dakika` : `${(s / 3600).toLocaleString('tr', {maximumFractionDigits: 1})} saat`;
 MENU = menuYap({$, A: AYAR, yaz: ayarYaz, oku: load, sakla: store, kalite: () => quality, kaliteYaz: n => { quality = n; store('gorsel', n); olcek = tavan = 1; size(); molaCiz = 3; }, SND, sfx, RADYO, PC: () => PC, OGR: {kapali: () => PC?.ready ? OGR.kapali() : false, ac: () => { if (PC?.ready) { OGR.ac(); } }, kapat: () => { if (PC?.ready) OGR.kapat(); }, bastan: () => OGR.bastan()},
-  basla: () => begin(), don: devam, kaydet: () => keep(), durdur: () => { on = false; }, hint: t => hint(t), dene: () => seslendir(soz('usta', 'teslim')), kareGoster: v => { ayarYaz('kare', v); kareYaz(); },
+  basla: () => begin(), don: devam, kaydet: () => keep(), durdur: () => { /* yedek yazıldı: sayfa kapanırken eski oyun üstüne kaydetmesin */ on = false; for (const w of [window, frame.contentWindow]) w.Storage.prototype.setItem = () => {}; }, hint: t => hint(t), dene: () => seslendir(soz('usta', 'teslim')), kareGoster: v => { ayarYaz('kare', v); kareYaz(); },
   kunye: () => [gun_(), PC.C.done ? `${PC.C.done} bina` : 'ilk binan', PC.money(PC.C.cash)].join(' · '), kur: (ad, il, ilce, ogret) => { PC.start(ad, il, ilce); for (const k of ['iz', 'gorus', 'gorusSoruldu']) localStorage.removeItem(KEY + k); Object.assign(IZ, {sure: 0, ilk: {}}); if (!ogret) W0().ogret = {kapali: 1, g: {}}; begin(); },
   bilgi: () => { const g = gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), kart = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)).replace(/ANGLE \((.*)\)/, '$1').split(',').slice(0, 2).join(' ').slice(0, 70) : '', br = navigator.userAgent.match(/(Edg|OPR|Firefox|Chrome|Safari)\/(\d+)/), L = [`Sürüm ${SURUM}`]; if (PC?.ready) L.push(`${gun_()}, ${PC.date()}, ${PC.C.done} bina bitti`, `Oynama ${dak(IZ.sure)}` + (Object.keys(IZ.ilk).length ? ` · ${Object.entries(IZ.ilk).map(([k, v]) => `${k} ${v} dk`).join(', ')}` : '')); L.push(`${kareSon ? kareSon + ' kare, ' : ''}${gl.domElement.width}×${gl.domElement.height}, ${['hızlı', 'dengeli', 'yüksek'][quality]} görüntü · ${kart} · ${br ? br[1].replace('Edg', 'Edge') + ' ' + br[2] : ''}`, HATA.length ? 'Hata: ' + HATA.join(' | ') : 'Hata yok'); return L; }});
 addEventListener('pointerdown', () => { SND.wake(); }, true); addEventListener('keydown', () => SND.wake(), true);
@@ -523,5 +523,5 @@ window.PCREADY = () => setTimeout(() => {
   MENU.acilis(); });
 }, 0);
 skin = dress(scene, {city: 'istanbul', region: 'Marmara', sea: true}, false); cam.position.set(-34, 5, -5); cam.lookAt(-6, 5, 40); world.light(9, new T.Vector3(-20, 0, 10), 0); size(); if ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches) $('mobil').hidden = false;
-{ let n = 0; frame.addEventListener('load', () => { const d = frame.contentDocument; if (!d || d.URL === 'about:blank') return; const yok = !d.getElementById('sheet'); setTimeout(() => { if (!PC && n++ < 5) frame.contentWindow.location.reload(); }, yok ? 700 * (n + 1) : 15000); }); } frame.src = './telefon.html?v=664ab9d6'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
+{ let n = 0; frame.addEventListener('load', () => { const d = frame.contentDocument; if (!d || d.URL === 'about:blank') return; const yok = !d.getElementById('sheet'); setTimeout(() => { if (!PC && n++ < 5) frame.contentWindow.location.reload(); }, yok ? 700 * (n + 1) : 15000); }); } frame.src = './telefon.html?v=a12642db'; try { localStorage.setItem(KEY + 'yatay', '1'); } catch {}
 { gl.info.autoReset = false; requestAnimationFrame(loop); }
