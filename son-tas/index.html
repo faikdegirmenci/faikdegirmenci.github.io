@@ -742,7 +742,8 @@ $('zoom').onclick = () => S.big ? Big.zoomIn() : zoom(!Z.on);
 const fingers = new Map();
 let moved = false;
 const middle = () => { const p = [...fingers.values()]; return {x:p.reduce((n, q) => n + q.x, 0)/p.length, y:p.reduce((n, q) => n + q.y, 0)/p.length, d:p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0}; };
-canvas.addEventListener('pointerdown', e => { if (!fingers.size) moved = false; fingers.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}); });
+canvas.addEventListener('pointerdown', e => { if (e.isPrimary) { fingers.clear(); moved = false; } // bildirim gelince yarım kalan dokunuş unutulur
+  fingers.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}); });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => fingers.delete(e.pointerId));
 canvas.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId);
@@ -1065,18 +1066,36 @@ function explain(c) {
     H:$l('Ağır taş: iki zincir iki yanından aynı anda çarpmalı', 'Heavy domino: two chains must hit it from both sides at the same time'), S:$l('Zincir buradan başlar', 'The chain starts here'), B:$l('Zil, zincirin varacağı son taş', 'The bell: the chain must end here')}[c.k]);
 }
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), -.15);
-canvas.addEventListener('click', e => {
-  if (moved) return;
+// Dokunulan kare: önce parmağın altındaki taş, sonra masadaki yer
+function cellAt(px, py) {
+  ray.setFromCamera({x:px/innerWidth*2 - 1, y:1 - py/innerHeight*2}, camera);
+  const top = ray.intersectObject(stones)[0];
+  if (top) { let n = top.instanceId; const i = S.L.cells.findIndex((c, i) => c && (n -= parts[i].stones.filter(s => !s.big).length) < 0); if (i >= 0) return i; }
+  if (!ray.ray.intersectPlane(ground, view)) return -1;
+  const x = Math.round(view.x + cx), y = Math.round(view.z + cy);
+  return x < 0 || x >= S.L.w || y < 0 || y >= S.L.h || !S.L.cells[y*S.L.w + x] ? -1 : y*S.L.w + x;
+}
+// Parmağın bir platforma ve üstündeki taşlara uzaklığı (piksel)
+function gap(i, px, py) {
+  const [ax, ay] = screen(parts[i].x, .1, parts[i].z), [bx, by] = screen(parts[i].x, .7, parts[i].z), k = clamp(((px - ax)*(bx - ax) + (py - ay)*(by - ay))/((bx - ax)**2 + (by - ay)**2)*2 - 1, 1)/2 + .5;
+  return Math.hypot(px - ax - k*(bx - ax), py - ay - k*(by - ay));
+}
+canvas.addEventListener('pointerup', e => {
+  const f = fingers.get(e.pointerId);
+  if (moved || !f || fingers.size > 1 || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) > 24) return;
   if (S.mode !== 'plan' && S.mode !== 'fail') return;
   if (S.mode === 'fail' && S.pushes >= tries()) return;
+  let i = cellAt(e.clientX, e.clientY);
   if (S.mode === 'fail') stand();
-  ray.setFromCamera({x:e.clientX/innerWidth*2 - 1, y:1 - e.clientY/innerHeight*2}, camera);
-  if (!ray.ray.intersectPlane(ground, view)) return;
-  const x = Math.round(view.x + cx), y = Math.round(view.z + cy), i = y*S.L.w + x, c = S.L.cells[i];
-  if (x < 0 || x >= S.L.w || y < 0 || y >= S.L.h || !c) return;
+  if (learning() && !S.def.turns) { // derste yalnızca elin gösterdiği platform döner
+    if (S.point === undefined) { if (i >= 0) { say($l('Önce kırmızı düğmeyle zinciri it', 'First push the chain with the red button')); wake(); } return; }
+    if (i !== +S.point && gap(+S.point, e.clientX, e.clientY) > 80) { say($l('Elin gösterdiği platforma dokun', 'Tap the platform the hand is pointing at')); $('hand').animate({scale:['1', '1.5', '1', '1.3', '1']}, 700); return; }
+    i = +S.point;
+  }
+  const c = S.L.cells[i];
+  if (!c) return;
   Z.last = i;
   if (!free(c)) { explain(c); return; }
-  if (learning() && !S.def.turns && String(i) !== S.point) return; // derste yalnızca gösterilen taş döner
   if (S.def.turns && S.rot[i] === c.r && used() >= S.def.turns) { say($l('Platform hakkın bitti. Çevirdiklerinden birini eski haline getir', 'No platforms left to turn. Turn one of them back first')); tone(150, .15, .08); return; }
   native?.tap(); S.rot[i] = (S.rot[i] + 1) % (c.k === 'I' ? 2 : 4);
   tone(420, .06, .07, 'square'); S.hint = pending(); say(S.hint != null ? $('msg').textContent : advice()); hud(); keepHalf();
@@ -2514,7 +2533,7 @@ const Big = (() => {
   function rein() { E.x = Math.max(O.span[0], Math.min(O.span[1], E.x)); E.v = sat(E.v); E.d = Math.max(8, Math.min(40, E.d)); E.yaw = Math.max(-1, Math.min(1, E.yaw)); E.pitch = Math.max(.16, Math.min(1.15, E.pitch)); }
   function zoomIn() { E.free = false; E.d = E.d < 20 ? 27 : 13; hud(); }
   function feel(el) {
-    el.addEventListener('pointerdown', e => { if (!touch.size) dragged = false; touch.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}); }); el.addEventListener('pointermove', drag);
+    el.addEventListener('pointerdown', e => { if (e.isPrimary) { touch.clear(); dragged = false; } touch.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}); }); el.addEventListener('pointermove', drag);
     for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => touch.delete(e.pointerId));
     el.addEventListener('wheel', e => { if (!roam()) return; E.d *= Math.exp(e.deltaY*.001); rein(); hud(); }, {passive:true});
   }

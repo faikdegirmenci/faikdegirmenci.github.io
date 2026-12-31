@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gl #hint{position:absolute;left:0;right:0;top:calc(var(--ray,60%) - 22px);padding:0 8px;pointer-events:none;justify-content:space-between;z-index:1}.gl #hint button{pointer-events:auto;box-shadow:0 3px 8px #0007}
 .gl #tip{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:var(--dark);border-radius:12px;padding:7px 14px;box-shadow:0 3px 10px #0008;pointer-events:none}.gl #tip:empty{display:none}
 .gl #app::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 46% 42%,#0000 55%,#1a0d0566 100%)}/* vinyet */
-#yukle{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#14595a;font-size:52px}
+#yukle{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#14595a;font-size:52px}#yukle{transition:opacity .3s}@media (prefers-reduced-motion:no-preference){#yukle span{animation:yumak 1.6s ease-in-out infinite}}@keyframes yumak{50%{transform:rotate(180deg) scale(1.12)}}
 #home,#studio,#card,#decor,#store,#sheet,#gotIt{z-index:5}
 #boyut{position:absolute;left:12px;top:calc(66px + var(--top));z-index:3;min-height:34px;padding:0 11px;border-radius:12px;background:var(--dark);font-weight:700;font-size:13px}
 
@@ -35,13 +35,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ev #decor header{z-index:2;background:linear-gradient(#1c0f06b0,#0000);text-shadow:0 2px 6px #000a}.ev #bigScene{flex:1}
 .ev #daily{position:relative;isolation:isolate;border-top:10px solid #8a5836;box-shadow:inset 0 7px 9px -5px #0007}.ev #daily::before,.ev #shop::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--yun) 0 0/112px;mix-blend-mode:multiply;opacity:.42}
 .ev #shop{position:relative;isolation:isolate}.ev #shop::before{display:none}
-.ev #dailyRug{filter:drop-shadow(2px 5px 4px #0006)}.ev #gallery button,.ev #mine button{border:0;padding-top:0;position:relative}.ev #gallery button::before,.ev #mine button::before{content:"";display:block;height:9px;margin:0 -2px;border-radius:5px;background:linear-gradient(#e0a266,#a9683a 55%,#7a4622);box-shadow:0 2px 3px #0005;position:relative;z-index:1}
-.ev #gallery .master::before{background:linear-gradient(#ffe08a,#e0a21b 55%,#a87208)}.ev #gallery canvas,.ev #mine canvas{margin-top:-3px;filter:drop-shadow(1px 4px 3px #0005)}
+.ev #dailyRug{filter:drop-shadow(2px 5px 4px #0006)}.ev #gallery button,.ev #mine button{border:0;padding:0}
+canvas.hung{aspect-ratio:18.6/21.6;height:auto;filter:drop-shadow(2px 5px 3px #3a240f66)}.ev #gallery canvas,.ev #mine canvas{width:100%;margin:0 0 4px}.ev #options.wall canvas{width:72px;height:auto;margin:2px auto 5px}
+.ev #app:has(>#studio:not([hidden]))>:not(#gl,#studio,#yukle){visibility:hidden}.ev #studio{background:linear-gradient(#1c0f06b0,#0000 17%),linear-gradient(#0000 var(--tahta,60%),#b57643 0,#8a5230 calc(var(--tahta,60%) + 5px),#6d3d21 calc(var(--tahta,60%) + 16px),#4a2814)}.ev #studio header{text-shadow:0 2px 6px #000a}.ev #studioMsg{text-shadow:0 1px 4px #000}.ev #palette{background:linear-gradient(#a8683c,#7d4727);box-shadow:inset 0 3px 6px #0007,0 2px 0 #c58a5a55}.ev #palette button{padding:0;transition:transform .15s}.ev #palette button[aria-pressed=true]{background:none;box-shadow:0 0 0 3px #fff;transform:scale(1.06)}#palette img{display:block;width:100%;filter:drop-shadow(0 3px 3px #0008)}
 .ev #room{height:calc(100% - 92px)}.ev #deck{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:0 10px}.ev #deck .lives{grid-column:1/-1}.ev #design{margin:0;min-height:66px;border-radius:19px;font-size:13px;line-height:1.1;display:grid;place-content:center;justify-items:center;gap:3px;padding:0;box-shadow:0 5px 0 #cdb68e}.ev #design svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #room>#say{position:absolute;left:0;top:0;max-width:min(250px,72vw);padding:10px 14px;border-radius:16px;background:#fffaf0;color:var(--ink);font-weight:700;font-size:15px;line-height:1.25;text-align:center;box-shadow:0 4px 14px #0006;transition:opacity .2s;min-height:44px}#room>#say::after{content:"";position:absolute;left:var(--uc,50%);bottom:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:4px;z-index:-1}
 #say i{display:block;width:max-content;margin:7px auto 1px;padding:6px 20px;border-radius:11px;background:var(--red);color:#fff;font-style:normal}
 #options img{display:block;width:100%;height:92px;object-fit:cover;margin-bottom:6px;border-radius:12px;background:#cdb892}
-</style></head><body><div id="app"><canvas id="gl" aria-label="Tezgâh ve yumaklar"></canvas><div id="yukle">🧶</div>
+</style></head><body><div id="app"><canvas id="gl" aria-label="Tezgâh ve yumaklar"></canvas><div id="yukle" aria-hidden="true"><span>🧶</span></div>
 
 <style>
 header{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--top)) 16px 6px}
@@ -195,7 +196,7 @@ input:focus-visible{outline:3px solid var(--wall)}
 #board{flex:1;min-height:0;margin:4px 16px;position:relative}
 #board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 16px}
-#tools button{min-height:46px;border-radius:13px;background:var(--dark);font-weight:700;font-size:15px}
+#tools button{min-height:46px;border-radius:13px;background:var(--dark);font-weight:700;font-size:clamp(13px,3.9vw,15px);padding:0 4px}
 #tools button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #tools button:disabled{opacity:.45;cursor:default}
 #palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 16px;padding:9px;border-radius:18px;background:var(--wood)}
@@ -1139,11 +1140,15 @@ function throwThreads(stitches) {
 // ---------- Gerçek 3 boyutlu sahne: tezgâhın başında, oyuncunun gözünden ----------
 // Birim: 1 = bir ilmek. Kilim x -7.5..7.5, y 0..17; oyuncu +z tarafında oturur. Kurallar G'den okunur, sahne onları hiç değiştirmez
 let gl = false ? load('kilim-gl') !== '0' && !!window.THREE && !!window.EL : !!window.THREE && !!window.EL;
-const S3 = (() => {
+// loading: henüz inmemiş resim sayısı. mark: açılışın hangi adımı ne zaman bitti (sanal iPhone denemesi okur)
+let loading = Infinity; if (window.THREE) THREE.DefaultLoadingManager.onProgress = (url, done, all) => loading = all - done;
+const mark = name => performance.mark(name); mark('oyun');
+const S3 = (game => {
+  let G = game, studio = false; // tasarım ekranında tezgâh oyunu değil çizilen deseni gösterir
   if (!window.THREE || !window.EL) return {};
   const T = THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rgb = hex => new T.Color(hex).convertSRGBToLinear(), DEG = Math.PI/180;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a)*t, ease = t => t*t*(3 - 2*t);
-  let R; try { R = new T.WebGLRenderer({canvas:$('gl'), antialias:true, powerPreference:'high-performance'}); } catch { gl = false; return {}; }
+  let R; try { R = new T.WebGLRenderer({canvas:$('gl'), antialias:true, alpha:true, powerPreference:'high-performance'}); R.setClearColor('#000000', 1); } catch { gl = false; return {}; }
   R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, 1, 120), eye = V(0, 21.5, 35), aim = V(0, 4, 0);
   const tex = (f, srgb, rx = 0, ry = rx) => { const t = new T.TextureLoader().load(window.DOKU?.[f.slice(6)] || f); if (srgb) t.encoding = T.sRGBEncoding; if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); } t.anisotropy = 4; return t; };
@@ -1378,7 +1383,7 @@ const S3 = (() => {
   function bend(h, y) { // y: ön kolun yönü. Kemikleri bilek, dirsek ve omuz arasına dizer
     const links = h.arm.links, n = links.length - 1; T1.copy(h.root.position).addScaledVector(y, -.12*HAND); ELBOW.copy(T1).addScaledVector(y, -FORE*HAND); HIGH.subVectors(ELBOW, h.shoulder); const far = HIGH.length(); HIGH.divideScalar(far); turn(HIGH, h.up, Q2);
     links.forEach((b, i) => { const d = BONES[i]; if (d < FORE) { b.position.copy(T1).addScaledVector(y, -d*HAND); b.quaternion.copy(h.arm.quaternion); } else { b.position.copy(ELBOW).addScaledVector(HIGH, -(d - FORE)/UPPER*far); b.quaternion.copy(Q2); } });
-    T.Quaternion.slerp(h.arm.quaternion, Q2, links[3].quaternion, .5);
+    links[3].quaternion.slerpQuaternions(h.arm.quaternion, Q2, .5);
   }
 
   // ---------- Oyunla eşleme ----------
@@ -1406,6 +1411,23 @@ const S3 = (() => {
     const f = rgb(rugOf.master ? GOLD : '#f3e3c3'); for (let i = 0; i < W*4; i++) fringe.setColorAt(i, f); fringe.instanceColor.needsUpdate = true;
     rugBead.visible = !!rugOf.bead; if (rugOf.bead) { cellPos(...rugOf.bead, rugBead.position); rugBead.position.z = .34; }
     pins.forEach((p, i) => { p.visible = i < hooks(); });
+  }
+  function recolor() { // tasarımda renk değişince: bütün ilmekler yerinde, yalnız boya ve yarıklar yenilenir
+    const at = G.rug.at; side = (c, r) => [c && at(c - 1, r) !== at(c, r) ? .024 : 0, c < W - 1 && at(c + 1, r) !== at(c, r) ? .024 : 0];
+    for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) { const i = c*H + r, tone = (1 + Math.sin(r*2.7 + 1)*.035 + Math.sin(r*.9)*.035)*(.975 + ((c*7 + r*13) % 11)/11*.05); knots.setColorAt(i, C1.copy(rgb(YARN[at(c, r)][0])).multiplyScalar(tone*1.12)); hair.setColorAt(i, C1.lerp(rgb('#fff4e2'), .38)); knit(i, 1); }
+    for (const m of [knots, hair]) m.instanceColor.needsUpdate = m.instanceMatrix.needsUpdate = true;
+  }
+  // at: desen. null: tezgâh oyuna geri döner
+  function design(at) {
+    if (at && studio) { G.rug.at = at; return recolor(); }
+    if (!at === !studio) return;
+    studio = !!at; G = at ? {rug:{at, pegs:4, start:0}, done:Array(W).fill(H), rack:[[], [], [], []], pegs:[], state:'studio', past:[], undos:0, extra:0} : game;
+    for (const o of [tray, rail, L.root, RH.root, L.arm, RH.arm]) o.visible = !at; view.w = 0; scene.background = at ? rgb('#4a3020') : null; room.scale.setScalar(at ? 1.3 : 1);
+    if (at) { sync(); born.clear(); recolor(); }
+  }
+  function cell(px, py) { // ekrandaki nokta hangi ilmeğin üstünde
+    const b = $('gl').getBoundingClientRect(), a = cam.position.clone(), d = V((px - b.x)/b.width*2 - 1, 1 - (py - b.y)/b.height*2, .5).unproject(cam); cloth.updateWorldMatrix(true, false); cloth.worldToLocal(a); cloth.worldToLocal(d).sub(a);
+    const k = (.2 - a.z)/d.z; return [Math.floor(a.x + d.x*k + W/2), Math.floor(H - a.y - d.y*k)];
   }
   function sync() { // G ile sahne arasındaki farkı kapatır
     if (rugOf !== G.rug || G.done.some((d, c) => d < shown[c]) && G.done.every(d => !d)) newRug();
@@ -1504,29 +1526,29 @@ const S3 = (() => {
       else { restOn(RH, spotR, dirR, upR); poseR = 'table'; sR = 7; }
     }
     moveHand(L, dt, spotL, dirL, upL, poseL, sL); moveHand(RH, dt, spotR, dirR, upR, poseR, sR);
-    held += ((poseR === 'fist' ? 1 : 0) - held)*(1 - Math.exp(-dt*(poseR === 'fist' ? 12 : 30))); T1.copy(HELD.p).multiplyScalar(HAND).applyQuaternion(RH.root.quaternion).add(RH.root.position); kirkit.position.lerpVectors(PARK.p, T1, held); T2.set(0, 0, win > .1 ? -win*9 : 0); kirkit.position.add(T2); T.Quaternion.slerp(PARK.q, Q.copy(RH.root.quaternion).multiply(HELD.q), kirkit.quaternion, held);
+    held += ((poseR === 'fist' ? 1 : 0) - held)*(1 - Math.exp(-dt*(poseR === 'fist' ? 12 : 30))); T1.copy(HELD.p).multiplyScalar(HAND).applyQuaternion(RH.root.quaternion).add(RH.root.position); kirkit.position.lerpVectors(PARK.p, T1, held); T2.set(0, 0, win > .1 ? -win*9 : 0); kirkit.position.add(T2); kirkit.quaternion.slerpQuaternions(PARK.q, Q.copy(RH.root.quaternion).multiply(HELD.q), held);
   }
 
   function fit() { // telefonun boyuna göre bakış: tezgâhın üstü başlığın altına, öndeki yumaklar ekranın dibine gelir
     const w = $('app').clientWidth, h = $('app').clientHeight, dpr = Math.min(devicePixelRatio, crisp); view = {w, h}; R.setPixelRatio(dpr); R.setSize(w, h, false);
     cam.position.copy(eye); cam.lookAt(aim); cam.updateMatrixWorld(); scene.updateMatrixWorld(); const tan = v => { v.applyMatrix4(cam.matrixWorldInverse); return [v.x/-v.z, v.y/-v.z]; };
-    const top = tan(world(V(0, 18.8, .5)))[1], side = Math.max(tan(world(V(9.6, 17, 0)))[0], tan(rowSpot(3, 0, 1.5*K).add(V(1.25, 0, 0)))[0]), low = tan(tray.localToWorld(V(0, .1, 11.4*K)))[1];
-    const headH = $('name').closest('header').offsetHeight + 4, foot = ($('gotIt').hidden ? 6 : 74) + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom')) || 0), px = Math.min((w/2 - 2)/side, (h - headH - foot)/(top - low)); // px: birim açının ekrandaki boyu
-    const free = (h - headH - foot) - px*(top - low), y0 = headH + free*.32, nr = cam.near; // y0: tezgâh tepesinin ekrandaki yeri
+    const box = studio && $('board').getBoundingClientRect(), base = studio && $('app').getBoundingClientRect().top, top = tan(world(V(0, 18.8, .5)))[1], side = Math.max(tan(world(V(9.6, 17, 0)))[0], studio ? 0 : tan(rowSpot(3, 0, 1.5*K).add(V(1.25, 0, 0)))[0]), low = studio ? tan(world(V(0, -1.6, .8)))[1] : tan(tray.localToWorld(V(0, .1, 11.4*K)))[1];
+    const headH = studio ? box.top - base : $('name').closest('header').offsetHeight + 4, foot = studio ? h - box.bottom + base : ($('gotIt').hidden ? 6 : 74) + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom')) || 0), px = Math.min((w/2 - 2)/side, (h - headH - foot)/(top - low)); // px: birim açının ekrandaki boyu
+    if (studio) $('studio').style.setProperty('--tahta', Math.round(box.bottom - base) + 'px'); const free = (h - headH - foot) - px*(top - low), y0 = headH + free*(studio ? .62 : .32), nr = cam.near; // y0: tezgâh tepesinin ekrandaki yeri
     const up = top + y0/px, down = up - h/px; cam.projectionMatrix.makePerspective(-w/2/px*nr, w/2/px*nr, up*nr, down*nr, nr, cam.far); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     const q = screen(rail.localToWorld(V(0, 0, 0))); $('app').style.setProperty('--ray', Math.round(q.y) + 'px'); $('app').style.setProperty('--dip', Math.round(screen(world(V(0, -.4, 0))).y) + 'px');
   }
   const screen = v => { const q = v.clone().project(cam); return {x:(q.x + 1)/2*view.w, y:(1 - q.y)/2*view.h}; };
   // Odanın kendisi yansıma ışığı olur: ahşabın cilası ve ten çevreyi görür
   { const im = new T.TextureLoader().load(window.DOKU?.['oda.webp'] || 'sahne/oda.webp', t => { t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.sRGBEncoding; const p = new T.PMREMGenerator(R); const e = p.fromEquirectangular(t).texture; scene.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && (o.material === skinMat || o.material.bumpMap)) { o.material.envMap = e; o.material.envMapIntensity = .32; o.material.needsUpdate = true; } }); p.dispose(); }); }
-  const api = {get pegs() { return pegs; }, get rack() { return rack; }};
+  const api = {get studio() { return studio; }, get pegs() { return pegs; }, get rack() { return rack; }};
   let crisp = 2, slow = 0, tick = 0;
   function render(dt) {
     if (api.skip) return step(dt);
     if (dt < .058) slow += ((dt > .026) - slow)*.02; if (++tick > 90 && slow > .6 && crisp > 1.25) { crisp -= .35; slow = tick = 0; view.w = 0; if (crisp < 1.5) R.shadowMap.autoUpdate = false; } // telefon yetişemiyorsa çizim hafifler
     if (!R.shadowMap.autoUpdate) R.shadowMap.needsUpdate = tick % 2 === 0;
     if (view.w !== $('app').clientWidth || view.h !== $('app').clientHeight || view.demo !== !!demo) { fit(); view.demo = !!demo; }
-    step(Math.min(.05, dt)); const s = Math.sin(time*.55)*.35 + aimAt.x*.05; cam.position.set(eye.x + s, eye.y + Math.sin(time*.8)*.16, eye.z - win*1.5); cam.lookAt(aim.x + s*.35, aim.y, aim.z); // başın hafif salınımı
+    step(Math.min(.05, dt)); const s = studio ? 0 : Math.sin(time*.55)*.35 + aimAt.x*.05; cam.position.set(eye.x + s, eye.y + (studio ? 0 : Math.sin(time*.8)*.16), eye.z - win*1.5); cam.lookAt(aim.x + s*.35, aim.y, aim.z); // başın hafif salınımı
     R.render(scene, cam);
   }
   $('gl').addEventListener('pointerdown', e => {
@@ -1535,11 +1557,16 @@ const S3 = (() => {
     if (!best) return; const n = G.past.length; document.querySelector(`#rack [data-col="${best.c}"]`)?.click(); if (G.past.length === n && rack[best.c][0]) rack[best.c][0].shake = 1;
   });
   // Ana sayfa açıkken sahne hazırlanır, ilk kilimde beklenmez
-  const warm = () => { fit(); sync(); R.compile(scene, cam); };
-  return Object.assign(api, {tex, rgb, refit() { view.w = 0; }, warm, carrying, loom, tray, rail, frame, kirkit, HELD, GRIP, render, fit, R, scene, cam, L, RH, POSE, thread(stitches) { // her adımda atılan ilmekler
+  // Dokuma sahnesinin çizim programlarını ana sayfadayken teker teker hazırlar: hepsi birden yapılırsa telefon saniyelerce donar
+  function* warm() {
+    fit(); sync(); const seen = new Set(), list = [];
+    scene.traverse(o => { for (const m of [].concat(o.material || [])) { const key = m.uuid + !!o.isInstancedMesh; if (!seen.has(key)) { seen.add(key); list.push(o); } } });
+    for (const o of list) { const n = R.info.programs.length; R.compile(Object.create(scene, {traverse:{value:f => f(o)}}), cam); if (R.info.programs.length > n) yield; }
+  }
+  return Object.assign(api, {tex, rgb, refit() { view.w = 0; }, design, cell, warm, carrying, loom, tray, rail, frame, kirkit, HELD, GRIP, render, fit, R, scene, cam, L, RH, POSE, thread(stitches) { // her adımda atılan ilmekler
     const list = pegs; let sum = 0; stitches.forEach(s => { const b = list[s.peg]; world(cellPos(s.c, s.r, T1)); if (!sum++) weaveAt.copy(T1); if (!b) return; b.last = time; if (!b.end) { b.end = V(); b.tip = V().copy(b.pos); } b.end.copy(T1); }); idle = 0;
   }, step});
-})();
+})(G);
 
 // ---------- Ev: ana sayfa ve odam, tezgâhla aynı 3 boyutlu dünyada ----------
 // Birim 10 cm. Duvar z=0, zemin y=0, oyuncu +z tarafında. Tezgâhta sıradaki kilim durur, biten kilimler rulo rulo birikir,
@@ -1574,10 +1601,11 @@ const EV = (() => {
     M.golge = new T.MeshBasicMaterial({map:pic(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, '#000c'); g.addColorStop(.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, w, w); }), transparent:true, depthWrite:false});
   }
   // Kilim resmi: desen + dokuma kabartısı. rows: alttan kaç sıra dokunmuş (kalanı desen kâğıdı gibi soluk)
-  let weaveImg = null; const weave = (x, y0, h) => { if (!weaveImg) return; const p = x.createPattern(weaveImg, 'repeat'), k = x.canvas.width/W*3/weaveImg.width; p.setTransform(new DOMMatrix([k, 0, 0, k, 0, y0])); x.globalCompositeOperation = 'multiply'; x.fillStyle = p; x.fillRect(0, y0, x.canvas.width, h); x.globalCompositeOperation = 'source-over'; }; // düz çizilmiş kilime dokuma verir
+  let weaveImg = null; const weave = (x, y0, h, x0 = 0, w = x.canvas.width) => { if (!weaveImg) return; const p = x.createPattern(weaveImg, 'repeat'), k = w/W*3/weaveImg.width; p.setTransform(new DOMMatrix([k, 0, 0, k, x0, y0])); x.globalCompositeOperation = 'multiply'; x.fillStyle = p; x.fillRect(x0, y0, w, h); x.globalCompositeOperation = 'source-over'; }; // düz çizilmiş kilime dokuma verir
   function kilimTex(g, o = {}) {
     const s = o.s || 16, c = document.createElement('canvas'), x = c.getContext('2d'), rows = o.rows ?? H, x0 = o.x0 || 0, y0 = o.y0 || 0, w = o.w || W, h = o.h || H; c.width = w*s; c.height = h*s;
     if (rows < H || o.done) { x.fillStyle = '#cbb68e'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#efe2c4'; for (let i = 0; i < w*3; i++) x.fillRect((i + .22)*s/3, 0, s*.17, c.height); }
+    if (o.flat && weaveImg) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { x.fillStyle = YARN[g.at(i, j)][0]; x.fillRect(i*s, j*s, s + .5, s + .5); } weave(x, 0, c.height); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const q = YARN[g.at((x0 + i) % W, (y0 + j) % H)][0], on = (o.done ? H - 1 - j < o.done[(x0 + i) % W] : H - 1 - j < rows); x.globalAlpha = on ? 1 : .26; x.fillStyle = q; x.fillRect(i*s, j*s, s + .5, s + .5);
       if (on && weaveImg) { const k = weaveImg.width/3; x.globalCompositeOperation = 'multiply'; x.drawImage(weaveImg, i % 3*k, j % 3*k, k, k, i*s, j*s, s + .5, s + .5); x.globalCompositeOperation = 'source-over'; } }
     x.globalAlpha = 1;
@@ -1746,7 +1774,7 @@ const EV = (() => {
   }
   let pop = null; const leave = () => { if (!host) return; host = null; size = ''; $('app').prepend($('gl')); S3.refit(); R.shadowMap.autoUpdate = true; };
   function frame(dt) {
-    if (!host || host.id === 'room' && $('home').scrollTop > $('room').offsetHeight - 40) return; time += dt; if (time - lastDraw < .03) return; const d = Math.min(.1, time - lastDraw); lastDraw = time; if (!light && ++seenFrames > 40) { late += ((dt > .032) - late)*.03; if (late > .65) { light = true; furry.forEach(q => q.thin(9)); } }
+    if (!host || away()) return; time += dt; if (time - lastDraw < .03) return; const d = Math.min(.1, time - lastDraw); lastDraw = time; if (!light && ++seenFrames > 40) { late += ((dt > .032) - late)*.03; if (late > .65) { light = true; furry.forEach(q => q.thin(9)); } }
     if (!holding) { dragV *= Math.exp(-d*4); to.x = limit(to.x + dragV*d); } const k = 1 - Math.exp(-d*5.5); for (const q of ['x','y','w','z']) focus[q] += (to[q] - focus[q])*k; lens();
     live(cats.cat, d); if (spots.kitten.visible) live(cats.kitten, d); if (ball > 0) { ball = Math.max(0, ball - d); const q = 1 - ball/1.6; balls[5].position.x = 1.75 - Math.sin(q*Math.PI)*1.3; balls[5].rotation.z = Math.sin(q*Math.PI)*1.9; }
     lampL.intensity = lampL.base*(night || !live3.lamp ? 1 + Math.sin(time*9)*.03 + Math.sin(time*23)*.02 : 1); if (pop) { pop.t += d*2.2; const q = Math.min(1, pop.t), e = 1 + 2.2*(q - 1)**3 + 1.2*(q - 1)**2; pop.g.scale.setScalar(pop.s*Math.max(.05, e)); shadowDue = 2; if (q === 1) { pop.g.scale.setScalar(pop.s); pop = null; } }
@@ -1760,8 +1788,51 @@ const EV = (() => {
     const key = id + v; if (thumbs[key]) return thumbs[key]; if (!ready) setup(); let g; const keep = got(id); const isCat = id === 'cat' || id === 'kitten';
     if (isCat) { const c = makeCat(v, 1, id === 'kitten' ? 1.22 : 1); c.pose(false); c.shut = .12; for (let i = 0; i < 20; i++) live(c, .05); g = new T.Group(); g.add(c.g); } else if (id === 'rug') { fill('rug', v); g = mat('yer', 14.6, 7.4, true); g.rotation.x = .9; } else { fill(id, v); g = build(ESYA[id + v] ? id + v : id); }
     mini3.add(g); const b = new T.Box3().setFromObject(g), c = b.getCenter(V()), s = b.getSize(V()); if (isCat) { c.set(0, 3.5, .5); s.set(4.6, 4.9, 1); } if (id === 'lamp') { c.y = b.min.y + 2.6; s.set(4.6, 5.6, 4); } const need = Math.max(s.y, s.x/1.2)*.56/Math.tan(12*Math.PI/180); eye3.position.set(c.x - need*.16, c.y + need*.2, c.z + need); eye3.lookAt(c); if (id === 'window' || id === 'shelf') { eye3.position.set(c.x, c.y, c.z + need); eye3.lookAt(c); }
-    const pr = R.getPixelRatio(), old = R.getSize(new T.Vector2()), au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setPixelRatio(1); R.setSize(288, 240, false); R.setClearColor('#cdb892', 1); R.render(mini3, eye3); const cv = document.createElement('canvas'); cv.width = 288; cv.height = 240; cv.getContext('2d').drawImage($('gl'), 0, 0); R.setClearColor('#000000', 0); R.setPixelRatio(pr); R.setSize(old.x, old.y, false); R.shadowMap.autoUpdate = au; size = ''; mini3.remove(g); if (isCat) { g.traverse(o => { o.geometry?.dispose(); }); furry.length = Math.max(0, furry.length - 5); }
+    const pr = R.getPixelRatio(), old = R.getSize(new T.Vector2()), au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setPixelRatio(1); R.setSize(288, 240, false); R.setClearColor('#cdb892', 1); R.render(mini3, eye3); const cv = document.createElement('canvas'); cv.width = 288; cv.height = 240; cv.getContext('2d').drawImage($('gl'), 0, 0); R.setClearColor('#000000', 1); R.setPixelRatio(pr); R.setSize(old.x, old.y, false); R.shadowMap.autoUpdate = au; size = ''; mini3.remove(g); if (isCat) { g.traverse(o => { o.geometry?.dispose(); }); furry.length = Math.max(0, furry.length - 5); }
     if (keep !== null && !isCat) fill(id, keep); return thumbs[key] = cv.toDataURL('image/jpeg', .86);
+  }
+
+  // ---- kilim resimleri: liste, günün kilimi, sonuç ve paylaşma. Hepsi çubuğa asılı gerçek bir kilimin fotoğrafı
+  const HANG = {plain:[18.6, 21.6, -.5], cord:[18.6, 26, 1.7]}, fold = (x, y) => { const k = .12 + (8.5 - y)/17; return (Math.sin(x*.62 + .9)*.92 + Math.sin(x*1.27 + 2)*.36)*k + (8.5 - y)*.02; }; // en, boy, orta
+  let kit = null; const todo = new Set(), about = new WeakMap();
+  function hanger() {
+    const g = new T.Group(), geo = plane(15, 17, 60, 34), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, fold(p.getX(i), p.getY(i))); geo.computeVertexNormals();
+    const woolN = img('doku-n', false, 1); woolN.repeat.set(5, 17/3); const cloth = new T.Mesh(geo, std({roughness:.96, side:T.DoubleSide, normalMap:woolN, normalScale:new T.Vector2(.5, .5)}));
+    const gold = std({color:rgb('#f0b429'), metalness:.35, roughness:.4}), silk = std({color:rgb('#f0b429'), side:T.DoubleSide, roughness:.8}), cream = std({color:rgb('#f3e3c3'), side:T.DoubleSide, roughness:.95});
+    const tails = fringe(15, 60, 1.5, cream); { const q = tails.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, fold(q.getX(i), -8.4)); tails.geometry.computeVertexNormals(); tails.position.y = -8.4; }
+    const bar = new T.Group(), rod = new T.Mesh(white(new T.CylinderGeometry(.42, .42, 17, 18)), M.ahsap2); rod.rotation.z = Math.PI/2; bar.add(rod); for (const s of [-1, 1]) { const q = new T.Mesh(white(new T.SphereGeometry(.68, 18, 12)), M.ahsap2); q.position.x = s*8.5; bar.add(q); } bar.position.set(0, 8.75, .1);
+    for (let i = 0; i < 9; i++) { const q = new T.Mesh(white(new T.TorusGeometry(.5, .13, 8, 18)), cream); q.rotation.y = Math.PI/2; q.position.set((i - 4)*1.75, 8.7, .1); g.add(q); }
+    const cord = new T.Group(); for (const s of [-1, 1]) { const c = new T.Mesh(white(new T.CylinderGeometry(.13, .13, Math.hypot(7.6, 4.6), 8)), cream); c.position.set(s*3.8, 11.2, 0); c.rotation.z = s*Math.atan2(7.6, 4.6); cord.add(c); }
+    const warp = fringe(15, 46, 16.6, std({color:rgb('#d8c49a'), side:T.DoubleSide, roughness:1})); { const q = warp.geometry.attributes.position; for (let i = 0; i < q.count; i++) if (q.getY(i) < -1) q.setY(i, -16.6); } warp.position.y = 8.5; const foot = new T.Mesh(white(new T.CylinderGeometry(.3, .3, 15.6, 12)), M.ahsap); foot.rotation.z = Math.PI/2; foot.position.y = -8.1;
+    const eye = new T.Mesh(white(new T.SphereGeometry(.92, 24, 16)), std({roughness:.15, map:pic(128, 128, x => drawBead(x, 64, 64, 56))})); { const q = eye.geometry.attributes, u = q.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .5 + q.position.getX(i)/2, .5 + q.position.getY(i)/2); } eye.scale.z = .45;
+    g.add(cloth, tails, bar, cord, warp, foot, eye); return {g, cloth, tails, bar, cord, warp, foot, eye, gold, silk, cream};
+  }
+  function shot(w, h, eye, draw) { // küçük sahneyi ana tuvalin köşesine çizip kopyalar; tuvalin boyu değişmez
+    const gl = $('gl'), pr = R.getPixelRatio(); if (gl.width < w || gl.height < h) { R.setSize(Math.ceil(Math.max(w, gl.width)/pr), Math.ceil(Math.max(h, gl.height)/pr), false); size = ''; S3.refit(); }
+    const old = R.getSize(new T.Vector2()), au = R.shadowMap.autoUpdate, need = R.shadowMap.needsUpdate; R.shadowMap.autoUpdate = R.shadowMap.needsUpdate = false; R.setViewport(0, 0, w/pr, h/pr); R.setScissor(0, 0, w/pr, h/pr); R.setScissorTest(true); R.setClearColor('#000000', 0);
+    R.render(mini3, eye); draw(gl, 0, gl.height - h, w, h); R.setClearColor('#000000', 1); R.setScissorTest(false); R.setViewport(0, 0, old.x, old.y); R.shadowMap.autoUpdate = au; R.shadowMap.needsUpdate = need;
+  }
+  const away = () => host?.id === 'room' && $('home').scrollTop > $('room').offsetHeight - 40; // oda yukarıda kaldı
+  function repaint() { if (!host) return; if (away()) lastDraw = -1; else { lens(); R.render(scene, cam); } } // resim çekilince tuvalde oda yeniden görünür
+  const hangEye = new T.PerspectiveCamera(20, 1, 10, 140);
+  function hang(cv, g, {woven = true, wide = 600, cord = false, lazy = false} = {}) {
+    if (!ready) setup(); kit ||= hanger(); const [w0, h0, y0] = HANG[cord ? 'cord' : 'plain'], w = Math.round(wide), h = Math.round(wide*h0/w0), i = RUGS.indexOf(g), master = g.master || i >= 0 && mastered.has(g.name), {cloth, tails, bar, eye} = kit;
+    cloth.visible = tails.visible = woven; kit.warp.visible = kit.foot.visible = !woven; kit.cord.visible = cord; eye.visible = woven && !!g.bead; if (eye.visible) { const x = g.bead[0] - 7, y = 8 - g.bead[1]; eye.position.set(x, y, fold(x, y) + .3); }
+    tails.material = master ? kit.silk : kit.cream; bar.children.forEach(o => o.material = master ? kit.gold : M.ahsap2); if (woven) { cloth.material.map = kilimTex(g, {s:wide > 400 ? 24 : 14, flat:true}); cloth.material.needsUpdate = true; }
+    hangEye.aspect = w/h; hangEye.fov = 2*Math.atan(h0/2/62)*180/Math.PI; hangEye.position.set(-13, y0 + 5, 60.5); hangEye.lookAt(0, y0, 0); hangEye.updateProjectionMatrix();
+    mini3.add(kit.g); cv.width = w; cv.height = h; const x = cv.getContext('2d'); shot(w, h, hangEye, (...a) => x.drawImage(...a, 0, 0, w, h)); mini3.remove(kit.g); if (woven) cloth.material.map.dispose();
+    if (!woven) { const s = w/18.6; x.font = `800 ${s*5}px Rubik,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = s*1.6; x.lineJoin = 'round'; x.strokeStyle = '#fff6e6'; x.strokeText(i + 1, w/2, h*.5); x.fillStyle = '#77694f'; x.fillText(i + 1, w/2, h*.5); }
+    if (!lazy) repaint();
+  }
+  // Listede yalnız ekrana yaklaşan kilimler çizilir, uzaklaşanın belleği boşalır
+  const watch = new IntersectionObserver(l => l.forEach(({target:cv, isIntersecting}) => { if (!cv.isConnected) return watch.unobserve(cv); if (isIntersecting) todo.add(cv); else { todo.delete(cv); cv.width = cv.height = 1; } }), {rootMargin:'260px'});
+  function hangLater(cv, g, woven) { about.set(cv, {g, woven}); cv.classList.add('hung'); cv.width = cv.height = 1; watch.observe(cv); }
+  function hangSome() { if (!weaveImg) return; let n = 0; for (const cv of todo) { todo.delete(cv); if (!cv.isConnected || !cv.clientWidth) continue; const {g, woven} = about.get(cv); hang(cv, g, {woven, lazy:true, wide:cv.clientWidth*Math.min(devicePixelRatio, 2.5)}); if (++n === 3) break; } if (n) repaint(); }
+  const wool = {}; // tasarım ekranındaki yumaklar
+  function yarnShot(c) {
+    if (wool[c]) return wool[c]; if (!ready) setup(); const m = balls[0].clone(); m.material = balls[0].material.clone(); m.material.color.copy(rgb(YARN[c][0])); m.position.set(0, 0, 0); m.scale.setScalar(1); m.rotation.set(.5, .6, .35); mini3.add(m);
+    hangEye.aspect = 1; hangEye.fov = 2*Math.atan(1.06/12)*180/Math.PI; hangEye.near = 5; hangEye.position.set(0, 2.5, 11.7); hangEye.lookAt(0, 0, 0); hangEye.updateProjectionMatrix(); const cv = document.createElement('canvas'); cv.width = cv.height = 160; shot(160, 160, hangEye, (...a) => cv.getContext('2d').drawImage(...a, 0, 0, 160, 160)); hangEye.near = 10; mini3.remove(m); repaint();
+    return wool[c] = cv.toDataURL();
   }
 
   // ---- dokunma: kaydırınca oda gezilir, eşyaya dokununca o iş açılır
@@ -1792,7 +1863,7 @@ const EV = (() => {
   function stepTour() { if (stage >= steps.length) { stage = -1; save('kilim-ev', 1); msg = null; look('home'); tour(); return; } const [at, text] = steps[stage]; look('home'); if (at === 'room') to.x = 13; tell(text, at, 1e9, () => { stage++; stepTour(); }); }
   $('say').onclick = () => msg?.go?.();
   function say(dt) { const b = $('say'); if (!msg) { if (!b.hidden) b.hidden = true; return; } if ((msg.left -= dt) < 0) { msg = null; tour(); return; } const q = screenOf(HEAD[msg.at]()), w = b.offsetWidth, x = clamp(q.x, w/2 + 8, sw - w/2 - 8); b.style.transform = `translate(${(x - w/2).toFixed(1)}px,${(q.y - b.offsetHeight - 12).toFixed(1)}px)`; b.style.setProperty('--uc', clamp(q.x - x + w/2, 18, w - 18).toFixed(0) + 'px'); const far = q.x < 4 || q.x > sw - 4; b.style.opacity = far ? 0 : 1; b.style.pointerEvents = far ? 'none' : ''; }
-  return {show, leave, weave, resize() { size = ''; }, get woven() { return !!weaveImg; }, frame, thumb, look, scene, cam, cats, spots, get focus() { return focus; }, set focus(f) { to = {...to, z:0, ...f}; focus = {...to}; }, get open() { return !!host; }, touch, update, M, info:() => R.info};
+  return {show, leave, hang, hangLater, hangSome, yarnShot, weave, resize() { size = ''; }, get woven() { return !!weaveImg; }, frame, thumb, look, scene, cam, cats, spots, get focus() { return focus; }, set focus(f) { to = {...to, z:0, ...f}; focus = {...to}; }, get open() { return !!host; }, touch, update, M, info:() => R.info};
 })();
 
 // ---------- Akış ----------
@@ -2195,14 +2266,14 @@ function drawLogo() {
 }
 // Saçaklı kilim; bitmemiş olanda yalnızca çözgü ipleri görünür
 function drawKilim(cv, g, s, woven = true) {
+  if (EV.hang) return s < 16 ? EV.hangLater(cv, g, woven) : EV.hang(cv, g, {woven});
   const i = RUGS.indexOf(g);
   const x = cv.getContext('2d'), f = s*.8;
   cv.width = W*s; cv.height = H*s + f*2;
   x.fillStyle = woven ? g.master || i >= 0 && mastered.has(g.name) ? GOLD : '#f3e3c3' : '#d3bd92';
   for (let n = 0; n < W*2; n++) x.fillRect((n + .3)*s/2, 0, s*.16, cv.height);
   if (woven) {
-    if (EV.woven) { for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) { x.fillStyle = YARN[g.at(c,r)][0]; x.fillRect(c*s, f + r*s, s + .5, s + .5); } EV.weave(x, f, H*s); }
-    else for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
+    for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
     if (g.bead) drawBead(x, (g.bead[0] + .5)*s, f + (g.bead[1] + .5)*s, s*.8);
     return;
   }
@@ -2214,6 +2285,7 @@ function drawKilim(cv, g, s, woven = true) {
 // Askı çubuğuna takılı kilim
 function drawPoster(g) {
   const cv = document.createElement('canvas'), rod = 24, s = 22;
+  if (EV.hang) { EV.hang(cv, g, {wide:700, cord:true}); return cv; }
   const kilim = document.createElement('canvas'); drawKilim(kilim, g, s);
   cv.width = kilim.width + 90; cv.height = kilim.height + rod + 50;
   const x = cv.getContext('2d'), mid = cv.width/2;
@@ -2226,7 +2298,7 @@ function drawPoster(g) {
 const atHome = () => !$('home').hidden && ['studio','card','decor','store'].every(id => $(id).hidden); // ana sayfanın üstü açık mı
 function goHome() {
   if (G.state === 'jam' && !$('sheet').hidden) G.state = 'left';
-  keepHalf();
+  keepHalf(); S3.design?.(null);
   paintWall({}); drawLogo();
   const next = firstOpen(), lv = Math.max(0, next), world = chapterOf(RUGS[lv]), half = halfDone(RUGS[lv]);
   $('start').innerHTML = `${t(half ? 'Devam et' : finished.size ? next < 0 ? 'Yeniden doku' : 'Devam et' : 'Dokumaya başla')}<small>${isShut(world) ? t('{0} kapısı, günün kilimi {1} / {2}', t(world.name), dailyDone.size, world.days) : `${t('Bölüm')} ${lv + 1}, ${t(RUGS[lv].name)}${half ? ', ' + t('%{0} dokundu', half) : ''}`}</small>`;
@@ -2509,20 +2581,24 @@ function randomCells(random01 = Math.random) {
   });
 }
 function setDraft(next) { cells = next; history = []; }
+const draftAt = (c, r) => cells[r*8 + (c < 8 ? c : 14 - c)];
 function drawDraft() {
+  $('back1').disabled = !history.length; save('kilim-draft', encode(cells));
+  if (gl) return S3.design(draftAt); // desen tezgâhın üstünde
   const dpr = Math.min(devicePixelRatio, 2);
   draft.width = draft.clientWidth*dpr; draft.height = draft.clientHeight*dpr;
   ds = Math.min(draft.width/W, draft.height/(H + 1.6));
   dx = (draft.width - ds*W)/2; dy = (draft.height - ds*H)/2;
   dk.fillStyle = '#f3e3c3';
   for (let i = 0; i < W*2; i++) dk.fillRect(dx + (i + .3)*ds/2, dy - ds*.8, ds*.16, ds*(H + 1.6));
-  for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(dk, dx + c*ds, dy + r*ds, ds, YARN[cells[r*8 + (c < 8 ? c : 14 - c)]][0]);
-  $('back1').disabled = !history.length;
-  save('kilim-draft', encode(cells));
+  for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) {
+    const color = YARN[cells[r*8 + (c < 8 ? c : 14 - c)]][0];
+    stitch(dk, dx + c*ds, dy + r*ds, ds, color);
+  }
 }
 const cellAt = e => {
   const b = draft.getBoundingClientRect(), k = draft.width/b.width;
-  const c = Math.floor(((e.clientX - b.x)*k - dx)/ds), r = Math.floor(((e.clientY - b.y)*k - dy)/ds);
+  const [c, r] = gl ? S3.cell(e.clientX, e.clientY) : [Math.floor(((e.clientX - b.x)*k - dx)/ds), Math.floor(((e.clientY - b.y)*k - dy)/ds)];
   return c < 0 || c >= W || r < 0 || r >= H ? null : [c < 8 ? c : 14 - c, r];
 };
 const isOn = id => $(id).getAttribute('aria-pressed') === 'true';
@@ -2558,11 +2634,11 @@ for (const id of ['fill','mirror']) $(id).onclick = () => $(id).setAttribute('ar
 $('back1').onclick = () => { if (history.length) { cells = history.pop(); drawDraft(); } };
 $('shuffle').onclick = () => { remember(); cells = randomCells(); drawDraft(); };
 function drawPalette() {
-  $('palette').innerHTML = [...COLORS].map(c => `<button data-c="${c}" aria-label="${t(YARN[c][1])}" aria-pressed="${c === color}"><svg viewBox="0 0 64 64" aria-hidden="true">${yarn(c)}</svg></button>`).join('');
+  $('palette').innerHTML = [...COLORS].map(c => `<button data-c="${c}" aria-label="${t(YARN[c][1])}" aria-pressed="${c === color}">${EV.yarnShot ? `<img alt="" src="${EV.yarnShot(c)}">` : `<svg viewBox="0 0 64 64" aria-hidden="true">${yarn(c)}</svg>`}</button>`).join('');
 }
 $('palette').onclick = e => { const b = e.target.closest('button'); if (b) { color = b.dataset.c; drawPalette(); } };
 function openStudio() {
-  $('home').hidden = false; $('card').hidden = $('sheet').hidden = $('decor').hidden = true; $('studio').hidden = false;
+  $('home').hidden = gl; $('card').hidden = $('sheet').hidden = $('decor').hidden = true; $('studio').hidden = false; if (gl) EV.leave?.();
   $('studioMsg').textContent = t('Parmağınla çiz, desen kendini aynalar');
   drawPalette(); drawDraft();
 }
@@ -2640,6 +2716,7 @@ $('rack').onclick = e => {
 };
 let busy = false; // tezgâh şu an dokuyor mu
 const IN_LINE = 'Sıraya girdi, öncekiler durunca dokunur';
+let warming = null, pause = 0; // warming: dokuma sahnesinin hazırlığı
 let then = 0, wait = 0, pace = FAST_MS; // pace: iki ilmek arası. Alınacak yumak kalmayınca bekletmemek için hızlanır
 function loop(now) {
   const dt = Math.min(60, now - then); then = now;
@@ -2658,11 +2735,22 @@ function loop(now) {
     } else if (demo) demoStep();
     if (G.state !== 'play') demo ? setTimeout(() => demo && intro(demo.key), 1300) : finish();
   }
-  if (!gl) drawThreads(dt); else if (['home','studio','decor'].every(id => $(id).hidden)) S3.render(dt/1000); else if (['studio','card','store'].every(id => $(id).hidden)) EV.frame?.(dt/1000);
+  EV.hangSome?.();
+  if (!gl) drawThreads(dt); else if (S3.studio || ['home','studio','decor'].every(id => $(id).hidden)) S3.render(dt/1000); else if (['studio','card','store'].every(id => $(id).hidden)) EV.frame?.(dt/1000);
+  if (warming && $('home').hidden) warming = null; // oyuna girildi, gerisi çizilirken hazırlanır
+  else if (warming && ++pause % 4 === 0 && warming.next().done) { warming = null; mark('isindi'); }
   requestAnimationFrame(loop);
 }
-document.documentElement.classList.toggle('gl', gl); document.documentElement.classList.toggle('ev', !!EV.show); if (window.DOKU) document.documentElement.style.setProperty('--yun', `url(${DOKU['doku-g.webp']})`); $('yukle').remove();
-if (gl) setTimeout(() => { if (!$('home').hidden) { S3.warm(); EV.resize?.(); } }, 500);
+document.documentElement.classList.toggle('gl', gl); document.documentElement.classList.toggle('ev', !!EV.show); if (window.DOKU) document.documentElement.style.setProperty('--yun', `url(${DOKU['doku-g.webp']})`); mark('kuruldu');
+// Yükleniyor ekranı, oda bütün resimleriyle çizilince kalkar
+let drawn = 0;
+const covered = performance.now(), uncover = () => {
+  if (gl && !loading) drawn++;
+  if (gl && drawn < 3 && performance.now() - covered < 20000) return requestAnimationFrame(uncover);
+  if (gl) { warming = S3.warm(); warming.next(); EV.resize?.(); }
+  $('yukle').style.opacity = 0; setTimeout(() => $('yukle').remove(), 300); mark('acildi');
+};
+requestAnimationFrame(uncover);
 window.kilim = {S3, EV, keepHalf, halfDone, resume, fitsRug, dailyRug, ownRug, get halves() { return halves; }, pegHelps, addPeg, showResult, masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, randomCells, reset, pick, weave, undo, play};
 { const rug = RUGS[Math.max(0, firstOpen())]; if (!resume(rug)) play(rug); }
 $('home').onscroll = () => $('home').classList.toggle('down', $('home').scrollTop > 8); // saat ve pilin arkası okunaklı kalsın
@@ -2674,7 +2762,7 @@ if ($('card').hidden && finished.size && !load('kilim-room')) {
 }
 addEventListener('hashchange', openGift);
 document.fonts?.ready.then(() => { if (atHome()) goHome(); });
-addEventListener('resize', () => { resize(); if (!$('studio').hidden) drawDraft(); }); resize();
+addEventListener('resize', () => { resize(); S3.refit?.(); EV.resize?.(); if (!$('studio').hidden) drawDraft(); }); resize();
 requestAnimationFrame(loop);
 }
 </script>
