@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=24ece83e';
+import {TR, TR_H} from './geo.js?v=99c870d4';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -3328,7 +3328,7 @@ function tabHome() {
   <div id="tiles">${GROUPS.map(([t, l]) => [t, l.filter(open)]).filter(g => g[1].length).map(([t, l]) => `<div class="grp"><h3>${t}</h3><div class="tg">${l.map(k => `<button data-go="${k}">${icon(TILES[k][1])}<strong>${TILES[k][0]}</strong><small></small></button>`).join('')}</div></div>`).join('')}${wait ? `<p class="note locked" data-go="">${icon('lock')}Hikâye ilerledikçe ${wait} bölüm daha açılacak.</p>` : ''}</div>
   ${C.done || !jobs.length ? tourCard() : ''}</div>`, true);
   if ($('turnTip')) $('turnTip').onclick = () => { try { localStorage.setItem('muteahhitpc-yatay', '1'); } catch {} $('turnTip').remove(); };
-  document.body.classList.toggle('few', !document.querySelector('.homeR .grp')); $('gear').onclick = () => window.parent.PCAYAR();
+  document.body.classList.toggle('few', !document.querySelector('.homeR .grp')); document.querySelector('button#gear').onclick = () => window.parent.PCAYAR();
   document.querySelectorAll('#tiles button').forEach(b => b.onclick = () => { const k = b.dataset.go; k === 'harita' ? showMap() : SUBS.includes(k) ? showHub(k) : openRoom(k); });
   drawNext(); drawTiles(); wireRuns(); wireStory(); wireTour();
 }
@@ -3520,7 +3520,7 @@ function showTitle() {
   $('tale').onclick = () => st ? enter(st) : enter({mode: 'hikaye', C: {...newCompany(), name: 'Dedeoğlu Yapı', city: 'trabzon', quarter: 0, opened: {}, won: {}, story: {v: 4, i: 0, f: {}}}}, true);
   $('start').disabled = false; $('start').textContent = v ? 'Devam et' : 'Şirketini kur';
   const askName = () => { $('menu').hidden = true; $('found').hidden = false; };
-  $('start').onclick = () => v ? enter(v) : askName(); $('fresh').onclick = askName; $('back').onclick = showTitle;
+  $('start').onclick = () => v ? enter(v) : askName(); $('fresh').onclick = askName; document.querySelector('button#back').onclick = showTitle;
 }
 $('found').onsubmit = e => { e.preventDefault(); enter({C: {...newCompany(), name: $('firm').value.trim() || 'Temel Yapı'}}, true); };
 function enter(v, first = false) { // kayıttan ya da yeni şirketle oyuna gir, kaldığı ekrana dön
@@ -3649,7 +3649,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=24ece83e'); }
+try { T = await import('./three.module.min.js?v=99c870d4'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, tıkla ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
