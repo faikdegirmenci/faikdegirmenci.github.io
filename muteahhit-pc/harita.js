@@ -1,6 +1,6 @@
 /* ================= GERÇEK HARİTA: seçilen ilçenin OpenStreetMap verisi iner, oyunun mahallesine yerleşir =================
    Veri: OpenFreeMap © OpenMapTiles, OpenStreetMap katkıda bulunanlar (ODbL). Yalnız seçilen ilçenin merkezi iner, tarayıcıda saklanır. */
-import {ILCE} from './ilce.js?v=92aac0ef';
+import {ILCE} from './ilce.js?v=5574e8c3';
 const Z = 14, N = 2 ** Z, KAYNAK = 'https://tiles.openfreemap.org/planet', DEPO = 'muteahhitpc-harita-1';
 
 /* --- karo okuma: Mapbox vektör karosu --- */
