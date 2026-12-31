@@ -1,5 +1,5 @@
 /* ================= BULUNTULAR: kazıdan çıkan eski eşyalar, ofis vitrininde birikir ================= */
-import {T, mesh, colorMat} from './temel.js?v=e5d055ae';
+import {T, mesh, colorMat} from './temel.js?v=eddf40cc';
 const P = Math.PI, V = L => L.map(p => new T.Vector2(...p)), mt = (c, o = {}) => colorMat(c, {roughness: .8, ...o});
 /* [anahtar, ad, bölge ya da '', küçük bilgi] */
 export const BULUNTU = [

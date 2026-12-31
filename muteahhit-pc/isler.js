@@ -1,12 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=e5d055ae';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=e5d055ae';
-import {YUK} from './makine.js?v=e5d055ae';
-import {Dokum} from './dokum.js?v=e5d055ae';
-import {KALIN} from './beton.js?v=e5d055ae';
-import {usta as ustaYap} from './usta.js?v=e5d055ae';
-import {YIS, yoreIsler} from './yoreis.js?v=e5d055ae';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=eddf40cc';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=eddf40cc';
+import {YUK} from './makine.js?v=eddf40cc';
+import {Dokum} from './dokum.js?v=eddf40cc';
+import {KALIN} from './beton.js?v=eddf40cc';
+import {usta as ustaYap} from './usta.js?v=eddf40cc';
+import {YIS, yoreIsler} from './yoreis.js?v=eddf40cc';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},

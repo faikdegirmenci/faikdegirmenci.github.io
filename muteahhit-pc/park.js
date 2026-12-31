@@ -1,6 +1,6 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, noiseHit, tone, GOZ} from './temel.js?v=e5d055ae';
-import {modelKoy} from './model.js?v=e5d055ae'; import {yansit} from './yansima.js?v=e5d055ae';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, noiseHit, tone, GOZ} from './temel.js?v=eddf40cc';
+import {modelKoy} from './model.js?v=eddf40cc'; import {yansit} from './yansima.js?v=eddf40cc'; import {odaKapi} from './oda.js?v=eddf40cc';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {
@@ -27,9 +27,9 @@ export class Park {
 const kutu = (g, m, w, h, d, x, y, z) => { const o = mesh(g, new T.BoxGeometry(w, h, d), m, x, y, z); return o; };
 const kulp = (g, x, y, m, uzun) => { for (const z of [-1, 1]) { if (uzun) { mesh(g, new T.CylinderGeometry(.014, .014, .9, 10), m, x, y, z * .075); for (const k of [-.38, .38]) mesh(g, new T.CylinderGeometry(.01, .01, .055, 8).rotateX(P / 2), m, x, y + k, z * .048); } else { mesh(g, new T.CylinderGeometry(.026, .026, .012, 18).rotateX(P / 2), m, x, y, z * .028); mesh(g, new T.CylinderGeometry(.009, .009, .05, 8).rotateX(P / 2), m, x, y, z * .05); mesh(g, new T.BoxGeometry(.13, .018, .014), m, x - .055, y, z * .072); } } };
 /* kanat menteşesi x=0'da. yakındaki kapı Blender modeli, uzaktaki iki kutu */
-const kapiM = (ad, w, h, d, a, b, kd, ke) => { const r = {ahsap1: colorMat(a, {roughness: .5}), ahsap2: colorMat(b, {roughness: .55})}; return {w, h, kanat: g => modelKoy(g, 'kapi_' + ad, r), kasa: g => modelKoy(g, 'kasa_' + ad, r), sKanat: g => kutu(g, r.ahsap1, w, h, d, w / 2, h / 2, 0), sKasa: g => { for (const x of [-ke / 2, w + ke / 2]) kutu(g, r.ahsap2, ke, h + ke, kd, x, (h + ke) / 2, 0); kutu(g, r.ahsap2, w, ke, kd, w / 2, h + ke / 2, 0); }}; };
+const kapiM = (ad, w, h, d, a, b, kd, ke, f = m => m) => { const r = {ahsap1: f(colorMat(a, {roughness: .5})), ahsap2: f(colorMat(b, {roughness: .55}))}; return {w, h, kanat: g => modelKoy(g, 'kapi_' + ad, r), kasa: g => modelKoy(g, 'kasa_' + ad, r), sKanat: g => kutu(g, r.ahsap1, w, h, d, w / 2, h / 2, 0), sKasa: g => { for (const x of [-ke / 2, w + ke / 2]) kutu(g, r.ahsap2, ke, h + ke, kd, x, (h + ke) / 2, 0); kutu(g, r.ahsap2, w, ke, kd, w / 2, h + ke / 2, 0); }}; };
 const TUR = {
-  ev: kapiM('ev', 1.06, 2.2, .05, 0x6b3f24, 0x54301b, .27, .09), daire: kapiM('daire', .92, 2.1, .06, 0x8a5a35, 0x5e3b22, .18, .065), oda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065),
+  ev: kapiM('ev', 1.06, 2.2, .05, 0x6b3f24, 0x54301b, .27, .09), daire: kapiM('daire', .92, 2.1, .06, 0x8a5a35, 0x5e3b22, .18, .065), oda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065), evoda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065, odaKapi),
   cam: {w: .7, h: 2.3, kanat(g) { const m = colorMat(0x2a3038, {roughness: .4, metalness: .5}); for (const x of [.035, .665]) kutu(g, m, .07, 2.3, .05, x, 1.15, 0); for (const [y, h] of [[.06, .12], [1.05, .06], [2.265, .07]]) kutu(g, m, .57, h, .05, .35, y, 0); const c = kutu(g, M.glass, .57, 2.12, .016, .35, 1.18, 0); c.castShadow = false; kulp(g, .6, 1.12, colorMat(0xc7ccd2, {metalness: .9, roughness: .2}), 1); }, kasa: null}
 };
 export class Kapilar {

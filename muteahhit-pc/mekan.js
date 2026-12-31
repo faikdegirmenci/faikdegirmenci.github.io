@@ -1,6 +1,6 @@
 /* ================= DÜKKÂNLARIN İÇİ: yapı market, banka, belediye, kahvehane, oto ve emlak ================= */
-import {T, M, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded} from './temel.js?v=e5d055ae';
-import {YAKIN} from './ic.js?v=e5d055ae'; import {wall} from './dunya.js?v=e5d055ae';
+import {T, M, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded} from './temel.js?v=eddf40cc';
+import {YAKIN} from './ic.js?v=eddf40cc'; import {wall} from './dunya.js?v=eddf40cc';
 const P = Math.PI, cm = (c, o) => colorMat(c, {roughness: .6, ...o}), beyaz = cm(0xf3f1ea), siyah = cm(0x15171b, {roughness: .4}), krom = cm(0xc9ced4, {metalness: 1, roughness: .18}), ceviz = cm(0x5b3d2a, {roughness: .5}), mese = cm(0xb08a5c, {roughness: .55}), lacivert = cm(0x1b2d4f), bordo = cm(0x6d1f2b), yesil = cm(0x2c5a48), kagit = cm(0xf7f3e6, {roughness: .9}), tasM = cm(0x3a3d42, {roughness: .25});
 const isik = cm(0xfff4da, {emissive: 0xffe9c4, emissiveIntensity: 1.6}), tavan = cm(0xf5f2ea, {emissive: 0xfff0d8, emissiveIntensity: .3}), camM = new T.MeshStandardMaterial({color: 0xcfe4ee, transparent: true, opacity: .22, roughness: .03, metalness: .3});
 const dok = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };

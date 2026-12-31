@@ -1,7 +1,7 @@
 /* ================= YÖRENİN SÖZLERİ: her bölgenin kendi olayı, arsa sahibi, müşterisi, yoldan geçeni =================
    Olayların kuralı (para, süre, itibar) kopru.js'te aynı adla durur. */
-import {ekSoz, SOZ, SORU} from './replikler.js?v=e5d055ae';
-import {MUHATAP, SOZU} from './karar.js?v=e5d055ae';
+import {ekSoz, SOZ, SORU} from './replikler.js?v=eddf40cc';
+import {MUHATAP, SOZU} from './karar.js?v=eddf40cc';
 const USTA = ['Construction_Male_07', 'Mehmet Kalfa', 'Kalfa', 1];
 const OLAY = {
   b_vapur: [['Male_Adult_17', 'Kaptan Rıfat', 'Yük vapuru kaptanı'], 'Köprü kilit, kamyonun akşama kalır. Demirleri vapurla karşıya geçireyim mi?'],
