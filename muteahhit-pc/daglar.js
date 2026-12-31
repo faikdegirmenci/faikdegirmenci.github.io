@@ -1,7 +1,8 @@
 /* ================= DAĞLAR: mahallenin çevresindeki gerçek arazi, bir ucu evlerin arkasında, bir ucu ufukta =================
    Önce gökyüzü, sonra bu arazi kendi uzak derinliğiyle çizilir (25 metre ile 40 kilometre arası); ardından derinlik silinir ve
    mahalle üstüne gelir. Böylece uzaktaki ev, ağaç ve yamaç birbirine karışmaz, mahalle de hep önde kalır. */
-import {T, clamp, seeded} from './temel.js?v=00e18d9f';
+import {T, clamp, seeded} from './temel.js?v=e18a9e28';
+import {PUSU, PUSG} from './hava.js?v=e18a9e28';
 const N = 256, R1 = 640, SON = 27000, LD = new T.TextureLoader(), dk = (ad, srgb) => { const t = LD.load(`./varlik/doku/${ad}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; }; let D = null;
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (seeded(i, j) * (1 - a) + seeded(i + 1, j) * a) * (1 - b) + (seeded(i, j + 1) * (1 - a) + seeded(i + 1, j + 1) * a) * b; }, fbm = (x, y, n = 3) => { let s = 0, k = .5, t = 0; for (let i = 0; i < n; i++) { s += k * vn(x + i * 17.3, y - i * 9.1); t += k; k *= .5; x *= 2.03; y *= 2.03; } return s / t; };
 const yum = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -10,8 +11,8 @@ const YER = {Marmara: [.5, 1900, 3200, 900, 0x7d8a4e, 0xa3a066, 0x33502c, 0x8f87
 const BUYUK = {istanbul: 1, ankara: .9, izmir: .8, bursa: .7, antalya: .6, adana: .6, kocaeli: .7, gaziantep: .5, konya: .4, mersin: .5, kayseri: .4, samsun: .3};
 const CAY = {rize: .95, artvin: .6, trabzon: .6, giresun: .35};
 /* sırtında türbin dönen, tepesinde kalesi olan, ovası seralı yerler */ const SIMGE = {Ege: 'turbin', 'İç Anadolu': 'turbin', balikesir: 'turbin', canakkale: 'turbin', kirklareli: 'turbin', tekirdag: 'turbin', edirne: 'turbin', hatay: 'turbin', osmaniye: 'turbin', Akdeniz: 'sera', 'Güneydoğu': 'kale', 'Doğu Anadolu': 'kale', ankara: 'kale', nevsehir: 'kale', trabzon: '', bursa: '', kocaeli: ''};
-const HAVA = `uniform vec3 uSun,uSunC,uAmb,uFog;uniform float uSis,uGece;
-vec3 hava(vec3 c,vec3 P){vec3 v=P-cameraPosition;float d=length(v),k=uSis*(.55+.95*exp(-max(P.y*.5+cameraPosition.y*.5,0.)/300.)),t=exp(-d*k),s=max(dot(v/d,uSun),0.);vec3 i=mix(uFog*vec3(.72,.88,1.12),uFog,clamp(d/12000.,0.,1.))+uSunC*(pow(s,8.)*.3+pow(s,2.)*.05);return c*t+i*(1.-t);}`;
+const HAVA = `${PUSG}uniform vec3 uSun,uSunC,uAmb,uFog;uniform float uSis,uGece;
+vec3 hava(vec3 c,vec3 P){vec3 v=P-cameraPosition;float d=length(v),k=uSis*(.55+.95*exp(-max(P.y*.5+cameraPosition.y*.5,0.)/300.)),t=exp(-d*k),s=max(dot(v/d,uSun),0.);vec3 i=mix(uFog*vec3(.72,.88,1.12),uFog,clamp(d/12000.,0.,1.))+uSunC*(pow(s,8.)*.3+pow(s,2.)*.05);c=c*t+i*(1.-t);return mix(c,pusRenk(v/d),1.-exp(-pusYer(d,cameraPosition.y,v.y)));}`;
 const SONU = `gl_FragColor=vec4(min(c,vec3(60.)),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -30,7 +31,7 @@ export function daglarYap(veri, E, {bolge, il, kar = false, api, sahne}) {
   for (let i = 0; i <= A; i++) for (let j = 0; j <= R; j++) { const p = i * (R + 1) + j; al(a, i + 1, j).sub(al(a2, i - 1, j)); al(b, i, j + 1).sub(al(b2, i, j - 1)); q.crossVectors(b, a).normalize(); if (q.y < 0) q.negate(); nor.set([q.x, q.y, q.z], p * 3); const x = pos[p * 3], z = pos[p * 3 + 2], e = Math.sqrt(1 - q.y * q.y) / Math.max(.05, q.y), k = yerles(x, z, e); mas[p * 4] = orm(x, z, e, H[p] + h0) * (1 - k * .9); mas[p * 4 + 1] = k; let o = 0, m = 0; for (const [di, dj] of [[3, 0], [-3, 0], [0, 3], [0, -3], [7, 0], [-7, 0], [0, 7], [0, -7]]) { const u = ((i + di + A) % A) * (R + 1) + clamp(j + dj, 0, R), l = Math.hypot(pos[u * 3] - x, pos[u * 3 + 2] - z) + 1; o += clamp((H[u] - H[p]) / l, -1, 1); m++; } mas[p * 4 + 3] = clamp(.78 - o / m * 1.5, .25, 1); }
   let k = 0; for (let j = 0; j < R; j++) for (let i = 0; i < A; i++) { const p = i * (R + 1) + j; ix[k++] = p; ix[k++] = p + 1; ix[k++] = p + R + 1; ix[k++] = p + 1; ix[k++] = p + R + 2; ix[k++] = p + R + 1; }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('mas', new T.BufferAttribute(mas, 4)); geo.setIndex(new T.BufferAttribute(ix, 1));
-  const rk = h => ({value: new T.Color(h)}), U = {uSun: {value: new T.Vector3()}, uSunC: {value: new T.Color()}, uAmb: {value: new T.Color()}, uFog: {value: new T.Color()}, uSis: {value: 1 / 9000}, uGece: {value: 0}}, UT = {...U, tO: {value: D.orman}, tK: {value: D.kaya}, tG: {value: D.gur}, cOt: rk(Y[4]), cKuru: rk(Y[5]), cOr: rk(Y[6]), cKa: rk(Y[7]), uTar: {value: Y[8]}, uKar: {value: (kar ? Y[3] : Y[2]) - h0}, uKis: {value: kar ? 1 : 0}, uCay: {value: CAY[il] ?? (bolge === 'Karadeniz' ? .25 : 0)}};
+  const rk = h => ({value: new T.Color(h)}), U = {uSun: {value: new T.Vector3()}, uSunC: {value: new T.Color()}, uAmb: {value: new T.Color()}, uFog: {value: new T.Color()}, uSis: {value: 1 / 9000}, uGece: {value: 0}, ...PUSU}, UT = {...U, tO: {value: D.orman}, tK: {value: D.kaya}, tG: {value: D.gur}, cOt: rk(Y[4]), cKuru: rk(Y[5]), cOr: rk(Y[6]), cKa: rk(Y[7]), uTar: {value: Y[8]}, uKar: {value: (kar ? Y[3] : Y[2]) - h0}, uKis: {value: kar ? 1 : 0}, uCay: {value: CAY[il] ?? (bolge === 'Karadeniz' ? .25 : 0)}};
   const zem = new T.Mesh(geo, new T.ShaderMaterial({uniforms: UT, side: T.DoubleSide, fog: false, vertexShader: `attribute vec4 mas;varying vec3 vP,vN;varying vec4 vM;void main(){vec3 P=position;vP=P;vN=normal;vM=mas;${DER}}`, fragmentShader: `varying vec3 vP,vN;varying vec4 vM;uniform sampler2D tO,tK,tG;uniform vec3 cOt,cKuru,cOr,cKa;uniform float uTar,uKar,uKis,uCay;${HAVA}
 float ha(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){vec3 P=vP,N=normalize(vN);float d=length(P-cameraPosition),yk=exp(-d/2600.);vec2 q=P.xz;

@@ -1,6 +1,6 @@
 /* ================= BÜYÜK İŞLER, OYUNLA BAĞI: proje masası, şantiyeye gidiş dönüş, ekibin saati, hakediş ================= */
-import {T, clamp, person, SOLID, CATI, ustSil, sfx} from './temel.js?v=00e18d9f';
-import {car} from './dunya.js?v=00e18d9f'; import {CZ, BIS, BSON, TBOY, buyukSaha, buyukPano} from './buyukis.js?v=00e18d9f';
+import {T, clamp, person, SOLID, CATI, ustSil, sfx} from './temel.js?v=e18a9e28';
+import {car} from './dunya.js?v=e18a9e28'; import {CZ, BIS, BSON, TBOY, buyukSaha, buyukPano} from './buyukis.js?v=e18a9e28';
 const P = Math.PI, KL = ['yol', 'tunel', 'oto'], OFIS = ['', 'Konteyner', 'Dükkân ofis', 'Şirket binası', 'Holding kulesi', 'Genel merkez'];
 export function buyukBag(X) {
   const {scene, cam, me, YE} = X, PC = X.PC, B = buyukSaha({scene, cam, me, gl: X.gl}); let muh = null, arac = null, sec = '', geri = null, gidiyor = false; const CATT = [];
@@ -34,6 +34,8 @@ export function buyukBag(X) {
       if (!B.acik) return; const j = J(B.k); if (!B.is) B.goster(j.a, j.u); B.adim(dt, t); if (B.G) { kur(); if (muh.visible = !B.is) muh.userData.anim(dt, 0); const i = muh.userData.isaret; i.visible = sira(B.k); i.rotation.y += dt * 2; i.position.y = 2.25 + Math.sin(t * 3) * .06; }
     },
     /* tünelin içinde gök ışığı azalır; ne kadar derindeysen o kadar */
-    los() { if (!B.acik || B.k !== 'tunel') return 1; const c = cam.position, z = c.z - CZ; if (Math.abs(c.x) > 6 || c.y > 7.4 || z < 0 || z > TBOY) return 1; const d = B.s() >= 7 ? Math.min(z, TBOY - z) : z; return Math.max(.22, Math.exp(-d / 9)); },
+    los() { if (!B.acik || B.k !== 'tunel') return 1; const c = cam.position, z = c.z - CZ, u = B.toz?.toz; if (u) { /* havada asılı toz: içerideyken ya da tünel işindeyken görünür */ u.uZ.value = performance.now() / 1000 % 3600; u.uB.value = innerHeight * .9; u.uSon.value = B.yuzOzel ?? (B.s() >= 7 ? TBOY : B.yz(B.s())); u.uG.value = B.s() < 9.4 && z > -12 && z < TBOY && Math.abs(c.x) < 7 ? .5 : 0; B.toz.visible = u.uG.value > 0; } if (Math.abs(c.x) > 6 || c.y > 7.4 || z < 0 || z > TBOY) return 1; const d = B.s() >= 7 ? Math.min(z, TBOY - z) : z; return Math.max(B.s() < 9.4 ? .09 : .22, Math.exp(-d / 8)); },
+    /* içeride insanı ve makineyi en yakın lamba aydınlatır */
+    lamba() { if (!B.acik || B.k !== 'tunel') return null; const c = cam.position, z = c.z - CZ, s = B.s(); if (Math.abs(c.x) > 6 || c.y > 7.4 || z < 2 || z > TBOY - 2) return null; const i = Math.floor(z / 9), lz = CZ + i * 9 + 4.5; return s < 4.6 ? [0, 3.4, CZ + B.yz(s) - 4, 12, 0xffdca8, 20] : s < 9.4 ? [(i % 2 ? 1 : -1) * 3.1, 4.3, lz, 8, 0xffc98a, Math.max(14, z)] : [0, 5.2, lz, 13, 0xf6fbff, 40]; },
   };
 }
