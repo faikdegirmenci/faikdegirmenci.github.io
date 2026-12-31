@@ -1,9 +1,9 @@
 /* ================= GÖKYÜZÜ VE IŞIK: gerçek gökyüzü fotoğrafları saate ve havaya göre birbirine geçer ================= */
-import {T, clamp, lerp} from './temel.js?v=99c870d4';
+import {T, clamp, lerp, GECEU} from './temel.js?v=9da772d4';
 const AD = ['sabah', 'gunduz', 'ikindi', 'aksam', 'kapali'], BIL = await fetch('./varlik/gok/gok.json').then(r => r.json()), LD = new T.TextureLoader();
 export const gokHazir = []; const RES = Object.fromEntries(AD.map(k => { let ok; gokHazir.push(new Promise(r => { ok = r; })); const t = LD.load(`./varlik/gok/${k}.jpg`, ok, undefined, ok); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return [k, t]; }));
 // saat, gökyüzü, ışık gücü, güneş gücü, güneş rengi, gece payı
-const GUN = [[0, 'aksam', .16, .22, 0x9fb4ff, 1], [4.8, 'aksam', .16, .2, 0x9fb4ff, 1], [6, 'sabah', .5, .9, 0xffb27a, .25], [7.2, 'sabah', .92, 3.4, 0xffcf9c, 0], [9.5, 'gunduz', 1, 5.4, 0xffeed6, 0], [12.5, 'gunduz', 1.05, 6, 0xfff4e6, 0], [15.5, 'gunduz', 1, 5.4, 0xffefd8, 0], [17, 'ikindi', .95, 4.6, 0xffd8a4, 0], [18.6, 'ikindi', .8, 3.4, 0xffb572, 0], [19.5, 'aksam', .55, 1, 0xff9a66, .2], [20.8, 'aksam', .24, .26, 0xa9b4ff, .85], [22, 'aksam', .16, .22, 0x9fb4ff, 1], [24, 'aksam', .16, .22, 0x9fb4ff, 1]].map(([h, k, g, s, c, n]) => ({h, k, g, s, c: new T.Color(c), n}));
+const GUN = [[0, 'aksam', .16, .46, 0x9fb4ff, 1], [4.8, 'aksam', .16, .42, 0x9fb4ff, 1], [6, 'sabah', .5, .9, 0xffb27a, .25], [7.2, 'sabah', .92, 3.4, 0xffcf9c, 0], [9.5, 'gunduz', 1, 5.4, 0xffeed6, 0], [12.5, 'gunduz', 1.05, 6, 0xfff4e6, 0], [15.5, 'gunduz', 1, 5.4, 0xffefd8, 0], [17, 'ikindi', .95, 4.6, 0xffd8a4, 0], [18.6, 'ikindi', .8, 3.4, 0xffb572, 0], [19.5, 'aksam', .55, 1, 0xff9a66, .2], [20.8, 'aksam', .24, .44, 0xa9b4ff, .85], [22, 'aksam', .16, .46, 0x9fb4ff, 1], [24, 'aksam', .16, .46, 0x9fb4ff, 1]].map(([h, k, g, s, c, n]) => ({h, k, g, s, c: new T.Color(c), n}));
 const SR = new T.Vector3(), SU = new T.Vector3();
 export function gokYap(scene, gl) {
   const u = {a: {value: RES.gunduz}, b: {value: RES.gunduz}, c: {value: RES.kapali}, k: {value: 0}, w: {value: 0}, da: {value: 0}, db: {value: 0}, dc: {value: 0}, g: {value: 1}, n: {value: 0}, t: {value: new T.Vector3(1, 1, 1)}, f: {value: new T.Color()}, z: {value: new T.Color(.16, .15, .12)}, m: {value: 60}, s: {value: new T.Vector3(0, 1, 0)}, y: {value: 0}, zaman: {value: 0}};
@@ -11,7 +11,7 @@ export function gokYap(scene, gl) {
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 vec3 al(sampler2D q,vec3 d,float r){float e=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(fract((atan(d.z,d.x)-r)/6.2831853+.5),1.-(512.-e*325.949)/520.);vec3 x=pow(texture2D(q,uv).rgb,vec3(2.2));return x/(1.002-min(x,vec3(1.)));}
 void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(al(a,e,da),al(b,e,db),k)*t;float l=dot(r,vec3(.33));r=mix(r,al(c,e,dc)*1.05,w)*g;
- if(n>.01){vec3 q=mix(vec3(.02,.034,.075),vec3(.006,.011,.032),sqrt(max(e.y,0.)));q+=l*vec3(.05,.06,.1);vec3 i=floor(d*190.),o=fract(d*190.)-.5;float p=step(.9965,h1(i))*smoothstep(.32,.0,length(o))*(.5+.5*sin(zaman*2.+h1(i+3.)*40.));q+=p*vec3(.9,.95,1.1)*smoothstep(.03,.3,d.y);float ay=dot(d,normalize(vec3(-s.x,abs(s.y)*.8+.35,.5)));q+=vec3(1.5,1.55,1.7)*smoothstep(.99972,.9998,ay)+vec3(.12,.15,.24)*pow(max(ay,0.),180.);r=mix(r,q*(1.-w*.6),smoothstep(0.,1.,n)*n);}
+ if(n>.01){vec3 q=mix(vec3(.02,.034,.075),vec3(.006,.011,.032),sqrt(max(e.y,0.)));q+=l*vec3(.05,.06,.1);vec3 i=floor(d*190.),o=fract(d*190.)-.5;float p=step(.9965,h1(i))*smoothstep(.32,.0,length(o))*(.5+.5*sin(zaman*2.+h1(i+3.)*40.));q+=p*vec3(.9,.95,1.1)*smoothstep(.03,.3,d.y)*(1.-w);float ay=dot(d,normalize(vec3(-s.x,abs(s.y)*.8+.35,.5)));q+=vec3(1.5,1.55,1.7)*smoothstep(.99984,.9999,ay)*(1.-w)+vec3(.12,.15,.24)*pow(max(ay,0.),180.)*(1.-w*.7);r=mix(r,q*(1.-w*.6),smoothstep(0.,1.,n)*n);}
  r=min(r,vec3(m));r=mix(r,f,smoothstep(.09,-.005,d.y)*.85);if(d.y<0.)r=mix(f,z*g,y);gl_FragColor=vec4(r,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -43,7 +43,7 @@ void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(a
     u.a.value = RES[P.k]; u.b.value = RES[Q.k]; u.k.value = k; u.w.value = w * .96; u.da.value = az - BIL[P.k].az; u.db.value = az - BIL[Q.k].az; u.dc.value = az * .3; u.g.value = day; u.n.value = gece; u.t.value.set(...api.tint); u.zaman.value = zaman;
     A.setRGB(...BIL[P.k].uf); B.setRGB(...BIL[Q.k].uf); A.lerp(B, k); A.setRGB(A.r * api.tint[0], A.g * api.tint[1], A.b * api.tint[2]); B.setRGB(...BIL.kapali.uf).multiplyScalar(1.5); A.lerp(B, w).multiplyScalar(day); B.setRGB(.022, .034, .07); A.lerp(B, gece * .92); u.f.value.copy(A); scene.fog.color.copy(A); /* gerçek dağlar varken hava kilometrelerce açıktır */ scene.fog.near = api.acik ? 20 : 150 - w * 110; scene.fog.far = api.acik ? 6200 - w * 5300 : 1250 - w * 640;
     u.z.value.setRGB(.17, .16, .125); if (api.kar) u.z.value.lerp(KAR, .5 * api.kar);
-    sun.color.lerpColors(P.c, Q.c, k); sun.intensity = lerp(P.s, Q.s, k) * (1 - w * .86); sun.target.position.copy(at); sun.position.copy(at).addScaledVector(s, 115); golgeYon(s, at, zaman); kubbe.position.copy(at); api.night = gece; scene.environmentIntensity = lerp(lerp(.95, 1.15, w), 1.95, gece);
+    sun.color.lerpColors(P.c, Q.c, k); sun.intensity = lerp(P.s, Q.s, k) * (1 - w * .86); sun.target.position.copy(at); sun.position.copy(at).addScaledVector(s, 115); golgeYon(s, at, zaman); kubbe.position.copy(at); api.night = gece; GECEU.uGe.value = gece * (1 - w * .3); scene.environmentIntensity = lerp(lerp(.95, 1.15, w), 2.3, gece) * (api.los ?? 1);
     const g = [h * 5 | 0, w * 8 | 0, api.tint, api.kar].join(); if (g !== imza && (zaman - son > 3 || zaman < son || !env)) { imza = g; son = zaman; api.isikNo = g; cevre(); }
   };
   api.yenile = () => { imza = ''; son = -9; api.golgeYenile = 1; }; return api;

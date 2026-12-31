@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=99c870d4';
+import {TR, TR_H} from './geo.js?v=9da772d4';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -1107,7 +1107,7 @@ const STAFF = {
 const HIRE = [4, 30, 150], WAGE = [0, .02, .08, .28], OFFICE_RUN = [0, .05, .24, .7, 2.2];
 const staff = k => C.staff[k] ?? 0; const keepsOf = (k, per) => Math.max(.1, 1 - skill(k) * per); // çalışanın düşürdüğü gider
 const expense = () => OFFICE_RUN[C.office - 1] * keepsOf('muhasebe', .15) + wages() + adsCost() + ownCost();
-const rentIncome = () => rentWeekly() * (eco() === ECONOMY.durgun ? .85 : 1);
+const rentIncome = () => rentWeekly() * (eco() === ECONOMY.durgun ? .85 : 1) + buyukGelir();
 const working = j => j.mode === 'play' && !j.queue.length && !j.halt && j.step < j.P.floors + (j.old ? 4 : 3);
 function companyTime(weeks) { // takvim her zaman ilerler, yalnız karar anlarında bekler
   if (!flowing() || !weeks) return; const before = C.week, flow = rentIncome() - expense(), idle = !jobs.some(working);
@@ -1229,7 +1229,7 @@ const GOALS = [
   ['Kendi arsana bir bina dik', () => C.ownDone >= 1, 5], ['Kendi arsalarına 10 bina dik', () => C.ownDone >= 10, 60],
   ['Bir krediyi sonuna kadar öde', () => C.paidLoans >= 1, 5], ['Kendine bir araba al', () => hasCat('araba'), 1], ['Villaya taşın', () => bestHome() >= 60, 15], ['Helikopterin olsun', () => has('heli'), 60],
   ['Bir ihale işi bitir', () => C.tenderDone >= 1, 5], ['10 ihale işi bitir', () => C.tenderDone >= 10, 60],
-  ['Riskli bir binayı yenile', () => C.renewed >= 1, 3], ['10 riskli binayı yenile', () => C.renewed >= 10, 50], ['İlandan ilk tapunu al', () => C.bought >= 1, 1], ['Dere köprüsünü aç', () => Object.keys(C.bridge ?? {}).length >= 1, 1], ['Köprüyü üç yıldızla aç', () => Object.values(C.bridge ?? {}).some(s => s > 2), 40],
+  ['Riskli bir binayı yenile', () => C.renewed >= 1, 3], ['10 riskli binayı yenile', () => C.renewed >= 10, 50], ['İlandan ilk tapunu al', () => C.bought >= 1, 1], ['Dere köprüsünü aç', () => Object.keys(C.bridge ?? {}).length >= 1, 1], ['Köprüyü üç yıldızla aç', () => Object.values(C.bridge ?? {}).some(s => s > 2), 40], ['Bir devlet yolu aç', () => C.pcBuyuk?.yol?.n > 0, 20], ['Dağı del, tüneli aç', () => C.pcBuyuk?.tunel?.n > 0, 60], ['Viyadüklü otoyolu aç', () => C.pcBuyuk?.oto?.n > 0, 150], ['Üç makine filosunu da al', () => ['yol', 'tunel', 'oto'].every(k => C.pcFilo?.[k]), 60], ['Dört büyük yatırımın hepsini yap', () => Object.keys(C.pcYat ?? {}).length >= 4, 250], ['Kasanda 100 milyar olsun', () => C.cash >= 1e5, 250],
 ];
 const RANKS = [[0, 'Çırak'], [3, 'Kalfa'], [8, 'Usta'], [18, 'Müteahhit'], [35, 'Büyük müteahhit'], [60, 'İnşaat patronu'], [100, 'Efsane']];
 const rank = () => window.parent.PCUNVAN?.() ?? RANKS.filter(r => C.done >= r[0]).pop()[1], nextRank = () => RANKS.find(r => C.done < r[0]);
@@ -2035,7 +2035,7 @@ const storyLock = () => !!C.story && !beat()?.end, bar = (n, c) => n ? `<i style
 function roomEstate() {
   const el = $('room'); if (lotPick) return roomPlan(lotPick); const h = estate.pick && C.homes.find(x => x.no === estate.pick); if (h) return estateHome(h); estate.pick = null; const w = estate.work && worksOf().find(x => x.place + ':' + x.i === estate.work); if (w) return estateWork(w);
   const all = C.homes.reduce((s, h) => s + units(h), 0), out = rentN(), sale = C.homes.reduce((s, h) => s + (h.mode === 'satis' ? h.empty : 0), 0), free = all - out - sale, total = (homesValue() + landWorth()) * eco().pr;
-  el.innerHTML = `<div class="estate"><div class="wealth"><div class="row"><span class="grow">Mülklerinin değeri</span><button id="roomBack">Kapat</button></div><b>${cash2(total)}</b><div class="cells3"><span><small>Günlük kira</small><strong>${cash2(rentIncome() * DAY)}</strong></span><span><small>Kirada</small><strong>${out} / ${all}</strong></span><span><small>Yaptığın bina</small><strong>${C.done}</strong></span></div>
+  el.innerHTML = `<div class="estate"><div class="wealth"><div class="row"><span class="grow">Mülklerinin değeri</span><button id="roomBack">Kapat</button></div><b>${cash2(total)}</b><div class="cells3"><span><small>Günlük gelir</small><strong>${cash2(rentIncome() * DAY)}</strong></span><span><small>Kirada</small><strong>${out} / ${all}</strong></span><span><small>Yaptığın bina</small><strong>${C.done}</strong></span></div>
   ${all ? `<div class="occ">${bar(out, 'c1')}${bar(sale, 'c2')}${bar(free, 'c3')}</div><div class="occN"><span class="c1">Kirada ${out}</span><span class="c2">Satılık ${sale}</span><span class="c3">Boş ${free}</span></div>` : ''}</div>
   ${C.inbox.length ? `<div class="panel"><h3>Gelen teklifler</h3>${C.inbox.map((o, i) => { const h = C.homes.find(x => x.no === o.no); return h ? `<div class="duty"><span><strong>${o.who}, ${money(o.z)}</strong><small>${homeName(h)}: ${o.k} ${h.unit}, değeri ${money(o.k * h.value * eco().pr)}</small></span><span class="two"><button class="hire" data-yes="${i}">Sat</button><button class="hire no" data-no="${i}">Geç</button></span></div>` : ''; }).join('')}</div>` : ''}
   <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['evler', `Evler (${all})`], ['arsa', `Arsalar (${C.land.length})`], ['eser', `Yaptıklarım (${C.done})`]].map(([k, t]) => `<button data-est="${k}" aria-pressed="${estate.tab === k}">${t}</button>`).join('')}</div><div id="estBody"></div></div>`;
@@ -2059,7 +2059,7 @@ function estateHomes(again) {
 function estateHome(h) {
   const el = $('room'), n = units(h), cap = Math.min(n, 60), on = estate.unit, cond = condOf(h), fix = fixCost(h), row = (k, v) => `<span><small>${k}</small><strong>${v}</strong></span>`, back = () => { estate.pick = null; drawRoom(true); el.scrollTop = estate.back ?? 0; }, again = () => { checkGoals(); save(); drawRoom(true); };
   el.innerHTML = `<div class="estate"><button class="crumb" id="estBack">${icon('back')}Mülklerim</button><div class="hero pic">${homePhoto(h)}</div><h2>${h.name}</h2><p>${h.place ? lotPlace(h) : 'Eski kayıt'}. ${homeNote(h)}.</p>
-  <div class="panel cells3 six">${row('Değeri', cash2(n * h.value * eco().pr))}${row('Günlük kira', cash2(h.rented * rentOf(h) * DAY))}${row('Kazandırdığı', cash2(h.got ?? 0))}</div>
+  <div class="panel cells3 six">${row('Değeri', cash2(n * h.value * eco().pr))}${row('Günlük gelir', cash2(h.rented * rentOf(h) * DAY))}${row('Kazandırdığı', cash2(h.got ?? 0))}</div>
   <div class="panel"><h3>${n > 1 ? 'Daireler ve kiracılar' : 'Kiracı'}</h3><div class="units">${Array.from({length: cap}, (_, i) => `<button data-unit="${i}" class="${i < h.rented ? 'c1' : h.mode === 'satis' ? 'c2' : 'c3'}" aria-pressed="${on === i}" aria-label="${i + 1} numara">${i + 1}</button>`).join('')}${n > cap ? `<span>+${n - cap}</span>` : ''}</div><p class="note">${on === null || on >= n ? 'Bir numaraya tıkla, kimin oturduğunu gör.' : on < h.rented ? `${on + 1} numara: ${tenantOf(h, on)}, günde ${cash2(rentOf(h) * DAY)} ödüyor.` : `${on + 1} numara ${h.fix ? 'tadilatta' : h.mode === 'satis' ? 'satılık, alıcı bekliyor' : h.mode === 'kira' ? 'kiracı bekliyor' : 'boş duruyor'}.`}</p></div>
   ${h.fix ? '' : `<div class="panel"><h3>Boş kalanlar ne olsun?</h3>${segment('mode', [['kira', 'Kirala'], ['satis', 'Sat'], ['bos', 'Beklet']], h.mode)}<h3 style="margin-top:14px">Kira ne kadar olsun?</h3>${segment('rent', Object.entries(RENTS).map(([k, r]) => [k, r[0]]), h.rent ?? 'normal')}<p class="note">${{ucuz: 'Kiracı çabuk bulunur, uzun süre oturur. Kira %15 düşük.', normal: 'Piyasa kirası.', yuksek: 'Kira %20 yüksek. Kiracı zor bulunur, çabuk taşınır.'}[h.rent ?? 'normal']} ${h.unit[0].toLocaleUpperCase('tr') + h.unit.slice(1)} başına günde ${cash2(rentOf(h) * DAY)}.</p></div>`}
   <div class="panel"><div class="row"><h3 class="grow">Binanın durumu</h3><b class="${cond < 60 ? 'bad' : cond < 80 ? '' : 'good'}">%${cond}</b></div><div class="line cond"><i style="width:${cond}%;background:var(--${cond < 60 ? 'bad' : cond < 80 ? 'go' : 'good'})"></i></div><p class="note">Bakımsız kalırsa kiracı kaçar, yenisi zor gelir.</p>${segment('care', [[0, 'Kendim yaparım'], [1, 'Yönetici yapsın']], h.care ? 1 : 0)}<p class="note">${h.care ? 'Yönetici binayı bakımlı tutar, kiranın %8’ini alır.' : 'Yönetici tutarsan bina hep bakımlı kalır, kiranın %8’ini alır.'}</p>${cond < 96 ? `<button class="plain" id="estCare" ${C.cash < fix ? 'disabled' : ''}>Şimdi bakım yap: ${cash2(fix)}</button>` : ''}${h.worn && !h.fix && h.empty ? `<button class="plain" id="estFix" ${C.cash < h.value * .1 ? 'disabled' : ''}>Tadilat yap: ${cash2(h.value * .1)}, 5 gün, değer +%25</button>` : ''}</div>
@@ -3397,7 +3397,7 @@ function tabJobs() {
   const special = (o, k) => { const t = TASKS[o.i], P = offer(PROJECTS[o.p]), need = taskNeeds(t); return `<button class="job ozel" data-o="${k}" ${full ? 'disabled' : ''}><div class="pic"><img alt="" data-photo="${o.p}"></div><span class="pin">Özel iş</span><strong>${t.t}</strong><small class="who">${t.who}. ${PROJECTS[o.p].name}</small><small class="who">Şart: ${need}</small><em class="good">Prim ${money(P.cost * t.k)}</em></button>`; };
   const ready = list.filter(([P]) => open(P)), locked = list.filter(([P]) => !open(P));
   sheet(`<h2 id="pageT">İnşaat</h2><div class="jobIntro">${tale}${runsHtml()}
-  <p class="state"><b class="${C.eco}">Piyasa: ${eco().name}</b><span>Günlük kira ${monthly(rentIncome())}, gider ${monthly(expense())}</span></p>
+  <p class="state"><b class="${C.eco}">Piyasa: ${eco().name}</b><span>Günlük gelir ${monthly(rentIncome())}, gider ${monthly(expense())}</span></p>
   ${got('yeni') ? `<h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var.`} ${here().name}, ${CITIES[C.city].name}</p>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}</div>
   ${got('yeni') ? `<div class="cards">${ready.map(card).join('')}${C.done ? offers.map(special).join('') : ''}${locked.map(card).join('')}</div>${bridgeCard()}` : ''}`, true);
   document.querySelectorAll('.job[data-i]:not([disabled])').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; S = newProject(+b.dataset.i, null, true); jobs.push(S); showCard(); save(); });
@@ -3649,7 +3649,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=99c870d4'); }
+try { T = await import('./three.module.min.js?v=9da772d4'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, tıkla ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5100,6 +5100,11 @@ const geriGit = () => { const c = icKirinti(); if (c) { c.click(); geriCiz(); re
 GERI.onclick = geriGit; new MutationObserver(geriCiz).observe($('room'), {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
 { const a = openRoom, b = showHub, c = openJob, d = showMap; openRoom = n => { a(n); if (room) { const r = n; sayfaEkle('oda:' + room, () => openRoom(r)); } geriCiz(); }; showHub = (t = tab) => { b(t); if (t === 'ana' && !yolda) YOLUM.length = 0; sayfaEkle('ana:' + t, () => showHub(t)); geriCiz(); }; openJob = j => { c(j); sayfaEkle('is', () => openJob(j)); geriCiz(); }; showMap = (...x) => { d(...x); if (!x.length || x[0] === C.city) sayfaEkle('harita', () => showMap()); geriCiz(); }; closeRoom = () => { if (!geriGit()) { hideRoom(); showHub('ana'); } }; }
 const pcOut = () => { hideRoom(); $('map-view').hidden = true; if (mini) closeMini(); };
+/* büyük işler: [toplam hakediş mn, pay toplamı]; filo: [ad, içi, bedel, günlük kira]; yatırım: [k, ad, bilgi, bedel, günlük kâr, ofis, otoyol ister] */
+const BTOP = {yol: [120, 11.2], tunel: [600, 15.6], oto: [3000, 12.6]}, FILO = {yol: ['Yol filosu', 'Dozer, greyder ve çizgi makinesi', 90, .9], tunel: ['Tünel filosu', 'Delgi jumbosu ve püskürtme robotu', 460, 4.6], oto: ['Otoyol filosu', 'Asfalt serici, silindirler ve dilim vinci', 2400, 24]};
+const YATIR = [['cimento', 'Çimento fabrikası', 'Kendi betonun, kendi çimenton.', 4000, 60, 4], ['otoyol', 'Otoyol işletmesi', 'Geçen her araçtan pay alırsın.', 15000, 230, 5, 1], ['liman', 'Konteyner limanı', 'Gemi yanaştıkça kazanır.', 50000, 760, 5], ['havali', 'Havalimanı', 'Ülkenin kapısını sen işletirsin.', 150000, 2300, 5]];
+/* makine filosu büyük iş yokken kiraya çıkar; yatırımlar her gün kâr getirir (hafta birimi 4 saat) */
+function buyukGelir() { let g = 0; for (const k in FILO) if (C.pcFilo?.[k]) { const j = C.pcBuyuk?.[k]; if (!j?.b || j.a * 1 >= 8 + (k === 'tunel' ? 3 : 0)) g += FILO[k][3]; } for (const y of YATIR) if (C.pcYat?.[y[0]]) g += y[4]; return g / 6; }
 window.PC = {
   get C() { return C; }, get jobs() { return jobs; }, get S() { return S; }, get ready() { return !!C?.city && S.mode !== 'demo'; }, cities: Object.entries(TR).map(([k, v]) => [k, v.n]), ilceler: k => { const d = TR[k].d; return {ilk: Math.max(0, d.findIndex(x => x[1] >= .9 && x[1] <= 1.25)), ad: d.map(x => x[0])}; },
   set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
@@ -5201,6 +5206,11 @@ window.PC = {
   kopBirim() { const k = PC.kop(); return k.z ??= DUTY_UNIT[0] * [1, 2, 4, 8, 16][C.office - 1]; }, kopTutar: k => cash2(PC.kopBirim() * .7 * k), kopYaz: () => save(),
   kopHakedis(k, st = 3) { const z = PC.kopBirim() * .7 * k * [.4, .7, .85, 1][st]; C.cash += z; C.profit += z; save(); return cash2(z); },
   kopBitti(st) { C.bridge ??= {}; for (let i = 0; i < BRIDGES.length; i++) C.bridge[i] = Math.max(C.bridge[i] ?? 0, st); rep(8); checkGoals(); save(); },
+  /* büyük işler: a biten adım, u ekibin hazırlığı, b iş alındı mı, y yıldızlar, n teslim edilen kesim. Filosu olmayan makine kiralar, hakediş %65 kalır */
+  buyuk(k) { const b = C.pcBuyuk ??= {}; return b[k] ??= {a: 0, u: 0, b: 0, y: {}, n: 0}; }, buyukYeni(k) { const j = PC.buyuk(k); Object.assign(j, {a: 0, u: 0, b: 1, y: {}}); save(); },
+  buyukPay: (k, p) => BTOP[k][0] * p / BTOP[k][1] * (C.pcFilo?.[k] ? 1 : .65), buyukTutar: (k, p) => cash2(PC.buyukPay(k, p)), buyukHakedis(k, p, st = 3) { const z = PC.buyukPay(k, p) * [.4, .7, .85, 1][st]; C.cash += z; C.profit += z; save(); return cash2(z); }, buyukBitti(k, st) { const j = PC.buyuk(k); j.n = (j.n ?? 0) + 1; j.st = Math.max(j.st ?? 0, st); rep(8); checkGoals(); save(); },
+  filo: k => ({ad: FILO[k][0], bil: FILO[k][1], z: cash2(FILO[k][2]), var: !!C.pcFilo?.[k], yeter: C.cash >= FILO[k][2], gun: cash2(FILO[k][3])}), filoAl(k) { if (C.pcFilo?.[k] || C.cash < FILO[k][2]) return false; C.cash -= FILO[k][2]; (C.pcFilo ??= {})[k] = 1; checkGoals(); save(); return true; },
+  yatirimlar: () => YATIR.map(([k, ad, bil, z, g, of, oto]) => ({k, ad, bil, z: cash2(z), gun: cash2(g), var: !!C.pcYat?.[k], yeter: C.cash >= z, kilit: C.office < of ? OFFICES[of - 1].name + ' gerekir' : oto && !C.pcBuyuk?.oto?.n ? 'Önce bir otoyol teslim et' : ''})), yatirimAl(k) { const y = YATIR.find(q => q[0] === k), b = PC.yatirimlar().find(q => q.k === k); if (!y || b.var || b.kilit || !b.yeter) return false; C.cash -= y[3]; (C.pcYat ??= {})[k] = 1; checkGoals(); save(); return true; },
   araclar: () => C.own.items.filter(k => ['araba', 'motor'].includes(GOODS[k]?.cat)).sort((a, b) => GOODS[b].cost - GOODS[a].cost).map(k => ({k, tur: GOODS[k].cat, name: GOODS[k].name, c: colorOf(k), asil: GOODS[k].color})), renkOf: k => [colorOf(k), GOODS[k].color], turOf: k => GOODS[k]?.cat, adOf: k => GOODS[k]?.name ?? '',
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
   here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, ilce: district(C.city, C.quarter).name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],

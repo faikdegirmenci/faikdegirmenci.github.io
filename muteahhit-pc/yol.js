@@ -1,7 +1,7 @@
 /* ================= YOLLAR: sokaklar, kaldırımlar, her binanın kendi girişi, park yerleri ================= */
-import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=99c870d4';
-import {mergeGeometries} from './kit.js?v=99c870d4';
-import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=99c870d4';
+import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=9da772d4';
+import {mergeGeometries} from './kit.js?v=9da772d4';
+import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=9da772d4';
 /* s: yolun hangi yanı, a-b: kaldırımın kesildiği aralık, k: ne girişi */
 const loc = (L, a, b) => { const p = L.x + L.s * a, q = L.x + L.s * b; return [Math.min(p, q), Math.max(p, q)]; };
 export const GIRIS = [...PLOT_IDS.map(i => [i, 'santiye', 4.7, 13.4]), [HOME, 'ev', 7, 15.4], [OFFICE, 'ofis', 8, 14.6], [PARK, 'dukkan', 3.4, 9.6], ...SHOPS.map(s => [s[0], 'dukkan', 10.4, 15.2])].map(([i, k, p, q]) => { const L = LOTS[i], [a, b] = loc(L, p, q); return {i, k, s: L.s, a, b, L}; }); for (const s of [-1, 1]) for (let x = -178; x > -250; x -= 21) GIRIS.push({i: -1, k: 'bati', s, a: x + 3.4, b: x + 6.8, L: null}); // batıdaki evlerin park yeri

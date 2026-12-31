@@ -1,17 +1,18 @@
 /* ================= IŞIĞI PİŞMİŞ ODA =================
    Oda ve eşya Blender'da kuruldu, ışığı orada hesaplandı. Üç katman saklanır: gün (gökyüzü ve güneşin sekmesi), lambalar, ocak ateşi.
    Saat değişince katmanların payı değişir; oda gündüz pencereden, akşam lambadan aydınlanır. */
-import {T, tazele} from './temel.js?v=99c870d4';
-import {GLTFLoader, MeshoptDecoder} from './kit.js?v=99c870d4';
-import {alev} from './yorehatira.js?v=99c870d4';
+import {T, tazele} from './temel.js?v=9da772d4';
+import {GLTFLoader, MeshoptDecoder} from './kit.js?v=9da772d4';
+import {alev} from './yorehatira.js?v=9da772d4';
 /* ışık geçiren cam bütün sahneyi ikinci kez çizdirir: sıradan saydam cama çevrilir */
 const camsiz = q => { const K = new Map(); q.scene.traverse(o => { if (!o.isMesh || !(o.material.transmission > 0)) return; if (!K.has(o.material)) K.set(o.material, new T.MeshStandardMaterial({name: o.material.name, map: o.material.map, color: o.material.color, roughness: .08, metalness: .1, transparent: true, opacity: .34, depthWrite: false})); o.material = K.get(o.material); }); return q; };
 const yuk0 = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), yuk = {loadAsync: y => yuk0.loadAsync(y).then(camsiz)}, dok = new T.TextureLoader();
+/* dükkânlarda lambalar gündüz de yanar */ export const DUKU = {oL: {value: .6}};
 export const ODAU = {oG: {value: 1}, oL: {value: .3}, oA: {value: 1}, oC: {value: new T.Color(1, 1, 1)}, oK: {value: 1}, oV: {value: 0}, oD: {value: 0}};
 const YAMA = (s, tur, u) => {
   Object.assign(s.uniforms, ODAU, u); const D = tur === 'doku';
   s.vertexShader = (D ? 'attribute vec2 isikUv; varying vec2 vIu;\n' : 'attribute vec4 isikG; attribute vec4 isikL; varying vec4 vG; varying vec4 vL;\n') + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (D ? 'vIu = isikUv;' : 'vG = isikG; vL = isikL;'));
-  s.fragmentShader = `uniform float oG, oL, oA, oK; uniform vec3 oC;\n` + (D ? 'uniform sampler2D iG, iL, iA; varying vec2 vIu;\n' : 'varying vec4 vG; varying vec4 vL;\n') + s.fragmentShader.replace('#include <lights_fragment_maps>', `
+  /* lambaların ışığı pişmiş geliyor: gezen nokta ışık burada sayılmaz */ s.fragmentShader = `uniform float oG, oL, oA, oK; uniform vec3 oC;\n` + (D ? 'uniform sampler2D iG, iL, iA; varying vec2 vIu;\n' : 'varying vec4 vG; varying vec4 vL;\n') + s.fragmentShader.replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 )', '( 0 > 1 )')).replace('#include <lights_fragment_maps>', `
     { ${D ? 'vec3 a_ = texture2D(iG, vIu).rgb, b_ = texture2D(iL, vIu).rgb; float c_ = texture2D(iA, vIu).r;' : 'vec3 a_ = vG.rgb, b_ = vL.rgb; float c_ = vL.a;'}
       vec3 E_ = (a_ * a_ * oC * oG + b_ * b_ * oL + c_ * c_ * oA * vec3(1.25, .5, .16)) * 4. * oK; irradiance += E_ * PI; float o_ = dot(E_, vec3(.3, .59, .11));
       #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
@@ -25,11 +26,13 @@ const KIT = new Map(), isikli = (m, tur, u, ad) => { const k = m.uuid + tur; if 
 const doku = y => dok.loadAsync(y).then(t => { t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.anisotropy = 4; return t; }).catch(() => null);
 /* evin iç kapısı kendi ışığını taşımaz: oda pişmişse odanın ortalama ışığını alır */
 export const odaKapi = m => { const n = m.clone(); n.onBeforeCompile = s => { Object.assign(s.uniforms, ODAU); s.fragmentShader = 'uniform float oG, oL, oK, oV; uniform vec3 oC;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n{ vec3 E_ = (vec3(.30, .29, .27) * oC * oG + vec3(.36, .28, .19) * oL) * oK * PI; vec3 n_ = inverseTransformDirection(normal, viewMatrix); E_ *= .84 + .34 * n_.y + .12 * n_.x + .08 * n_.z; irradiance = mix(irradiance, E_, oV); iblIrradiance *= 1. - oV; }'); }; n.customProgramCacheKey = () => 'odakapi'; return n; };
+/* dantel perde: ince delikli tül, iri çiçekli */
+let DAN = null; const dantel = () => DAN ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#9c9c9c'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#2c2c2c'; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { g.beginPath(); g.arc((i + (j % 2) * .5) * 10.67 + 3, j * 10.67 + 5, 3.1, 0, 7); g.fill(); } g.fillStyle = '#f4f4f4'; for (const [x, y, r] of [[64, 64, 30], [192, 192, 30], [192, 64, 17], [64, 192, 17]]) { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.ellipse(x + Math.cos(a) * r * .72, y + Math.sin(a) * r * .72, r * .5, r * .26, a, 0, 7); g.fill(); } g.beginPath(); g.arc(x, y, r * .22, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t; })();
 /* ad: varlik/ev/<ad>.glb. Dönüş: grup, ateşi varsa alevi de içinde */
-export async function odaYukle(ad, ates) {
+export async function odaYukle(ad, ates, ek = {}) {
   const y = `./varlik/ev/${ad}`, [q, g, l, a] = await Promise.all([yuk.loadAsync(y + '.glb'), doku(y + '_g.webp'), doku(y + '_l.webp'), ates ? doku(y + '_a.webp') : null]);
-  const bos = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bos.needsUpdate = true; const u = {iG: {value: g}, iL: {value: l}, iA: {value: a ?? bos}}, G = q.scene; const isi = [];
-  G.traverse(o => { if (!o.isMesh) return; const A = o.geometry.attributes, D = !!A.uv1 && !A.color; o.userData.kalsin = true; if (!D && !A.color) { const m = o.material; if (m.emissive.getHex()) isi.push([m, m.emissiveIntensity]); return; } if (D) o.geometry.setAttribute('isikUv', A.uv1); else { o.geometry.setAttribute('isikG', A.color); o.geometry.setAttribute('isikL', A.color_1); } for (const k of ['uv1', 'color', 'color_1', 'color_2']) if (A[k]) o.geometry.deleteAttribute(k); o.material = isikli(o.material, D ? 'doku' : 'kose', u); if (o.material.emissiveIntensity && o.material.emissive.getHex()) isi.push([o.material, o.material.emissiveIntensity]); o.castShadow = false; o.receiveShadow = true; });
+  const bos = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bos.needsUpdate = true; const u = {iG: {value: g}, iL: {value: l}, iA: {value: a ?? bos}, ...ek}, G = q.scene; const isi = [];
+  for (const m of new Set((L_ => { G.traverse(o => o.isMesh && L_.push(o.material)); return L_; })([]))) if (m.name === 'dantel') Object.assign(m, {alphaMap: dantel(), transparent: true, depthWrite: false}), m.color.setHex(0xcfc8ba); const cev = new Set(); G.traverse(o => { if (!o.isMesh) return; if (/^tab_/.test(o.material.name) && o.geometry.attributes.uv) { /* tablolar baş aşağı pişmiş: resmi çevir */ o.material.side = T.DoubleSide; const q = o.geometry.attributes.uv; if (!cev.has(q)) { cev.add(q); let a = Infinity, b = -Infinity; for (let i = 0; i < q.count; i++) { a = Math.min(a, q.getY(i)); b = Math.max(b, q.getY(i)); } for (let i = 0; i < q.count; i++) q.setY(i, a + b - q.getY(i)); q.needsUpdate = true; } } const A = o.geometry.attributes, D = !!A.uv1 && !A.color; o.userData.kalsin = true; if (!D && !A.color) { const m = o.material; if (m.emissive.getHex()) isi.push([m, m.emissiveIntensity]); return; } if (D) o.geometry.setAttribute('isikUv', A.uv1); else { o.geometry.setAttribute('isikG', A.color); o.geometry.setAttribute('isikL', A.color_1); } for (const k of ['uv1', 'color', 'color_1', 'color_2']) if (A[k]) o.geometry.deleteAttribute(k); o.material = isikli(o.material, D ? 'doku' : 'kose', u); if (o.material.emissiveIntensity && o.material.emissive.getHex()) isi.push([o.material, o.material.emissiveIntensity]); o.castShadow = false; o.receiveShadow = true; });
   if (ates) for (const [x, y_, z, k] of ates) alev(G, x, y_, z, k); tazele(G); G.userData.isi = isi; return G;
 }
 /* pişmiş malzemenin başka renkte ikizi */
@@ -39,4 +42,4 @@ export async function acikYukle(yol) { const q = await yuk.loadAsync(yol), G = q
 /* başka eve geçince eskisi ekran kartından silinir */
 export const odaBirak = g => g.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); const m = o.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) m[k]?.dispose?.(); m.dispose?.(); });
 /* her karede: gece 0-1, bulut 0-1 */
-export const odaIsik = (gece, bulut, t) => { ODAU.oG.value = (1 - gece * .965) * (1 - bulut * .38); ODAU.oC.value.setRGB(1 - gece * .5, 1 - gece * .3, 1); ODAU.oL.value = .07 + bulut * .16 + gece * .8; ODAU.oD.value = Math.max(0, gece * 1.25 - .15); ODAU.oA.value = (.8 + .28 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + .14 * Math.sin(t * 23)) * (.55 + gece * .6); };
+export const odaIsik = (gece, bulut, t) => { ODAU.oG.value = (1 - gece * .965) * (1 - bulut * .38); ODAU.oC.value.setRGB(1 - gece * .5, 1 - gece * .3, 1); ODAU.oL.value = .07 + bulut * .16 + gece * .8; DUKU.oL.value = .55 + bulut * .1 + gece * .3; ODAU.oD.value = Math.max(0, gece * 1.25 - .15); ODAU.oA.value = (.8 + .28 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + .14 * Math.sin(t * 23)) * (.55 + gece * .6); };

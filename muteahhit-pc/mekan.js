@@ -1,6 +1,6 @@
 /* ================= DÜKKÂNLARIN İÇİ: yapı market, banka, belediye, kahvehane, oto ve emlak ================= */
-import {T, M, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded} from './temel.js?v=99c870d4';
-import {YAKIN} from './ic.js?v=99c870d4'; import {wall} from './dunya.js?v=99c870d4';
+import {T, M, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele} from './temel.js?v=9da772d4';
+import {YAKIN} from './ic.js?v=9da772d4'; import {wall} from './dunya.js?v=9da772d4'; import {odaYukle, DUKU} from './oda.js?v=9da772d4';
 const P = Math.PI, cm = (c, o) => colorMat(c, {roughness: .6, ...o}), beyaz = cm(0xf3f1ea), siyah = cm(0x15171b, {roughness: .4}), krom = cm(0xc9ced4, {metalness: 1, roughness: .18}), ceviz = cm(0x5b3d2a, {roughness: .5}), mese = cm(0xb08a5c, {roughness: .55}), lacivert = cm(0x1b2d4f), bordo = cm(0x6d1f2b), yesil = cm(0x2c5a48), kagit = cm(0xf7f3e6, {roughness: .9}), tasM = cm(0x3a3d42, {roughness: .25});
 const isik = cm(0xfff4da, {emissive: 0xffe9c4, emissiveIntensity: 1.6}), tavan = cm(0xf5f2ea, {emissive: 0xfff0d8, emissiveIntensity: .3}), camM = new T.MeshStandardMaterial({color: 0xcfe4ee, transparent: true, opacity: .22, roughness: .03, metalness: .3});
 const dok = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -94,7 +94,9 @@ export function dukkanIci(town, B, L, f, front, room) {
   const O = oda(town, L, f, front, {banka: beyaz, tedarik: cm(0xe9dcc4), ihale: cm(0xefe6d2), gorev: cm(0xd9d6b4), hayat: beyaz}[room], {banka: 'fayans', tedarik: 'beton', ihale: 'tahta', gorev: 'tahta', hayat: 'fayans'}[room], room === 'gorev' ? cm(0x7a5432) : null), {g, s, w} = O, insan = [], out = {room, L, f, front, w, g, rakip: [], usta: [], insan};
   KUR[room]({g, s, B, w, katı: (u, v, a, d, h) => { const [x, y, z] = w(u, v); B.solid(a, h, d, x, y, z); }, kisi: (rol, kim, u, v, r, poz, y = 0) => { const m = person({kim}); m.position.set(u, .012 + y, -v); m.rotation.y = r; m.userData.poz = poz; g.add(m); insan.push(m); if (rol === 'k') out.man = m; else if (rol) (out[rol] ??= []).push(m); }});
   birlestir(s); /* içerideki eşya güneşe gölge düşürmez: duvar zaten düşürür */ s.traverse(o => { if (o.isMesh) o.castShadow = false; }); YAKIN.push([g, L.x, front - f * 3, 30]); const [a, b, c, d, e, h] = BAK[room], p = w(a, b), q = w(d, e); Object.assign(out, {x: p[0], z: p[2], bak: {x: p[0], y: .17 + c, z: p[2], hx: q[0], hy: .17 + h, hz: q[2]}, kisi: KISI[room]});
-  out.anim = (dt, me, acik) => { if (Math.hypot(me.x - L.x, me.z - front) > 34) return; for (const m of insan) { m.visible = acik; if (acik) m.userData.anim(dt, 0); } if (g.userData.don) g.userData.don.rotation.y += dt * 1.6; };
+  /* ışığı pişmiş oda yaklaşınca iner; gelene kadar sade hâli durur. İnsanlar, vantilatör ve galerideki araba kalır */
+  const kalan = new Set([...insan, g.userData.don?.parent, g.userData.araba]); let ist = 0; const yukle = () => { if (ist) return; ist = 1; odaYukle(room, null, DUKU).then(q => { q.position.z = -IC.boy / 2; g.add(q); for (const c of g.children) if (c !== q && !kalan.has(c)) c.visible = false; g.userData.pismis = out.pismis = true; tazele(g); }).catch(e => { console.warn('dükkân', room, e?.message); }); };
+  out.anim = (dt, me, acik) => { if (Math.hypot(me.x - L.x, me.z - front) > 34) return; yukle(); for (const m of insan) { m.visible = acik; if (acik) m.userData.anim(dt, 0); } if (g.userData.don) g.userData.don.rotation.y += dt * 1.6; };
   return out;
 }
 export const galeriAraba = (g, kind, renk) => { const a = g.userData.araba; a.clear(); a.add(renk(kind)); };

@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=99c870d4';
-import {agacAl} from './orman.js?v=99c870d4'; import {daglarYap} from './daglar.js?v=99c870d4';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=99c870d4';
-import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=99c870d4'; import {GECE} from './cephe.js?v=99c870d4'; import {tabelaIsik} from './ince.js?v=99c870d4';
-import {mergeGeometries} from './kit.js?v=99c870d4';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=99c870d4';
+import {AGAC, sertMi} from './yol.js?v=9da772d4';
+import {agacAl} from './orman.js?v=9da772d4'; import {daglarYap} from './daglar.js?v=9da772d4';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=9da772d4';
+import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=9da772d4'; import {GECE} from './cephe.js?v=9da772d4'; import {tabelaIsik} from './ince.js?v=9da772d4';
+import {mergeGeometries} from './kit.js?v=9da772d4';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=9da772d4';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -90,7 +90,7 @@ const YAMAC = colorMat(0x5d7050, {roughness: 1}), lowBlob = new T.SphereGeometry
 
 /* --- yağmur ve kar: oyuncuyla birlikte gezer --- */
 export function makeSky(scene) {
-  const N = 1500, p = new Float32Array(N * 6), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const rain = new T.LineSegments(g, new T.LineBasicMaterial({color: 0xc4d6e6, transparent: true, opacity: .42})), at = Array.from({length: N}, () => [rnd(-18, 18), rnd(0, 16), rnd(-18, 18)]); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  const N = 2300, RY = i => i % 2 ? 6.5 : 18, p = new Float32Array(N * 6), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const rain = new T.LineSegments(g, new T.LineBasicMaterial({color: 0xc4d6e6, transparent: true, opacity: .42})), at = Array.from({length: N}, (_, i) => [rnd(-RY(i), RY(i)), rnd(0, 16), rnd(-RY(i), RY(i))]); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
   const sg = new T.BufferGeometry(), sp = new Float32Array(N * 3); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); const snow = new T.Points(sg, new T.PointsMaterial({color: 0xffffff, size: .11, transparent: true, opacity: .95, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), q = g.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(.5, 'rgba(255,255,255,.8)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })()})); snow.frustumCulled = false; snow.visible = false; scene.add(snow); let t = 0;
-  let us = 0; return (kind, cam, dt) => { rain.visible = kind === 'yagmur'; snow.visible = kind === 'kar'; if (!rain.visible && !snow.visible) return; t += dt; if ((us += dt) > 3) { us = 0; ustSil(); } const c = cam.position, v = kind === 'kar' ? 1.7 : 17; at.forEach((a, i) => { a[1] -= v * dt; if (a[1] < -3) { a[1] += 18; a[0] = rnd(-18, 18); a[2] = rnd(-18, 18); } const x = c.x + a[0] + (kind === 'kar' ? Math.sin(t + i) * .5 : 0), z = c.z + a[2]; let y = c.y + a[1] - 5; if (y < ustu(x, z) + .1) y = -60; /* çatının altına yağmaz */ if (kind === 'kar') sp.set([x, y, z], i * 3); else p.set([x, y, z, x + .06, y + .55, z], i * 6); }); (kind === 'kar' ? sg : g).attributes.position.needsUpdate = true; };
+  let us = 0; return (kind, cam, dt) => { rain.visible = kind === 'yagmur'; snow.visible = kind === 'kar'; if (!rain.visible && !snow.visible) return; t += dt; if ((us += dt) > 3) { us = 0; ustSil(); } const c = cam.position, v = kind === 'kar' ? 1.7 : 17; at.forEach((a, i) => { a[1] -= v * dt; if (a[1] < -3) { a[1] += 18; a[0] = rnd(-RY(i), RY(i)); a[2] = rnd(-RY(i), RY(i)); } const x = c.x + a[0] + (kind === 'kar' ? Math.sin(t + i) * .5 : 0), z = c.z + a[2]; let y = c.y + a[1] - 5; if (y < ustu(x, z) + .1) y = -60; /* çatının altına yağmaz */ if (kind === 'kar') sp.set([x, y, z], i * 3); else p.set([x, y, z, x + .06, y + .55, z], i * 6); }); (kind === 'kar' ? sg : g).attributes.position.needsUpdate = true; };
 }
