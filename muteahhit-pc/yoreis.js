@@ -1,9 +1,9 @@
 /* ================= BÖLGE İŞLERİ: her bölgenin kendi elle işi. Şantiyede binada bir kez çıkar, hatırası bahçede kalır =================
    Marmara mozaik, Ege zeytin, Akdeniz sulama, Karadeniz varagel, İç Anadolu sondaj, Doğu don nöbeti, Güneydoğu taş kemer */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat} from './temel.js?v=12246131';
-import {FH} from './santiye.js?v=12246131';
-import {mozaik, kamaG, KEMER, agacKoy, portakal, varagel, ortanca, alev} from './yorehatira.js?v=12246131'; import {parca, boya} from './parca.js?v=12246131';
-import {ekSoz} from './replikler.js?v=12246131';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat} from './temel.js?v=664ab9d6';
+import {FH} from './santiye.js?v=664ab9d6';
+import {mozaik, kamaG, KEMER, agacKoy, portakal, varagel, ortanca, alev} from './yorehatira.js?v=664ab9d6'; import {parca, boya} from './parca.js?v=664ab9d6';
+import {ekSoz} from './replikler.js?v=664ab9d6';
 const P = Math.PI, W = [-6, -12.2], YESIL = 0x54e08d, SARI = 0xffc52e, KIRMIZI = 0xff6b4a, RM = new Map(), cm = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .8, ...o})); return RM.get(k); }, yum = k => k * k * (3 - 2 * k);
 export const YIS = {
   y_mozaik: {ad: 'Mozaiği çıkar', tus: 'Fare: fırçayı gezdir   ·   Sol tuş basılı: toprağı süpür, acele etme   ·   E: bırak', sure: 36, kim: ['Female_Adult_05', 'Elif Hanım', 'Arkeolog'], soz: 'Temelinizden bin sekiz yüz yıllık bir mozaik çıktı. Fırçayı siz tutar mısınız? Ama yavaş, taşlar yerinden oynamasın.', son: ['Taşların hepsi yerinde. Müzede bile böylesi az bulunur.', 'Birkaç taş oynadı ama resim ortada. Elinize sağlık.'], ozet: 'Bahçesinde cam altında mozaik var.'},
