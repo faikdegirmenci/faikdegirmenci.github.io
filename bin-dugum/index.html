@@ -27,6 +27,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #yukle{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#14595a;font-size:52px}
 #home,#studio,#card,#decor,#store,#sheet,#gotIt{z-index:5}
 #boyut{position:absolute;left:12px;top:calc(66px + var(--top));z-index:3;min-height:34px;padding:0 11px;border-radius:12px;background:var(--dark);font-weight:700;font-size:13px}
+
+.ev #scene,.ev #bigScene{visibility:hidden;pointer-events:none}.ev #gl{touch-action:pan-y;z-index:0}
+.ev #room,.ev #decor{background:#3a2416}.ev #room::before{z-index:1;pointer-events:none;background:linear-gradient(#1c0f06b0,#1c0f0600 24%,#1c0f0600 70%,#1c0f06a0)}.ev #room::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 75% at 50% 45%,#0000 55%,#1a0d0570)}
+.ev #room>*:not(#gl){z-index:2}.ev #room>#gl{position:absolute}.ev #room>#scene{z-index:0}.ev #room .sound,.ev #lang,.ev #toRoom,.ev #toStore,.ev #logo{z-index:3}
+.ev #deck{background:none;pointer-events:none;padding-bottom:16px}.ev #deck>*{pointer-events:auto}.ev #deck .lives{text-shadow:0 1px 4px #000}
+.ev #decor header{z-index:2;background:linear-gradient(#1c0f06b0,#0000);text-shadow:0 2px 6px #000a}.ev #bigScene{flex:1}
+.ev #daily{position:relative;isolation:isolate;border-top:10px solid #8a5836;box-shadow:inset 0 7px 9px -5px #0007}.ev #daily::before,.ev #shop::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--yun) 0 0/112px;mix-blend-mode:multiply;opacity:.42}
+.ev #shop{position:relative;isolation:isolate}.ev #shop::before{display:none}
+.ev #dailyRug{filter:drop-shadow(2px 5px 4px #0006)}.ev #gallery button,.ev #mine button{border:0;padding-top:0;position:relative}.ev #gallery button::before,.ev #mine button::before{content:"";display:block;height:9px;margin:0 -2px;border-radius:5px;background:linear-gradient(#e0a266,#a9683a 55%,#7a4622);box-shadow:0 2px 3px #0005;position:relative;z-index:1}
+.ev #gallery .master::before{background:linear-gradient(#ffe08a,#e0a21b 55%,#a87208)}.ev #gallery canvas,.ev #mine canvas{margin-top:-3px;filter:drop-shadow(1px 4px 3px #0005)}
+.ev #room{height:calc(100% - 92px)}.ev #deck{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:0 10px}.ev #deck .lives{grid-column:1/-1}.ev #design{margin:0;min-height:66px;border-radius:19px;font-size:13px;line-height:1.1;display:grid;place-content:center;justify-items:center;gap:3px;padding:0;box-shadow:0 5px 0 #cdb68e}.ev #design svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#room>#say{position:absolute;left:0;top:0;max-width:min(250px,72vw);padding:10px 14px;border-radius:16px;background:#fffaf0;color:var(--ink);font-weight:700;font-size:15px;line-height:1.25;text-align:center;box-shadow:0 4px 14px #0006;transition:opacity .2s;min-height:44px}#room>#say::after{content:"";position:absolute;left:var(--uc,50%);bottom:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:4px;z-index:-1}
+#say i{display:block;width:max-content;margin:7px auto 1px;padding:6px 20px;border-radius:11px;background:var(--red);color:#fff;font-style:normal}
+#options img{display:block;width:100%;height:92px;object-fit:cover;margin-bottom:6px;border-radius:12px;background:#cdb892}
 </style></head><body><div id="app"><canvas id="gl" aria-label="Tezgâh ve yumaklar"></canvas><div id="yukle">🧶</div>
 
 <style>
@@ -144,7 +158,7 @@ h2{font-size:29px;font-weight:800;line-height:1.1;margin:0 0 5px}
 <button class="tool" id="lang"></button>
 <h2 id="logo"><canvas role="img" aria-label="Bin Düğüm"></canvas></h2>
 <svg id="scene" viewBox="0 0 390 350" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Dokuma odan"></svg>
-<div id="deck"><div class="lives"></div><button id="start"></button><button id="design">Kendi kilimini tasarla</button></div>
+<button id="say" hidden></button><div id="deck"><div class="lives"></div><button id="start"></button><button id="design" aria-label="Kendi kilimini tasarla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.700zM14.500 6l3 3"/></svg><span>Tasarla</span></button></div>
 </section>
 <style>
 #daily{display:grid;grid-template-columns:82px minmax(0,1fr);gap:4px 16px;align-items:center;padding:16px 18px;background:#eeb02f}
@@ -269,6 +283,8 @@ input:focus-visible{outline:3px solid var(--wall)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sahne/el.js"></script>
 <script src="sahne/doku.js"></script>
+<script src="sahne/esya.js"></script>
+<script src="sahne/kedi.js"></script>
 <script>
 {
 const {native} = window; // telefon uygulamasında titreşim ve hatırlatma, tarayıcıda yoktur
@@ -373,6 +389,8 @@ const WORDS = {tr:{}, en:{
   '{0} kilim daha bitirince açılır':n => `Finish ${n} more kilim${n > 1 ? 's' : ''} to unlock`,
   'Yeni parça! Birini seç, hemen yerine konsun':'New item! Pick one to place it', 'Dilediğin zaman değiştirebilirsin':'You can change it any time',
   'Artık bir odan var! Kilimlerin parça açtı, birini seç':'You have a room now! Your kilims unlocked an item, pick one',
+  'Günün kilimi hazır':"Today's kilim is ready", 'Bugünkü kilimin üstünde uyuyor':"Asleep on today's kilim", 'Günün kilimini bekliyor':"Waiting for today's kilim", 'Tezgâha dokun, sıradaki kilimi doku':'Tap the loom to weave the next kilim',
+  'Kedin günün kilimini bekler, bitirince üstünde uyur':'Your cat waits for the daily kilim and sleeps on it once you finish', 'Bitirdiğin kilimler burada birikir':'Kilims you finish pile up here', 'Kaydırınca odanı gezersin, kilim bitirdikçe yeni eşya gelir':'Swipe to look around your room. New furniture arrives as you finish kilims', 'Tamam':'OK', 'Tasarla':'Design',
   'Kedi':'Cat', 'Sarman':'Ginger', 'Gri':'Grey', 'Smokin':'Tuxedo', 'Yavru kedi':'Kitten',
   'Pencere':'Window', 'Yayla':'Highlands', 'Köyde gece':'Village night', 'Deniz':'Sea',
   'Lamba':'Lamp', 'Gaz lambası':'Oil lamp', 'Mozaik':'Mosaic', 'Bakır avize':'Copper',
@@ -1517,9 +1535,263 @@ const S3 = (() => {
   });
   // Ana sayfa açıkken sahne hazırlanır, ilk kilimde beklenmez
   const warm = () => { fit(); sync(); R.compile(scene, cam); };
-  return Object.assign(api, {warm, carrying, loom, tray, rail, frame, kirkit, HELD, GRIP, render, fit, R, scene, cam, L, RH, POSE, thread(stitches) { // her adımda atılan ilmekler
+  return Object.assign(api, {tex, rgb, refit() { view.w = 0; }, warm, carrying, loom, tray, rail, frame, kirkit, HELD, GRIP, render, fit, R, scene, cam, L, RH, POSE, thread(stitches) { // her adımda atılan ilmekler
     const list = pegs; let sum = 0; stitches.forEach(s => { const b = list[s.peg]; world(cellPos(s.c, s.r, T1)); if (!sum++) weaveAt.copy(T1); if (!b) return; b.last = time; if (!b.end) { b.end = V(); b.tip = V().copy(b.pos); } b.end.copy(T1); }); idle = 0;
   }, step});
+})();
+
+// ---------- Ev: ana sayfa ve odam, tezgâhla aynı 3 boyutlu dünyada ----------
+// Birim 10 cm. Duvar z=0, zemin y=0, oyuncu +z tarafında. Tezgâhta sıradaki kilim durur, biten kilimler rulo rulo birikir,
+// son üçü sedirin yastığı olur. Kedi günün kilimini bekler, bitince üstünde uyur. Ne açık ne kapalı kararı hep ROOM'dan okunur
+const EV = (() => {
+  if (!gl || !S3.render || !window.ESYA || !window.KEDI) return {};
+  const T = THREE, {R, tex, rgb} = S3, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = t => t*t*(3 - 2*t);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 6, 70), DIST = 40, EYE = 15;
+  let ready = false, host = null, time = 0, focus = {x:0, y:9, w:21, z:0}, to = {...focus}, drag = 0, dragV = 0, lastDraw = 0, night = false;
+
+  // ---- malzemeler
+  const bytes = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
+  const M = {}, std = o => new T.MeshStandardMaterial({vertexColors:true, roughness:.8, ...o}), img = (f, srgb, r) => tex(`sahne/${f}.webp`, srgb, r);
+  const pic = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  function materials() {
+    const wood = img('dal', true, .16), plank = img('ahsap', true, .1), wn = img('doku-n', false, .55), wg = img('doku-g', true, .55);
+    const cloth = (hex, o) => std({color:rgb(hex), map:wg, normalMap:wn, roughness:.97, ...o}), metal = (hex, o) => std({color:rgb(hex), metalness:.55, roughness:.34, ...o}), glaze = (hex, o) => std({color:rgb(hex), roughness:.22, ...o});
+    const chini = pic(256, 256, (x, w) => { x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, w, w); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const X = i*64 + 32, Y = j*64 + 32; x.fillStyle = '#1b4fae'; for (let a = 0; a < 6; a++) { x.beginPath(); x.ellipse(X + Math.cos(a*1.047)*13, Y + Math.sin(a*1.047)*13, 9, 4.5, a*1.047, 0, 7); x.fill(); } x.fillStyle = '#c2342b'; x.beginPath(); x.arc(X, Y, 5, 0, 7); x.fill(); x.fillStyle = '#35a6a8'; x.beginPath(); x.arc(X + 32, Y + 32, 7, 0, 7); x.fill(); x.strokeStyle = '#1b4fae'; x.lineWidth = 2; x.strokeRect(i*64, j*64, 64, 64); } }); chini.repeat.set(.42, .42);
+    const mosaic = pic(256, 256, (x, w) => { x.fillStyle = '#5b3a12'; x.fillRect(0, 0, w, w); const C = ['#e2402f','#2fb4b6','#ffc23d','#8a45a0','#3f74d8','#fff0c2']; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = C[(i*3 + j*5 + (i*j % 3)) % 6]; x.beginPath(); const X = i*32, Y = j*32; j % 2 ? (x.moveTo(X + 16, Y + 2), x.lineTo(X + 30, Y + 16), x.lineTo(X + 16, Y + 30), x.lineTo(X + 2, Y + 16)) : x.rect(X + 3, Y + 3, 26, 26); x.fill(); } }); mosaic.repeat.set(.42, .42);
+    Object.assign(M, {
+      ahsap:std({color:rgb('#b57644'), map:wood, bumpMap:wood, bumpScale:.04, roughness:.6}), ahsap2:std({color:rgb('#d29a62'), map:wood, bumpMap:wood, bumpScale:.04, roughness:.6}), ip:cloth('#ead9b4'),
+      kumasA:cloth('#b8392f'), kumas0:cloth('#a63a2c'), kumas1:cloth('#2b4a7c'), kumas2:cloth('#c08a2c'), sedir:cloth('#c2342b'), sedirK:cloth('#eeb02f'),
+      tul:std({color:rgb('#fff8ea'), roughness:1, side:T.DoubleSide, transparent:true, opacity:.93, emissive:rgb('#fff2d8'), emissiveIntensity:.10}), manzara:new T.MeshBasicMaterial({color:'#ffffff', toneMapped:false}),
+      demir:metal('#4a4038'), pirinc:metal('#d9a441'), bakir:metal('#d2703a'), bakirIc:metal('#f0a35c', {side:T.DoubleSide, emissive:rgb('#ff9b45'), emissiveIntensity:.35}), cam:std({color:rgb('#fff3d6'), roughness:.1, transparent:true, opacity:.34, depthWrite:false, emissive:rgb('#ffcf80'), emissiveIntensity:.35}),
+      alev:new T.MeshBasicMaterial({color:'#ffd27a', toneMapped:false}), ampul:new T.MeshBasicMaterial({color:'#fff0c4', toneMapped:false}), mozaik:std({map:mosaic, roughness:.2, emissive:'#ffffff', emissiveMap:mosaic, emissiveIntensity:.55, side:T.DoubleSide}),
+      kil:std({color:rgb('#bf6a43'), roughness:.9}), toprak:std({color:rgb('#4b3324'), roughness:1}), seramikM:glaze('#2c8f98'), seramikB:glaze('#f4efe3'),
+      yaprakA:std({color:rgb('#4f9a52'), roughness:.75, side:T.DoubleSide}), yaprakB:std({color:rgb('#5d8a45'), roughness:.8}), yaprakC:std({color:rgb('#2f7a46'), roughness:.38, side:T.DoubleSide}), cicek:std({color:rgb('#e0433c'), roughness:.7}), cicekP:std({color:rgb('#f07fa8'), roughness:.7}), kaktus:std({color:rgb('#4e9a62'), roughness:.7}), dal:std({color:rgb('#7a5a38'), roughness:.9}),
+      kagit:std({color:rgb('#f6ecd4')}), cini:std({map:chini, roughness:.2}), ciniV:glaze('#2a5db5'), emaye:glaze('#c8352c'), cay:std({color:rgb('#b3401a'), roughness:.15, emissive:rgb('#8a2408'), emissiveIntensity:.35}), camB:std({color:rgb('#ffffff'), roughness:.05, transparent:true, opacity:.28, depthWrite:false}), kahve:std({color:rgb('#4a2a18'), roughness:.4}),
+      nar:std({color:rgb('#c43136'), roughness:.38}), portakal:std({color:rgb('#f0922e'), roughness:.55}), elma:std({color:rgb('#9fc04a'), roughness:.35}), uzum:std({color:rgb('#6d3c80'), roughness:.3}), hasir:std({color:rgb('#d2a566'), roughness:.9}), hasir2:std({color:rgb('#b78446'), roughness:.9}), mumB:std({color:rgb('#f7ecd2'), roughness:.5})});
+    ['#a83a2e','#2f4f82','#cf9a36','#3f7f59','#6d3f78'].forEach((c, i) => M['kitap' + i] = std({color:rgb(c), roughness:.75}));
+    for (const k of ['dokuma','kilimlik0','kilimlik1','kilimlik2','duvar','yer','minik','rulo']) M[k] = std({roughness:.97, normalMap:null, side:k === 'duvar' ? T.DoubleSide : T.FrontSide});
+    M.golge = new T.MeshBasicMaterial({map:pic(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, '#000c'); g.addColorStop(.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, w, w); }), transparent:true, depthWrite:false});
+  }
+  // Kilim resmi: desen + dokuma kabartısı. rows: alttan kaç sıra dokunmuş (kalanı desen kâğıdı gibi soluk)
+  let weaveImg = null; const weave = (x, y0, h) => { if (!weaveImg) return; const p = x.createPattern(weaveImg, 'repeat'), k = x.canvas.width/W*3/weaveImg.width; p.setTransform(new DOMMatrix([k, 0, 0, k, 0, y0])); x.globalCompositeOperation = 'multiply'; x.fillStyle = p; x.fillRect(0, y0, x.canvas.width, h); x.globalCompositeOperation = 'source-over'; }; // düz çizilmiş kilime dokuma verir
+  function kilimTex(g, o = {}) {
+    const s = o.s || 16, c = document.createElement('canvas'), x = c.getContext('2d'), rows = o.rows ?? H, x0 = o.x0 || 0, y0 = o.y0 || 0, w = o.w || W, h = o.h || H; c.width = w*s; c.height = h*s;
+    if (rows < H || o.done) { x.fillStyle = '#cbb68e'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#efe2c4'; for (let i = 0; i < w*3; i++) x.fillRect((i + .22)*s/3, 0, s*.17, c.height); }
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const q = YARN[g.at((x0 + i) % W, (y0 + j) % H)][0], on = (o.done ? H - 1 - j < o.done[(x0 + i) % W] : H - 1 - j < rows); x.globalAlpha = on ? 1 : .26; x.fillStyle = q; x.fillRect(i*s, j*s, s + .5, s + .5);
+      if (on && weaveImg) { const k = weaveImg.width/3; x.globalCompositeOperation = 'multiply'; x.drawImage(weaveImg, i % 3*k, j % 3*k, k, k, i*s, j*s, s + .5, s + .5); x.globalCompositeOperation = 'source-over'; } }
+    x.globalAlpha = 1;
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
+  }
+  function dress(name, key, make, rx = W/4, ry = H/4) { // kilim değişince eski resim bırakılır
+    const m = M[name]; if (m.key === key) return; m.map?.dispose(); m.map = make(); m.key = key;
+    if (!m.normalMap) { if (name !== 'dokuma') { m.normalMap = img('doku-n', false, 1); m.normalMap.repeat.set(rx*4/3, ry*4/3); m.normalScale.set(.34, .34); } } m.needsUpdate = true;
+  }
+
+  // ---- parçalar
+  const geos = {};
+  function build(name, castless) { // hazır eşyayı kurar; aynı parçanın geometrisi bir kez açılır
+    const g = new T.Group();
+    (geos[name] ||= ESYA[name].map(q => {
+      const geo = new T.BufferGeometry(), P = bytes(q.p, Int16Array), U = bytes(q.u, Int16Array), a = bytes(q.a, Uint8Array), pos = new Float32Array(P.length), uv = new Float32Array(U.length), col = new Float32Array(P.length);
+      for (let i = 0; i < P.length; i++) pos[i] = P[i]/32767*q.s; for (let i = 0; i < U.length; i++) uv[i] = U[i]/32767*q.us; for (let i = 0; i < a.length; i++) col[i*3] = col[i*3 + 1] = col[i*3 + 2] = (a[i]/255)**.9;
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(bytes(q.n, Int8Array), 3, true)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(new T.BufferAttribute(bytes(q.i, Uint16Array), 1)); return {geo, m:q.m};
+    })).forEach(({geo, m}) => { const o = new T.Mesh(geo, M[m]); o.name = m; o.castShadow = !castless && !/^lamp/.test(name) && !['cam','camB','tul','manzara','alev'].includes(m); o.receiveShadow = !['manzara','alev'].includes(m); if (m === 'cam' || m === 'camB' || m === 'tul') o.renderOrder = 2; g.add(o); });
+    return g;
+  }
+  const white = geo => { geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(1), 3)); return geo; };
+  const plane = (w, h, nx = 1, ny = 1) => white(new T.PlaneGeometry(w, h, nx, ny));
+  const put = (o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
+  const spots = {}; // dokunulabilen yerler: {ad: grup}
+  // Yerleri ve bakış noktaları: x, y, genişlik
+  const AT = {
+    window:{p:[-7.7, 14.2, .05], f:[-7.2, 13.6, 12]}, lamp:{p:[8.1, 23.6, 3.4], f:[8.1, 16.8, 10.5]}, sofa:{p:[15.4, 0, .2], f:[15.4, 4.4, 14.5]}, shelf:{p:[22.3, 12.2, .02], f:[21.6, 13, 9.5]}, plant:{p:[23.3, 0, 3], f:[21.8, 4.2, 9.5]},
+    table:{p:[13.2, .06, 9.6], f:[13.2, 2.4, 8.4]}, rug:{p:[14.4, .03, 9.2], f:[14.4, 1.6, 15]}, cat:{p:[4.4, 0, 10.2], f:[4.4, 2.7, 6.8]}, kitten:{p:[18.0, 2.72, 3.3], f:[17.4, 4.2, 6.4]}, wall:{p:[14.6, 14.6, .28], f:[14.6, 13.6, 12.5]}};
+  const HOME = [-.2, 5.7, 20.5];
+  let sun, sky, amb, lampL, pool, loom, pile = [], wallG, balls = [], cats = {}, floorRug, mini;
+  function shell() {
+    const plaster = pic(512, 512, (x, w) => { x.fillStyle = '#e9d9bd'; x.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { const r = 4 + Math.random()*34; x.globalAlpha = .035; x.fillStyle = Math.random() < .5 ? '#fff6e2' : '#b99c72'; for (const dx of [0, w, -w]) for (const dy of [0, w, -w]) { x.beginPath(); x.ellipse((i*97.3 % w) + dx, (i*i*.37 % w) + dy, r, r*.55, i, 0, 7); x.fill(); } } x.globalAlpha = 1; }); plaster.repeat.set(3.2, 1.5);
+    const wall = new T.Mesh(plane(76, 36, 60, 24), std({map:plaster, bumpMap:plaster, bumpScale:.12, roughness:.97})); wall.position.set(4, 18, 0); wall.receiveShadow = true;
+    { const p = wall.geometry.attributes.position, c = wall.geometry.attributes.color; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 18, k = clamp(.55 + y*.12, 0, 1)*clamp(1.35 - y*.022, .5, 1); c.setXYZ(i, k, k, k); } } scene.add(wall);
+    const low = new T.Mesh(plane(76, 4.6), std({color:rgb('#2a7f7c'), map:plaster, roughness:.85})); low.position.set(4, 2.3, .03); low.receiveShadow = true; scene.add(low); // çivit badanalı etek
+    const line = new T.Mesh(white(new T.BoxGeometry(76, .32, .14)), M.ahsap); line.position.set(4, 4.72, .08); scene.add(line); const skirt = new T.Mesh(white(new T.BoxGeometry(76, .8, .22)), M.ahsap); skirt.position.set(4, .4, .1); scene.add(skirt);
+    const fw = img('ahsap', true, 1); fw.repeat.set(5.2, 2.2); fw.wrapS = fw.wrapT = T.RepeatWrapping; const floor = new T.Mesh(plane(76, 30, 76, 20), std({map:fw, bumpMap:fw, bumpScale:.05, color:rgb('#c99867'), roughness:.55})); floor.rotation.x = -Math.PI/2; floor.position.set(4, 0, 15); floor.receiveShadow = true;
+    { const p = floor.geometry.attributes.position, c = floor.geometry.attributes.color; for (let i = 0; i < p.count; i++) { const z = 15 - p.getY(i), k = clamp(.5 + z*.16, 0, 1); c.setXYZ(i, k, k, k); } } scene.add(floor);
+    for (let i = -4; i < 8; i++) { const b = new T.Mesh(white(new T.BoxGeometry(1.1, 1.1, 30)), M.ahsap); b.position.set(i*5.6 + 2, 24.4, 14.5); scene.add(b); } const ceil = new T.Mesh(plane(76, 30), std({color:rgb('#8a5a36'), map:fw})); ceil.rotation.x = Math.PI/2; ceil.position.set(4, 25, 15); scene.add(ceil);
+    sun = new T.DirectionalLight(rgb('#ffe9c6'), .95); sun.position.set(-17, 30, 27); sun.target.position.set(0, 4, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .06; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, {near:5, far:75}); scene.add(sun, sun.target);
+    sky = new T.HemisphereLight(rgb('#fdf0df'), rgb('#8a6248'), .62); lampL = new T.PointLight(rgb('#ffb45e'), 0, 34, 1.4); lampL.position.set(8, 14, 5); amb = new T.DirectionalLight(rgb('#cfdcff'), .16); amb.position.set(18, 8, 20); scene.add(sky, lampL, amb);
+    // Pencereden yere düşen ışık: dört göz cam
+    pool = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({map:pic(256, 256, (x, w) => { x.filter = 'blur(5px)'; x.fillStyle = '#fff'; for (const [a, b] of [[24, 22], [134, 22], [24, 134], [134, 134]]) x.fillRect(a, b, 98, 100); }), transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:.2}));
+    const g = pool.geometry, p = g.attributes.position; [[-7.4, 3.6], [-1.9, 3.6], [-5.2, 13], [2.2, 13]].forEach(([x, z], i) => p.setXYZ(i, x, .05, z)); pool.renderOrder = 1; pool.frustumCulled = false; scene.add(pool);
+  }
+  const blob = (parent, x, z, w, d, a = .5) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), M.golge.clone()); m.material.opacity = a; m.rotation.x = -Math.PI/2; m.position.set(x, .045, z); m.renderOrder = 1; parent.add(m); return m; };
+  const fringe = (w, n, len, mat) => { const pos = [], col = []; for (let i = 0; i < n; i++) { const x = (i/(n - 1) - .5)*w, k = Math.sin(i*7.3)*.09, d = .035*w/6; pos.push(x - d, 0, 0, x + d, 0, 0, x + k + d*.6, -len*(.85 + .15*Math.sin(i*3.1)), .02, x - d, 0, 0, x + k + d*.6, -len*(.85 + .15*Math.sin(i*3.1)), .02, x + k - d*.6, -len*(.85 + .15*Math.sin(i*3.1)), .02); for (let j = 0; j < 6; j++) col.push(1, 1, 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length/3*2), 2)); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.castShadow = false; return m; };
+  function mat(name, w, h, side) { // yere serili kilim ve saçakları
+    const g = new T.Group(), geo = new T.BoxGeometry(w, .12, h); white(geo); const uv = geo.attributes.uv; for (let i = 0; i < 24; i++) if (i < 8 || i > 11) uv.setXY(i, .02, .02);
+    const m = new T.Mesh(geo, M[name]); m.position.y = .07; m.receiveShadow = m.castShadow = true; g.add(m); const fr = std({color:rgb('#efe2c4'), side:T.DoubleSide});
+    for (const s of [-1, 1]) { const f = fringe(side ? h : w, 44, .7, fr); f.rotation.set(-Math.PI/2, 0, 0); if (side) { f.rotation.set(-Math.PI/2, 0, s*Math.PI/2); f.position.set(s*w/2, .06, 0); } else { f.rotation.set(-Math.PI/2, 0, s > 0 ? 0 : Math.PI); f.position.set(0, .06, s*h/2); } f.receiveShadow = true; g.add(f); } return g;
+  }
+
+  // ---- kedi: üst üste tüy kabukları. Rengi seçilen türe göre boyanır
+  const FUR = [{a:'#dc9145', b:'#a9591f', w:'#fbecd2', e:'#d9a02a', n:'#d9786a'}, {a:'#a3a9ad', b:'#5d6468', w:'#dfe2e2', e:'#8fb84a', n:'#a8706a'}, {a:'#3a363c', b:'#232126', w:'#fbf8f1', e:'#d8c23c', n:'#d98f88'}];
+  const SHELLS = 16, furry = [];
+  function pelt(name, coat, len, scale = 1) {
+    const q = KEDI[name], P = bytes(q.p, Int16Array), K = bytes(q.k, Uint8Array), n = P.length/3, geo = new T.InstancedBufferGeometry(), pos = new Float32Array(n*3); for (let i = 0; i < n*3; i++) pos[i] = P[i]/32767*q.s;
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(bytes(q.n, Int8Array), 3, true)); geo.setAttribute('tara', new T.BufferAttribute(bytes(q.t, Int8Array), 3, true)); geo.setAttribute('oyna', new T.BufferAttribute(bytes(q.w, Uint8Array), 1, true));
+    const col = new Float32Array(n*4); geo.setAttribute('renk', new T.BufferAttribute(col, 4)); geo.setIndex(new T.BufferAttribute(bytes(q.i, Uint16Array), 1));
+    const base = geo.clone(); geo.instanceCount = SHELLS; geo.setAttribute('kat', new T.InstancedBufferAttribute(new Float32Array(SHELLS).map((_, i) => (i + 1)/SHELLS), 1));
+    const u = {t:{value:0}, breath:{value:0}, sway:{value:0}, len:{value:len}, tail:{value:/K$/.test(name) ? 1 : 0}};
+    const make = shells => { const m = new T.MeshStandardMaterial({roughness:.95, transparent:shells, depthWrite:true}); m.onBeforeCompile = s => { Object.assign(s.uniforms, {uB:u.breath, uS:u.sway, uL:u.len, uT:u.tail});
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 tara; attribute float oyna; attribute vec4 renk; ${shells ? 'attribute float kat;' : ''} uniform float uB, uS, uL, uT; varying vec3 vAna; varying vec4 vRenk; varying float vKat;`)
+        .replace('#include <begin_vertex>', `float kh = ${shells ? 'kat' : '0.'}; vAna = position; vRenk = renk; vKat = kh; vec3 transformed = position + normal*uL*renk.a*kh*.72 + tara*uL*renk.a*kh*kh*.95; transformed += normal*oyna*uB*(1. - uT); transformed += vec3(.0, abs(uS)*.9, uS)*oyna*uT;`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAna; varying vec4 vRenk; varying float vKat;
+        float hsh(vec3 p) { p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }
+        float tel(vec3 p) { vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hsh(i + vec3(0,0,1)), hsh(i + vec3(1,0,1)), f.x), mix(hsh(i + vec3(0,1,1)), hsh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+        .replace('#include <map_fragment>', `float tt = tel(vAna*15.)*.62 + tel(vAna*31.)*.5; diffuseColor.rgb = vRenk.rgb*(.52 + .56*vKat)*(.84 + .34*tel(vAna*vec3(9., 9., 9.) + 4.)); ${shells ? 'float ka = smoothstep(vKat*.92 - .04, vKat*.92 + .16, tt); if (ka < .06) discard; diffuseColor.a = ka*(1. - vKat*.35);' : ''}`)
+        .replace('#include <emissivemap_fragment>', `float kn = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6); totalEmissiveRadiance += diffuseColor.rgb*kn*.42;`); }; m.customProgramCacheKey = () => 'tuy' + shells; return m; };
+    const g = new T.Group(), skin = new T.Mesh(base, make(false)), hair = new T.Mesh(geo, make(true)); skin.castShadow = skin.receiveShadow = hair.receiveShadow = true; hair.frustumCulled = skin.frustumCulled = false; hair.renderOrder = 3; g.add(skin, hair); g.u = u; g.fur = v => {
+      const F = FUR[v], A = rgb(F.a), B = rgb(F.b), Wh = rgb(F.w), Pk = rgb('#e79c8f'), c = new T.Color(); for (let i = 0; i < n; i++) { const [l, d, w, p] = [K[i*4]/255, K[i*4 + 1]/255, K[i*4 + 2]/255, K[i*4 + 3]/255]; c.copy(A).lerp(B, d*(v === 2 ? .5 : .92)).lerp(Wh, w).lerp(Pk, p*.85); col.set([c.r, c.g, c.b, l*(1 - p*.6)], i*4); } geo.attributes.renk.needsUpdate = true; geo.attributes.renk.array === col; base.attributes.renk.array.set(col); base.attributes.renk.needsUpdate = true; }; g.fur(coat); g.thin = k => { const a = geo.attributes.kat; for (let i = 0; i < k; i++) a.array[i] = (i + 1)/k; a.needsUpdate = true; geo.instanceCount = k; }; if (light) g.thin(9); furry.push(g); return g;
+  }
+  let light = false, late = 0, seenFrames = 0; // telefon yetişemiyorsa tüy katı ve çözünürlük azalır
+  const eyeTex = hex => pic(128, 128, (x, w) => { x.fillStyle = '#1a1210'; x.fillRect(0, 0, w, w); const g = x.createRadialGradient(64, 64, 8, 64, 64, 56); g.addColorStop(0, '#f6e27a'); g.addColorStop(.55, hex); g.addColorStop(1, '#3a2408'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 55, 0, 7); x.fill(); x.fillStyle = '#0c0807'; x.beginPath(); x.ellipse(64, 64, 27, 43, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(47, 42, 10, 0, 7); x.fill(); x.globalAlpha = .5; x.beginPath(); x.arc(80, 84, 6, 0, 7); x.fill(); });
+  function head(coat) {
+    const g = pelt('kafa', coat, .17), dark = new T.MeshStandardMaterial({color:rgb('#2a1a16'), roughness:.6}), eyes = [], lids = [], nose = new T.Mesh(new T.SphereGeometry(.085, 14, 10), new T.MeshStandardMaterial({roughness:.45})); nose.scale.set(1.15, .75, .7); nose.position.set(0, -.13, 1.075); g.add(nose);
+    const em = new T.MeshBasicMaterial({toneMapped:false}), lm = new T.MeshStandardMaterial({roughness:1}); lm.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAna;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAna = position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAna; float h3(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9, 78.2, 37.7)))*43758.5); }').replace('#include <map_fragment>', 'diffuseColor.rgb *= .72 + .3*h3(vAna*vec3(70., 26., 40.)) + .16*h3(vAna*vec3(34., 14., 20.));'); };
+    for (const s of [-1, 1]) {
+      const e = new T.Mesh(new T.SphereGeometry(.205, 22, 16), em), p = e.geometry.attributes.position, uv = e.geometry.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, .5 + p.getX(i)/.205*.47, .5 + p.getY(i)/.205*.47); e.position.set(s*.40, .10, .665); e.rotation.y = s*.2; g.add(e); eyes.push(e);
+      const l = new T.Group(); l.position.copy(e.position); l.rotation.y = s*.2; const up = new T.Mesh(new T.SphereGeometry(.222, 20, 12, 0, Math.PI*2, 0, Math.PI/2), lm); l.add(up); const lash = new T.Mesh(new T.TorusGeometry(.223, .014, 6, 22, Math.PI), dark); lash.rotation.x = Math.PI/2; l.add(lash); g.add(l); lids.push(l);
+      const rim = new T.Mesh(new T.TorusGeometry(.20, .022, 8, 26), dark); rim.position.set(s*.405, .10, .735); rim.rotation.y = s*.26; g.add(rim); (g.rims ||= []).push(rim);
+      const line = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(-.2, .05, -.045), V(-.11, -.035, .012), V(0, -.065, .03), V(.11, -.035, .012), V(.2, .05, -.045)]), 16, .019, 6), dark); line.position.set(s*.405, .055, .858); line.rotation.set(-.12, s*.3, s*-.08); g.add(line); (g.lines ||= []).push(line);
+      const curve = new T.CatmullRomCurve3([V(0, -.2, 1.06), V(s*.02, -.29, 1.075), V(s*.11, -.345, 1.05), V(s*.2, -.32, .99)]); g.add(new T.Mesh(new T.TubeGeometry(curve, 12, .013, 5), dark));
+      const w = []; for (let i = 0; i < 5; i++) { const a = V(s*(.2 + (i % 2)*.05), -.2 - i*.035, 1.0), b = V(s*(1.25 - Math.abs(i - 2)*.1), -.02 - i*.13, .92 - i*.02), m = V().lerpVectors(a, b, .5); m.y += .07; m.z += .12; w.push(a, m, m, b); } const L = new T.LineSegments(new T.BufferGeometry().setFromPoints(w), new T.LineBasicMaterial({color:'#fffaf0', transparent:true, opacity:.75})); L.renderOrder = 4; g.add(L);
+    }
+    const fur0 = g.fur; g.fur = v => { fur0(v); em.map?.dispose(); em.map = eyeTex(FUR[v].e); em.needsUpdate = true; lm.color.copy(rgb(FUR[v].a)).lerp(rgb(FUR[v].w), v === 2 ? .04 : .22).multiplyScalar(1.12); nose.material.color.copy(rgb(FUR[v].n)); }; g.fur(coat);
+    g.shut = k => { lids.forEach((l, i) => { l.rotation.x = -1.15 + k*1.55; l.scale.z = 1 - k*.12; }); g.lines.forEach(q => q.visible = k > .9); eyes.forEach(e => e.visible = k < .97); g.rims.forEach(r => r.scale.y = 1 - k*.75); g.rims.forEach(r => r.visible = k < .9); }; return g;
+  }
+  function makeCat(coat, size, big = 1) { // iki duruş: oturup bekleyen ve kıvrılıp uyuyan
+    const g = new T.Group(), sit = new T.Group(), nap = new T.Group(), h = head(coat), sb = pelt('otur', coat, .24), st = pelt('oturK', coat, .26), nb = pelt('uyku', coat, .26), nt = pelt('uykuK', coat, .28); sit.add(sb, st); nap.add(nb, nt); g.add(sit, nap, h); g.scale.setScalar(size); h.scale.setScalar(big);
+    const c = {g, sit, nap, h, sb, st, nb, nt, coat, sleep:null, wake:0, look:V(0, 0, 1), shut:0, blink:3, tail:0, seed:size*7};
+    c.pose = s => { if (c.sleep === s) return; c.sleep = s; sit.visible = !s; nap.visible = s; }; c.paint = v => { if (c.coat === v) return; c.coat = v; [h, sb, st, nb, nt].forEach(q => q.fur(v)); }; c.pose(false); return c;
+  }
+  const HQ = new T.Quaternion(), HE = new T.Euler(0, 0, 0, 'YXZ');
+  function live(c, dt) { // nefes, göz kırpma, kuyruk, dokununca bakış
+    const s = time + c.seed, purr = c.wake > 0 ? Math.sin(time*34)*.006 : 0; c.wake = Math.max(0, c.wake - dt); const b = Math.sin(s*(c.sleep ? 1.25 : 1.9))*.055 + purr; c.sb.u.breath.value = b*.6; c.nb.u.breath.value = b*1.25; for (const q of [c.st, c.nt]) q.u.sway.value = Math.sin(s*.9)*Math.max(0, Math.sin(s*.37))*.42 + (c.wake > 0 ? Math.sin(time*5)*.22 : 0);
+    if ((c.blink -= dt) < -.16) c.blink = 2.2 + Math.random()*3.5; const shut = c.sleep ? c.wake > .5 ? .55 : 1 : c.wake > 0 ? .72 : c.blink < 0 ? 1 : .12; c.shut += (shut - c.shut)*(1 - Math.exp(-dt*(c.sleep ? 7 : 22))); c.h.shut(c.shut);
+    if (c.sleep) { c.h.position.set(-1.12, .86 + b*.4 + Math.min(c.wake, 1)*.12, 1.12); HE.set(.42 - Math.min(c.wake, 1)*.35, .62, .30); } else { c.h.position.set(0, 4.38 + b*.25, .52); HE.set(c.look.y*.4 + Math.sin(s*.5)*.03, c.look.x*.6 + Math.sin(s*.31)*.12, Math.sin(s*.23)*.05 + (c.wake > 0 ? .12 : 0)); }
+    HQ.setFromEuler(HE); c.h.quaternion.slerp(HQ, 1 - Math.exp(-dt*5));
+  }
+
+  function setup() {
+    materials(); shell(); ready = true;
+    for (let i = 0; i < 3; i++) { const q = new Image(); q.onload = () => { views[i].image = q; views[i].needsUpdate = true; for (let v = 0; v < 3; v++) delete thumbs['window' + v]; if (host?.id === 'decor' && part === 'window') drawDecor(); }; views[i] = new T.Texture(); views[i].encoding = T.sRGBEncoding; q.src = window.DOKU?.[`man${i}.webp`] || `sahne/man${i}.webp`; }
+    const im = new Image(); im.onload = () => { weaveImg = im; if (atHome()) goHome(); for (const k of ['dokuma','kilimlik0','kilimlik1','kilimlik2','duvar','yer','minik']) M[k].key = null; pile.forEach(p => p.key = null); thumbs = {}; if (host?.id === 'decor') drawDecor(); }; im.src = window.DOKU?.['doku-g.webp'] || 'sahne/doku-g.webp';
+    spots.loom = loom = put(build('tezgah'), .2, 0, 4.6); loom.traverse(o => { if (o.name === 'dokuma') { const f = fringe(7.4, 40, .55, M.ip); f.position.set(0, 2.36, .20); loom.add(f); } }); blob(loom, 0, 1, 13, 9, .45);
+    spots.window = put(build('window', true), ...AT.window.p); spots.window.traverse(o => { if (o.name === 'manzara') o.userData.view = true; });
+    spots.basket = put(build('basket'), -5.9, 0, 9.0); blob(spots.basket, .2, .2, 6.4, 5.4, .6);
+    for (let i = 0; i < 6; i++) { const m = new T.Mesh(white(new T.SphereGeometry(1.0, 30, 20)), std({roughness:.96, map:img('yumak-g', true, 1), normalMap:img('yumak-n', false, 1)})); m.material.map.repeat.set(2, 1); m.material.normalMap.repeat.set(2, 1); m.castShadow = m.receiveShadow = true; if (i < 5) { m.position.set(...[[-.75, 2.55, .55], [.85, 2.6, .5], [.05, 2.75, -.8], [.05, 3.5, .15], [-1.15, 2.5, -.6]][i]); m.rotation.set(i, i*2, i*.7); spots.basket.add(m); } else put(m, 1.75, .78, 12.6, 0, .78); balls.push(m); } blob(scene, 1.8, 12.6, 2.6, 2.2, .7);
+    spots.pile = new T.Group(); scene.add(spots.pile); spots.pile.position.set(-7.6, 0, 1.2); let k = 0; for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - r; i++) { const g = roll(k); g.position.set(((k*37) % 7 - 3)*.09, .8 + r*1.36, .0 + (i + r*.5)*1.56); g.rotation.y = ((k*53) % 9 - 4)*.012; spots.pile.add(g); pile.push(g); k++; } pile.order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; blob(spots.pile, 0, 2.6, 9.5, 8.5, .55);
+    wallG = spots.wall = put(new T.Group(), ...AT.wall.p); { const geo = plane(6.6, 7.5, 24, 16), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = .5 - p.getY(i)/7.5; p.setZ(i, Math.sin(p.getX(i)*1.7)*.10*y + Math.sin(p.getX(i)*.6 + 1)*.12*y); } geo.computeVertexNormals(); const m = new T.Mesh(geo, M.duvar); m.castShadow = m.receiveShadow = true; wallG.add(m); const rod = new T.Mesh(white(new T.CylinderGeometry(.17, .17, 8.2, 14)), M.ahsap2); rod.rotation.z = Math.PI/2; rod.position.set(0, 3.8, .05); rod.castShadow = true; wallG.add(rod); for (const s of [-1, 1]) { const q = new T.Mesh(white(new T.SphereGeometry(.3, 14, 10)), M.ahsap2); q.position.set(s*4.1, 3.8, .05); wallG.add(q); const c = new T.Mesh(white(new T.CylinderGeometry(.045, .045, 4.4, 6)), M.ip); c.position.set(s*1.85, 4.72, 0); c.rotation.z = s*1.105; wallG.add(c); } const f = fringe(6.6, 46, .9, M.ip); f.position.set(0, -3.72, .05); wallG.add(f); }
+    spots.rug = floorRug = put(mat('yer', 14.6, 7.4, true), ...AT.rug.p); spots.cat = new T.Group(); put(spots.cat, ...AT.cat.p); mini = mat('minik', 5.0, 5.7); mini.rotation.y = .16; mini.position.set(.1, 0, .3); spots.cat.add(mini);
+    cats.cat = makeCat(0, .98); cats.cat.g.rotation.y = -.35; spots.cat.add(cats.cat.g); cats.cat.b = blob(spots.cat, .1, .1, 5, 5, .7); cats.cat.b.position.y = .16; spots.kitten = new T.Group(); put(spots.kitten, ...AT.kitten.p); cats.kitten = makeCat(0, .5, 1.22); cats.kitten.g.rotation.y = -.25; spots.kitten.add(cats.kitten.g);
+    for (const [k, g] of Object.entries(spots)) g.userData.spot = k;
+  }
+  // Rulo kilim: yanı desen, uçları sarmal
+  function roll(k) { const g = new T.Group(), m = new T.Mesh(white(new T.CylinderGeometry(.74, .74, 6.2, 26, 1, true)), M.rulo.clone()); m.rotation.z = Math.PI/2; m.castShadow = m.receiveShadow = true; g.add(m); g.side = m; for (const s of [-1, 1]) { const e = new T.Mesh(white(new T.CircleGeometry(.74, 24)), std({map:spiral(), roughness:1})); e.rotation.y = s*Math.PI/2; e.position.x = s*3.1; g.add(e); for (const q of [1.5]) { const c = new T.Mesh(white(new T.TorusGeometry(.76, .05, 6, 24)), M.ip); c.rotation.y = Math.PI/2; c.position.x = s*q; g.add(c); } } return g; }
+  let spi; const spiral = () => spi ||= pic(128, 128, (x, w) => { x.fillStyle = '#7a4a34'; x.fillRect(0, 0, w, w); x.lineWidth = 6; x.strokeStyle = '#d9bf95'; x.beginPath(); for (let a = 0; a < 38; a += .1) x.lineTo(64 + Math.cos(a)*a*1.7, 64 + Math.sin(a)*a*1.7); x.stroke(); });
+
+  // ---- içindekiler: hangi eşya var, hangi kilim nerede
+  const live3 = {}; let current = '';
+  function piece(id, name) { if (live3[id]?.name === name) return; if (live3[id]) scene.remove(live3[id].g); delete spots[id]; delete live3[id]; if (!name) return; const g = put(build(name), ...AT[id].p); if (['sofa','table','plant'].includes(id)) blob(g, 0, id === 'sofa' ? 2.6 : 0, ...{sofa:[15, 8], table:[6.6, 6.6], plant:[5.6, 5]}[id], .6); if (id === 'table') g.scale.setScalar(.98); if (id === 'plant') g.scale.setScalar(1.12); g.userData.spot = id; spots[id] = g; live3[id] = {name, g}; }
+  const got = id => { const p = ROOM.find(q => q.id === id), v = room[id] ?? p.base; return v === undefined || !isOpen(p) && p.base === undefined ? null : v; };
+  const lastRugs = n => { const l = RUGS.filter(g => finished.has(g.name)), byTime = [...finished].reverse().map(k => l.find(g => g.name === k)).filter(Boolean); return byTime.slice(0, n); };
+  function fill(id, v) { // tek bir parçanın görünüşü (oda ve seçim resimleri aynı yolu kullanır)
+    if (id === 'window') { const f = v ?? 0; M.manzara.map = views[f]; M.manzara.needsUpdate = true; }
+    if (id === 'sofa') { const [a, b] = [['#b93329','#eeb02f'], ['#2b4d86','#d9a441'], ['#6f8a3c','#c2503a']][v]; M.sedir.color.copy(rgb(a)); M.sedirK.color.copy(rgb(b)); }
+    if (id === 'rug') { const P = [['k','l','s','b'], ['y','t','b','s'], ['m','l','g','b']][v]; const g = {at:(c, r) => { const x = Math.abs(c - 7), y = Math.abs(r - 8), d = (x + y) % 6; return y > 6 || x > 6 ? (c + r) % 2 ? P[1] : P[2] : y === 6 || x === 6 ? P[3] : d < 1 ? P[2] : d < 2 ? P[3] : d < 4 ? P[0] : P[1]; }}; dress('yer', 'r' + v, () => { const t = kilimTex(g, {s:12, w:30, h:17}); return t; }, 7.5, 4.25); }
+  }
+  const views = []; // pencereden görünenler; üçü de baştan yüklenir
+  function update() {
+    const next = Math.max(0, firstOpen()), busy = G.rug && RUGS.includes(G.rug) && G.state === 'play' && !demo && !G.rug.master && G.done.some(Boolean) ? G.rug : null, now = busy || RUGS[next];
+    const doneKey = busy ? busy.name + G.done.join() : now.name; dress('dokuma', doneKey, () => kilimTex(now, busy ? {done:G.done} : {rows:0}), W/4, H/4);
+    const last = lastRugs(10), n = Math.min(10, finished.size); pile.forEach((g, i) => { g.visible = i < n; const q = last[n - 1 - i] || last[0]; if (i < n && q && g.key !== q.name) { g.key = q.name; const m = g.side.material; m.map?.dispose(); m.map = kilimTex(q, {s:8}); m.map.center.set(.5, .5); m.map.rotation = Math.PI/2; m.normalMap = null; m.needsUpdate = true; } });
+    [0, 1, 2].forEach(i => { const q = lastRugs(3)[i] || RUGS[i]; dress('kilimlik' + i, q.name, () => kilimTex(q, {s:14, y0:1, h:15}), W/4, 15/4); });
+    const list = wallChoices(), latest = [...finished].pop(), hang = list.find(q => q.key === room.wall) || list.find(q => q.key === latest); current = hang?.key || ''; wallPicture.key = current; wallG.visible = !!hang; if (hang) dress('duvar', hang.key, () => kilimTex(hang.g, {s:20}));
+    piece('window', 'window'); const win = got('window'); fill('window', win ?? 0); for (const id of ['sofa','lamp','plant','shelf','table']) { const v = got(id); piece(id, v === null ? null : ESYA[id + v] ? id + v : id); if (v !== null) fill(id, v); }
+    const r = got('rug'); floorRug.visible = r !== null; if (r !== null) fill('rug', r); piece('candle', null);
+    if (got('lamp') === null) { if (!spots.candle) { const c = build('candle'); put(c, -5.0, 10.4, .95, 0, 1.15); spots.candle = c; } } else if (spots.candle) { scene.remove(spots.candle); delete spots.candle; }
+    // Kedi: günün kilimi dokunmadıysa bekler, dokunduysa üstünde uyur
+    const day = dayNo(), slept = dailyDone.has(day), coat = got('cat') ?? 0; cats.cat.paint(coat); cats.cat.pose(slept); mini.visible = slept; if (slept) dress('minik', 'g' + day, () => kilimTex(asRug(dailyCells(day), ''), {s:16})); balls[5].visible = !slept; const k = got('kitten'); spots.kitten.visible = k !== null; if (k !== null) { cats.kitten.paint(k); cats.kitten.pose(got('sofa') !== null && slept); spots.kitten.position.set(...(got('sofa') !== null ? AT.kitten.p : [8.6, 0, 9.4])); }
+    const bag2 = [...new Set(now.at ? Array.from({length:60}, (_, i) => now.at(i % W, i*7 % H)) : [])]; balls.forEach((b, i) => b.material.color.copy(rgb(YARN[bag2[i % bag2.length] || 'k'][0])));
+    // Pencere ne gösteriyorsa odanın ışığı odur; geceleri lambayı, lamba yoksa mumu yakarsın
+    night = win === 1; const dusk = win === 2, lampAt = live3.lamp ? AT.lamp.p : null; sun.color.copy(rgb(night ? '#9db4ff' : dusk ? '#ffc48a' : '#ffe9c6')); sun.intensity = night ? .34 : dusk ? .86 : .95; sky.color.copy(rgb(night ? '#8796d8' : dusk ? '#ffdcc0' : '#fdf0df')); sky.intensity = night ? .36 : .6; amb.intensity = night ? .05 : .16;
+    lampL.base = night ? 1.7 : lampAt ? .38 : .12; lampAt ? lampL.position.set(lampAt[0], 15.4, 6.2) : lampL.position.set(-3.4, 12.6, 5); pool.material.color.copy(rgb(night ? '#8fa6ff' : dusk ? '#ffa860' : '#ffe2ab')); pool.material.opacity = night ? .10 : dusk ? .34 : .26; M.tul.emissive.copy(rgb(night ? '#5a6cb0' : dusk ? '#ffb27a' : '#fff2d8')); M.tul.emissiveIntensity = night ? .06 : .16; M.manzara.color.set(night ? '#ffffff' : '#ffffff');
+    shadowDue = 3;
+  }
+
+  // ---- bakış
+  let shadowDue = 0, size = '', px = 1, sw = 1, sh = 1, mid = .5;
+  function lens() { // odaklanan yer ekranın ortasına (ana sayfada düğmelerin üstüne) gelir; çizgiler dik kalır
+    const w = host.clientWidth, h = host.clientHeight, dpr = Math.min(devicePixelRatio, light ? 1.5 : 2), key = w + 'x' + h + 'x' + dpr; if (key !== size) { size = key; R.setPixelRatio(dpr); R.setSize(w, h, false); } sw = w; sh = h;
+    const head = host.id === 'room' ? $('logo').offsetTop + $('logo').offsetHeight - 6 : $('closeDecor').offsetTop + 50, foot = host.id === 'room' ? $('deck').offsetHeight - 26 : $('shelfPanel').offsetHeight, free = h - head - foot; mid = (head + free/2)/h;
+    const tall = host.id === 'room' ? 24.6 : focus.w*1.0; const D = DIST - focus.z; px = Math.min(w/focus.w, free/tall)*D; const n = cam.near, X = 0, Yt = (focus.y - EYE)/D + mid*h/px, Yb = Yt - h/px, half = w/2/px; cam.position.set(focus.x, EYE, DIST); cam.rotation.set(0, 0, 0); cam.projectionMatrix.makePerspective(-half*n, half*n, Yt*n, Yb*n, n, cam.far); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
+  }
+  const limit = x => clamp(x, -2.6, 20.5);
+  function look(id) { const f = id === 'home' ? HOME : AT[id]?.f || HOME; to = {x:f[0], y:f[1], w:f[2], z:id === 'home' ? 0 : AT[id]?.p[2] || 0}; }
+  const screenOf = v => { const q = v.clone().project(cam); return {x:(q.x + 1)/2*sw, y:(1 - q.y)/2*sh}; };
+
+  // ---- dışarıya
+  function show(id, fresh) { // drawScene'in yerine: tuvali o ekrana taşır, odayı günceller
+    if (!ready) setup(); const box = $(id === 'scene' ? 'room' : 'decor'), was = host; host = box; if ($('gl').parentNode !== box) { box.prepend($('gl')); size = ''; }
+    update(); if (id === 'scene') look('home'); else look(part); if (part === 'cat' && id !== 'scene' && cats.cat.sleep) to = {...to, x:4.0, y:1.5, w:7.4}; if (was !== box && id === 'scene' || !was) focus = {...to}; pop = fresh && spots[fresh] ? {g:spots[fresh], t:0, s:spots[fresh].scale.x} : null; tour();
+  }
+  let pop = null; const leave = () => { if (!host) return; host = null; size = ''; $('app').prepend($('gl')); S3.refit(); R.shadowMap.autoUpdate = true; };
+  function frame(dt) {
+    if (!host || host.id === 'room' && $('home').scrollTop > $('room').offsetHeight - 40) return; time += dt; if (time - lastDraw < .03) return; const d = Math.min(.1, time - lastDraw); lastDraw = time; if (!light && ++seenFrames > 40) { late += ((dt > .032) - late)*.03; if (late > .65) { light = true; furry.forEach(q => q.thin(9)); } }
+    if (!holding) { dragV *= Math.exp(-d*4); to.x = limit(to.x + dragV*d); } const k = 1 - Math.exp(-d*5.5); for (const q of ['x','y','w','z']) focus[q] += (to[q] - focus[q])*k; lens();
+    live(cats.cat, d); if (spots.kitten.visible) live(cats.kitten, d); if (ball > 0) { ball = Math.max(0, ball - d); const q = 1 - ball/1.6; balls[5].position.x = 1.75 - Math.sin(q*Math.PI)*1.3; balls[5].rotation.z = Math.sin(q*Math.PI)*1.9; }
+    lampL.intensity = lampL.base*(night || !live3.lamp ? 1 + Math.sin(time*9)*.03 + Math.sin(time*23)*.02 : 1); if (pop) { pop.t += d*2.2; const q = Math.min(1, pop.t), e = 1 + 2.2*(q - 1)**3 + 1.2*(q - 1)**2; pop.g.scale.setScalar(pop.s*Math.max(.05, e)); shadowDue = 2; if (q === 1) { pop.g.scale.setScalar(pop.s); pop = null; } }
+    { const c = sun.shadow.camera, x = focus.x; if (Math.abs(sun.target.position.x - x) > 3 || shadowDue > 1 && !c.done) { sun.target.position.x = x; sun.position.x = x - 17; Object.assign(c, {left:-20, right:20, top:20, bottom:-17}); c.updateProjectionMatrix(); c.done = 1; shadowDue = Math.max(shadowDue, 2); } }
+    R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = shadowDue > 0 || cats.cat.wake > 0; if (shadowDue) shadowDue--; R.render(scene, cam); say(d);
+  }
+
+  // ---- seçim kartlarındaki küçük resimler: eşyanın kendisi
+  let thumbs = {}; const mini3 = new T.Scene(), eye3 = new T.PerspectiveCamera(24, 1.2, 1, 90); { const a = new T.DirectionalLight('#fff0da', 1.0); a.position.set(-8, 14, 16); mini3.add(a, new T.HemisphereLight('#fff6ea', '#8a6a50', .75)); }
+  function thumb(id, v) {
+    const key = id + v; if (thumbs[key]) return thumbs[key]; if (!ready) setup(); let g; const keep = got(id); const isCat = id === 'cat' || id === 'kitten';
+    if (isCat) { const c = makeCat(v, 1, id === 'kitten' ? 1.22 : 1); c.pose(false); c.shut = .12; for (let i = 0; i < 20; i++) live(c, .05); g = new T.Group(); g.add(c.g); } else if (id === 'rug') { fill('rug', v); g = mat('yer', 14.6, 7.4, true); g.rotation.x = .9; } else { fill(id, v); g = build(ESYA[id + v] ? id + v : id); }
+    mini3.add(g); const b = new T.Box3().setFromObject(g), c = b.getCenter(V()), s = b.getSize(V()); if (isCat) { c.set(0, 3.5, .5); s.set(4.6, 4.9, 1); } if (id === 'lamp') { c.y = b.min.y + 2.6; s.set(4.6, 5.6, 4); } const need = Math.max(s.y, s.x/1.2)*.56/Math.tan(12*Math.PI/180); eye3.position.set(c.x - need*.16, c.y + need*.2, c.z + need); eye3.lookAt(c); if (id === 'window' || id === 'shelf') { eye3.position.set(c.x, c.y, c.z + need); eye3.lookAt(c); }
+    const pr = R.getPixelRatio(), old = R.getSize(new T.Vector2()), au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setPixelRatio(1); R.setSize(288, 240, false); R.setClearColor('#cdb892', 1); R.render(mini3, eye3); const cv = document.createElement('canvas'); cv.width = 288; cv.height = 240; cv.getContext('2d').drawImage($('gl'), 0, 0); R.setClearColor('#000000', 0); R.setPixelRatio(pr); R.setSize(old.x, old.y, false); R.shadowMap.autoUpdate = au; size = ''; mini3.remove(g); if (isCat) { g.traverse(o => { o.geometry?.dispose(); }); furry.length = Math.max(0, furry.length - 5); }
+    if (keep !== null && !isCat) fill(id, keep); return thumbs[key] = cv.toDataURL('image/jpeg', .86);
+  }
+
+  // ---- dokunma: kaydırınca oda gezilir, eşyaya dokununca o iş açılır
+  let holding = null, ball = 0; const ray = new T.Raycaster(), pt = new T.Vector2();
+  function hit(e) { const b = $('gl').getBoundingClientRect(); pt.set((e.clientX - b.x)/b.width*2 - 1, 1 - (e.clientY - b.y)/b.height*2); ray.setFromCamera(pt, cam); const l = ray.intersectObjects(Object.values(spots).filter(g => g.visible), true).find(q => q.object.material !== undefined && !(q.object.material.map === M.golge.map) && q.object.renderOrder !== 3); let o = l?.object; while (o && !o.userData.spot) o = o.parent; return o?.userData.spot; }
+  $('gl').addEventListener('pointerdown', e => { if (!host) return; holding = {x:e.clientX, y:e.clientY, last:e.clientX, t:performance.now(), moved:false}; dragV = 0; const c = cats.cat, q = screenOf(V(AT.cat.p[0], 4.4, AT.cat.p[2])), b = $('gl').getBoundingClientRect(); c.look.x = clamp((e.clientX - b.x - q.x)/140, -1, 1); c.look.y = clamp((e.clientY - b.y - q.y)/160, -1, 1); });
+  addEventListener('pointermove', e => { if (!holding || !host) return; const dx = e.clientX - holding.last; if (!holding.moved && Math.abs(e.clientX - holding.x) < 8) return; holding.moved = true; holding.last = e.clientX; to.x = limit(to.x - dx*DIST/px); focus.x += (to.x - focus.x)*.6; dragV = -dx*DIST/px*22; });
+  const drop = e => { if (!holding) return; const h = holding; holding = null; if (!host || e.type !== 'pointerup' || h.moved || Math.abs(e.clientY - h.y) > 10 || e.target !== $('gl')) return; touch(hit(e)); };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  function pet(c) { c.wake = 2.4; purr(); if (c === cats.cat && !c.sleep) ball = 1.6; }
+  function touch(id) {
+    if (id === 'cat' || id === 'kitten') { pet(cats[id]); if (host.id === 'room') { if (id === 'cat') tell(cats.cat.sleep ? 'Bugünkü kilimin üstünde uyuyor' : 'Günün kilimini bekliyor', 'cat', 3, cats.cat.sleep ? null : () => enter(dailyRug())); return; } }
+    if (host.id === 'decor') { const q = id === 'candle' ? 'lamp' : id; if (q === 'wall' || ROOM.some(p => p.id === q)) { part = q; drawDecor(); } return; }
+    if (id === 'loom') $('start').click(); else if (id === 'pile') $('shop').scrollIntoView({behavior:'smooth'}); else if (id === 'basket') $('design').click(); else if (id) openDecor(id === 'candle' ? 'lamp' : id);
+  }
+  function purr() { // kesik kesik, kalın bir mırıltı
+    if (!soundOn || !audio) return; const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), l = audio.createOscillator(), lg = audio.createGain(), f = audio.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 52; f.type = 'lowpass'; f.frequency.value = 330; l.frequency.value = 23; lg.gain.value = .06; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .25); g.gain.setValueAtTime(.075, t + 1.7); g.gain.linearRampToValueAtTime(0, t + 2.2); l.connect(lg).connect(g.gain); o.connect(f).connect(g).connect(audio.destination); o.start(t); l.start(t); o.stop(t + 2.25); l.stop(t + 2.25);
+  }
+
+  // ---- konuşma balonu ve ilk gezinti
+  const HEAD = {cat:() => V(AT.cat.p[0], cats.cat.sleep ? 2.9 : 6.3, AT.cat.p[2]), loom:() => V(.2, 13.6, 4), pile:() => V(-7.6, pile.filter(p => p.visible).length > 7 ? 5 : 3.4, 4), room:() => V(12.6, 9, 4)};
+  let msg = null; const steps = [['loom', 'Tezgâha dokun, sıradaki kilimi doku'], ['cat', 'Kedin günün kilimini bekler, bitirince üstünde uyur'], ['pile', 'Bitirdiğin kilimler burada birikir'], ['room', 'Kaydırınca odanı gezersin, kilim bitirdikçe yeni eşya gelir']];
+  let stage = -1;
+  function tell(text, at, left, go) { msg = {text, at, left, go}; const b = $('say'); b.textContent = t(text); if (go) { const i = document.createElement('i'); i.textContent = t(stage >= 0 ? 'Tamam' : 'Doku'); b.append(i); } b.hidden = false; }
+  function tour() { // ev ilk açıldığında ne işe yaradığını oyun kendisi anlatır
+    if (host.id !== 'room') { msg = null; stage = -1; $('say').hidden = true; return; } if (stage >= 0) return; if (load('kilim-ev') === null && finished.size) { stage = 0; stepTour(); } else if (finished.size && !cats.cat.sleep) tell('Günün kilimi hazır', 'cat', 1e9, () => enter(dailyRug())); else { msg = null; $('say').hidden = true; }
+  }
+  function stepTour() { if (stage >= steps.length) { stage = -1; save('kilim-ev', 1); msg = null; look('home'); tour(); return; } const [at, text] = steps[stage]; look('home'); if (at === 'room') to.x = 13; tell(text, at, 1e9, () => { stage++; stepTour(); }); }
+  $('say').onclick = () => msg?.go?.();
+  function say(dt) { const b = $('say'); if (!msg) { if (!b.hidden) b.hidden = true; return; } if ((msg.left -= dt) < 0) { msg = null; tour(); return; } const q = screenOf(HEAD[msg.at]()), w = b.offsetWidth, x = clamp(q.x, w/2 + 8, sw - w/2 - 8); b.style.transform = `translate(${(x - w/2).toFixed(1)}px,${(q.y - b.offsetHeight - 12).toFixed(1)}px)`; b.style.setProperty('--uc', clamp(q.x - x + w/2, 18, w - 18).toFixed(0) + 'px'); const far = q.x < 4 || q.x > sw - 4; b.style.opacity = far ? 0 : 1; b.style.pointerEvents = far ? 'none' : ''; }
+  return {show, leave, weave, resize() { size = ''; }, get woven() { return !!weaveImg; }, frame, thumb, look, scene, cam, cats, spots, get focus() { return focus; }, set focus(f) { to = {...to, z:0, ...f}; focus = {...to}; }, get open() { return !!host; }, touch, update, M, info:() => R.info};
 })();
 
 // ---------- Akış ----------
@@ -1895,7 +2167,8 @@ function drawKilim(cv, g, s, woven = true) {
   x.fillStyle = woven ? g.master || i >= 0 && mastered.has(g.name) ? GOLD : '#f3e3c3' : '#d3bd92';
   for (let n = 0; n < W*2; n++) x.fillRect((n + .3)*s/2, 0, s*.16, cv.height);
   if (woven) {
-    for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
+    if (EV.woven) { for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) { x.fillStyle = YARN[g.at(c,r)][0]; x.fillRect(c*s, f + r*s, s + .5, s + .5); } EV.weave(x, f, H*s); }
+    else for (let c = 0; c < W; c++) for (let r = 0; r < H; r++) stitch(x, c*s, f + r*s, s, YARN[g.at(c,r)][0]);
     if (g.bead) drawBead(x, (g.bead[0] + .5)*s, f + (g.bead[1] + .5)*s, s*.8);
     return;
   }
@@ -1942,6 +2215,7 @@ function enter(rug) {
   if (isShut(chapterOf(rug))) return showGate(chapterOf(rug));
   if (costs(rug) && !lives()) return outOfLives(rug);
   $('home').hidden = $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
+  EV.leave?.();
   if (demo || G.rug !== rug || G.state !== 'play') play(rug);
   else { drawHead(); drawRack(); }
   drawRug();
@@ -2136,6 +2410,7 @@ function wallImage() {
 }
 const BASKET = `${shade(54, 330, 44)}<g transform="translate(-4 250) scale(.72)">${deco('l', 34, 30, 44)}${deco('b', 86, 28, 44)}${deco('k', 58, 16, 50)}<path fill="#c98f4e" d="M28 66h104l-11 42q-2 6-8 6H47q-6 0-8-6z"/><path fill="#a56d34" d="M100 66h32l-11 42q-2 6-8 6H94z"/><path fill="none" stroke="#8b5727" stroke-width="3" d="M32 80h96M36 94h88M50 68l5 44M70 68l2 44M90 68l-2 44M110 68l-5 44"/><rect x="24" y="60" width="112" height="10" rx="5" fill="#dba765"/></g>`;
 function drawScene(id, fresh) {
+  if (EV.show) return EV.show(id, fresh);
   const layer = name => {
     if (name === 'wall') return `<rect x="142" y="38" width="122" height="152" fill="#0002"/><image href="${wallImage()}" x="115" y="6" width="160" height="184"/>`;
     if (name === 'basket') return BASKET;
@@ -2160,7 +2435,7 @@ function drawDecor(fresh) {
   $('options').className = part;
   $('options').innerHTML = part === 'wall'
     ? wallChoices().map(({key, g}) => `<button data-v="${key}" aria-pressed="${key === (wallPicture.key || '')}"><canvas></canvas>${t(g.name)}</button>`).join('')
-    : p.options.map((name, v) => `<button data-v="${v}" aria-pressed="${ready && v === (room[part] ?? p.base)}" ${ready ? '' : 'disabled'}><svg viewBox="${p.box.join(' ')}" aria-hidden="true">${p.draw(v)}</svg>${t(name)}</button>`).join('');
+    : p.options.map((name, v) => `<button data-v="${v}" aria-pressed="${ready && v === (room[part] ?? p.base)}" ${ready ? '' : 'disabled'}>${EV.thumb ? `<img alt="" src="${EV.thumb(p.id, v)}">` : `<svg viewBox="${p.box.join(' ')}" aria-hidden="true">${p.draw(v)}</svg>`}${t(name)}</button>`).join('');
   if (part === 'wall') wallChoices().forEach(({g}, i) => drawKilim($('options').children[i].firstChild, g, 10));
   $('decorMsg').textContent = !ready ? t('{0} kilim daha bitirince açılır', kilimsToGo(p))
     : t(part === 'wall' ? wallChoices().length ? 'Duvara hangi kilimi asalım?' : 'İlk kilimini bitirince duvara asabilirsin' : room[part] === undefined ? 'Yeni parça! Birini seç, hemen yerine konsun' : 'Dilediğin zaman değiştirebilirsin');
@@ -2345,12 +2620,12 @@ function loop(now) {
     } else if (demo) demoStep();
     if (G.state !== 'play') demo ? setTimeout(() => demo && intro(demo.key), 1300) : finish();
   }
-  if (!gl) drawThreads(dt); else if (['home','studio','decor'].every(id => $(id).hidden)) S3.render(dt/1000);
+  if (!gl) drawThreads(dt); else if (['home','studio','decor'].every(id => $(id).hidden)) S3.render(dt/1000); else if (['studio','card','store'].every(id => $(id).hidden)) EV.frame?.(dt/1000);
   requestAnimationFrame(loop);
 }
-document.documentElement.classList.toggle('gl', gl); $('yukle').remove();
-if (gl) setTimeout(() => $('home').hidden || S3.warm(), 500);
-window.kilim = {S3, pegHelps, addPeg, showResult, masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
+document.documentElement.classList.toggle('gl', gl); document.documentElement.classList.toggle('ev', !!EV.show); if (window.DOKU) document.documentElement.style.setProperty('--yun', `url(${DOKU['doku-g.webp']})`); $('yukle').remove();
+if (gl) setTimeout(() => { if (!$('home').hidden) { S3.warm(); EV.resize?.(); } }, 500);
+window.kilim = {S3, EV, pegHelps, addPeg, showResult, masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
 play(RUGS[Math.max(0, firstOpen())]);
 $('home').onscroll = () => $('home').classList.toggle('down', $('home').scrollTop > 8); // saat ve pilin arkası okunaklı kalsın
 goHome(); openGift();
