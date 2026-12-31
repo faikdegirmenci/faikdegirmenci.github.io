@@ -1,7 +1,7 @@
 /* ================= BÜYÜK İŞLERİN ELLE YAPILAN ADIMLARI: dozer, greyder, çizgi, jumbo, ateşleme, püskürtme, yalıtım, viyadük, serici, ilk geçiş ================= */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=9da772d4';
-import {parca} from './parca.js?v=9da772d4'; import {kamyon, silindir} from './makine.js?v=9da772d4'; import {usta} from './usta.js?v=9da772d4'; import {kesit} from './koprusan.js?v=9da772d4';
-import {CZ, MA, YA, TBOY, YUZ, DOZ, alanY, boyali, dokuAl, kirmaM, aynaG, tunelM, kemer, yum, m4, TU} from './buyukis.js?v=9da772d4';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=00e18d9f';
+import {parca} from './parca.js?v=00e18d9f'; import {kamyon, silindir} from './makine.js?v=00e18d9f'; import {usta} from './usta.js?v=00e18d9f'; import {kesit} from './koprusan.js?v=00e18d9f';
+import {CZ, MA, YA, TBOY, YUZ, DOZ, alanY, boyali, dokuAl, kirmaM, aynaG, tunelM, kemer, yum, m4, TU} from './buyukis.js?v=00e18d9f';
 const P = Math.PI, v1 = new T.Vector3(), HUM = ['kepce', 'palet', 'sondaj', 'su', 'beton', 'vinc', 'motor'];
 export function buyukIsler(X, Y) {
   const {puff} = X, {vurgu, sac, bak, seriYap, kadran} = Y, D = () => X.buyuk(), toz = (x, y, z, n, c, s) => puff(x, y, CZ + z, n, c, s), at = (x, y, z, n, o) => sac(x, y, CZ + z, n, o);
@@ -37,7 +37,7 @@ export function buyukIsler(X, Y) {
     o.adim = dt => { t += dt; if (son) { hz = lerp(hz, 0, dt * 2); hum('kepce', .03, 34); son = bitis(o, son, dt); return; } hz = lerp(hz, t > 1 ? 4.1 : 0, dt * 1.6); z += hz * dt; const du = dal(z), e0 = by + du; by += bh; bh *= Math.exp(-dt * 14); by = clamp(by, -.42, .42); const e = by + du; void e0; dal0 = lerp(dal0, du, dt * 5); const zb = z + 1.25;
       while (jj <= NZ && zy(jj) < zb && zy(jj) < Z1) { const ok = Math.abs(e) < .045, w = clamp((Math.abs(e) - .03) / .16, 0, 1); for (let i = 0; i <= NX; i++) { const k = (jj * (NX + 1) + i) * 3; IZ.p[k + 1] = f + clamp(e, -.16, .22) * .55 + (e < -.045 ? .03 * seeded(i, jj) : 0); IZ.c[k] = 1 + w * .35; IZ.c[k + 1] = ok ? 1.04 : 1 - w * .28; IZ.c[k + 2] = ok ? 1 : 1 - w * .5; } if (zy(jj) > Z0) { top++; if (ok) { iyi++; ust++; kotu = 0; if (ust === 26) { ust = 0; S.isabet('lazerin tam üstünde'); } } else { ust = 0; if (++kotu > 14) { kotu = -10; S.kir(); vurgu(e > 0 ? 'Tümsek kalıyor' : 'Fazla bastın', e > 0 ? 'bıçağı indir' : 'bıçağı kaldır', 'uyar'); sfx.bad(); } } } jj++; IZ.yaz(); }
       R.g.position.set(-.2, f - .02 + dal0 * .5, z); R.g.rotation.set(0, 0, du * .12); d.gr.bicak(clamp(e, -.2, .25), .42); if (Math.random() < dt * 16) { at(rnd(-1.8, 1.8), f + .3, zb + .4, 2, {c: 0xb5b0a4, b: .06, yay: .4, sac: 1, vy: .8, taban: f}); if (Math.random() < .3) toz(rnd(-1.6, 1.6), f + .2, zb, 1, 0xc9c2b2, .8); } hum('kepce', .12, 44 + hz * 3); hum('palet', .02, 30); if (Math.abs(e) > .12) X.sars(.05);
-      o.bar = clamp((z - Z0) / (Z1 - Z0 - 2), 0, 1); o.pay = o.bar; const oran = iyi / Math.max(1, top); o.puan = o.bar * clamp(.3 + oran * .78, .2, 1); o.bilgi = `%${Math.round(oran * 100)} tam kotunda   ·   ${Math.abs(e) < .045 ? 'böyle devam' : e > 0 ? 'fareyi aşağı çek' : 'fareyi yukarı it'}`; ciz(e); if (o.bar >= 1) { son = .001; kesit.kapat(); vurgu('Alttemel hazır!', `%${Math.round(oran * 100)} tam kotunda`, 'tam'); sfx.ok(); } };
+      o.bar = clamp((z - Z0) / (Z1 - Z0 - 2), 0, 1); o.pay = o.bar; const oran = iyi / Math.max(1, top); o.puan = o.bar * clamp(oran * 1.2 - .15, .05, 1); o.bilgi = `%${Math.round(oran * 100)} tam kotunda   ·   ${Math.abs(e) < .045 ? 'böyle devam' : e > 0 ? 'fareyi aşağı çek' : 'fareyi yukarı it'}`; ciz(e); if (o.bar >= 1) { son = .001; kesit.kapat(); vurgu('Alttemel hazır!', `%${Math.round(oran * 100)} tam kotunda`, 'tam'); sfx.ok(); } };
     o.goz = () => ({z, by, e: by + dal(z), dal}); o.kamera = dt => bak(p, [4.6, f + 4.1, z - 6.4], [-.4, f + .3, z + 5], dt, 4); return o;
   }
 
