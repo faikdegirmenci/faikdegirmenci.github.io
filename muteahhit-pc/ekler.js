@@ -1,6 +1,6 @@
 /* Tasarımda seçilen her şey binada görünür: çatı, balkon, renkler, ekler. Tablette ne görüyorsan arsada o durur. */
-import {T, M, mesh, rbox, colorMat, board, sign, seeded, tazele, birlestir} from './temel.js?v=eddf40cc';
-import {agacAl} from './orman.js?v=eddf40cc'; import {hatira} from './yorehatira.js?v=eddf40cc'; import {vurgu as vurguR} from './giydir.js?v=eddf40cc';
+import {T, M, mesh, rbox, colorMat, board, sign, seeded, tazele, birlestir} from './temel.js?v=b5dea192';
+import {agacAl} from './orman.js?v=b5dea192'; import {hatira} from './yorehatira.js?v=b5dea192'; import {vurgu as vurguR} from './giydir.js?v=b5dea192';
 const P = Math.PI, RENK = new Map(); export const renk = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RENK.has(k)) RENK.set(k, colorMat(c, {roughness: .55, ...o})); return RENK.get(k); };
 export const catiTuru = (S, l = {}) => { const ust = l.catihavuz || l.sinema || l.helipad; return S === 'villa' || S === 'yali' ? l.roof === 'duz' ? 'duz' : 'kirma' : S || ust ? 'duz' : l.roof ?? 'duz'; };
 export const camli = P => P.style === 'gok' || !!P.glassy || P.name === 'Rezidans';

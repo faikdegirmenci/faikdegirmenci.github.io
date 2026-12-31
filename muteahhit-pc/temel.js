@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=eddf40cc';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=eddf40cc';
+import * as T from './three.module.min.js?v=b5dea192';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=b5dea192';
 export {T};
 /* resim gelmezse yeniden istenir: kapkara duvar, desensiz yol kalmaz */
 { const asil = T.ImageLoader.prototype.load; T.ImageLoader.prototype.load = function (u, ok, pr, er) { let n = 0; const dene = () => asil.call(this, u, ok, pr, e => n++ < 6 ? setTimeout(dene, 300 * 1.8 ** n + Math.random() * 300) : er?.(e)); return dene(); }; }

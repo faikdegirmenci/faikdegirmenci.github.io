@@ -1,10 +1,12 @@
 /* ================= IŞIĞI PİŞMİŞ ODA =================
    Oda ve eşya Blender'da kuruldu, ışığı orada hesaplandı. Üç katman saklanır: gün (gökyüzü ve güneşin sekmesi), lambalar, ocak ateşi.
    Saat değişince katmanların payı değişir; oda gündüz pencereden, akşam lambadan aydınlanır. */
-import {T, tazele} from './temel.js?v=eddf40cc';
-import {GLTFLoader, MeshoptDecoder} from './kit.js?v=eddf40cc';
-import {alev} from './yorehatira.js?v=eddf40cc';
-const yuk = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), dok = new T.TextureLoader();
+import {T, tazele} from './temel.js?v=b5dea192';
+import {GLTFLoader, MeshoptDecoder} from './kit.js?v=b5dea192';
+import {alev} from './yorehatira.js?v=b5dea192';
+/* ışık geçiren cam bütün sahneyi ikinci kez çizdirir: sıradan saydam cama çevrilir */
+const camsiz = q => { const K = new Map(); q.scene.traverse(o => { if (!o.isMesh || !(o.material.transmission > 0)) return; if (!K.has(o.material)) K.set(o.material, new T.MeshStandardMaterial({name: o.material.name, map: o.material.map, color: o.material.color, roughness: .08, metalness: .1, transparent: true, opacity: .34, depthWrite: false})); o.material = K.get(o.material); }); return q; };
+const yuk0 = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), yuk = {loadAsync: y => yuk0.loadAsync(y).then(camsiz)}, dok = new T.TextureLoader();
 export const ODAU = {oG: {value: 1}, oL: {value: .3}, oA: {value: 1}, oC: {value: new T.Color(1, 1, 1)}, oK: {value: 1}, oV: {value: 0}, oD: {value: 0}};
 const YAMA = (s, tur, u) => {
   Object.assign(s.uniforms, ODAU, u); const D = tur === 'doku';

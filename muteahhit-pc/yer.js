@@ -1,5 +1,5 @@
 /* ================= YER EKRANI: karşında görevli ya da makine, yanında iş. tablet çerçevesi yok, dünya canlı ================= */
-import {T, clamp, lerp} from './temel.js?v=eddf40cc';
+import {T, clamp, lerp} from './temel.js?v=b5dea192';
 export const yerEkrani = ({cam, $, me, sfx, ses, SAAT}) => {
   let Y = null, t = 0, sy = 0; const P0 = new T.Vector3(), Q0 = new T.Quaternion(), P1 = new T.Vector3(), H1 = new T.Vector3(), M = new T.Matrix4(), Q1 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), kis = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const poz = p => { if (Y?.kim?.userData && Y.ayakta) Y.kim.userData.poz = p; };
