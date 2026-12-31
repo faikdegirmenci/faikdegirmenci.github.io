@@ -1,5 +1,5 @@
 /* ================= SONUÇ EKİ: az kalmıştı, rekorun ve "bir atış daha" ================= */
-import {sfx, tone} from './temel.js?v=e18a9e28';
+import {sfx, tone} from './temel.js?v=0254bda7';
 const sn = t => t.toFixed(1).replace('.', ',') + ' sn', ESIK = [.3, .6, .86];
 /* rekor izi: işin her yüzde beşinde kaçıncı saniyede olduğun saklanır, sonraki denemede kendinle yarışırsın */
 export const iz = {yaz(o, bar, t) { const n = Math.min(20, Math.floor(bar * 20 + 1e-6)); o.iz ??= []; for (let i = o.iz.length; i <= n; i++) o.iz[i] = +t.toFixed(2); }, fark(o, R, t) { if (!R?.iz || !o.iz || o.iz.length < 2) return ''; const n = Math.min(o.iz.length - 1, R.iz.length - 1), d = R.iz[n] - Math.max(o.iz[n], n < 20 && R.iz[n + 1] !== undefined && t > R.iz[n + 1] ? t - (R.iz[n + 1] - R.iz[n]) : 0); return Math.abs(d) < .15 ? 'rekorunla başa baş' : d > 0 ? `rekorunun ${sn(d)} önünde` : `rekorunun ${sn(-d)} gerisinde`; }};
