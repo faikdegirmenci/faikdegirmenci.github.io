@@ -389,6 +389,7 @@ const WORDS = {tr:{}, en:{
   '{0} kilim daha bitirince açılır':n => `Finish ${n} more kilim${n > 1 ? 's' : ''} to unlock`,
   'Yeni parça! Birini seç, hemen yerine konsun':'New item! Pick one to place it', 'Dilediğin zaman değiştirebilirsin':'You can change it any time',
   'Artık bir odan var! Kilimlerin parça açtı, birini seç':'You have a room now! Your kilims unlocked an item, pick one',
+  'Kaldığın yerden sürüyor':'Picking up where you left off', '%{0} dokundu':'{0}% woven',
   'Günün kilimi hazır':"Today's kilim is ready", 'Bugünkü kilimin üstünde uyuyor':"Asleep on today's kilim", 'Günün kilimini bekliyor':"Waiting for today's kilim", 'Tezgâha dokun, sıradaki kilimi doku':'Tap the loom to weave the next kilim',
   'Kedin günün kilimini bekler, bitirince üstünde uyur':'Your cat waits for the daily kilim and sleeps on it once you finish', 'Bitirdiğin kilimler burada birikir':'Kilims you finish pile up here', 'Kaydırınca odanı gezersin, kilim bitirdikçe yeni eşya gelir':'Swipe to look around your room. New furniture arrives as you finish kilims', 'Tamam':'OK', 'Tasarla':'Design',
   'Kedi':'Cat', 'Sarman':'Ginger', 'Gri':'Grey', 'Smokin':'Tuxedo', 'Yavru kedi':'Kitten',
@@ -955,7 +956,7 @@ function makeRack({at, pegs, knots, seed:first, duals = 0, seals = 0, ties = 0, 
     }
   }
 }
-function reset(rug) { Object.assign(G, {rug, done:Array(W).fill(rug.start || 0), pegs:[], rack:makeRack(rug), state:'play', undos:rug.master ? 0 : UNDOS, extra:0, past:[], turn:0}); }
+function reset(rug) { Object.assign(G, {rug, done:Array(W).fill(rug.start || 0), pegs:[], rack:makeRack(rug), state:'play', told:false, undos:rug.master ? 0 : UNDOS, extra:0, past:[], turn:0}); }
 const hooks = () => G.rug.pegs + G.extra; // extra: jokerle eklenen askı
 function canPick(col) { const n = group(G.rack, col).length; return n > 0 && G.pegs.length + n <= hooks(); }
 function pick(col) {
@@ -1710,7 +1711,7 @@ const EV = (() => {
   }
   const views = []; // pencereden görünenler; üçü de baştan yüklenir
   function update() {
-    const next = Math.max(0, firstOpen()), busy = G.rug && RUGS.includes(G.rug) && G.state === 'play' && !demo && !G.rug.master && G.done.some(Boolean) ? G.rug : null, now = busy || RUGS[next];
+    const next = Math.max(0, firstOpen()), busy = G.rug && RUGS.includes(G.rug) && ['play','jam'].includes(G.state) && !demo && !G.rug.master && G.done.some(Boolean) && G.rug === RUGS[next] ? G.rug : null, now = busy || RUGS[next];
     const doneKey = busy ? busy.name + G.done.join() : now.name; dress('dokuma', doneKey, () => kilimTex(now, busy ? {done:G.done} : {rows:0}), W/4, H/4);
     const last = lastRugs(10), n = Math.min(10, finished.size); pile.forEach((g, i) => { g.visible = i < n; const q = last[n - 1 - i] || last[0]; if (i < n && q && g.key !== q.name) { g.key = q.name; const m = g.side.material; m.map?.dispose(); m.map = kilimTex(q, {s:8}); m.map.center.set(.5, .5); m.map.rotation = Math.PI/2; m.normalMap = null; m.needsUpdate = true; } });
     [0, 1, 2].forEach(i => { const q = lastRugs(3)[i] || RUGS[i]; dress('kilimlik' + i, q.name, () => kilimTex(q, {s:14, y0:1, h:15}), W/4, 15/4); });
@@ -2017,7 +2018,7 @@ function pegHelps() {
 function addPeg(rug) {
   give('joker', -1);
   if (costs(rug)) addLives(1); // kaldığı yerden süren bölüm can götürmez
-  Object.assign(G, {extra:1, state:'play'});
+  Object.assign(G, {extra:1, state:'play'}); keepHalf();
   $('sheet').hidden = true; $('pegs').classList.remove('jam'); drawAll();
   $('tip').textContent = t('Bir askı eklendi, kaldığın yerden sür'); [0,7,12].forEach((n, i) => note(n, i*.09, .4, .08));
 }
@@ -2034,6 +2035,38 @@ function showNear(rug) {
   $('near').hidden = false;
   if (now > best) saveNear(key, now);
 }
+// Yarım kalan kilimler: son 5'i saklanır, oyun kapansa da kaldığı ilmekten sürer. G.state 'left': tıkanan kilim bırakıldı
+let halves = {}; try { halves = JSON.parse(load('kilim-yarim')) || {}; } catch {}
+const halfKey = rug => rug.day || rug.master || RUGS.includes(rug) ? nearKey(rug) : '~' + rug.code;
+const halfDone = rug => { const h = halves[halfKey(rug)]; return h && h.state === 'play' ? Math.floor(h.done.reduce((a, b) => a + b)/(W*H)*100) : 0; };
+function keepHalf() {
+  const {rug, state, past} = G;
+  if (demo || !rug) return;
+  const key = halfKey(rug), live = past.length && (state === 'play' || state === 'jam');
+  if (!live && !halves[key]) return;
+  delete halves[key];
+  // Geri alınabilecek hamleler dışında geçmişin yalnız sayısı gerekir
+  if (live) halves[key] = {state, done:G.done, pegs:G.pegs, rack:[...G.rack], undos:G.undos, extra:G.extra, turn:G.turn, moves:past.length, past:G.undos ? past.slice(-G.undos) : []};
+  halves = Object.fromEntries(Object.entries(halves).filter(([k]) => k[0] !== '#' || k === '#' + dayNo()).slice(-5));
+  save('kilim-yarim', JSON.stringify(halves));
+}
+// Bölüm sonradan değiştiyse kayıt uymaz: her renkten kalan ip, dokunacak ilmek kadar olmalı
+function fitsRug(rug, {done, pegs, rack, extra}) {
+  const left = {}, count = (q, n) => left[q] = (left[q] || 0) + n;
+  for (let c = 0; c < W; c++) for (let r = 0; r < H - done[c]; r++) count(rug.at(c, r), 1);
+  for (const s of [...pegs, ...rack.flat()]) for (let q = s; q; q = q.next) count(q.color, -q.n);
+  return rack.length === COLS && pegs.length <= rug.pegs + extra && Object.values(left).every(n => !n);
+}
+function resume(rug) { // kayıtlı yarım kilimi tezgâha koyar
+  const h = halves[halfKey(rug)];
+  try { if (!h || !fitsRug(rug, h)) return false; } catch { return false; }
+  const {moves, past, ...now} = JSON.parse(JSON.stringify(h));
+  reset(rug); Object.assign(G, now, {past:[...Array(moves - past.length).fill(''), ...past]});
+  demo = null; $('gotIt').hidden = true; flying = []; off = 0;
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepHalf(); });
+addEventListener('pagehide', keepHalf);
 function saveNear(key, value) { // geçmiş günlerin kaydı tutulmaz
   for (const k in nearest) if (k[0] === '#' && k !== key) delete nearest[k];
   if (value) nearest[key] = value; else delete nearest[key];
@@ -2055,6 +2088,7 @@ function noJoker(rug) {
 }
 function skip(rug) {
   if (G.rug === rug && G.state === 'jam' && costs(rug)) addLives(1); // geçilen kilim can götürmez
+  if (G.rug === rug) G.state = 'left';
   skipped.add(rug.name); save('kilim-skip', [...skipped].join());
   [0,7,12].forEach((n, i) => note(n, i*.09, .4, .08));
   enter(RUGS[firstOpen()]);
@@ -2121,7 +2155,7 @@ function play(rug) {
   const lv = RUGS.indexOf(rug);
   if (INTROS[lv] && !seen.has(lv) && !finished.has(rug.name)) return intro(lv);
   demo = null; $('gotIt').hidden = true;
-  if (rug.day && G.rug === rug && G.state === 'jam') noteDaily(rug.day, d => ({tries:d.tries + 1}));
+  if (rug.day && G.rug === rug && (G.state === 'jam' || G.state === 'left')) noteDaily(rug.day, d => ({tries:d.tries + 1}));
   reset(rug); flying = []; off = 0;
   drawHead(); $('sheet').hidden = true; $('pegs').classList.remove('jam');
   drawAll();
@@ -2191,9 +2225,11 @@ function drawPoster(g) {
 }
 const atHome = () => !$('home').hidden && ['studio','card','decor','store'].every(id => $(id).hidden); // ana sayfanın üstü açık mı
 function goHome() {
+  if (G.state === 'jam' && !$('sheet').hidden) G.state = 'left';
+  keepHalf();
   paintWall({}); drawLogo();
-  const next = firstOpen(), lv = Math.max(0, next), world = chapterOf(RUGS[lv]);
-  $('start').innerHTML = `${t(finished.size ? next < 0 ? 'Yeniden doku' : 'Devam et' : 'Dokumaya başla')}<small>${isShut(world) ? t('{0} kapısı, günün kilimi {1} / {2}', t(world.name), dailyDone.size, world.days) : `${t('Bölüm')} ${lv + 1}, ${t(RUGS[lv].name)}`}</small>`;
+  const next = firstOpen(), lv = Math.max(0, next), world = chapterOf(RUGS[lv]), half = halfDone(RUGS[lv]);
+  $('start').innerHTML = `${t(half ? 'Devam et' : finished.size ? next < 0 ? 'Yeniden doku' : 'Devam et' : 'Dokumaya başla')}<small>${isShut(world) ? t('{0} kapısı, günün kilimi {1} / {2}', t(world.name), dailyDone.size, world.days) : `${t('Bölüm')} ${lv + 1}, ${t(RUGS[lv].name)}${half ? ', ' + t('%{0} dokundu', half) : ''}`}</small>`;
   $('start').onclick = () => enter(RUGS[lv]);
   $('deck').querySelector('.lives').hidden = !costs(RUGS[lv]); drawLives();
   $('progress').textContent = `${finished.size} / ${RUGS.length}` + (mastered.size ? `, ${t('usta {0}', mastered.size)}` : '');
@@ -2209,16 +2245,18 @@ function goHome() {
   $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
   $('home').hidden = false; $('home').scrollTop = 0;
 }
-// Yarım kalan bölüm kaldığı yerden sürer
-function enter(rug) {
-  streakNow = 0;
+// Yarım kalan bölüm kaldığı yerden sürer. again: baştan başla
+function enter(rug, again) {
+  streakNow = 0; keepHalf();
   if (isShut(chapterOf(rug))) return showGate(chapterOf(rug));
-  if (costs(rug) && !lives()) return outOfLives(rug);
+  const here = !again && !demo && G.rug === rug && (G.state === 'play' || G.state === 'jam'), back = !again && !here && resume(rug), jam = (here || back) && G.state === 'jam';
+  if (costs(rug) && !lives() && !jam) return outOfLives(rug); // tıkanan kilimin canı zaten gitti
   $('home').hidden = $('studio').hidden = $('card').hidden = $('decor').hidden = $('store').hidden = true;
   EV.leave?.();
-  if (demo || G.rug !== rug || G.state !== 'play') play(rug);
-  else { drawHead(); drawRack(); }
+  if (!here && !back) play(rug);
+  else { drawHead(); $('sheet').hidden = true; $('pegs').classList.toggle('jam', jam); drawAll(); if (!jam && G.past.length && !G.told) $('tip').textContent = t('Kaldığın yerden sürüyor'); G.told = true; }
   drawRug();
+  if (jam) return showJam(rug);
   greet(rug);
 }
 function greet(rug) { // bir kez gösterilen tanıtımlar, sırayla
@@ -2288,7 +2326,7 @@ function drawDaily() {
   $('dailyDate').textContent = dayText(day);
   $('dailyText').textContent = done ? t('Bugünkü tamam, yarın yenisi gelir') : n ? t('{0} günlük serin var, sürdür', n) : t('Herkese aynı gün aynı kilim');
   $('dailyGate').textContent = gate ? t('{0} kapısı için {1} kilim daha', t(gate.name), gate.days - dailyDone.size) : '';
-  $('dailyGo').textContent = t(done ? 'Tekrar doku' : 'Doku'); $('dailyShare').hidden = !dailyResult();
+  $('dailyGo').textContent = t(halves['#' + day]?.state === 'play' ? 'Devam et' : done ? 'Tekrar doku' : 'Doku'); $('dailyShare').hidden = !dailyResult();
   $('week').innerHTML = [0,1,2,3,4,5,6].map(i => `<i class="${dailyDone.has(monday + i) ? 'on' : ''} ${monday + i === day ? 'today' : ''}">${new Date((monday + i)*864e5).toLocaleDateString(lang, {weekday:'narrow', timeZone:'UTC'})}</i>`).join('');
   $('week').setAttribute('aria-label', t('Bu hafta {0} gün dokundu', [0,1,2,3,4,5,6].filter(i => dailyDone.has(monday + i)).length));
 }
@@ -2537,18 +2575,18 @@ $('save').onclick = () => {
 $('design').onclick = openStudio; $('closeStudio').onclick = goHome;
 setDraft(decode(load('kilim-draft') || '') || randomCells());
 
+function showJam(rug) {
+  showSheet(t('Tezgâh tıkandı'), t(G.pegs.length === hooks() ? 'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.' : G.rack.some((_, c) => group(G.rack, c).length) ? 'Tek boş askı kaldı, bağlı yumaklar iki askı ister.' : 'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.') + (costs(rug) ? ' ' + t(G.undos ? '1 can gitti, hamleyi geri alırsan döner.' : '1 can gitti.') : ''), t('Tekrar dene'), () => enter(rug, true),
+    ...(G.undos ? [t('Son hamleyi geri al ({0})', G.undos), undoMove] : [t('Ana sayfa'), goHome]));
+  $('sheet').querySelector('.lives').hidden = !costs(rug); showNear(rug); offerJoker(rug);
+}
 function finish() {
-  const {rug, state} = G;
+  const {rug, state} = G; keepHalf();
   drawRack();
   if (state === 'jam') {
     native?.jam(); $('pegs').classList.add('jam'); note(-12, 0, .4); note(-17, .16, .5);
     if (costs(rug)) addLives(-1);
-    return setTimeout(() => {
-      if (G.state !== 'jam') return;
-      showSheet(t('Tezgâh tıkandı'), t(G.pegs.length === hooks() ? 'Askılar doldu, hiçbir ip sıradaki ilmeğe uymuyor.' : G.rack.some((_, c) => group(G.rack, c).length) ? 'Tek boş askı kaldı, bağlı yumaklar iki askı ister.' : 'Kalan yumaklar mühürlü, boncuğa ulaşacak ip kalmadı.') + (costs(rug) ? ' ' + t(G.undos ? '1 can gitti, hamleyi geri alırsan döner.' : '1 can gitti.') : ''), t('Tekrar dene'), () => enter(rug),
-        ...(G.undos ? [t('Son hamleyi geri al ({0})', G.undos), undoMove] : [t('Ana sayfa'), goHome]));
-      $('sheet').querySelector('.lives').hidden = !costs(rug); showNear(rug); offerJoker(rug);
-    }, 750);
+    return setTimeout(() => G.state === 'jam' && $('home').hidden && showJam(rug), 750);
   }
   native?.win(); if (nearest[nearKey(rug)]) saveNear(nearKey(rug));
   if (rug.master) { mastered.add(rug.name); save('kilim-usta', [...mastered].join()); }
@@ -2582,7 +2620,7 @@ function undoMove() {
   const refund = G.state === 'jam' && costs(G.rug);
   if (!undo()) return;
   if (refund) addLives(1);
-  $('sheet').hidden = true; $('pegs').classList.remove('jam'); flying = []; streakNow = 0; note(-5); drawAll();
+  $('sheet').hidden = true; $('pegs').classList.remove('jam'); flying = []; streakNow = 0; note(-5); drawAll(); keepHalf();
 }
 $('undo').onclick = undoMove;
 const soundButtons = document.querySelectorAll('.sound');
@@ -2592,7 +2630,7 @@ showSound();
 $('rack').onclick = e => {
   const b = e.target.closest('[data-col]');
   if (!b || demo) return;
-  if (pick(+b.dataset.col)) { native?.tap(); $('tip').textContent = busy ? t(IN_LINE) : ''; note(SCALE[Math.min(streakNow++, SCALE.length - 1)] - 5, 0, .2, .08); drawPegs(); drawRack(); }
+  if (pick(+b.dataset.col)) { native?.tap(); G.told = true; keepHalf(); $('tip').textContent = busy ? t(IN_LINE) : ''; note(SCALE[Math.min(streakNow++, SCALE.length - 1)] - 5, 0, .2, .08); drawPegs(); drawRack(); }
   else if (!isFree(G.rack[b.dataset.col][0]) || G.rack[b.dataset.col][0].tie) {
     const s = G.rack[b.dataset.col][0];
     $('tip').textContent = t(s.seal ? 'Mühürlü: önce kilimdeki boncuğu dokut' : s.knot ? 'Önce yanındaki yumağı al, düğüm çözülsün'
@@ -2625,8 +2663,8 @@ function loop(now) {
 }
 document.documentElement.classList.toggle('gl', gl); document.documentElement.classList.toggle('ev', !!EV.show); if (window.DOKU) document.documentElement.style.setProperty('--yun', `url(${DOKU['doku-g.webp']})`); $('yukle').remove();
 if (gl) setTimeout(() => { if (!$('home').hidden) { S3.warm(); EV.resize?.(); } }, 500);
-window.kilim = {S3, EV, pegHelps, addPeg, showResult, masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, ownRug, randomCells, reset, pick, weave, undo, play};
-play(RUGS[Math.max(0, firstOpen())]);
+window.kilim = {S3, EV, keepHalf, halfDone, resume, fitsRug, dailyRug, ownRug, get halves() { return halves; }, pegHelps, addPeg, showResult, masterOf, mastered, canMaster, openStore, bag, give, skipped, skip, fastLeft, t, WORDS, setLang, LABELS, lives, addLives, dailyDone, firstOpen, enter, ROOM, room, finished, openDecor, INTROS, intro, isFree, canPick, dailyCells, asRug, balance, odds, dayNo, G, RUGS, encode, decode, randomCells, reset, pick, weave, undo, play};
+{ const rug = RUGS[Math.max(0, firstOpen())]; if (!resume(rug)) play(rug); }
 $('home').onscroll = () => $('home').classList.toggle('down', $('home').scrollTop > 8); // saat ve pilin arkası okunaklı kalsın
 goHome(); openGift();
 // Oda ilk kez geldiğinde, önceden bitirilmiş kilimlerin açtığı parçalar tanıtılır
