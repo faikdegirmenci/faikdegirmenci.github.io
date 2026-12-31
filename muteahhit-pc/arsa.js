@@ -1,5 +1,5 @@
 /* ================= ARSALAR: satılık, kat karşılığı ve dönüşüm arsaları tek listede; süz, seç, başına git ================= */
-import {clamp} from './temel.js?v=b5dea192';
+import {clamp} from './temel.js?v=29e6e383';
 const TUR = {arsa: ['Satılık arsa', '#d6322c'], kat: ['Kat karşılığı', '#f4b01c'], riskli: ['Kentsel dönüşüm', '#8a4fc9'], benim: ['Senin arsan', '#1d8a50']}, YER = [['ilce', 'Bu ilçe'], ['il', 'Bu il'], ['tr', 'Türkiye']], net = a => a.kar - (a.subeN ?? 0), SIRA = {uygun: ['Sana uygun', (a, b) => yeter(b) - yeter(a) || (b.toplam <= kasa()) - (a.toplam <= kasa()) || net(b) - net(a)], kar: ['En kârlı', (a, b) => net(b) - net(a)], ucuz: ['En ucuz', (a, b) => a.toplam - b.toplam], buyuk: ['En büyük', (a, b) => b.m2 - a.m2]}, BOY = [[0, 'Hepsi'], [400, '400+'], [800, '800+'], [1500, '1500+']];
 /* sana uygun: arsayı aldıktan sonra inşaata başlayacak para da kalıyor */
 let kasa = () => 0; const yeter = a => a.toplam + (a.subeN ?? 0) + a.masrafN * .7 <= kasa();

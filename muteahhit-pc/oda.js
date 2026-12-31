@@ -1,9 +1,9 @@
 /* ================= IŞIĞI PİŞMİŞ ODA =================
    Oda ve eşya Blender'da kuruldu, ışığı orada hesaplandı. Üç katman saklanır: gün (gökyüzü ve güneşin sekmesi), lambalar, ocak ateşi.
    Saat değişince katmanların payı değişir; oda gündüz pencereden, akşam lambadan aydınlanır. */
-import {T, tazele} from './temel.js?v=b5dea192';
-import {GLTFLoader, MeshoptDecoder} from './kit.js?v=b5dea192';
-import {alev} from './yorehatira.js?v=b5dea192';
+import {T, tazele} from './temel.js?v=29e6e383';
+import {GLTFLoader, MeshoptDecoder} from './kit.js?v=29e6e383';
+import {alev} from './yorehatira.js?v=29e6e383';
 /* ışık geçiren cam bütün sahneyi ikinci kez çizdirir: sıradan saydam cama çevrilir */
 const camsiz = q => { const K = new Map(); q.scene.traverse(o => { if (!o.isMesh || !(o.material.transmission > 0)) return; if (!K.has(o.material)) K.set(o.material, new T.MeshStandardMaterial({name: o.material.name, map: o.material.map, color: o.material.color, roughness: .08, metalness: .1, transparent: true, opacity: .34, depthWrite: false})); o.material = K.get(o.material); }); return q; };
 const yuk0 = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), yuk = {loadAsync: y => yuk0.loadAsync(y).then(camsiz)}, dok = new T.TextureLoader();
@@ -29,7 +29,7 @@ export const odaKapi = m => { const n = m.clone(); n.onBeforeCompile = s => { Ob
 export async function odaYukle(ad, ates) {
   const y = `./varlik/ev/${ad}`, [q, g, l, a] = await Promise.all([yuk.loadAsync(y + '.glb'), doku(y + '_g.webp'), doku(y + '_l.webp'), ates ? doku(y + '_a.webp') : null]);
   const bos = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bos.needsUpdate = true; const u = {iG: {value: g}, iL: {value: l}, iA: {value: a ?? bos}}, G = q.scene; const isi = [];
-  G.traverse(o => { if (!o.isMesh) return; const A = o.geometry.attributes, D = !!A.uv1 && !A.color; o.userData.kalsin = true; if (!D && !A.color) { const m = o.material; if (m.emissive.getHex()) isi.push([m, m.emissiveIntensity]); return; } if (D) o.geometry.setAttribute('isikUv', A.uv1); else { o.geometry.setAttribute('isikG', A.color); o.geometry.setAttribute('isikL', A.color_1); } for (const k of ['uv1', 'color', 'color_1', 'color_2']) if (A[k]) o.geometry.deleteAttribute(k); o.material = isikli(o.material, D ? 'doku' : 'kose', u); if (o.material.emissiveIntensity && o.material.emissive.getHex()) isi.push([o.material, o.material.emissiveIntensity]); o.castShadow = !D; o.receiveShadow = true; });
+  G.traverse(o => { if (!o.isMesh) return; const A = o.geometry.attributes, D = !!A.uv1 && !A.color; o.userData.kalsin = true; if (!D && !A.color) { const m = o.material; if (m.emissive.getHex()) isi.push([m, m.emissiveIntensity]); return; } if (D) o.geometry.setAttribute('isikUv', A.uv1); else { o.geometry.setAttribute('isikG', A.color); o.geometry.setAttribute('isikL', A.color_1); } for (const k of ['uv1', 'color', 'color_1', 'color_2']) if (A[k]) o.geometry.deleteAttribute(k); o.material = isikli(o.material, D ? 'doku' : 'kose', u); if (o.material.emissiveIntensity && o.material.emissive.getHex()) isi.push([o.material, o.material.emissiveIntensity]); o.castShadow = false; o.receiveShadow = true; });
   if (ates) for (const [x, y_, z, k] of ates) alev(G, x, y_, z, k); tazele(G); G.userData.isi = isi; return G;
 }
 /* pişmiş malzemenin başka renkte ikizi */

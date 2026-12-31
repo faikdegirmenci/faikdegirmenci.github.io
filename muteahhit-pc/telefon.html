@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=b5dea192';
+import {TR, TR_H} from './geo.js?v=29e6e383';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -1226,7 +1226,7 @@ const GOALS = [
   ['Kendi arsana bir bina dik', () => C.ownDone >= 1, 5], ['Kendi arsalarına 10 bina dik', () => C.ownDone >= 10, 60],
   ['Bir krediyi sonuna kadar öde', () => C.paidLoans >= 1, 5], ['Kendine bir araba al', () => hasCat('araba'), 1], ['Villaya taşın', () => bestHome() >= 60, 15], ['Helikopterin olsun', () => has('heli'), 60],
   ['Bir ihale işi bitir', () => C.tenderDone >= 1, 5], ['10 ihale işi bitir', () => C.tenderDone >= 10, 60],
-  ['Riskli bir binayı yenile', () => C.renewed >= 1, 3], ['10 riskli binayı yenile', () => C.renewed >= 10, 50], ['İlandan ilk tapunu al', () => C.bought >= 1, 1], ['İlk köprünü kur', () => Object.keys(C.bridge ?? {}).length >= 1, 1], ['Bütün köprüleri kur', () => Object.keys(C.bridge ?? {}).length >= BRIDGES.length, 40],
+  ['Riskli bir binayı yenile', () => C.renewed >= 1, 3], ['10 riskli binayı yenile', () => C.renewed >= 10, 50], ['İlandan ilk tapunu al', () => C.bought >= 1, 1], ['Dere köprüsünü aç', () => Object.keys(C.bridge ?? {}).length >= 1, 1], ['Köprüyü üç yıldızla aç', () => Object.values(C.bridge ?? {}).some(s => s > 2), 40],
 ];
 const RANKS = [[0, 'Çırak'], [3, 'Kalfa'], [8, 'Usta'], [18, 'Müteahhit'], [35, 'Büyük müteahhit'], [60, 'İnşaat patronu'], [100, 'Efsane']];
 const rank = () => window.parent.PCUNVAN?.() ?? RANKS.filter(r => C.done >= r[0]).pop()[1], nextRank = () => RANKS.find(r => C.done < r[0]);
@@ -3640,7 +3640,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=b5dea192'); }
+try { T = await import('./three.module.min.js?v=29e6e383'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
@@ -5186,7 +5186,12 @@ window.PC = {
   haul(j) { return inS(j, () => { const n = stepName(); j.haul = n; const z = Math.max(.01, stepCost(n) * .1); earn(z); if (S.snag?.k === 'kamyon') { S.snag = null; S.hold = 0; } save(); return cash2(z); }); },
   angry: j => j.tr?.k === 'gurultu' && (j.tr.p < .75 || j.tr.ban) ? 1 : 0,
   calm(j, s) { const t = j.tr; if (t?.k === 'gurultu') { t.p = clamp(t.p + (s > 1 ? .5 : s > 0 ? .25 : s < 0 ? -.2 : .05)); if (s > 1) t.ban = 0; } if (s) inS(j, () => rep(s > 1 ? 2 : s < 0 ? -2 : 0)); save(); },
-  bridge() { const l = Object.keys(C.bridge ?? {}).map(Number); if (!l.length) return null; const i = Math.max(...l), L = BRIDGES[i]; return {i, n: l.length, name: L.n, gap: L.gap, deck: bridgeBase(L).deck, beams: C.bridgeWork?.[i] ?? []}; },
+  bridge: () => Object.keys(C.bridge ?? {}).length > 0,
+  /* köprü şantiyesi: a biten adım, u ekibin hazırlığı, b iş alındı mı, y yıldızlar. Eski kayıtta köprüsü olanın köprüsü durur */
+  kop() { return C.pcKop ??= Object.keys(C.bridge ?? {}).length ? {a: 12, u: 0, b: 1, y: {}} : {a: 0, u: 0, b: 0, y: {}}; },
+  kopTutar: k => cash2(DUTY_UNIT[C.office - 1] * .7 * k), kopYaz: () => save(),
+  kopHakedis(k, st = 3) { const z = DUTY_UNIT[C.office - 1] * .7 * k * [.4, .7, .85, 1][st]; C.cash += z; C.profit += z; save(); return cash2(z); },
+  kopBitti(st) { C.bridge ??= {}; for (let i = 0; i < BRIDGES.length; i++) C.bridge[i] = Math.max(C.bridge[i] ?? 0, st); rep(8); checkGoals(); save(); },
   araclar: () => C.own.items.filter(k => ['araba', 'motor'].includes(GOODS[k]?.cat)).sort((a, b) => GOODS[b].cost - GOODS[a].cost).map(k => ({k, tur: GOODS[k].cat, name: GOODS[k].name, c: colorOf(k), asil: GOODS[k].color})), renkOf: k => [colorOf(k), GOODS[k].color], turOf: k => GOODS[k]?.cat, adOf: k => GOODS[k]?.name ?? '',
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
   here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, ilce: district(C.city, C.quarter).name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
