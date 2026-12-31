@@ -1,6 +1,6 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ} from './temel.js?v=a12642db';
-import {modelKoy} from './model.js?v=a12642db'; import {yansit} from './yansima.js?v=a12642db'; import {odaKapi} from './oda.js?v=a12642db';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ} from './temel.js?v=24ece83e';
+import {modelKoy} from './model.js?v=24ece83e'; import {yansit} from './yansima.js?v=24ece83e'; import {odaKapi} from './oda.js?v=24ece83e';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {

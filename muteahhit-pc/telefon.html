@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Müteahhit">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(./varlik/yazi/latin-ext.woff2) format('woff2');unicode-range:U+D,U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1C4-1CC,U+1E6-1E7,U+1EA-1EB,U+1FA-21B,U+22A-22D,U+230-233,U+237,U+259,U+2C7,U+2DD,U+300-301,U+303-304,U+306-309,U+30B-30C,U+30F,U+311,U+31B,U+323,U+326,U+328,U+32E,U+331,U+1E08-1E09,U+1E0C-1E0F,U+1E14-1E17,U+1E1C-1E1D,U+1E20-1E21,U+1E24-1E25,U+1E2A-1E2B,U+1E2E-1E2F,U+1E36-1E37,U+1E3A-1E3B,U+1E42-1E49,U+1E4C-1E53,U+1E5A-1E5B,U+1E5E-1E69,U+1E6C-1E6F,U+1E78-1E7B,U+1E80-1E85,U+1E8E-1E8F,U+1E92-1E93,U+1E97,U+1E9E,U+1EF2-1EF9,U+2020,U+20A1,U+20A3-20A4,U+20A6-20AB,U+20AD-20AE,U+20B1-20B5,U+20B8-20BA,U+20BC-20BF,U+2113}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(./varlik/yazi/latin.woff2) format('woff2');unicode-range:U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1FA-1FB,U+22A-22D,U+2C6,U+2DA,U+2DC,U+300-304,U+308-30A,U+323,U+327,U+1E08-1E09,U+1E2E-1E2F,U+1E4C-1E4F,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}</style>
 <style>
 :root{color-scheme:light;--ink:#12294d;--soft:#51637f;--paper:#fff;--tint:#eef3f9;--line:#d5dfeb;--go:#ff6a13;--bad:#c22a1f;--good:#12734a;--edge:0 4px 0 #12294d2e}
 *{box-sizing:border-box;min-width:0}
@@ -37,7 +37,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style>html.yer,body.yer{background:transparent!important}html.yer{--rail:var(--yer,38vw)!important}body.yer #view,body.yer #win{opacity:0!important;pointer-events:none}body.yer #nav,body.yer #toast,body.yer #roomBack{display:none!important}body.yer #room>div>.row:first-child>h2{left:calc(var(--rail) + 22px)!important}body.yer #room>div>.row:first-child+p{display:none!important}body.yer #room>.yard{columns:auto!important;display:block!important;height:100%;overflow-y:auto;scrollbar-width:none}body.yer .yard #yardBody>.chips{display:flex!important;flex-wrap:nowrap!important;margin:8px 0 10px!important}body.yer #yardBody>.panel:not(.firm),body.yer #yardBody>h3,body.yer #yardBody>.seg{float:left;clear:left;width:46%!important;box-sizing:border-box;margin:0 0 9px!important}body.yer #yardBody>h3{font-size:13.5px!important}body.yer #yardBody>:is(.sortRow,.firm,#yMore,.note){margin:0 0 9px 48%!important;width:auto!important}body.yer .stepNav,body.yer .stp>.stepNext{display:none!important}body.yer .stp{display:grid!important;min-height:max-content!important;grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:none!important;gap:8px 10px;min-height:0}body.yer .stp>h3{grid-column:1/-1;margin:6px 0 0!important}body.yer .stp #apply{display:block!important;grid-column:1/-1;min-height:46px}body.yer #card:has(.stepNav){display:grid!important;grid-template-rows:none!important;grid-auto-rows:max-content;gap:0!important;align-content:start!important;overflow-y:auto!important;padding:16px 18px!important}body.yer #card:has(.stepNav) .stp{margin-bottom:8px}body.yer .stp .floors{padding:3px 10px!important}body.yer #card:has(.stepNav)>h2{margin:0 0 10px!important}body.yer .stp .guess{display:grid!important;grid-template-columns:1fr 1fr 1.15fr;gap:8px;background:none!important;padding:0!important}body.yer .stp .guess span{display:grid!important;gap:2px;background:#1b2d4d;border-radius:14px;padding:10px 12px!important;border:0!important}body.yer .stp .guess b{font-size:16px}body.yer .stp .guess .good{background:#17402f}body.yer #card:has(.swatches){grid-template-rows:none!important;align-content:start!important;gap:14px 12px!important;padding:16px 18px!important}body.yer #leave{display:none!important}body.yer #room{border-radius:26px 0 0 26px;box-shadow:-20px 0 60px #0005}body.yer #room::before{border-radius:26px 0 0 0}body.yer.life #room{left:44vw!important}body.yer.life #room::before{left:44vw}#hand{display:none!important}html.dron,body.dron{background:transparent!important}body.dron #view{opacity:0}.raf>.chips,.raf2>.chips{position:fixed!important;z-index:6;top:58px;flex-wrap:nowrap!important;margin:0!important}.raf>.chips{left:calc(44vw + 14px)}.raf2>.chips{left:calc(var(--rail) + 14px)}body.life #room>div.raf{columns:auto!important;display:block!important;width:max-content;height:100%;box-sizing:content-box;height:calc(100% - 48px);padding:48px 0 0 0}body.life #room:has(.raf){padding-right:calc(var(--sr) + 16px)!important}#room .raf>.goods{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((56vw - 40px - var(--sr))/2);gap:12px!important;height:100%;margin:0!important}#room .raf .good-card{display:flex;flex-direction:column;min-height:0;height:100%;width:100%;margin:0!important}#room .raf .good-card .pic{flex:1;min-height:0;height:auto!important}#room .raf .good-card>*{flex:none}#room .raf .good-card>.pic{flex:1}#room .raf .good-card .pic img{max-height:100%}#room>div.raf2{columns:auto!important;height:100%;box-sizing:border-box;padding-top:50px}#room .raf2>.icerik{columns:300px;column-gap:12px;column-fill:auto;height:100%}#room .raf2>.icerik>h3{margin:0 0 8px}body.hub[data-tab=insaat] .jobIntro,body.hub[data-tab=insaat] #card .job,body.hub[data-tab=insaat] #card .bridgeCard{width:calc((100vw - var(--rail) - 53px - var(--sr))/3)!important}body.hub[data-tab=insaat] #card .bridgeCard{margin-right:22px!important}body.hub[data-tab=ofis] #card h3{display:none}body.hub[data-tab=ofis] #card .goods{break-before:column;display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:200px;gap:12px!important;margin:0!important}body.hub[data-tab=ofis] #card .good-card,body.hub[data-tab=ofis] #card .goods>*{height:200px!important;margin:0!important;overflow:hidden;break-inside:avoid}</style>
-<style>html{--buyut:1;--bas:22px}html:has(body.geri){--bas:122px}
+<style>#funds [data-store=enerji]{display:none!important}</style><style>.panel:has(#snd),.panel:has(#keepCopy),#teach,#home{display:none!important}</style><style>html{--buyut:1;--bas:22px}html:has(body.geri){--bas:122px}
 #roomBack,#room .crumb,.hub #crumb,#leave{display:none!important}
 #geriB{position:fixed;z-index:9;left:calc(var(--rail) + 14px);top:8px;height:42px;padding:0 16px 0 10px;border-radius:14px;background:#e8500a;color:#fff;font:inherit;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;width:auto;min-height:0}#geriB[hidden]{display:none}#geriB:hover{filter:brightness(1.14)}#geriB svg{width:19px;height:19px}body.life #geriB{left:calc(44vw + 14px)}
 /* başlık geri düğmesinin sağında durur */
@@ -662,7 +662,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR, TR_H} from './geo.js?v=a12642db';
+import {TR, TR_H} from './geo.js?v=24ece83e';
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
 const OFFICES = [
@@ -736,7 +736,7 @@ function setFloors(f) { // kat değişince daire payı, olay katları ve maliyet
   S.P = sized(S.base, f); const legal = legalFlats(), all = [...Array(flatsOf(S.P)).keys()], half = Math.floor(legal / 2);
   const owner = new Set(shuffle(all.filter(i => i < legal)).slice(0, half - (S.won ? Math.max(1, Math.round((legal - half) * .2)) : 0)));
   S.mine = S.tender ? [] : S.own ? all : all.filter(i => !owner.has(i)); // kaçak katların hepsi müteahhide kalır
-  S.cards = {['f' + Math.floor(f / 2)]: S.event, finish: 'denetim'}; if (S.storm) S.storm = 'f' + Math.floor(f * .7); S.look.floors = f;
+  S.cards = {[olayYeri(S.event, f)]: S.event, finish: 'denetim'}; if (S.storm) S.storm = 'f' + Math.floor(f * .7); S.look.floors = f;
 }
 /* ekin değeri yere göre değişir: 1 normal, .45 altı masrafını zor çıkarır. Yeni başlayan inşaatlarda geçerli */
 const fits = new Map(), fitOf = k => { if (!S.exFit || !S.place) return [1, '']; const key = [k, S.place, S.setting, S.spotNo].join(); if (!fits.has(key)) { if (fits.size > 400) fits.clear(); fits.set(key, fitCalc(k)); } return fits.get(key); };
@@ -768,7 +768,7 @@ const extrasSum = k => Object.entries(EXTRAS).reduce((s, [id, e]) => s + (S.look
 const PERMITS = ['Arsa tapusu', 'Zemin etüdü', 'Proje onayı', 'Yapı ruhsatı'], HANDOVER = ['İskân belgesi', 'Kat mülkiyeti tapusu', 'DASK poliçesi'];
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const money = x => x.toFixed(1).replace(/^-0,?.0$/, '0.0').replace('-', '−').replace('.', ',') + '\u00a0mn\u00a0₺';
+const money = x => Math.abs(x) >= 1000 ? (x / 1000).toFixed(2).replace('-', '−').replace('.', ',') + '\u00a0milyar\u00a0₺' : x.toFixed(1).replace(/^-0,?.0$/, '0.0').replace('-', '−').replace('.', ',') + '\u00a0mn\u00a0₺';
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const icon = n => `<svg class="i"><use href="#${n}"/></svg>`;
@@ -783,7 +783,7 @@ const newCompany = () => ({name: 'Temel Yapı', cash: START_CASH, rep: START_REP
   duties: [], board: [], dutySeen: [], dutyCount: 0});
 let mode = 'serbest'; // hikâyenin kaydı serbest moddan ayrı durur
 const saveKey = m => m === 'hikaye' ? 'muteahhitpc-hikaye' : SAVE;
-const save = () => { if (sealed || AWAY) return; try { localStorage.setItem(saveKey(mode), JSON.stringify(state())); } catch {} };
+const save = () => { if (sealed || AWAY || S?.mode === 'demo' || window.parent.YAZMAZ?.()) return; try { localStorage.setItem(saveKey(mode), JSON.stringify(state())); } catch { window.parent.YAZAMADI?.(); } };
 const state = () => ({at: Date.now(), mode, C, jobs, S: jobs.includes(S) ? null : S, cur: jobs.indexOf(S)});
 try { navigator.storage?.persist?.(); } catch {} // tarayıcı yer açmak için kaydı silmesin
 /* kayıt kodu: iki kayıt ve cüzdan sıkıştırılıp metne çevrilir */
@@ -823,7 +823,7 @@ function offer(P) { // projenin bu semtteki fiyatı ve maliyeti
 function newProject(id, task = null, real = false, lot = null) { // real: oyuncu gerçekten başlatıyorsa olay havuzundan seçilir
   const o0 = offer(PROJECTS[id]), setting = lot?.setting ?? settingOf(o0), spotNo = lot?.no ?? (real && C.city ? 5000 + Math.floor(Math.random() * 90000) : 0), m2 = lot ? (lot.sz ? lot.m2 : 0) : spotNo ? spotM2(spotNo, id) : 0, base = {...o0, price: o0.price * SETTINGS[setting][1] * (spotNo ? placeFit(id, spotNo, placeKey(), setting) : 1) * (m2 ? sizePrice(id, m2) : 1)}, permit = permitOf(base) + (lot?.plus ?? 0) + (m2 ? sizePlus(id, m2) : 0), P = sized(base, permit), city = CITIES[C.city] ?? CITIES.ankara, cards = {};
   // her inşaat aynı düzende: başta arsa ve dosya, yarıda bir olay, kaba inşaat bitince belediye denetimi
-  const event = real ? pickEvent(city) : 'usta'; cards['f' + Math.floor(P.floors / 2)] = event; cards.finish = 'denetim';
+  const event = real ? pickEvent(city) : 'usta'; cards[olayYeri(event, P.floors)] = event; cards.finish = 'denetim';
   const flats = flatsOf(P), owner = new Set(shuffle([...Array(flats).keys()]).slice(0, Math.floor(flats / 2)));
   return {
     id, spotNo, m2, task, old: !!lot?.risk || (task !== null && !!TASKS[task].old), risk: !!lot?.risk, buzz: 1, exFit: 1, caught: false, base, permit, event, illegal: 0, won: false, P, look: {...newLook(P), floors: permit}, setting, sea: setting === 'sahil', tier: 'normal', lead: null, place: placeKey(), mode: 'play', strength: 100, week: 0, step: 0, prog: 0, sold: 0, coolUntil: 0, clock: 0, market: 1, marketAt: 0,
@@ -832,6 +832,7 @@ function newProject(id, task = null, real = false, lot = null) { // real: oyuncu
     raining: false, quake: 0, result: null, endT: 0, net: 0,
   };
 }
+const olayYeri = (e, f) => ['kuyu', 'boru', 'tarihi'].includes(e) ? 'found' : 'f' + Math.floor(f / 2); // kazıyla ilgili olay kazıda çıkar
 const proj = () => S.P;
 const steps = () => [...(S.old ? ['yik'] : []), 'dig', 'found', ...Array.from({length: proj().floors}, (_, i) => 'f' + i), 'finish', 'ready'];
 const stepName = () => steps()[S.step];
@@ -841,7 +842,7 @@ const lot = () => Math.min(Math.max(proj().lot ?? 1, Math.ceil(myFlats() / 10)),
 const opened = level => PROJECTS.filter(P => P.office === level).map(P => P.name).join(', ');
 const stepWeeks = n => (WEEKS[n] ?? proj().fw) / 1.6;
 const stepCost = n => proj().cost * (SHARE[n] ?? FLOOR_SHARE / proj().floors) * (n === 'finish' ? S.mk?.b ?? 1 : ['yik', 'dig'].includes(n) ? 1 : MATERIAL[S.material][1] * (S.mk?.a ?? 1)) * (1 + supOf('makine').cost);
-const planWeeks = () => steps().slice(0, -1).reduce((s, n) => s + stepWeeks(n), 0) + 5;
+const planWeeks = () => steps().slice(0, -1).reduce((s, n) => s + stepWeeks(n), 0) / (S.mevsim ??= Math.min(1, season().work)) + 8;
 const overall = () => {
   const all = steps().slice(0, -1), total = all.reduce((s, n) => s + stepWeeks(n), 0);
   return all.reduce((s, n, i) => s + stepWeeks(n) * (i < S.step ? 1 : i === S.step ? S.prog : 0), 0) / total;
@@ -850,7 +851,7 @@ const price = () => proj().price * (.64 + .36 * overall()) * (.77 + C.rep / 260)
 const earn = x => { C.cash += x; S.net += x; if (x < 0) S.out = (S.out ?? 0) - x; else S.inn = (S.inn ?? 0) + x; squareUp(); };
 const pay = x => earn(-x);
 const repGain = x => Math.max(0, Math.round(x * (.6 - .62 * C.rep / 100))); // itibar yükseldikçe kazanmak zorlaşır, kayıp aynı kalır
-const rep = x => { const d = x > 0 ? repGain(x) : x; C.rep = clamp(C.rep + d, 5, 100); return d; };
+const rep = x => { const d = x > 0 ? repGain(x) || (C.rep < 90 ? 1 : 0) : x; C.rep = clamp(C.rep + d, 5, 100); return d; };
 const START_REP = 30, REP_NEED = [0, 45, 55, 62, 68]; // ofis büyütmek için gereken itibar; taşınınca START_REP'e iner
 const flaw = (points, text) => { S.strength -= points; S.flaws.push(text); };
 const FEE = .03, SITE_INS = .03, TRUST_INS = .035, STORM_LOSS = .12; // proje maliyetine oranla
@@ -860,9 +861,9 @@ const LAND = .74, landPrice = () => (flatsOf(proj()) - Math.ceil(flatsOf(proj())
 /* Seçenek: [başlık, açıklama, [görünen etkiler], sonuç(), kapalı mı] — sonuç bir bildirim metni döndürür */
 const CARDS = {
   arsa: () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), land = landPrice(), all = flatsOf(proj()); return [S.risk ? 'Bina sakinleri masada' : 'Arsa sahibi masada', `Arsa ${SETTINGS[S.setting ?? 'cadde'][0]}.${S.spotNo ? ` ${fitText(placeFit(S.id, S.spotNo, S.place, S.setting))}</p>${whereView(S.spotNo, S.place, S.setting, false)}<p class="wish" style="margin-bottom:10px">${sizeText(S.id, S.m2 || spotM2(S.spotNo, S.id))}. ${likeOf(S.id)[3]}.` : ''}`, [
-    ...(S.old ? [] : [['Arsayı satın al', C.cash < land ? `Kasanda ${money(land)} olmalı.` : 'Tapu senin, bina baştan sona senin olur.', ['−' + money(land), `${all} ${unit()} hepsi senin`, netTag(all, land)], () => {
+    ...(S.old ? [] : [['Arsayı satın al', C.cash < land ? `Kasanda ${money(land)} olmalı.` : C.cash < land + proj().cost * 1.1 ? 'Kasanda inşaata para kalmaz.' : 'Tapu senin, bina baştan sona senin olur.', ['−' + money(land), `${all} ${unit()} hepsi senin`, netTag(all, land)], () => {
       pay(land); S.own = true; S.mine = [...Array(all).keys()]; return 'Arsa tapusu üzerine geçti.';
-    }, C.cash < land]]),
+    }, C.cash < land + proj().cost * 1.1]]),
     ['Yarı yarıya anlaş', 'Arsaya para vermezsin.', [`Sana ${n} ${unit()}`, netTag(n)], () => 'Noterde imzalar atıldı.'],
     ['Pazarlıkta diret', 'Yarı yarıya ihtimal. Tutmazsa vakit kaybedersin.', [`Sana ${n + extra} ${unit()}`, 'ya da 16 saat kayıp'], () => {
       if (Math.random() < .5) { S.week += 4; return 'İnat etti. Yarı yarıya ve 16 saat kayıp.'; }
@@ -905,7 +906,7 @@ function squareUp() {
   if (C.cash < 0) { const z = -C.cash; C.owe = (C.owe || 0) + z; C.cash = 0; if (z > .05) toast(`Kasa yetmedi. ${money(z)} bekleyen ödemeye yazıldı.`); }
   else if (C.owe > 0 && C.cash > 0) { const z = Math.min(C.owe, C.cash); C.owe -= z; C.cash -= z; if (C.owe < .001) { C.owe = 0; toast('Bekleyen ödemenin hepsi kapandı.'); } }
 }
-const priceIn = t => { const m = /−([\d.]+,\d)\s*mn/.exec(String(t)); return m ? +m[1].replace(/\./g, '').replace(',', '.') : 0; }; // yazıdaki masrafı okur
+const priceIn = t => { const m = /−([\d.]+,\d+)\s*(mn|milyar)/.exec(String(t)); return m ? +m[1].replace(/\./g, '').replace(',', '.') * (m[2] === 'mn' ? 1 : 1000) : 0; }; // yazıdaki masrafı okur
 const poorFor = list => { const no = list.map(z => z > C.cash + .05); return no.every(Boolean) ? no.map(() => false) : no; }; // hepsi pahalıysa hiçbiri kilitlenmez
 const restartCash = () => Math.min(proj().cost * .03, Math.max(.05, costLeft()));
 function siteBroke() { // iş para bitince durur, kasada küçük bir pay birikince kendiliğinden sürer
@@ -996,7 +997,7 @@ const TROUBLES = {
   istek: {ids: [7, 13], icon: 'key', card: 'Her alıcının özel isteği olur', shop: 1, learn: 'Villa alan özel iş ister. İsteğini yaparsan daha çok verir, ama masrafı var. İstemezsen geri çevir, biraz indirim bekler.', make: () => ({n: 0}),
     lead(l, n) { const free = n === 'finish' || n === 'ready' ? [] : extraList().filter(([k]) => !S.look[k]); if (free.length) { l.wish = pickOne(free)[0]; l.z *= 1.1; } }, sold(t, l) { if (!l.wish) return; cutBy(EXTRAS[l.wish][2]); S.look[l.wish] = true; t.n++; },
     view: t => { const l = S.lead; return [l?.wish ? `İsteği: ${EXTRAS[l.wish][0].toLocaleLowerCase('tr')}. Masrafı ${money(proj().cost * EXTRAS[l.wish][2])}, bunun için %10 fazla veriyor.` : t.n ? `Yaptığın özel istek: ${t.n}` : 'Alıcılar kendi isteğiyle gelir.', t.n / 3, 'ok', l?.wish ? 'İsteği geri çevir' : '']; }, tap: () => { const l = S.lead; if (l?.wish) { l.wish = null; l.z *= .93 / 1.1; } }},
-  sezon: {ids: [8, 10, 11], icon: 'cal', card: 'Açılış gününe yetişmeli', learn: 'Bu binanın açılış günü belli. Geride kalırsan gece vardiyası aç: hızlanır, ama her saat para yazar. Erken biterse prim var.', make: () => ({goal: S.week + (planWeeks() - 5) * 1.04}),
+  sezon: {ids: [8, 10, 11], icon: 'cal', card: 'Açılış gününe yetişmeli', learn: 'Bu binanın açılış günü belli. Geride kalırsan gece vardiyası aç: hızlanır, ama her saat para yazar. Erken biterse prim var.', make: () => ({goal: S.week + (planWeeks() - 8) * 1.04}),
     step(t, w) { if (t.on) pay(proj().cost * .0022 * w); }, done(t) { if (S.week <= t.goal) { const z = proj().cost * .09; earn(z); say(`Açılışa yetişti: +${money(z)} prim ve +${rep(5)} itibar`); } else { rep(-4); say(`Açılış gecikti: −${cutBy(.06)}`); } },
     speed: t => t.on ? 1.32 : 1, view: t => { const left = t.goal - S.week, need = toFinish() + (stepName() === 'finish' ? stepWeeks('finish') * (1 - S.prog) : stepWeeks('finish')), late = need - left; return [`${S.id === 10 ? 'Okul açılışına' : 'Sezona'} ${left > 0 ? span(left) : 'geç kaldın'}. ${left <= 0 ? '' : late > 1 ? `Bu hızla ${span(late)} gecikir.` : 'Bu hızla yetişir.'}`, clamp(1 - left / Math.max(1, left + S.week)), late > 1 ? 'bad' : 'ok', t.on ? 'Vardiyayı bitir' : 'Gece vardiyası aç']; }, tap: t => { t.on = t.on ? 0 : 1; }},
   cihaz: {ids: [9, 16], icon: 'truck', card: 'Cihazlar tam zamanında gelmeli', learn: 'Hastanenin cihazları iki buçuk günde gelir. Erken gelirse depoda para yakar, geç gelirse iş durur. Cepheye iki buçuk gün kala sipariş ver.', make: () => ({}),
@@ -1024,12 +1025,12 @@ function advance(dt) {
   if (S.hold > S.week) { S.week += dt / WEEK_SEC; return; } // nakliye ya da kaza bekleniyor
   if (waitingFor(n)) { S.week += dt / WEEK_SEC; return; } // malzeme gelmeden iş yürümez
   if (!AWAY && PCV.makine?.(S)) { S.week += dt / WEEK_SEC; return; } // kepçe, pompa, vinç yoldaysa iş onu bekler
-  const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * machSpeed() * workPace() * troubleSpeed(n) * crewSpeed() / stepWeeks(n), 1 - S.prog);
+  const weeks = dt / WEEK_SEC, z1 = stepCost(n), d = Math.min(C.cash / Math.max(1e-6, z1), weeks * (1 + skill('sef') * .08 + skill('isci') * .1) * supOf('makine').speed * machSpeed() * workPace() * troubleSpeed(n) * crewSpeed() * (!C.done && n === 'dig' && !S.hand?.dig && (S.kazBek = (S.kazBek ?? 0) + dt) < 80 ? .3 : 1) / stepWeeks(n), 1 - S.prog);
   S.week += weeks; S.prog += d; pay(z1 * d); troubleStep(weeks, n); machWear(weeks); if (!AWAY) snagStep(); else if (S.snag && S.week > S.snag.end) S.snag = null;
   if (S.prog < 1 - 1e-9) return;
   S.step++; S.prog = 0; if (onScreen()) play('floor'); if (S.tender) payWork();
   const next = stepName(); let card = S.cards[next];
-  if (EVENTS[card]?.when && !EVENTS[card].when()) card = ''; // koşulu artık tutmayan olay atlanır
+  if (card && !uyar(card)) card = shuffle(['zam', 'yagmur', 'komsu', 'usta', 'kolon', ...Object.keys(EVENTS).filter(k => !EVENTS[k].only && !C.seen.includes(k))]).find(uyar) ?? ''; // koşulu tutmayan olayın yerine tutan biri gelir
   if (card === 'denetim' && S.flaws.length && Math.random() > catchChance()) { card = ''; say('Belediye denetime geldi, bir şey fark etmedi.'); }
   if (card === 'denetim' && !S.flaws.length) { card = ''; say(`Belediye denetimi temiz geçti.${(d => d ? ` +${d} itibar` : '')(rep(4))}`); }
   if (next === S.storm && AWAY) S.storm = steps()[S.step + 1]; // yokken fırtına çıkmaz
@@ -1041,7 +1042,7 @@ function advance(dt) {
   if (next === 'ready') {
     if (trouble()) TROUBLES[S.tr.k].done?.(S.tr);
     const late = Math.floor(S.week - planWeeks());
-    if (late > 0) { const z = late * proj().cost * .01; pay(z); rep(-late); say(`${span(late)} geciktin, tazminat ${money(z)}.`); }
+    if (late > 0) { const z = late * proj().cost * .01; pay(z); rep(-Math.min(5, Math.ceil(late / 3))); say(`${span(late)} geciktin, tazminat ${money(z)}.`); }
     else say('İnşaat zamanında bitti. Sırada deprem testi var.');
   }
   save();
@@ -1058,7 +1059,7 @@ function finishProject(kind, keep = false) { // keep: satılmayanlar kiraya veri
     pay(P.style === 'villa' ? S.sold * price() * .2 : S.mine.slice(0, S.sold).filter(i => i >= legalFlats()).length * price() * .5); rep(-8);
   }
   if (kind === 'saglam' || kind === 'catlak') stock(kind, keep ? 'kira' : 'satis');
-  if (kind === 'saglam') rep(8); if (kind === 'saglam' && S.risk) { rep(4); C.renewed = (C.renewed ?? 0) + 1; }
+  if (kind === 'saglam') { const r0 = C.rep; rep(8); C.rep = Math.max(C.rep, Math.min(95, r0 + 4)); } if (kind === 'saglam' && S.risk) { rep(4); C.renewed = (C.renewed ?? 0) + 1; }
   C.streak = kind === 'saglam' && !S.flaws.length ? C.streak + 1 : 0; C.bestStreak = Math.max(C.bestStreak, C.streak);
   let taskNote = '';
   if (S.task !== null && S.task !== undefined) {
@@ -1172,26 +1173,28 @@ const DUTIES = [
 ];
 const crews = () => C.office >= 4 ? 3 : C.office >= 2 ? 2 : 1;
 const dutyDone = d => d.t >= d.weeks;
-const RARE = {gold: .005, energy: .035}, RARE_DAY = {gold: 1, energy: 3}, ROLL_DAY = 5; // panoya gelen her görevin nadir çıkma ihtimali, günde en çok kaç kez, günde en çok yenileme
+const RARE = {gold: .005, energy: 0}, RARE_DAY = {gold: 1, energy: 3}, ROLL_DAY = 5; // panoya gelen her görevin nadir çıkma ihtimali, günde en çok kaç kez, günde en çok yenileme
 const daily = k => purse[k]?.day === today() ? purse[k].n : 0, countDaily = k => { purse[k] = {day: today(), n: daily(k) + 1}; keepPurse(); }; // gerçek günle sıfırlanır
 const prizeTags = p => p ? `<em class="prize">${p.gold ? `${icon('gold')}${p.gold} altın` : `${icon('bolt')}${p.energy} enerji`}</em>` : '';
 function fillBoard() { // panoda hep dört görev durur
   const open = DUTIES.map((d, i) => i).filter(i => DUTIES[i][5] <= C.office && DUTIES[i][6] >= C.office);
-  C.board = C.board.filter(i => open.includes(i));
-  const rest = shuffle(open.filter(i => !DUTIES[i][7] && !C.board.includes(i) && !C.duties.some(d => d.i === i) && !C.dutySeen.includes(i)));
+  C.board = C.board.filter(i => open.includes(i)); const g = dayNo(), para = i => DUTIES[i][3] >= 0, az = () => C.board.filter(para).length;
+  if (C.boardDay !== g) { if (C.boardDay !== undefined && C.board.length > 3) C.board.shift(); C.boardDay = g; } // her sabah panodan bir iş düşer
+  const rest = shuffle(open.filter(i => !DUTIES[i][7] && !C.board.includes(i) && !C.duties.some(d => d.i === i) && !C.dutySeen.includes(i))); { const bos = open.filter(i => para(i) && !DUTIES[i][7] && !rest.includes(i) && !C.board.includes(i) && !C.duties.some(d => d.i === i)); while (rest.filter(para).length < 2 && bos.length) rest.push(bos.shift()); }
+  while (az() + 4 - C.board.length < 2 && C.board.some(i => !para(i))) C.board.splice(C.board.findIndex(i => !para(i)), 1); // paralı iş her zaman bulunur
   const rare = k => daily('job_' + k) >= RARE_DAY[k] || Math.random() > RARE[k] ? undefined : pickOne(open.filter(i => DUTIES[i][7]?.[k] && !C.dutySeen.includes(i))); let taken = [...C.board, ...C.duties.map(d => d.i)].some(i => DUTIES[i][7]);
-  while (C.board.length < 4 && rest.length) { const hit = taken ? undefined : rare('gold') ?? rare('energy'); C.board.push(hit ?? rest.pop()); taken ||= hit !== undefined; }
+  while (C.board.length < 4 && rest.length) { const hit = taken ? undefined : rare('gold') ?? rare('energy'); C.board.push(hit ?? (4 - C.board.length <= 2 - az() && rest.some(para) ? rest.splice(rest.findLastIndex(para), 1)[0] : rest.pop())); taken ||= hit !== undefined; }
 }
 function dutyTime(weeks) {
   for (const d of C.duties) { if (dutyDone(d)) continue; d.t += weeks * (1 + skill('sef') * .08); if (dutyDone(d)) toast(`Görev bitti: ${DUTIES[d.i][0]}. Ödülün hazır.`); }
 }
 const dutyTags = (money$, r) => [money$ > 0 ? '+' + money(money$) : '', repGain(r) ? `+${repGain(r)} itibar` : ''].filter(Boolean).map(x => `<em class="good">${x}</em>`).join('');
 function tabDuty() {
-  fillBoard(); const u = DUTY_UNIT[C.office - 1], free = crews() - C.duties.length, left = ROLL_DAY - daily('roll'), fee = u * .1 * 2 ** daily('roll');
+  fillBoard(); const u = DUTY_UNIT[C.office - 1], free = crews() - C.duties.length, left = ROLL_DAY - daily('roll'), fee = daily('roll') ? u * .05 * 2 ** daily('roll') : 0;
   sheet(`<h2>Görevler</h2><p>${free > 0 ? `${free} ekibin boşta.` : 'Bütün ekiplerin işte.'} ${C.office < 4 ? 'Ofis büyüdükçe ekip artar.' : ''}</p>
   <div id="duties">${C.duties.map((d, i) => `<div class="duty"><span><strong>${DUTIES[d.i][0]}</strong><small></small><div class="line"><i></i></div>${prizeTags(DUTIES[d.i][7])}${dutyTags(d.pay, d.rep)}</span><button class="hire" data-claim="${i}">Ödülü al</button></div>`).join('')}</div>
   <h3 style="margin-top:12px">Pano</h3>${C.board.map(i => { const [t, who, w, k, r, , , p] = DUTIES[i], fee = k < 0 ? -k * u : 0; return `<div class="duty ${p ? 'rare' : ''}"><span><strong>${t}</strong><small>${p ? 'Nadir görev. ' : ''}${who}, ${span(w)}</small>${prizeTags(p)}${fee ? `<em class="bad">−${money(fee)}</em>` : ''}${dutyTags(k * u, r)}</span><button class="hire" data-duty="${i}" ${free <= 0 || C.cash < fee ? 'disabled' : ''}>Ekip gönder</button></div>`; }).join('')}
-  <button class="plain" id="reroll" style="margin-top:10px" ${left <= 0 || C.cash < fee ? 'disabled' : ''}>${left > 0 ? `Panoyu yenile: ${cash2(fee)}` : 'Bugünkü yenileme hakkın bitti'}</button><p class="note" style="margin-top:8px">${left > 0 ? `Bugün ${left} yenileme hakkın var, her seferinde ücret ikiye katlanır.` : 'Yarın yeniden açılır.'} Enerji veren görevler nadir, altın verenler çok nadir çıkar.</p>`, true);
+  <button class="plain" id="reroll" style="margin-top:10px" ${left <= 0 || C.cash < fee ? 'disabled' : ''}>${left > 0 ? `Panoyu yenile: ${fee ? cash2(fee) : 'bugünkü ilki bedava'}` : 'Bugünkü yenileme hakkın bitti'}</button><p class="note" style="margin-top:8px">${left > 0 ? `Bugün ${left} yenileme hakkın var, ilkinden sonra ücret ikiye katlanır.` : 'Yarın yeniden açılır.'} Enerji veren görevler nadir, altın verenler çok nadir çıkar.</p>`, true);
   const again = () => { const y = $('card').scrollTop; checkGoals(); showHub('gorev'); $('card').scrollTop = y; };
   document.querySelectorAll('[data-duty]').forEach(b => b.onclick = () => {
     const i = +b.dataset.duty, [t, , w, k, r] = DUTIES[i], p = DUTIES[i][7]; if (!p?.energy && !useEnergy('gorev')) return; if (p) countDaily(p.gold ? 'job_gold' : 'job_energy'); if (k < 0) C.cash += k * u;
@@ -1316,6 +1319,8 @@ const EVENTS = {
   okul_tesekkur: {only: true, q: () => ['Boyattığın okuldan mektup var', 'Velilerden biri daire bakıyormuş.', [['Teşekkür et', '', ['Fiyat +%4', '+4 itibar'], () => { S.buzz = (S.buzz ?? 1) * 1.04; rep(4); return 'Veli arkadaşlarını da getirdi.'; }]]]},
   tavsiye: {only: true, when: () => leftFlats() >= 1, q: () => ['Kaporasını iade ettiğin alıcı döndü', 'Bu sefer kararlı, peşin ödüyor.', [['Sat', '', ['+' + money(price() * 1.05)], () => `Satıldı: ${sellNow(1, 1.05)}`]]]},
 };
+const aylar = (...l) => () => l.includes(dateOf(C.week).m), kazida = () => ['yik', 'dig', 'found'].includes(stepName());
+const SART = {kapora: () => S.sold > 0, kis_erken: aylar(11, 12, 1, 2), don: aylar(12, 1, 2), kuyu: kazida, boru: kazida, tarihi: kazida, arilar: () => S.step > steps().indexOf('f0') + 1 && aylar(4, 5, 6, 7, 8, 9)()}, uyar = k => (!EVENTS[k]?.when || EVENTS[k].when()) && (!SART[k] || SART[k]()); // olayın mevsimi ve aşaması
 function pickEvent(city) { // önce geçmişin sonucu, sonra bölgenin olayı, sonra son zamanlarda çıkmayanlar
   if (C.later.length && Math.random() < .55) return C.later.shift();
   if (Math.random() < .2) return city.often;
@@ -1334,7 +1339,7 @@ const rentN = () => C.homes.reduce((s, h) => s + h.rented, 0), rentWeekly = () =
 const homesValue = () => C.homes.reduce((s, h) => s + (h.rented + h.empty) * h.value, 0), rentRoom = () => Math.max(0, RENT_CAP[C.office - 1] - rentN());
 const adsCost = () => DUTY_UNIT[C.office - 1] * ADS[C.ads][2];
 const interest = () => ADS[C.ads][1] * (1 + skill('satis') * .2) * (.55 + C.rep / 110) * (1 + shine() / 100) * (1 + sponPull()) * datePull() / eco().cool; // ilana ilgi
-const monthly = x => (x * MONTH).toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺';
+const monthly = x => x * MONTH >= 1000 ? money(x * MONTH) : (x * MONTH).toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺';
 const kabaBitti = () => ['finish', 'ready'].includes(stepName());
 const waitTime = () => .17 * Math.min(16, .8 - Math.log(1 - Math.random()) * 4.8 * TIERS[S.tier][2] * crewSales(S) / interest() / (.6 + .6 * overall()));
 
@@ -1428,7 +1433,7 @@ const caseGone = c => c.job ? !jobs.includes(c.job) || c.job.sold >= c.job.mine.
 const casePlace = c => c.job ? `${c.job.P.name}, ${district(...placeOf(c.job.place)).name}` : homeName(c.home);
 function serve(c, by = '') { // müşteriyle ilgilen
   crowd = crowd.filter(x => x !== c); if (caseGone(c)) return; const z = caseValue(c), pre = by ? by + ': ' : ''; C.served++;
-  if (c.kind === 'sikayet') { C.cash -= z; C.rep = Math.min(100, C.rep + .5); toast(`${pre}${c.what.toLocaleLowerCase('tr')} sorunu çözüldü.`); }
+  if (c.kind === 'sikayet') { C.cash -= z; squareUp(); C.rep = Math.min(100, C.rep + .5); toast(`${pre}${c.what.toLocaleLowerCase('tr')} sorunu çözüldü.`); }
   else if (c.kind === 'kiraci') { c.home.empty--; c.home.rented++; toast(`${pre}${c.who} kiracı oldu, günde ${monthly(z)}`); }
   else { C.cash += z; if (c.job) { c.job.net += z; c.job.sold++; if (c.job.lead && c.job.sold >= c.job.mine.length) c.job.lead = null; } else { c.home.empty--; C.profit += z; } toast(`${pre}${c.who} aldı, ${money(z)}`); }
 }
@@ -1574,11 +1579,12 @@ const firmBy = id => { const [c, m, i] = id.split('.'); return firmsOf(c, m)[+i]
 const pulse = (m, w = C.week) => { const t = w / 60, i = Math.floor(t), k = Object.keys(MATS).indexOf(m) + 70, v = n => .92 + seeded(n + 3, k) * .18; return v(i) + (v(i + 1) - v(i)) * (t - i); }; // malzemenin piyasası yavaş yavaş oynar
 const NEED = {beton: 4, demir: 4, tugla: 9, cam: 25, seramik: 25}, loyal = id => Math.min(.08, (C.loyal?.[id] ?? 0) * .02);
 const kirik = () => C.pc?.indirim?.son > C.week ? 1 - C.pc.indirim.r : 1;
-function quote(f, place) { const q = quote0(f, place); if (q) { const k = kirik(); q.total -= q.goods * (1 - k); q.goods *= k; } return q; }
-function quote0(f, place) { // total: 1 = o malzemenin ortalama bedeli
-  const M = MATS[f.m], km = roadKm(f.place, place), away = placeOf(f.place)[0] !== placeOf(place)[0]; if (km > M.max) return null; const goods = f.base * pulse(f.m) * (1 - loyal(f.id)), fee = km ? km * M.km + (away ? .025 : .005) : 0, days = f.prep + (km > 60 ? .25 : 0) + km / 600; return {f, km, away, goods, fee, total: goods + fee, days, late: Math.max(0, days - NEED[f.m] / DAY)};
+function quote(f, place, far) { const q = quote0(f, place, far); if (q) { const k = kirik(); q.total -= q.goods * (1 - k); q.goods *= k; } return q; }
+function quote0(f, place, far) { // total: 1 = o malzemenin ortalama bedeli
+  const M = MATS[f.m], km = roadKm(f.place, place), away = placeOf(f.place)[0] !== placeOf(place)[0]; if (km > M.max && !far) return null; const goods = f.base * pulse(f.m) * (1 - loyal(f.id)), fee = km ? Math.min(km, M.max) * M.km + (away ? .025 : .005) : 0, days = f.prep + (km > 60 ? .25 : 0) + km / 600; return {f, km, away, goods, fee, total: goods + fee, days, late: Math.max(0, days - NEED[f.m] / DAY)};
 }
-const allQuotes = (m, place, cities = cityKeys) => cities.flatMap(c => firmsOf(c, m)).map(f => quote(f, place)).filter(Boolean);
+const farQuote = (m, place) => cityKeys.flatMap(c => firmsOf(c, m)).filter(f => f.grade).map(f => quote(f, place, true)).sort((a, b) => a.km - b.km)[0]; // yakında firma yoksa en yakını gelir
+const allQuotes = (m, place, cities = cityKeys) => { const l = cities.flatMap(c => firmsOf(c, m)).map(f => quote(f, place)).filter(Boolean); if (l.some(q => q.f.grade) || cities.length < cityKeys.length) return l; return [...l, farQuote(m, place)]; };
 function autoFirm(m, place) { const r = RULES[C.buyRule ?? 'denge'][1], l = allQuotes(m, place).filter(q => q.f.grade); return l.sort((a, b) => r(a) - r(b))[0]; } // otomatik seçim düşük kaliteyi hiç almaz
 function chosen(m, place) { const id = C.deals?.[placeOf(place)[0]]?.[m], q = id && quote(firmBy(id), place); return q || autoFirm(m, place); }
 const orderFor = place => Object.keys(MATS).map(m => chosen(m, place)), matCost = (q, cost) => cost * MATS[q.f.m].share, townOf = p => { const [c, q] = placeOf(p); return [district(c, q).name, CITIES[c].name]; };
@@ -1775,11 +1781,11 @@ const pickBy = (a, n, k) => a[Math.floor(seeded(n, k) * a.length)];
 const ROOMS = [['1+1', .62, 58], ['2+1', .84, 92], ['3+1', 1, 126], ['4+1', 1.28, 168]], STATE = [['Yeni', 1], ['Bakımlı', .95], ['Masraflı', .8]];
 const OWNERS = ['Ahmet Bey', 'Fatma Hanım', 'Hüseyin Bey', 'Zeynep Hanım', 'Salih Bey', 'Gülten Hanım', 'Osman Bey', 'Aylin Hanım', 'İsmail Bey', 'Nurten Hanım', 'Serkan Bey', 'Meral Hanım', 'Cemal Bey', 'Pınar Hanım', 'Veli Bey', 'Suna Hanım'], AGENCIES = ['Anahtar Gayrimenkul', 'Köşebaşı Emlak', 'Yuvam Emlak', 'Çatı Gayrimenkul', 'Meydan Emlak', 'Tapu Köşesi', 'Mavi Kapı Emlak', 'Sokak Lambası Emlak'];
 const FAULT = {
-  arsa: [['zemin', 'Zemini zayıf, temel güçlendirme ister.', .86], ['terk', 'Bir kısmı yola gidiyor, arsa küçülecek.', .84], ['hisse', 'Tapusu hisseli, ortakla uğraşılacak.', .82]], riskli: [['zemin', 'Zemini zayıf, temel güçlendirme ister.', .87], ['kiraci', 'İçinde çıkmak istemeyen bir kiracı var.', .88]],
+  arsa: [['zemin', 'Zemini zayıf, temel güçlendirme ister.', .86], ['terk', 'Bir kısmı yola gidiyor, proje yeniden çizilecek: %6 ek masraf.', .84], ['hisse', 'Tapusu hisseli, ortağın payı alınacak: %5 ek masraf.', .82]], riskli: [['zemin', 'Zemini zayıf, temel güçlendirme ister.', .87], ['kiraci', 'İçinde çıkmak istemeyen bir kiracı var.', .88]],
   konut: [['tesisat', 'Su tesisatı çürümüş, yenilenmesi gerek.', .86], ['nem', 'Kuzey odalarda rutubet var.', .88], ['iskan', 'İskânı yok, krediyle satılamaz.', .84]], isyeri: [['ruhsat', 'İş yeri ruhsatı alınamıyor.', .84], ['tesisat', 'Elektrik tesisatı yönetmeliğe uymuyor.', .87]],
 };
 const near5 = x => { const s = x < 2 ? .05 : x < 10 ? .1 : x < 50 ? .5 : 1; return Math.max(.05, Math.round(x / s) * s); }; // ilan fiyatları yuvarlak olur
-const cash2 = x => x < .0005 ? '0\u00a0₺' : x < 1 ? Math.round(x * 1000) + '\u00a0bin\u00a0₺' : x.toLocaleString('tr', {maximumFractionDigits: 2}) + '\u00a0mn\u00a0₺';
+const cash2 = x => x >= 1000 ? money(x) : x < .0005 ? '0\u00a0₺' : x < 1 ? Math.round(x * 1000) + '\u00a0bin\u00a0₺' : x.toLocaleString('tr', {maximumFractionDigits: 2}) + '\u00a0mn\u00a0₺';
 const plain = t => t.toLocaleLowerCase('tr').replace(/[ıİ]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ğ/g, 'g').replace(/ş/g, 's').replace(/ç/g, 'c');
 const market = () => C.mk ??= {no: 1200 + Math.floor(Math.random() * 700), ads: [], sold: [], fav: [], alert: null, step: 0};
 const kindUnit = id => (PROJECTS[id].unit ?? 'Daire').toLocaleLowerCase('tr');
@@ -1813,7 +1819,7 @@ function adFacts(a) { // ilanın sabit ayrıntıları
   } else {
     const P = PROJECTS[a.id], villa = P.style === 'villa', r = a.t === 'konut' && !villa && P.style !== 'yali' ? ROOMS[Math.floor(seeded(n, 11) ** .8 * 4)] : null; f.villa = villa; f.rooms = r ? r[0] : villa || P.style === 'yali' ? pickBy(['4+1', '5+1', '5+2'], n, 12) : null; f.size = r ? r[1] : .9 + seeded(n, 13) * .2;
     f.m2 = Math.round((r ? r[2] : villa ? 280 : P.style === 'yali' ? 210 : a.id === 14 ? 180 : a.id === 5 ? 85 : 110) * (.93 + seeded(n, 14) * .16)); f.state = a.done ? 0 : seeded(n, 15) < .25 ? 2 : seeded(n, 15) < .75 ? 1 : 0; f.age = f.state === 0 ? Math.floor(seeded(n, 16) * 4) : 4 + Math.floor(seeded(n, 16) * 26); f.ageK = Math.max(.76, 1 - f.age * .008);
-    f.total = villa ? 2 : P.floors; f.floor = villa ? null : 1 + Math.floor(seeded(n, 17) * f.total); f.heat = pickBy(['Doğalgaz kombi', 'Merkezi pay ölçer', 'Yerden ısıtma', 'Klima'], n, 18); f.face = pickBy(['Güney', 'Doğu', 'Batı', 'Güney doğu', 'Kuzey'], n, 19); f.tenant = seeded(n, 20) < .16;
+    f.total = villa ? 2 : P.floors; f.floor = villa ? null : 1 + Math.floor(seeded(n, 17) * f.total); f.heat = pickBy(['Doğal gaz kombi', 'Merkezi pay ölçer', 'Yerden ısıtma', 'Klima'], n, 18); f.face = pickBy(['Güney', 'Doğu', 'Batı', 'Güneydoğu', 'Kuzey'], n, 19); f.tenant = seeded(n, 20) < .16;
   }
   return f;
 }
@@ -1932,7 +1938,7 @@ function wireAds() {
   document.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { shop.pick = market().ads.find(a => a.no === +b.dataset.ad); if (!shop.pick) return; shop.back = $('room').scrollTop; shop.slide = 0; shop.sure = ''; drawRoom(true); $('room').scrollTop = 0; });
   document.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => { const m = market(), n = +b.dataset.fav; m.fav = m.fav.includes(n) ? m.fav.filter(x => x !== n) : [...m.fav, n]; b.setAttribute('aria-pressed', m.fav.includes(n)); save(); }); fillShots();
 }
-function shopFav() { const m = market(), l = m.ads.filter(a => m.fav.includes(a.no)); $('shopBody').innerHTML = l.map(adRow).join('') || '<div class="panel"><strong>Favorin yok.</strong><p class="note">Beğendiğin ilanın kalbine dokun. Fiyatı düşünce ya da satılınca haber veririz.</p></div>'; wireAds(); }
+function shopFav() { const m = market(), l = m.ads.filter(a => m.fav.includes(a.no)); $('shopBody').innerHTML = l.map(adRow).join('') || '<div class="panel"><strong>Favorin yok.</strong><p class="note">Beğendiğin ilanın kalbine tıkla. Fiyatı düşünce ya da satılınca haber veririz.</p></div>'; wireAds(); }
 function shopSold() {
   const m = market(); $('shopBody').innerHTML = `<p class="note" style="margin:0 2px 10px">Son satışlar. Teklif vermeden önce bak, neyin kaça gittiğini görürsün.</p>${m.sold.map(a => { const d = adFacts(a), n = Math.max(1, Math.round((a.at - a.w) / DAY)), ago = Math.floor((C.week - a.at) / DAY), g = Math.round((1 - a.z / a.p0) * 100); return `<div class="ad done"><div class="adOpen"><span class="pic">${adShot(adPhoto(a))}<b>SATILDI</b></span><span class="txt"><strong>${adName(a, d)}, ${d.m2} m²</strong><small>${d.dist}, ${d.city}</small><span class="price">${a.z < a.p0 ? `<s>${cash2(a.p0)}</s>` : ''}<b>${cash2(a.z)}</b></span><small>${n} günde satıldı${g > 1 ? `, ilk fiyattan %${g} ucuza` : ''}. ${ago ? ago + ' gün önce' : 'Bugün'}, ${esc(a.by)}</small></span></div></div>`; }).join('')}`; fillShots();
 }
@@ -1982,7 +1988,7 @@ const spotM2 = (no, id) => Math.round(NEED_M2[id] * (1 + seeded(no, 95) ** 1.6 *
 const sizeText = (id, m2) => { const n = sizePlus(id, m2); return `${m2Text(m2)} arsa${n ? `, ${n === 1 ? 'bir' : 'iki'} kat fazla izin` : sizePrice(id, m2) > 1 ? ', geniş bahçe payı' : ''}`; };
 function tooSmall(l) { return at(l.place, () => PROJECTS.map((P, id) => ({P, id, o: offer(P)})).filter(x => x.P.office <= C.office && (x.P.style !== 'yali' || l.setting === 'sahil')).map(x => ({...x, small: l.sz && l.m2 < NEED_M2[x.id] * .97, low: landOf(x.o) > l.base * 1.12})).filter(x => x.small !== x.low && (x.small || x.low)).slice(0, 4).map(x => `<div class="noFit"><b>${x.P.name}</b><small>${x.small ? `En az ${m2Text(NEED_M2[x.id])} arsa ister` : 'Bu arsanın emsali yetmez'}</small></div>`).join('')); }
 const landStart = l => { const fee = branchFee(...placeOf(l.place)); return fee; }; // o ilçede şube yoksa açılış bedeli
-const beklenen = () => (.77 + C.rep / 260) * eco().pr * .87, plansFor = l => at(l.place, () => lotFits(l).map(id => { const o0 = offer(PROJECTS[id]), fit = placeFit(id, l.no, l.place, l.setting), P = sized({...o0, price: o0.price * SETTINGS[l.setting][1] * fit * (l.sz ? sizePrice(id, l.m2) : 1)}, permitOf(o0) + l.plus + (l.sz ? sizePlus(id, l.m2) : 0)), all = flatsOf(P), extra = P.cost * (l.bad === 'zemin' ? .08 : l.bad === 'kiraci' ? .04 : 0); return {id, P, extra, fit, n: l.share ? all - Math.floor(all / 2) : all, get gain() { return this.n * P.price * beklenen() - P.cost * (1.06 + FEE) - extra; }}; }));
+const beklenen = () => (.77 + C.rep / 260) * eco().pr * .87, plansFor = l => at(l.place, () => lotFits(l).map(id => { const o0 = offer(PROJECTS[id]), fit = placeFit(id, l.no, l.place, l.setting), P = sized({...o0, price: o0.price * SETTINGS[l.setting][1] * fit * (l.sz ? sizePrice(id, l.m2) : 1)}, permitOf(o0) + l.plus + (l.sz ? sizePlus(id, l.m2) : 0)), all = flatsOf(P), extra = P.cost * ({zemin: .08, kiraci: .04, hisse: .05, terk: .06}[l.bad] ?? 0); return {id, P, extra, fit, n: l.share ? all - Math.floor(all / 2) : all, get gain() { return this.n * P.price * beklenen() - P.cost * (1.06 + FEE) - extra; }}; }));
 function roomAd(a) {
   const el = $('room'), d = adFacts(a), c = adCost(a), total = adTotal(a), gap = adGap(a), fair = adFair(a), block = adBlock(a), poor = C.cash < total, land = !!a.base, gone = !market().ads.includes(a), bad = a.f && FAULT[a.t].find(f => f[0] === a.f), row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const l = land && {m2: d.m2, sz: a.sz, no: a.no, place: a.place, setting: a.set, base: a.base, plus: a.plus, bad: a.seen ? a.f : '', share: 0}, plans = land ? plansFor(l).sort((x, y) => y.gain - x.gain) : [], like = market().ads.filter(x => x !== a && x.t === a.t).sort((x, y) => Math.abs(Math.log(x.p / a.p)) + (x.place.split(':')[0] === a.place.split(':')[0] ? 0 : .5) - Math.abs(Math.log(y.p / a.p)) - (y.place.split(':')[0] === a.place.split(':')[0] ? 0 : .5)).slice(0, 3);
@@ -2054,7 +2060,7 @@ function estateHome(h) {
   const el = $('room'), n = units(h), cap = Math.min(n, 60), on = estate.unit, cond = condOf(h), fix = fixCost(h), row = (k, v) => `<span><small>${k}</small><strong>${v}</strong></span>`, back = () => { estate.pick = null; drawRoom(true); el.scrollTop = estate.back ?? 0; }, again = () => { checkGoals(); save(); drawRoom(true); };
   el.innerHTML = `<div class="estate"><button class="crumb" id="estBack">${icon('back')}Mülklerim</button><div class="hero pic">${homePhoto(h)}</div><h2>${h.name}</h2><p>${h.place ? lotPlace(h) : 'Eski kayıt'}. ${homeNote(h)}.</p>
   <div class="panel cells3 six">${row('Değeri', cash2(n * h.value * eco().pr))}${row('Günlük kira', cash2(h.rented * rentOf(h) * DAY))}${row('Kazandırdığı', cash2(h.got ?? 0))}</div>
-  <div class="panel"><h3>${n > 1 ? 'Daireler ve kiracılar' : 'Kiracı'}</h3><div class="units">${Array.from({length: cap}, (_, i) => `<button data-unit="${i}" class="${i < h.rented ? 'c1' : h.mode === 'satis' ? 'c2' : 'c3'}" aria-pressed="${on === i}" aria-label="${i + 1} numara">${i + 1}</button>`).join('')}${n > cap ? `<span>+${n - cap}</span>` : ''}</div><p class="note">${on === null || on >= n ? 'Bir numaraya dokun, kimin oturduğunu gör.' : on < h.rented ? `${on + 1} numara: ${tenantOf(h, on)}, günde ${cash2(rentOf(h) * DAY)} ödüyor.` : `${on + 1} numara ${h.fix ? 'tadilatta' : h.mode === 'satis' ? 'satılık, alıcı bekliyor' : h.mode === 'kira' ? 'kiracı bekliyor' : 'boş duruyor'}.`}</p></div>
+  <div class="panel"><h3>${n > 1 ? 'Daireler ve kiracılar' : 'Kiracı'}</h3><div class="units">${Array.from({length: cap}, (_, i) => `<button data-unit="${i}" class="${i < h.rented ? 'c1' : h.mode === 'satis' ? 'c2' : 'c3'}" aria-pressed="${on === i}" aria-label="${i + 1} numara">${i + 1}</button>`).join('')}${n > cap ? `<span>+${n - cap}</span>` : ''}</div><p class="note">${on === null || on >= n ? 'Bir numaraya tıkla, kimin oturduğunu gör.' : on < h.rented ? `${on + 1} numara: ${tenantOf(h, on)}, günde ${cash2(rentOf(h) * DAY)} ödüyor.` : `${on + 1} numara ${h.fix ? 'tadilatta' : h.mode === 'satis' ? 'satılık, alıcı bekliyor' : h.mode === 'kira' ? 'kiracı bekliyor' : 'boş duruyor'}.`}</p></div>
   ${h.fix ? '' : `<div class="panel"><h3>Boş kalanlar ne olsun?</h3>${segment('mode', [['kira', 'Kirala'], ['satis', 'Sat'], ['bos', 'Beklet']], h.mode)}<h3 style="margin-top:14px">Kira ne kadar olsun?</h3>${segment('rent', Object.entries(RENTS).map(([k, r]) => [k, r[0]]), h.rent ?? 'normal')}<p class="note">${{ucuz: 'Kiracı çabuk bulunur, uzun süre oturur. Kira %15 düşük.', normal: 'Piyasa kirası.', yuksek: 'Kira %20 yüksek. Kiracı zor bulunur, çabuk taşınır.'}[h.rent ?? 'normal']} ${h.unit[0].toLocaleUpperCase('tr') + h.unit.slice(1)} başına günde ${cash2(rentOf(h) * DAY)}.</p></div>`}
   <div class="panel"><div class="row"><h3 class="grow">Binanın durumu</h3><b class="${cond < 60 ? 'bad' : cond < 80 ? '' : 'good'}">%${cond}</b></div><div class="line cond"><i style="width:${cond}%;background:var(--${cond < 60 ? 'bad' : cond < 80 ? 'go' : 'good'})"></i></div><p class="note">Bakımsız kalırsa kiracı kaçar, yenisi zor gelir.</p>${segment('care', [[0, 'Kendim yaparım'], [1, 'Yönetici yapsın']], h.care ? 1 : 0)}<p class="note">${h.care ? 'Yönetici binayı bakımlı tutar, kiranın %8’ini alır.' : 'Yönetici tutarsan bina hep bakımlı kalır, kiranın %8’ini alır.'}</p>${cond < 96 ? `<button class="plain" id="estCare" ${C.cash < fix ? 'disabled' : ''}>Şimdi bakım yap: ${cash2(fix)}</button>` : ''}${h.worn && !h.fix && h.empty ? `<button class="plain" id="estFix" ${C.cash < h.value * .1 ? 'disabled' : ''}>Tadilat yap: ${cash2(h.value * .1)}, 5 gün, değer +%25</button>` : ''}</div>
   ${h.rented ? `<button class="plain" id="estAll">Hepsini kiracılarıyla devret: ${cash2(n * h.value * .85)}</button>` : ''}</div>`;
@@ -2086,7 +2092,7 @@ function estateWork(w) {
 const PURSE = 'muteahhitpc-cuzdan', FULL = 100, REFILL = 90, WORK_ENERGY = {insaat: 10, ihale: 6, gorev: 3}; // REFILL: bir enerji kaç saniyede dolar
 let purse = {gold: 30, energy: FULL, at: Date.now(), day: '', streak: 0, card: 0, once: []}; try { purse = {...purse, ...JSON.parse(localStorage.getItem(PURSE))}; } catch {}
 const keepPurse = () => { try { localStorage.setItem(PURSE, JSON.stringify(purse)); } catch {} };
-const hasCard = () => purse.card > Date.now(), energyMax = () => hasCard() ? 150 : FULL, refill = () => REFILL * 1000 / (hasCard() ? 2 : 1), noEnergy = false;
+const hasCard = () => purse.card > Date.now(), energyMax = () => hasCard() ? 150 : FULL, refill = () => REFILL * 1000 / (hasCard() ? 2 : 1), noEnergy = true;
 function fillEnergy() { const now = Date.now(), n = Math.floor((now - purse.at) / refill()); if (now < purse.at) purse.at = now; if (n < 1) return; if (purse.energy < energyMax()) { purse.energy = Math.min(energyMax(), purse.energy + n); purse.at += n * refill(); keepPurse(); } else purse.at = now; }
 function useEnergy(kind) { // yalnız yeni iş başlatırken gider; süren inşaat, satış ve kira enerji istemez
   if (noEnergy && !purse.test) return true; fillEnergy(); const n = WORK_ENERGY[kind];
@@ -2101,7 +2107,7 @@ const turboGold = () => Math.max(3, Math.ceil(daysLeft() * 2 * (1 + (proj().offi
 let turboSure = 0;
 const inJob = (j, f) => { const keep = S; S = j; try { return f(); } finally { S = keep; } };
 function startTurbo() {
-  const n = turboGold(); if (purse.gold < n) { openStore('altin'); return toast(`${n} altın gerekiyor, sende ${purse.gold} var.`); }
+  const n = turboGold(); if (purse.gold < n) { openStore('one'); return toast(`${n} altın gerekiyor, sende ${purse.gold} var.`); }
   if (C.cash < costLeft() || C.owe > 0) return toast(`Kalan maliyet ${money(costLeft())}, kasan yetmiyor. Önce daire sat.`);
   if (Date.now() > turboSure) { turboSure = Date.now() + 5000; return; } turboSure = 0; addGold(-n); S.turbo = 1; play('goal'); save();
 }
@@ -2118,7 +2124,7 @@ const PACKS = {
 };
 function givePack(k) { const p = PACKS[k]; if (p.once && purse.once.includes(k)) return false; if (p.once) purse.once = [...purse.once, k]; if (p.gold) purse.gold += p.gold; if (p.card) purse.card = Math.max(Date.now(), purse.card) + p.card * 864e5; if (p.energy) addEnergy(p.energy); if (p.bags) C.cash += BAG[C.office - 1] * p.bags; keepPurse(); save(); return true; }
 const today = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, giftReady = () => purse.day !== today(), GIFTS = [5, 5, 8, 8, 10, 10, 20], giftDay = () => purse.day === today() ? Math.max(0, purse.streak - 1) % 7 : (purse.day === today(new Date(Date.now() - 864e5)) ? purse.streak : 0) % 7;
-function takeGift() { if (!giftReady()) return; const i = giftDay(), n = GIFTS[i] + (hasCard() ? 10 : 0); purse.streak = i + 1; purse.day = today(); addGold(n); addEnergy(20); play('goal'); toast(`Günlük hediye: ${n} altın ve 20 enerji.`); }
+function takeGift() { if (!giftReady()) return; const i = giftDay(), n = GIFTS[i] + (hasCard() ? 10 : 0); purse.streak = i + 1; purse.day = today(); addGold(n); addEnergy(20); play('goal'); toast(`Günlük hediye: ${n} altın.`); }
 const say2 = x => typeof x === 'function' ? x() : x;
 function drawWallet() { // enerji ve altın üst çubukta, her ekranda görünür
   fillEnergy(); set('fundE', `${purse.energy}/${energyMax()}`); set('fundG', purse.gold.toLocaleString('tr')); $('funds').classList.toggle('low', purse.energy < WORK_ENERGY.insaat); $('toStore').classList.toggle('ready', giftReady());
@@ -2145,15 +2151,16 @@ const ARTS = {
 const pic = k => `<svg class="art3" viewBox="0 0 120 108" aria-hidden="true">${GRAD}${ARTS[k]}</svg>`;
 
 /* --- mağaza ekranı --- */
-const STORE_TABS = {one: 'Öne çıkan', altin: 'Altın', enerji: 'Enerji', para: 'Para', hiz: 'Hızlandır', hediye: 'Hediye'};
+const STORE_TABS = {one: 'Altın', para: 'Para', hiz: 'Hızlandır'};
+const bedava = `<div class="panel"><h3>Altın nereden gelir?</h3><dl class="spec"><div><dt>Günlük hediye</dt><dd>5 ile 20 arası</dd></div><div><dt>Hedef tamamla</dt><dd>3 altın</dd></div><div><dt>Ofisi büyüt</dt><dd>10 altın</dd></div><div><dt>Nadir görevler</dt><dd>2 ile 5 arası</dd></div></dl></div>`;
 const packParts = p => [p.gold && ['altin2', `${p.gold} altın`, 'İnşaat bitir, enerji ya da para al'], p.energy && ['enerji2', `${p.energy} enerji`, `${Math.floor(p.energy / WORK_ENERGY.insaat)} inşaat başlatır`], p.bags && ['para2', money(BAG[C.office - 1] * p.bags), 'Şirketin kasasına'], p.card && ['enerji2', '150’lik enerji deposu', '30 gün boyunca'], p.card && ['enerji1', 'İki kat hızlı dolan enerji', '30 gün boyunca'], p.card && ['altin1', 'Her gün 10 altın', 'Günlük hediyene eklenir']].filter(Boolean);
 const goldCards = kind => `<div class="goods">${WITH_GOLD.map((g, i) => [g, i]).filter(([g]) => g[0] === kind).map(([[k, t, d, n], i], j) => `<button class="good-card buy" data-gold="${i}">${pic((kind === 'energy' ? ['enerji1', 'enerji2'] : ['para1', 'para2', 'para3'])[j])}<strong>${say2(t)}</strong><small>${say2(d)}</small><b class="cost ${purse.gold < n ? 'short' : ''}">${icon('gold')}${n}</b></button>`).join('')}</div>`;
 const goldPacks = () => `<div class="goods">${['avuc', 'kese', 'sandik'].map((k, i) => { const p = PACKS[k]; return `<button class="good-card buy" data-pack="${k}">${p.tag ? `<em class="ribbon">${p.tag}</em>` : ''}${pic('altin' + (i + 1))}<strong>${p.name}</strong><small>${['Küçük başlangıç', 'Kese dolusu altın', 'Sandık dolusu altın'][i]}</small><b class="cost tl">${p.price}</b></button>`; }).join('')}</div>`;
 const heroPack = k => { const p = PACKS[k], had = p.once && purse.once.includes(k); return `<button class="hero-pack ${k}" data-pack="${k}" ${had ? 'disabled' : ''}><span><small>${p.once ? 'Bir kez alınır' : '30 gün geçerli'}</small><strong>${p.name.split(',')[0]}</strong><i>${packParts(p).map(x => `<em>${x[1]}</em>`).join('')}</i><b>${had ? 'Aldın' : p.price}</b></span>${pic(k)}</button>`; };
 const closedNote = '<p class="note shut">Gerçek parayla satın alma henüz açık değil, uygulama mağazasına çıkınca açılacak. Fiyatlar taslak.</p>';
-function giftPanel() { const g = giftDay(), got = !giftReady(); return `<div class="panel"><h3>Günlük hediye</h3><p class="note">Her gün gel, hediye büyüsün.</p><div class="gifts">${GIFTS.map((n, i) => `<div class="${i < g || (got && i === g) ? 'got' : i === g ? 'now' : ''}"><small>${i + 1}. gün</small>${icon('gold')}<b>${n}</b></div>`).join('')}</div><button class="hire wide" id="gift" ${got ? 'disabled' : ''}>${got ? 'Bugünkünü aldın, yarın gel' : `${GIFTS[g] + (hasCard() ? 10 : 0)} altın ve 20 enerji al`}</button></div>`; }
+function giftPanel() { const g = giftDay(), got = !giftReady(); return `<div class="panel"><h3>Günlük hediye</h3><p class="note">Her gün gel, hediye büyüsün.</p><div class="gifts">${GIFTS.map((n, i) => `<div class="${i < g || (got && i === g) ? 'got' : i === g ? 'now' : ''}"><small>${i + 1}. gün</small>${icon('gold')}<b>${n}</b></div>`).join('')}</div><button class="hire wide" id="gift" ${got ? 'disabled' : ''}>${got ? 'Bugünkünü aldın, yarın gel' : `${GIFTS[g] + (hasCard() ? 10 : 0)} altın al`}</button></div>`; }
 const STORE_BODY = {
-  one: () => `${giftReady() ? giftPanel() : ''}${heroPack('cirak')}${heroPack('usta')}${heroPack('kart')}${closedNote}<h3>Altın</h3>${goldPacks()}`,
+  one: () => `${giftPanel()}${bedava}`,
   altin: () => `${goldPacks()}${closedNote}<div class="panel"><h3>Bedava altın</h3><dl class="spec"><div><dt>Günlük hediye</dt><dd>5 ile 20 arası</dd></div><div><dt>Hedef tamamla</dt><dd>3 altın</dd></div><div><dt>Ofisi büyüt</dt><dd>10 altın ve dolu enerji</dd></div></dl></div>`,
   enerji: () => `<div class="panel tank"><div class="row"><h3 class="grow">Enerjin</h3><b>${purse.energy} / ${energyMax()}</b></div><div class="line"><i style="width:${Math.min(100, purse.energy / energyMax() * 100)}%"></i></div><p class="note">${purse.energy >= energyMax() ? 'Depon dolu.' : `${minutes(fullIn())} sonra kendiliğinden dolar.`} ${C.story ? 'Hikâyede enerji harcanmaz. ' : ''}İnşaat başlatmak ${WORK_ENERGY.insaat}, ihale ${WORK_ENERGY.ihale}, görev ${WORK_ENERGY.gorev} enerji. Süren inşaat, satış ve kira istemez.</p></div>${goldCards('energy')}${heroPack('kart')}${closedNote}`,
   para: () => `<p class="note">Para doğrudan ${esc(C.name)} kasasına girer. Ofisin büyüdükçe aynı altına daha çok para gelir.</p>${goldCards('cash')}`,
@@ -2291,7 +2298,7 @@ function roomBridge() {
   ${BRIDGES.map((L, i) => { const st = C.bridge?.[i] ?? 0, open = i <= n; return `<button class="panel bridge" data-bridge="${i}" ${open ? '' : 'disabled'}><i>${open ? i + 1 : icon('lock')}</i><span class="grow"><strong>${L.n}</strong><small>${L.gap * 5} metre, ${L.cars > 1 ? L.cars + ' ' : ''}${{pikap: 'pikap', minibus: 'minibüs', kamyon: 'mikser', tir: 'tır'}[L.car]} geçecek</small><small>${st ? 'Yapıldı' : `En çok ${cash2(bridgePay(i, 3))}`}</small></span>${starRow(st)}</button>`; }).join('')}</div>`;
   $('roomBack').onclick = closeRoom; document.querySelectorAll('[data-bridge]').forEach(b => b.onclick = () => { hideRoom(); openMini(bridgeGame(+b.dataset.bridge)); });
 }
-const bridgeCard = () => !got('kopru') ? '' : `<button class="bridgeCard" data-bridges><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 38h104" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 38L36 14l16 24 16-24 16 24 16-24M36 14h64" fill="none" stroke="#ffc58f" stroke-width="4" stroke-linejoin="round"/><path d="M4 38v18M116 38v18" stroke="#8fa1c9" stroke-width="7"/><path d="M48 24h16v9H48zM64 27h7l3 6H64z" fill="#ff7a2e"/></svg><span><strong>Köprü işleri</strong><small>${bridgeDone() ? `${bridgeDone()} / ${BRIDGES.length} köprü yapıldı` : 'Kendin kur, araçlar geçsin'}</small></span></button>`, wireBridge = () => document.querySelectorAll('[data-bridges]').forEach(b => b.onclick = () => openRoom('kopru'));
+const bridgeCard = () => true ? '' : `<button class="bridgeCard" data-bridges><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 38h104" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M20 38L36 14l16 24 16-24 16 24 16-24M36 14h64" fill="none" stroke="#ffc58f" stroke-width="4" stroke-linejoin="round"/><path d="M4 38v18M116 38v18" stroke="#8fa1c9" stroke-width="7"/><path d="M48 24h16v9H48zM64 27h7l3 6H64z" fill="#ff7a2e"/></svg><span><strong>Köprü işleri</strong><small>${bridgeDone() ? `${bridgeDone()} / ${BRIDGES.length} köprü yapıldı` : 'Kendin kur, araçlar geçsin'}</small></span></button>`, wireBridge = () => document.querySelectorAll('[data-bridges]').forEach(b => b.onclick = () => openRoom('kopru'));
 /* ================= HEDEFLER ================= */
 function roomGoals() {
   const list = GOALS.map((g, i) => [g, i]).filter(([, i]) => !(C.story && i === LOAN_GOAL)), done = list.filter(([, i]) => C.won[i]).length;
@@ -2304,7 +2311,7 @@ const BANK_CAP = [5, 25, 80, 220, 500], CUTS = [[.25, 'Az'], [.5, 'Yarısı'], [
 const BANKS = {
   cinar: {name: 'Çınar Bankası', text: 'Faizi düşük, ama kredi notuna çok bakar.', cap: 1, home: .25, r: .0142, fee: .01, min: 60, done: 0, late: 3, terms: [8, 16, 32], c: '#12734a', logo: '<path d="M12 21v-7M12 14c-6 1-8-3-7-6 2-1 3 0 3 0s0-4 4-5c4 1 4 5 4 5s1-1 3 0c1 3-1 7-7 6z"/>'},
   kale: {name: 'Kale Yapı Bankası', text: 'Müteahhitlerin bankası. Limiti en yüksek.', cap: 1.7, home: .35, r: .0202, fee: .02, min: 35, done: 5, late: 3, terms: [16, 32, 48], c: '#27364d', logo: '<path d="M4 21V6h3v3h3V6h4v3h3V6h3v15zM10 21v-5h4v5"/>'},
-  marti: {name: 'Martı Bank', text: 'Telefondan anında kredi, masraf yok. Limiti küçük.', cap: .4, home: 0, r: .0225, fee: 0, min: 30, done: 0, late: 3, terms: [4, 8, 16], c: '#1c7ed6', logo: '<path d="M2 11c4-4 8-2 10 3 2-5 6-7 10-3M6 18c4 2 8 2 12 0"/>'},
+  marti: {name: 'Martı Bank', text: 'Aynı gün onaylı kredi, masraf yok. Limiti küçük.', cap: .4, home: 0, r: .0225, fee: 0, min: 30, done: 0, late: 3, terms: [4, 8, 16], c: '#1c7ed6', logo: '<path d="M2 11c4-4 8-2 10 3 2-5 6-7 10-3M6 18c4 2 8 2 12 0"/>'},
   liman: {name: 'Liman Ticaret Bankası', text: 'Kısa vade, düşük faiz. Masrafı yüksek.', cap: .8, home: .15, r: .0128, fee: .035, min: 45, done: 2, late: 2, terms: [4, 8, 12], c: '#0b7285', logo: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M4 14c0 5 4 7 8 7s8-2 8-7"/>'},
   acil: {name: 'Acil Finans', text: 'Notuna bakmaz, hemen verir. Faizi çok yüksek.', cap: .3, home: 0, r: .048, fee: .05, min: 0, done: 0, late: 2, terms: [4, 8, 16], c: '#c2410c', logo: '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>'},
 };
@@ -2316,17 +2323,17 @@ const loanBlock = k => { const b = BANKS[k]; return C.loans.some(l => l.bank ===
 const loanRate = k => BANKS[k].r * eco().int * keepsOf('muhasebe', .1) * (1.2 - C.credit / 250); // aylık faiz, kredi çekilirken sabitlenir
 const instalment = (x, r, n) => x * r / (1 - (1 + r) ** -n);
 const creditName = () => C.credit >= 75 ? 'Çok iyi' : C.credit >= 45 ? 'İyi' : C.credit >= 15 ? 'Zayıf' : 'Kara liste';
-const loanMoney = x => x.toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺', percent = x => '%' + (x * 100).toFixed(2).replace('.', ',');
+const loanMoney = x => x >= 1000 ? money(x) : x.toFixed(2).replace('.', ',') + '\u00a0mn\u00a0₺', percent = x => '%' + (x * 100).toFixed(2).replace('.', ',');
 function takeLoan(k, x, n) {
   if (loanBlock(k)) return; const b = BANKS[k]; x = Math.min(x, loanRoom(k)); if (x <= 0) return; const r = loanRate(k), z = x * (1 - b.fee);
-  C.loans.push({bank: k, left: x, r, pay: instalment(x, r, n), n, next: C.week + MONTH, late: 0}); C.cash += z; toast(`${b.name}: ${money(z)} hesabında. İlk taksit yarın.`);
+  C.loans.push({bank: k, left: x, x, r, pay: instalment(x, r, n), n, next: C.week + MONTH, late: 0}); C.cash += z; toast(`${b.name}: ${money(z)} hesabında. İlk taksit yarın.`);
 }
 function loanClosed(l) { C.loans = C.loans.filter(x => x !== l); C.paidLoans++; C.credit = Math.min(100, C.credit + 6); toast(`${BANKS[l.bank].name} kredisi kapandı, kredi notun yükseldi.`); checkGoals(); }
 function loanTime() { // taksitler ayda bir kendiliğinden ödenir
   for (const l of [...C.loans]) {
     if (C.week < l.next) continue; const b = BANKS[l.bank]; l.next += MONTH; l.left *= 1 + l.r; const z = Math.min(l.pay, l.left);
-    if (C.cash >= z) { C.cash -= z; l.left -= z; l.late = 0; l.n = Math.max(0, l.n - 1); C.credit = Math.min(100, C.credit + .4); if (l.left < .001) loanClosed(l); continue; }
-    l.left *= 1.03; l.late++; C.credit = Math.max(0, C.credit - 8); if (l.late < b.late) { toast(`${b.name} taksiti ödenemedi: ${loanMoney(z)}. ${b.late - l.late} gün daha gecikirse haciz gelir.`); continue; }
+    l.left = Math.min(l.left, 2 * (l.x ??= l.left)); /* borç, çekilenin iki katını geçmez */ if (C.cash >= z) { C.cash -= z; l.left = Math.max(0, l.left - z); l.late = 0; l.n = Math.max(0, l.n - 1); C.credit = Math.min(100, C.credit + .4); if (l.left < .001) loanClosed(l); continue; }
+    l.left = Math.min(l.left * 1.03, 2 * l.x); l.late++; C.credit = Math.max(0, C.credit - 8); if (l.late < b.late) { toast(`${b.name} taksiti ödenemedi: ${loanMoney(z)}. ${b.late - l.late} gün daha gecikirse haciz gelir.`); continue; }
     l.late = 0; seize(l);
   }
 }
@@ -2336,7 +2343,8 @@ function seize(l) { // üst üste ödenmeyen taksitlerde banka malını satar
   else if (i) { got = GOODS[i].cost * .6; what = GOODS[i].name; C.own.items = C.own.items.filter(x => x !== i); }
   else { got = Math.min(l.left, l.pay * 3, C.cash); C.cash -= got; what = null; }
   C.cash += Math.max(0, got - l.left); l.left = Math.max(0, l.left - got); C.rep = Math.max(5, C.rep - 4);
-  toast(what ? `Haciz geldi, banka sattı: ${what}.` : 'Banka gecikmiş taksitleri kasadan çekti.'); if (l.left < .001) C.loans = C.loans.filter(x => x !== l);
+  toast(what ? `Haciz geldi, banka sattı: ${what}.` : 'Banka gecikmiş taksitleri kasadan çekti.'); if (l.left < .001) { C.loans = C.loans.filter(x => x !== l); return; }
+  l.n = 16; l.r = Math.min(l.r, .02); l.pay = instalment(l.left, l.r, 16); l.next = C.week + MONTH * 2; toast(`Banka kalan ${money(l.left)} borcu 16 küçük taksite böldü.`); // borç çığ gibi büyümez
 }
 const bankLogo = b => `<span class="logo" style="background:${b.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.logo}</svg></span>`;
 function roomBank() {
@@ -2353,7 +2361,7 @@ function roomBank() {
   const keys = Object.keys(BANKS), open = keys.filter(k => !loanBlock(k)), cheap = [...open].sort((a, b) => loanRate(a) - loanRate(b))[0], big = [...open].sort((a, b) => loanRoom(b) - loanRoom(a))[0];
   el.innerHTML = `<div>${roomHead('Bankalar', `Kredi notun ${Math.round(C.credit)}: ${creditName()}. Piyasa ${eco().name.toLocaleLowerCase('tr')}, faizler ona göre değişir.`)}
   ${C.loans.length ? `<div class="panel"><h3>Kredilerin: ${loanMoney(owed())}</h3>${C.loans.map((l, i) => `<div class="duty"><span><strong>${BANKS[l.bank].name}</strong><small>Kalan ${loanMoney(l.left)}. Günde ${loanMoney(l.pay)}, ${l.n} taksit</small>${l.late ? `<small class="bad">${l.late} taksit gecikti</small>` : ''}</span><button class="hire" data-close="${i}" ${C.cash < l.left ? 'disabled' : ''}>Hepsini<br>kapat</button></div>`).join('')}</div>` : ''}
-  ${keys.map(k => { const b = BANKS[k], no = loanBlock(k), tag = no ? '' : k === cheap ? 'En düşük faiz' : k === big ? 'En yüksek limit' : ''; return `<button class="panel bank ${no ? 'shut' : ''}" data-bank="${k}">${bankLogo(b)}<span class="grow"><strong>${b.name}</strong><small>${no ? `<span class="bad">${no}</span>` : b.text}</small>${tag ? `<em>${tag}</em>` : ''}</span><span class="cells"><span><small>Limit</small><b>${no ? '–' : money(loanRoom(k))}</b></span><span><small>Günlük faiz</small><b>${percent(loanRate(k))}</b></span><span><small>Masraf</small><b>${b.fee ? '%' + String(+(b.fee * 100).toFixed(1)).replace('.', ',') : 'Yok'}</b></span></span></button>`; }).join('')}</div>`;
+  ${keys.map(k => { const b = BANKS[k], no = loanBlock(k), tag = no ? '' : k === cheap ? 'Sana açık en düşük faiz' : k === big ? 'En yüksek limit' : ''; return `<button class="panel bank ${no ? 'shut' : ''}" data-bank="${k}">${bankLogo(b)}<span class="grow"><strong>${b.name}</strong><small>${no ? `<span class="bad">${no}</span>` : b.text}</small>${tag ? `<em>${tag}</em>` : ''}</span><span class="cells"><span><small>Limit</small><b>${no ? '–' : money(loanRoom(k))}</b></span><span><small>Günlük faiz</small><b>${percent(loanRate(k))}</b></span><span><small>Masraf</small><b>${b.fee ? '%' + String(+(b.fee * 100).toFixed(1)).replace('.', ',') : 'Yok'}</b></span></span></button>`; }).join('')}</div>`;
   $('roomBack').onclick = closeRoom; document.querySelectorAll('[data-bank]').forEach(e => e.onclick = () => { bankPick = e.dataset.bank; drawRoom(true); el.scrollTop = 0; });
   document.querySelectorAll('[data-close]').forEach(e => e.onclick = () => { const l = C.loans[+e.dataset.close]; if (!l || C.cash < l.left) return; C.cash -= l.left; loanClosed(l); save(); drawRoom(true); });
 }
@@ -2414,7 +2422,7 @@ function freshTenders() { // yeni ilanlar yarım yılda bir çıkar
   const at = [C.city, C.quarter], places = Object.entries(C.opened).flatMap(([c, l]) => l.map(q => [c, q])); if (!C.city) { C.tenders = []; return; } if (!places.length) places.push(at);
   C.tenders = shuffle(TENDERS.map((t, i) => i).filter(i => PROJECTS[TENDERS[i][2]].office <= C.office)).slice(0, 3).map(i => {
     [C.city, C.quarter] = pickOne(places); const o = offer(PROJECTS[TENDERS[i][2]]), cost = sized(o, permitOf(o)).cost, place = placeKey();
-    return {i, place, cost, est: cost * 1.5, rivals: 2 + Math.floor(Math.random() * 3)};
+    return {i, place, cost, est: cost * 1.7, rivals: 2 + Math.floor(Math.random() * 3)};
   });
   [C.city, C.quarter] = at; C.tenderUntil = C.week + 26;
 }
@@ -2422,7 +2430,7 @@ const tenderNeed = t => WORK_DONE[PROJECTS[TENDERS[t.i][2]].office - 1];
 const tenderBlock = t => banned() ? `İhale yasağın var, ${daysTo(C.banUntil)} gün kaldı.` : C.done < tenderNeed(t) ? `Önce ${tenderNeed(t)} bina teslim etmelisin, şu an ${C.done}.` : jobs.length >= jobLimit() ? 'Şantiye sınırın dolu.' : C.cash < t.est * DEPOSIT ? 'Teminat için paran yetmiyor.' : '';
 function placeBid(t, pct) {
   if (tenderBlock(t) || !useEnergy('ihale')) return; const mine = t.est * pct / 100, z = mine * DEPOSIT;
-  const list = [...shuffle([...RIVALS]).slice(0, t.rivals).map(name => ({name, z: t.est * (.78 + Math.random() * .24)})), {name: C.name, z: mine, me: true}].sort((a, b) => b.z - a.z);
+  const list = [...shuffle([...RIVALS]).slice(0, t.rivals).map(name => ({name, z: t.est * (.74 + Math.random() * .28)})), {name: C.name, z: mine, me: true}].sort((a, b) => b.z - a.z);
   const low = pct < LOW_BID * 100, win = !low && list[list.length - 1].me, winner = list.filter(b => !(b.me && low)).pop();
   C.tenders = C.tenders.filter(x => x !== t); opening = {id: TENDERS[t.i][2], list, low, win, winner: winner.name, title: TENDERS[t.i][1], z: mine}; bidOn = null;
   if (win) startTender(t, mine, z); save();
@@ -2465,7 +2473,7 @@ function roomTender() {
 
 /* ================= SES: bütün sesler telefonda üretilir, dosya inmez ================= */
 const SES = {level: 2, ctx: null, out: null, music: null, next: 0, bar: 0}; try { SES.level = +(localStorage.getItem('muteahhitpc-ses') ?? 2); } catch {}
-function audio() { // tarayıcı sesi ancak ilk dokunuştan sonra açar
+function audio() { return null;
   if (SES.ctx || SES.level < 1) return SES.ctx; const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return null; const c = SES.ctx = new A(), comp = c.createDynamicsCompressor(); comp.connect(c.destination);
   SES.out = c.createGain(); SES.out.gain.value = .55; SES.out.connect(comp); SES.music = c.createGain(); SES.music.gain.value = .2; const room = c.createConvolver(), len = c.sampleRate * 1.6, b = c.createBuffer(2, len, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } room.buffer = b; const wet = c.createGain(); wet.gain.value = .35; SES.music.connect(comp); SES.music.connect(room); room.connect(wet); wet.connect(comp); SES.wet = room;
   const n = SES.noise = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return c;
@@ -2490,7 +2498,7 @@ const SOUNDS = {
   paper() { hiss({len: .14, vol: .12, f: 3000, to: 5200}); },
   engine() { hiss({len: .7, vol: .1, f: 160, to: 420, type: 'lowpass'}); note(62, {len: .7, vol: .16, type: 'sawtooth', to: 118, cut: 420}); note(93, {at: .1, len: .6, vol: .1, type: 'sawtooth', to: 170, cut: 500}); },
 };
-const lastPlay = {}; function play(k) { if (AWAY || SES.level < 1 || !SES.ctx || SES.ctx.state !== 'running') return; const n = performance.now(); if (n - (lastPlay[k] ?? 0) < (k === 'floor' ? 900 : 70)) return; lastPlay[k] = n; try { SOUNDS[k](); } catch {} }
+const lastPlay = {}; function play(k) { if (AWAY) return; const n = performance.now(); if (n - (lastPlay[k] ?? 0) < (k === 'floor' ? 900 : 70)) return; lastPlay[k] = n; window.parent.PCSES?.(k); }
 const CHORDS = [[220, 277.2, 329.6, 415.3], [185, 220, 277.2, 329.6], [146.8, 220, 277.2, 370], [164.8, 246.9, 293.7, 370]]; // sakin, tekrarı belli olmayan bir döngü
 function musicTick() { // birkaç saniye ilerisini hazırlar
   const c = SES.ctx; if (!c || SES.level < 2 || c.state !== 'running' || document.hidden) return; if (SES.next < c.currentTime) SES.next = c.currentTime + .1;
@@ -2499,8 +2507,8 @@ function musicTick() { // birkaç saniye ilerisini hazırlar
     if (Math.random() < (night ? .4 : .62)) note(chord[Math.floor(Math.random() * 4)] * (Math.random() < .35 ? 4 : 2), {...o, at: at + (s % 2 ? beat * .06 : 0), len: 1.1, vol: .1 + Math.random() * .08, type: 'sine'}); if (!night && s % 4 === 2) note(chord[2] * 2, {...o, at: at + beat / 2, len: .5, vol: .05, type: 'triangle'});
     SES.next += beat; SES.bar++; }
 }
-setInterval(musicTick, 400);
-function setSound(l) { SES.level = l; try { localStorage.setItem('muteahhitpc-ses', l); } catch {} if (l) { audio()?.resume?.(); setTimeout(() => play('goal'), 60); } if (SES.music) SES.music.gain.value = l > 1 ? .2 : 0; }
+
+function setSound(l) { SES.level = l; try {  } catch {} if (l) { audio()?.resume?.(); setTimeout(() => play('goal'), 60); } if (SES.music) SES.music.gain.value = l > 1 ? .2 : 0; }
 addEventListener('pointerup', e => { const c = audio(); if (c && c.state !== 'running') c.resume(); const b = e.target.closest?.('button'); if (b && !b.disabled) play(b.closest('#tiles,#nav,.goods') ? 'open' : 'tap'); }, true);
 document.addEventListener('visibilitychange', () => { if (!SES.ctx) return; document.hidden ? SES.ctx.suspend() : SES.ctx.resume(); });
 const TOAST_SOUNDS = [[/Hedef tamam|Kilidi açıldı|kapandı|İhale senin/, 'goal'], [/telefon|arıyor/i, 'ring'], [/ödenemedi|Haciz|yok:|zarar|tazminat|bozdu|doldu|çalındı|gecikt/i, 'bad'], [/Hayırlı olsun: .*(araba|sedan|spor|cip|pikap|vagon|limuzin|canavarı|hatchback|karavan|motor|chopper|scooter|atv|yarış)/i, 'engine'], [/Ruhsat/, 'floor']];
@@ -2528,7 +2536,8 @@ const isNight = () => { const h = hourOf(); return h < 6.5 || h >= 20; }, dayPar
 const workPace = () => season().work * (isNight() ? .7 : 1.22) * (dateOf().wd === 0 ? .75 : 1); // gece ve pazar ekip azalır
 const datePull = () => season().pull * (weekend() ? 1.25 : 1) * (isNight() ? .6 : 1.2); // hafta sonu ve gündüz ev gezen çok
 function setPace(n) { pace = n; try { localStorage.setItem('muteahhitpc-hiz2', n); } catch {} clockSig = ''; drawClock(); }
-function flowing() { // karar kartı, konuşma, harita ve teslim töreni sırasında saat durur
+function flowing() {
+  if (PCV.atla || !PCV.see) return !!C.city && !S.quake && $('title').hidden;
   if (!C.city || S.mode === 'end' || S.quake || !$('map-view').hidden || !$('chapter').hidden || !$('title').hidden) return false;
   return inHub ? !$('nav').hidden || !!room : !S.queue.length || jobs.some(working);
 }
@@ -2566,7 +2575,7 @@ const FEAT = { // [ad, simge, ne işe yarar, üç kısa bilgi, dersleri]
   arsa: ['Mülklerim', 'plot', 'Sana ait evler, arsalar ve yaptığın binalar.', ['Satılmayan daireleri sat ya da kiraya ver', 'Kirayı ve bakımı sen belirle', 'Gelen teklifleri burada gör'], ['r-mulk', 'r-mulk2', 'r-mulk3', 'r-mulk4']],
   gorev: ['Görevler', 'list', 'Küçük tamir ve bakım işleri.', ['İnşaat sürerken de yapılır', 'Para ve itibar getirir', 'Her gün yeni işler gelir'], ['t-gorev', 't-gorev2', 't-gorev3']],
   yeni: ['Yeni inşaat', 'crane', 'Hikâyeyi beklemeden kendi binanı yap.', ['Binayı ve kat sayısını sen seç', 'Ofisin büyüdükçe yeni türler açılır'], ['t-yeni', 't-yeni2']],
-  magaza: ['Altın ve mağaza', 'gold', 'Altınınla zamandan kazan.', ['İnşaatı hemen bitir', 'Enerjini doldur, para al', 'Her gün bedava hediye'], ['r-magaza', 'r-magaza2', 'r-magaza3']],
+  magaza: ['Altın ve mağaza', 'gold', 'Altınınla zamandan kazan.', ['İnşaatı hemen bitir', 'Sıkışınca paraya çevir', 'Her gün bedava hediye'], ['r-magaza', 'r-magaza2', 'r-magaza3']],
   tedarik: ['Tedarikçiler', 'truck', 'Betonu, demiri, tuğlayı kimden alacağını seç.', ['İl il, ilçe ilçe firmalar', 'Uzaktan alırsan teslimat ücreti var', 'İstersen otomatik alınır'], ['r-tedarik', 'r-tedarik2', 'r-tedarik3']],
   hedef: ['Hedefler', 'star', 'Şirketinin büyük hedefleri ve ödülleri.', ['Ödül kasana kendiliğinden yatar', 'Sırası yok, istediğinden başla'], ['r-hedef']],
   ofis: ['Ofis', 'office', 'Ofis büyüdükçe şirket büyür.', ['Yeni bina türleri açılır', 'Aynı anda daha çok şantiye yürür'], ['t-ofis', 't-ofis2']],
@@ -2608,7 +2617,7 @@ function storyGate(t) { // özelliğe bakıp dönünce hikâye kendiliğinden de
   if (b.goal && b.f()[0] < b.f()[1]) return false; tab = t; hideRoom(); storyNext(); return true;
 }
 /* serbest mod: "Oyunu tanı" kartı, her seferinde bir özellik */
-const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'kopru', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'spor', 'park', 'harita'];
+const met = k => FEAT[k][4].some(t => guide.seen[t]), TOUR = ['gorev', 'arsa', 'ilan', 'tedarik', 'ofis', 'ekip', 'masa', 'ihale', 'banka', 'hayat', 'magaza', 'hedef', 'takvim', 'spor', 'park', 'harita'];
 let tourAt = null;
 function tourCard() {
   if (C.story || guide.off) return ''; const left = TOUR.filter(k => !met(k)); if (!left.length) return ''; if (!left.includes(tourAt)) tourAt = left[0];
@@ -3213,7 +3222,7 @@ function showFile() { // proje dosyası: malzeme, sigortalar ve belediye başvur
   $('design').onclick = () => { S.queue.unshift('tasarim'); showCard(); };
   $('orders').onclick = () => { depot.to = S.place; depot.tab = 'mal'; openRoom('tedarik'); };
   const paint = () => {
-    const q = orderFor(S.place), sum = orderSum(q, proj().cost), away = [...new Set(q.filter(x => x.away).map(x => townOf(x.f.place)[1]))]; $('orderNote').textContent = `${away.length ? `Gelen iller: ${away.slice(0, 3).join(', ')}` : 'Hepsi aynı ilden'}, teslimat ${cash2(sum.fee)}${sum.late > .1 ? `. İnşaat ${hours(sum.late)} malzeme bekler` : ''}`; $('orderZ').textContent = cash2(sum.goods + sum.fee);
+    const q = orderFor(S.place), sum = orderSum(q, proj().cost), away = [...new Set(q.filter(x => x.away).map(x => townOf(x.f.place)[1]))]; $('orderNote').textContent = `${away.length ? `Geldiği iller: ${away.slice(0, 3).join(', ')}` : 'Hepsi aynı ilden'}, teslimat ${cash2(sum.fee)}${sum.late > .1 ? `. İnşaat ${hours(sum.late)} malzeme bekler` : ''}`; $('orderZ').textContent = cash2(sum.goods + sum.fee);
     const f = proj().floors, extraF = f - S.permit, k = (MATERIAL[S.material][1] - 1) * proj().cost * .73;
     $('floorN').textContent = f; $('less').disabled = f <= lo; $('more').disabled = f >= hi;
     $('floorNote').textContent = extraF > 0 ? `İzin ${S.permit} kat, ${extraF} kat kaçak. Yakalanma ihtimali %${Math.round(catchChance() * 100)}.` : `Belediye izni ${S.permit} kat.`; $('floorNote').className = extraF > 0 ? 'bad' : '';
@@ -3297,7 +3306,7 @@ function drawTiles() {
   document.querySelector('#nav [data-tab=ana]').classList.toggle('ready', any && tab !== 'ana'); drawNext();
 }
 /* --- ana sayfa: üç başlık altında on iki kutu, hepsi tek bakışta --- */
-const GROUPS = [['İş bul', ['gorev', 'ilan', 'kopru', 'masa']], ['Şirket', ['ekip', 'ofis', 'tedarik', 'park']], ['Varlıklar ve plan', ['arsa', 'harita', 'spor', 'hedef']]];
+const GROUPS = [['İş bul', ['gorev', 'ilan', 'masa']], ['Şirket', ['ekip', 'ofis', 'tedarik', 'park']], ['Varlıklar ve plan', ['arsa', 'harita', 'spor', 'hedef']]];
 function nextStep() { // o an yapılacak en önemli tek iş: [simge, başlık, açıklama, düğme, iş]
   const due = C.duties.filter(dutyDone).length, call = got('masa') ? waiting().length : 0;
   if (C.owe > .05) return ['coin', 'Bekleyen ödemen var', `${money(C.owe)}. Görev yapıp kapatabilirsin.`, 'Görevler', () => showHub('gorev'), got('gorev')];
@@ -3305,7 +3314,7 @@ function nextStep() { // o an yapılacak en önemli tek iş: [simge, başlık, a
   if (!jobs.length && got('yeni')) return ['crane', 'Şantiyen boş', 'Yeni bir bina seç, inşaata başla.', 'Başla', () => showHub('insaat')];
   if (call) return ['chat', `${call} müşteri arıyor`, 'Beklemekten sıkılmadan ilgilen.', 'İlgilen', () => openRoom('masa')];
   if (C.inbox.length) return ['key', 'Dairene teklif geldi', `${C.inbox.length} teklif cevap bekliyor.`, 'Bak', () => openRoom('arsa')];
-  if (giftReady() && got('magaza')) return ['gold', 'Günlük hediyen hazır', 'Altın ve enerji.', 'Al', () => openStore('one')];
+  if (giftReady() && got('magaza')) return ['gold', 'Günlük hediyen hazır', 'Bedava altın.', 'Al', () => openStore('one')];
   if (got('ofis') && TILES.ofis[3]()) return ['office', 'Ofisi büyütebilirsin', 'Yeni bina türleri açılır.', 'Büyüt', () => showHub('ofis')];
   if (!C.duties.length && got('gorev')) return ['list', 'Ekibin boşta', 'İnşaat sürerken küçük bir iş yap.', 'Görevler', () => showHub('gorev')];
   return null;
@@ -3314,12 +3323,12 @@ function drawNext() { const e = $('next'); if (!e) return; const n = nextStep(),
 function tabHome() {
   const open = k => got(k), wait = Object.values(GROUPS).flatMap(g => g[1]).filter(k => !open(k)).length, due = C.loans.reduce((s, l) => s + l.pay, 0), flow = [[rentIncome() * MONTH, 'kira', '+'], [expense() * MONTH, 'gider', '−'], [due, 'taksit', '−']].filter(x => x[0] > .005).map(([z, t, s]) => `<span class="${s === '+' ? 'good' : 'bad'}">${s}${cash2(z)} ${t}</span>`).join('');
   sheet(`<div class="homeL"><div class="homeTop"><div><h2>${esc(C.name)}</h2><p>${rank()}${flow ? `<i>Günde</i>${flow}` : ''}</p></div><button id="gear" aria-label="Ayarlar">${icon('gear')}</button></div>
-  ${localStorage.getItem('muteahhitpc-yatay') ? '' : '<button id="turnTip"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M2.500 9a9 9 0 0 0 0 6M21.500 9a9 9 0 0 1 0 6"/></svg>Tablette her bölüm tam ekran açılır.</button>'}
+  ${true ? '' : '<button id="turnTip"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M2.500 9a9 9 0 0 0 0 6M21.500 9a9 9 0 0 1 0 6"/></svg>Tablette her bölüm tam ekran açılır.</button>'}
   ${storyBanner()}<div id="next" hidden></div>${runsHtml()}</div><div class="homeR">
   <div id="tiles">${GROUPS.map(([t, l]) => [t, l.filter(open)]).filter(g => g[1].length).map(([t, l]) => `<div class="grp"><h3>${t}</h3><div class="tg">${l.map(k => `<button data-go="${k}">${icon(TILES[k][1])}<strong>${TILES[k][0]}</strong><small></small></button>`).join('')}</div></div>`).join('')}${wait ? `<p class="note locked" data-go="">${icon('lock')}Hikâye ilerledikçe ${wait} bölüm daha açılacak.</p>` : ''}</div>
   ${C.done || !jobs.length ? tourCard() : ''}</div>`, true);
   if ($('turnTip')) $('turnTip').onclick = () => { try { localStorage.setItem('muteahhitpc-yatay', '1'); } catch {} $('turnTip').remove(); };
-  document.body.classList.toggle('few', !document.querySelector('.homeR .grp')); $('gear').onclick = () => openRoom('ayar');
+  document.body.classList.toggle('few', !document.querySelector('.homeR .grp')); $('gear').onclick = () => window.parent.PCAYAR();
   document.querySelectorAll('#tiles button').forEach(b => b.onclick = () => { const k = b.dataset.go; k === 'harita' ? showMap() : SUBS.includes(k) ? showHub(k) : openRoom(k); });
   drawNext(); drawTiles(); wireRuns(); wireStory(); wireTour();
 }
@@ -3389,7 +3398,7 @@ function tabJobs() {
   const ready = list.filter(([P]) => open(P)), locked = list.filter(([P]) => !open(P));
   sheet(`<h2 id="pageT">İnşaat</h2><div class="jobIntro">${tale}${runsHtml()}
   <p class="state"><b class="${C.eco}">Piyasa: ${eco().name}</b><span>Günlük kira ${monthly(rentIncome())}, gider ${monthly(expense())}</span></p>
-  ${got('yeni') ? `<h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var. İnşaat başlatmak ${WORK_ENERGY.insaat} enerji.`} ${here().name}, ${CITIES[C.city].name}</p>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}</div>
+  ${got('yeni') ? `<h2 style="margin-top:14px">Yeni inşaat</h2><p style="margin:0">${full ? (C.office < OFFICES.length ? 'Şantiye sınırın doldu, ofisi büyütürsen bir tane daha açılır.' : 'Şantiye sınırın doldu.') : `${jobLimit() - jobs.length} şantiyelik yerin var.`} ${here().name}, ${CITIES[C.city].name}</p>` : `<p class="note" style="margin-top:12px">Kendi inşaatlarını ${newIn('yeni')}. bölümde başlatacaksın. Önce eldeki iş bitsin.</p>`}</div>
   ${got('yeni') ? `<div class="cards">${ready.map(card).join('')}${C.done ? offers.map(special).join('') : ''}${locked.map(card).join('')}</div>${bridgeCard()}` : ''}`, true);
   document.querySelectorAll('.job[data-i]:not([disabled])').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; S = newProject(+b.dataset.i, null, true); jobs.push(S); showCard(); save(); });
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (!useEnergy('insaat')) return; const o = offers[+b.dataset.o]; C.offers = C.offers.filter(x => x !== o); if (!C.offers.length) C.offersUntil = 0; S = newProject(o.p, o.i, true); jobs.push(S); showCard(); save(); });
@@ -3443,7 +3452,7 @@ function showMap(city = C.city ?? 'istanbul', q = null) {
   }
   const d = district(city, q), fee = branchFee(city, q), at = city === C.city && q === C.quarter, n = builtAt(city + ':' + q);
   $('place').innerHTML = `${pick(T.d.map((x, i) => [i, x[0]]), q)}
-  <p class="note" style="font-size:15px;margin:8px 0"><strong>${BANDS[band(d.m)][1]}</strong>: fiyatlar ülke ortalamasının ${d.m.toFixed(1).replace('.', ',')} katı.${d.sea ? ' Denize kıyısı var, yalı yapılır.' : ''}${n ? ` ${n} binan var.` : ''}</p>
+  <p class="note" style="font-size:15px;margin:8px 0"><strong>${BANDS[band(d.m)][1]}</strong>: fiyatlar ülke ortalaması${Math.abs(d.m - 1) < .03 ? 'nda' : `nın %${Math.round(Math.abs(d.m - 1) * 100)} ${d.m > 1 ? 'üstünde' : 'altında'}`}.${d.sea ? ' Denize kıyısı var, yalı yapılır.' : ''}${n ? ` ${n} binan var.` : ''}</p>
   <button class="main" id="go" ${fee > C.cash ? 'disabled' : ''}>${at ? 'Buradasın, inşaata dön' : fee ? `Şube aç: ${money(fee)}` : first ? 'Şirketi burada aç' : 'Buraya git'}</button>
   <small class="note" style="margin-top:8px">Fiyatlar oyun için tahmin edildi, gerçek piyasa verisi değildir.</small>`;
   $('pick').onchange = e => showMap(city, +e.target.value);
@@ -3549,7 +3558,7 @@ const LESSONS = [
   ['ruhsat', () => onSite() && S.queue[0] === 'dosya' && shown('#apply') && !$('apply').disabled, '#apply', 'Dosya tamam. Dokun, belediye mühürlesin.', 1],
   ['insaat', () => building() && !C.story, '#dock .panel', 'İnşaat kendi kendine ilerliyor. Hangi aşamada olduğunu burada görürsün.'],
   ['hiz', () => building() && S.step > (C.story ? 3 : 1) && S.prog > .1, '#clock', 'Beklemek istemezsen zamanı buradan hızlandır. İstersen durdur.'],
-  ['cuzdan', () => building() && got('magaza'), '#funds', 'Enerjin ve altının burada. Enerji yeni iş başlatırken gider, kendiliğinden dolar. Dokununca mağaza açılır.'],
+  ['cuzdan', () => building() && got('magaza'), '#funds', 'Altının burada. Dokununca hediyeni alır, altınını kullanırsın.'],
   ['el', () => building() && shown('#hand'), '#hand', 'Bu düğme çıkınca işi kendin yapabilirsin. İyi yaparsan bina çabuk ve sağlam yükselir.'],
   ['gez', () => building() && S.step > (C.story ? 4 : 2) && S.prog > .15, '', 'Binana her yandan bak: tek parmağınla çevir, iki parmağınla yaklaş.'],
   ['sat', () => building() && !!S.lead && shown('#sell'), '#deal', 'Alıcı geldi! Bina yükseldikçe daire pahalanır. Şimdi satarsan para hemen gelir, beklersen daha çok kazanırsın.'],
@@ -3590,7 +3599,7 @@ const LESSONS = [
   ['r-mulk2', () => inRoom('mulk') && !estate.pick && !lotPick, '.estate > .seg', 'Evlerin, arsaların ve yaptığın binalar ayrı ayrı durur.'],
   ['r-mulk3', () => inRoom('mulk') && !estate.pick && !lotPick && estate.tab === 'evler', '#estBody > .panel', 'Satılmayan daireler buraya geçer. Üstüne dokun: satabilir, kiraya verebilir, kirasını ve bakımını ayarlayabilirsin.'],
   ['r-mulk4', () => inRoom('mulk') && !estate.pick && !lotPick && estate.tab === 'evler', '#estBody [data-seg=ads]', 'İlan paketini yükseltirsen daha çok müşteri arar, ama parası var.'],
-  ['r-magaza', () => inRoom('magaza') && !store.pack, '#room .chips', 'Altının en iyi işi zaman kazandırmak: inşaatı hemen bitirir, enerjini doldurur, sıkışırsan paraya çevrilir.'],
+  ['r-magaza', () => inRoom('magaza') && !store.pack, '#room .chips', 'Altının en iyi işi zaman kazandırmak: inşaatı hemen bitirir, sıkışırsan paraya çevrilir.'],
   ['r-magaza2', () => inRoom('magaza') && !store.pack && giftReady(), '#gift', 'Her gün bedava hediyen var, üst üste geldikçe büyür. Dokun, al.', 1],
   ['r-magaza3', () => inRoom('magaza') && !store.pack, '', 'Altın zor bulunur, ofisi büyütünce ve çok nadir görevlerde gelir. Boşa harcama.'],
   ['r-kopru', () => inRoom('kopru') && !bridgeDone(), '[data-bridge="0"]', 'Yolu biz serdik, altını sen destekleyeceksin. İlki kolay, dokun.', 1],
@@ -3640,8 +3649,8 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=a12642db'); }
-catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, dokun ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
+try { T = await import('./three.module.min.js?v=24ece83e'); }
+catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, tıkla ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
   { float ff = smoothstep(fogNear, fogFar, vFogDepth); vec3 fc = fogColor;
@@ -5052,13 +5061,13 @@ let last = performance.now(), time = 0;
 function tick(dt) {
   time += dt; if (mini) { drawMini(dt); return drawGuide(dt); } // sahada oynarken oyunun saati durur
   if (S.mode !== 'demo') {
-    const g = tip || PCV.hold || !$('gone').hidden ? 0 : dt * PACE[pace]; // eğitim konuşurken saat durur
+    const g = tip || PCV.hold || PCV.yer || !$('gone').hidden ? 0 : dt * PACE[pace]; // eğitim konuşurken saat durur
     companyTime(g / WEEK_SEC); if (g) deskTime(dt * .45);
     for (const j of [...jobs]) { const keep = S; S = j; if (j.turbo && !tip) for (let k = 0; k < 30 && jobs.includes(j) && !j.queue.length && stepName() !== 'ready'; k++) advance(dt * .5); else advance(g); if (stepName() === 'ready') delete j.turbo; if (S === j) S = keep; }
     drawClock();
   }
   freeView(); drawPager(); squareUp(); runPapers(dt);
-  if (S.quake) { S.quake += dt; if (S.quake > 6) afterQuake(); }
+  for (const j of [...jobs]) if (j.quake) { const k = S; S = j; try { S.quake += dt; if (S.quake > 6) afterQuake(); } finally { if (j !== k) S = k; } }
   if (S.result) { const was = S.endT, wait = S.result.kind === 'saglam' ? 4 : 1.8; S.endT += dt; if (S.mode === 'end' && was < wait && S.endT >= wait) showEnd(); }
   if (S.mode !== 'demo') drawUI(dt);
   drawGuide(dt);
@@ -5078,7 +5087,7 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (S.mod
 function boot(saved) {
   let level = (navigator.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 5 ? 0 : (navigator.deviceMemory ?? 8) < 6 ? 1 : 2; try { level = +(localStorage.getItem('muteahhitpc-gfx2') ?? level); } catch {}
   setGfx(level);
-  showTitle(); if (saved?.C?.city && saved.S?.mode !== 'demo') enter(saved);
+  try { showTitle(); if (saved?.C?.city && saved.S?.mode !== 'demo') enter(saved); } catch (e) { if (!window.YUKLU) throw e; console.error(e); try { localStorage.setItem('muteahhitpc-bozuk', JSON.stringify({v: window.parent.PCSURUM?.() ?? '', k: window.YUKLU})); localStorage.removeItem('muteahhitpc-3'); sessionStorage.setItem('muteahhitpc-bozuldu', 1); } catch {} return window.parent.location.reload(); }
   window.parent.PCREADY?.();
 }
 /* ================= PC KÖPRÜSÜ: 3D dünya bu nesneyle konuşur ================= */
@@ -5096,15 +5105,15 @@ window.PC = {
   set see(v) { PCV.see = v; if (!v) PC.dron = null; else fillPhotos(); }, set dron(v) { PCV.dron = v; const on = !!v, r = document.documentElement; if (r.classList.contains('dron') !== on) { r.classList.toggle('dron', on); document.body.classList.toggle('dron', on); } }, view,
   /* sıradaki karar: başlık, açıklama, seçenekler. kararVer aynı seçenekleri uygular */
   karar(j) { return inS(j, () => { const id = S.queue[0]; if (!id || ['dosya', 'tasarim', 'bekle', 'hikaye'].includes(id)) return null; const [h, p, opts] = (CARDS[id] ?? EVENTS[id].q)(), poor = poorFor(opts.map(o => Math.max(0, ...o[2].map(x => /^−/.test(x) ? priceIn(x) : 0)))); PC.sirada = {j, id, opts}; const duz = t => String(t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return {id, h: duz(h), p: duz(String(p ?? '').split('</p>')[0]), opts: opts.map(([t, d, tags, , off], i) => ({t: duz(t), d: duz(poor[i] && !off ? 'Kasan buna yetmiyor.' : d), tags: tags.map(x => duz(x).replace(/^\+(\d+) itibar$/, (_, n) => '+' + String(Math.max(1, Math.round(repGain(+n)))) + ' itibar')), yok: !!(off || poor[i])}))}; }); },
-  kararVer(j, i) { const s = PC.sirada; if (s?.j !== j || j.queue[0] !== s.id) return ''; return inS(j, () => { S.queue.shift(); S.raining = false; const m = String(s.opts[i][3]() ?? ''); PC.sirada = null; showCard(); save(); return m; }); },
+  kararVer(j, i) { const s = PC.sirada; if (s?.j !== j || j.queue[0] !== s.id) return ''; return inS(j, () => { S.queue.shift(); S.raining = false; const w0 = S.week, m = String(s.opts[i][3]() ?? ''), d = S.week - w0; if (d > 0 && s.id !== 'arsa' && S.step > 0) { S.week = w0; S.hold = Math.max(S.hold ?? 0, w0) + d; S.why = {yagmur: 'Yağmurun dinmesi bekleniyor', don: 'Donun geçmesi bekleniyor', kis_erken: 'Havanın açılması bekleniyor', b_yamac: 'Yamacın kuruması bekleniyor', b_kar: 'Yolun açılması bekleniyor', b_vapur: 'Demir bekleniyor', b_sicak: 'Öğle sıcağı geçsin diye bekleniyor', b_ruzgar: 'Rüzgârın dinmesi bekleniyor'}[s.id] ?? 'Ekip ara verdi'; } PC.sirada = null; showCard(); save(); return m; }); },
   /* arsa sahibiyle pazarlık: hangi sözü söylediğine göre şansı değişir */
-  pazarlik(j, k) { return inS(j, () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), z = proj().cost * .004, sans = {is: .3 + C.rep / 250 + Math.min(.22, (C.done ?? 0) * .04), kira: .74, rest: .4}[k]; if (k === 'kira') pay(z); S.queue.shift(); const oldu = Math.random() < sans; if (oldu) { const other = shuffle([...Array(flatsOf(proj())).keys()].filter(i => !S.mine.includes(i))).slice(0, extra); S.won = true; S.mine = [...S.mine, ...other].sort((a, b) => a - b); } else { S.week += k === 'rest' ? 4 : 2; } showCard(); save(); return {oldu, n: myFlats(), birim: unit(), kira: cash2(z), saat: oldu ? 0 : k === 'rest' ? 16 : 8}; }); },
-  kiraBedeli: j => inS(j, () => cash2(proj().cost * .004)),
+  pazarlik(j, k) { return inS(j, () => { const n = myFlats(), extra = Math.max(1, Math.round(n * .2)), z = proj().cost * .025, sans = {is: .3 + C.rep / 250 + Math.min(.22, (C.done ?? 0) * .04), kira: .74, rest: .4}[k]; if (k === 'kira') pay(z); S.queue.shift(); const oldu = Math.random() < sans; if (oldu) { const other = shuffle([...Array(flatsOf(proj())).keys()].filter(i => !S.mine.includes(i))).slice(0, extra); S.won = true; S.mine = [...S.mine, ...other].sort((a, b) => a - b); } else { S.week += k === 'rest' ? 4 : 2; } showCard(); save(); return {oldu, n: myFlats(), birim: unit(), kira: cash2(z), saat: oldu ? 0 : k === 'rest' ? 16 : 8}; }); },
+  kiraBedeli: j => inS(j, () => cash2(proj().cost * .025)),
   /* şantiye panelinin bütün bilgisi */
   panel(j) { return inS(j, () => { const n = stepName(), all = steps(), g = guess(), t = S.snag, l = S.lead, kat = all.filter(isFloor).length, kb = S.floorAt ?? 0; void kb; const sira = [], son = S.step; for (const [i, x] of all.entries()) { if (isFloor(x)) { const k = +x.slice(1); if (kat > 6 && k) { continue; } if (kat > 6) { const bas = i, bit = i + kat - 1; sira.push({t: `Katlar ${clamp(son - bas, 0, kat)}/${kat}`, d: son > bit ? 2 : son >= bas ? 1 : 0, p: son > bit ? 1 : son < bas ? 0 : (son - bas + S.prog) / kat}); continue; } } sira.push({t: {yik: 'Yıkım', dig: 'Kazı', found: 'Temel', finish: 'Cephe', ready: 'Teslim'}[x] ?? (x === 'f0' ? 'Giriş' : `${+x.slice(1)}. kat`), d: i < son ? 2 : i === son ? 1 : 0, p: i < son ? 1 : i === son && x !== 'ready' ? S.prog : 0}); }
     const bek = S.halt && n !== 'ready' ? 'Kasa boş, iş durdu' : S.hold > S.week && n !== 'ready' ? `${S.why ?? 'Bekleniyor'}, ${span(S.hold - S.week)}` : waitingFor(n) ? waitText(waitingFor(n)) : '', left = myFlats() - S.sold;
-    return {ad: proj().name, yer: `${district(...placeOf(S.place)).name}, ${CITIES[placeOf(S.place)[0]].name}`, mode: S.mode, quake: !!S.quake, ready: n === 'ready', q: S.queue[0], sira, asama: {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) ? +n.slice(1) + '. kat' : 'Giriş katı'} çıkılıyor`, bekle: bek, prog: n === 'ready' ? 1 : S.prog, el: handJob(n), kasa: money(C.cash), kalan: n === 'ready' ? '' : money(costLeft()), yeter: C.cash >= costLeft(), harcanan: money(S.out ?? 0), butce: money(g.cost[0]), gelir: money(S.inn ?? 0), kar: midOf(g.net), karT: money(Math.abs(midOf(g.net))), ihale: S.tender ? {z: money(S.tender.z), y: S.tender.paid / S.tender.z} : null, hepsi: flatsOf(proj()), benim: myFlats(), satilan: S.sold, birim: unit(), satis: left > 0 && !S.tender, basladi: kabaBitti(), fiyat: money(price()), tier: S.tier, tiers: Object.entries(TIERS).map(([k, x]) => [k, x[0]]), lead: l ? {who: l.who, k: l.k, z: money(l.z), firm: !!l.firm} : null, dert: t ? {t: t.text, b: t.btn, z: (t.z ?? 0) <= C.cash} : null, para: S.halt && n !== 'ready' ? money(Math.max(.1, (C.owe || 0) + restartCash() - C.cash)) : '', turbo: n !== 'ready' && !S.quake && !S.turbo ? {g: turboGold(), var: purse.gold >= turboGold() && C.cash >= costLeft() && !C.owe, emin: Date.now() < turboSure, z: money(costLeft())} : null, hizli: !!S.turbo}; }); },
-  panelYap(j, a, v) { inS(j, () => { if (a === 'tier') { S.tier = v; S.lead = null; S.since = S.lt; S.nextAt = undefined; } if (a === 'sat') sell(); if (a === 'pazarlik') haggle(); if (a === 'coz') fixSnag(); if (a === 'test') startQuake(); if (a === 'turbo') startTurbo(); save(); }); },
+    return {ad: proj().name, yer: `${district(...placeOf(S.place)).name}, ${CITIES[placeOf(S.place)[0]].name}`, mode: S.mode, quake: !!S.quake, ready: n === 'ready', q: S.queue[0], sira, asama: {yik: 'Eski bina yıkılıyor', dig: 'Kazı', found: 'Temel', finish: 'Cephe ve ince işler', ready: 'Bina hazır'}[n] ?? `${+n.slice(1) ? +n.slice(1) + '. kat' : 'Giriş katı'} çıkılıyor`, bekle: bek, prog: n === 'ready' ? 1 : S.prog, el: handJob(n), kasa: money(C.cash), kalan: n === 'ready' ? '' : money(costLeft()), yeter: C.cash >= costLeft(), harcanan: money(S.out ?? 0), butce: money(g.cost[0]), gelir: money(S.inn ?? 0), kar: midOf(g.net), karT: money(Math.abs(midOf(g.net))), ihale: S.tender ? {z: money(S.tender.z), y: S.tender.paid / S.tender.z} : null, hepsi: flatsOf(proj()), benim: myFlats(), satilan: S.sold, birim: unit(), satis: left > 0 && !S.tender, basladi: kabaBitti(), fiyat: money(price()), tier: S.tier, tiers: Object.entries(TIERS).map(([k, x]) => [k, x[0]]), lead: l ? {who: l.who, k: l.k, z: money(l.z), firm: !!l.firm} : null, dert: t ? {t: t.text, b: t.btn, z: (t.z ?? 0) <= C.cash} : null, para: S.halt && n !== 'ready' ? money(Math.max(.1, (C.owe || 0) + restartCash() - C.cash)) : '', turbo: n !== 'ready' && !S.quake && !S.turbo ? {g: turboGold(), var: purse.gold >= turboGold() && C.cash >= costLeft() && !C.owe, neden: purse.gold < turboGold() ? `sende ${purse.gold} var` : C.owe ? 'önce bekleyen ödemeni kapat' : C.cash < costLeft() ? 'kasan kalan masrafa yetmiyor' : '', emin: Date.now() < turboSure, z: money(costLeft())} : null, hizli: !!S.turbo, ekip: n !== 'ready' && S.mode === 'play' && crewSpeed() < .9 ? {y: Math.round((1 - crewSpeed()) * 100), z: cash2(handFee('e')), g: cash2(handPay('e') * DAY), yeter: C.cash >= handFee('e')} : null, soz: n === 'ready' || S.tender && S.step < 1 ? null : (soz => { const k = soz - S.week; return k > 0 ? {t: `Söz verilen teslime ${span(k)} var.`} : {gec: 1, t: `Söz verilen günü ${span(-k)} geçtin. Her 4 saat maliyetin yüzde biri tazminat.`}; })(planWeeks()), birak: S.halt && n !== 'ready' && !S.story ? Date.now() < dropSure ? `Emin misin? İtibarın düşer${S.own ? `, arsa ${cash2(landPrice() * .7)}’ye gider` : ''}` : 'Projeyi bırak' : ''}; }); },
+  panelYap(j, a, v) { inS(j, () => { if (a === 'tier') { S.tier = v; S.lead = null; S.since = S.lt; S.nextAt = undefined; } if (a === 'sat') sell(); if (a === 'pazarlik') haggle(); if (a === 'coz') fixSnag(); if (a === 'test') startQuake(); if (a === 'turbo') startTurbo(); if (a === 'ekip' && C.cash >= handFee('e')) { C.cash -= handFee('e'); branchOf(siteCity())[('e')]++; play('coin'); } if (a === 'birak') { if (Date.now() > dropSure) dropSure = Date.now() + 5000; else { dropSure = 0; if (S.own) earn(landPrice() * .7); finishProject('iflas'); } } save(); }); },
   /* --- yerlere özel işler --- */
   ihaleAcilis: () => opening ? {baslik: opening.title, win: opening.win, winner: opening.winner, low: opening.low, ben: C.name, liste: opening.list.map(b => ({ad: b.name, z: money(b.z), me: !!b.me, elendi: !!(b.me && opening.low)}))} : null, ihaleKapat() { opening = null; if (room === 'ihale') drawRoom(true); },
   ozelIsler() { if (!C.done || jobs.length >= jobLimit() || storyLock()) return []; freshOffers(); return C.offers.filter(o => !TASKS[o.i].sea || hasSea()).map(o => { const t = TASKS[o.i], P = offer(PROJECTS[o.p]); return {o, t: t.t, who: t.who === 'Menajeri aradı' ? 'Sanatçının menajeri' : t.who, d: t.d, sart: taskNeeds(t), bina: PROJECTS[o.p].name, kat: P.floors, prim: money(P.cost * t.k), maliyet: money(P.cost)}; }); },
@@ -5113,11 +5122,11 @@ window.PC = {
   pazarVar: () => (C.pc.pazarGun ?? -1) !== Math.floor(C.week / DAY), indirim: () => C.pc?.indirim?.son > C.week ? {r: C.pc.indirim.r, gun: Math.ceil((C.pc.indirim.son - C.week) / DAY)} : null, pazarYap(r, oldu) { C.pc.pazarGun = Math.floor(C.week / DAY); if (oldu) C.pc.indirim = {r, son: C.week + 5 * DAY}; save(); if (room) drawRoom(true); },
   secili: () => { const k = room === 'hayat' ? lifeUI.pick : null, g = k && GOODS[k]; return g ? {k, ad: g.name, tur: g.cat, renk: tints[k] ?? colorOf(k), senin: has(k), fiyat: goodMoney(g.cost)} : null; }, hayatSec(k) { openRoom('hayat'); lifeUI.cat = GOODS[k].cat; lifeUI.pick = k; drawRoom(true); }, hayatBolum(c) { openRoom('hayat'); lifeUI.cat = c; drawRoom(true); },
   hedefler: () => GOALS.map((g, i) => [g, i]).filter(([, i]) => !C.won[i] && !(C.story && i === LOAN_GOAL)).slice(0, 4).map(([[t, , z]]) => ({t, z: money(z)})), hedefSay: () => [GOALS.filter((g, i) => C.won[i]).length, GOALS.length],
-  ofisBilgi: () => { const n = OFFICES[C.office]; return {no: C.office, ad: OFFICES[C.office - 1].name, sinir: jobLimit(), yeni: n ? {ad: n.name, fiyat: money(n.cost), yeter: C.cash >= n.cost, itibar: REP_NEED[C.office], itibarYeter: C.rep >= REP_NEED[C.office], acar: opened(C.office + 1)} : null, itibar: Math.round(C.rep), kasa: money(C.cash), sonra: START_REP}; },
+  ofisBilgi: () => { const n = OFFICES[C.office]; return {no: C.office, ad: OFFICES[C.office - 1].name, sinir: jobLimit(), yeni: n ? {ad: n.name, fiyat: money(n.cost), yeter: C.cash >= n.cost, itibar: REP_NEED[C.office], nasil: 'İtibarı ne kazandırır: sağlam ve zamanında teslim, özel işler, ihaleler, kahvehanedeki gönüllü işler, komşuya ve müşteriye kulak vermek. Arayan müşteriye bakmazsan düşer.', itibarYeter: C.rep >= REP_NEED[C.office], acar: opened(C.office + 1)} : null, itibar: Math.round(C.rep), kasa: money(C.cash), sonra: START_REP}; },
   ofisBuyut() { const n = OFFICES[C.office]; if (!n || C.cash < n.cost || C.rep < REP_NEED[C.office]) return ''; C.cash -= n.cost; C.office++; C.rep = Math.min(C.rep, START_REP); C.offersUntil = 0; addGold(10); addEnergy(Math.max(0, energyMax() - purse.energy)); checkGoals(); save(); return opened(C.office); },
   personel: () => Object.keys(C.staff).filter(k => C.staff[k]).map(k => ({k, ad: crewOf(k)[0][0]})),
   /* arsa tabelasının başı: ilan ve senin arsan. no: ilan ya da arsa numarası */
-  planlar(l, bedel = 0) { return plansFor(l).sort((a, b) => b.gain - a.gain).slice(0, 5).map(p => { const fee = landStart(l), k = p.gain - bedel - fee; return {id: p.id, ad: p.P.name, alt: `${p.P.floors} kat, sana ${p.n} ${unitOf(p.P).toLocaleLowerCase('tr')}`, tag: ['Maliyet ' + money(p.P.cost), `${k > 0 ? '+' : '−'}${money(Math.abs(k))} ${k > 0 ? 'kâr' : 'zarar'}`], yok: jobs.length >= jobLimit() || C.cash < fee + p.extra}; }); },
+  planlar(l, bedel = 0) { return plansFor(l).sort((a, b) => b.gain - a.gain).slice(0, 5).map(p => { const fee = landStart(l), k = p.gain - bedel - fee; return {id: p.id, ad: p.P.name, alt: `${p.P.floors} kat, sana ${p.n} ${unitOf(p.P).toLocaleLowerCase('tr')}`, tag: ['Maliyet ' + money(p.P.cost), `${k > 0 ? '+' : '−'}${money(Math.abs(k))} ${k > 0 ? 'kâr' : 'zarar'}`], neden: jobs.length >= jobLimit() ? 'Şantiye sınırın dolu' : C.cash < fee + p.extra ? `${fee > .01 ? 'Şube açılışına' : 'Ek masrafa'} kasan yetmiyor: ${cash2(fee + p.extra)}` : '', yok: jobs.length >= jobLimit() || C.cash < fee + p.extra}; }); },
   /* arsa ekranının listesi: satılık, dönüşüm ve kendi arsaların, her birinde en kârlı plan */
   arsaListe() { PC.ads(); const m = market(), uy = a => a.t === 'arsa' || a.t === 'riskli', ek = (f, n, yer) => { for (let i = 0; i < 160 && m.ads.filter(a => uy(a) && f(a)).length < n; i++) { adYer = yer(); const a = makeAd(Math.random() ** 1.6 * 12 * DAY); adYer = null; if (uy(a) && f(a)) m.ads.push(a); } }, iller = Object.keys(TR), rs = n => Math.floor(Math.random() * n), kasa = Math.max(8, C.cash);
     ek(a => placeOf(a.place)[0] === C.city, 12, () => C.city + ':' + rs(TR[C.city].d.length)); /* kasaya uyan birkaç arsa her zaman bulunur */ ek(a => placeOf(a.place)[0] === C.city && adTotal(a) < kasa * .62, 3, () => { const d = TR[C.city].d.map((x, i) => [x[1], i]).sort((a, b) => a[0] - b[0]); return C.city + ':' + d[rs(Math.max(1, Math.ceil(d.length / 2)))][1]; }); ek(a => placeOf(a.place)[0] !== C.city, 16, () => { const c = iller[rs(iller.length)]; return c + ':' + rs(TR[c].d.length); });
@@ -5125,7 +5134,7 @@ window.PC = {
     return [...m.ads.filter(uy).map(a => { const d = adFacts(a); return satir(a, {...PC.ilanL(a), share: 0}, adTotal(a), {key: 'i' + a.no, tur: a.t, fiyat: cash2(a.deal ?? a.p), kat: d.floors, m2: d.m2, ad: adTitle(a, d), kisi: d.who, gun: adDays(a), alt: a.t === 'riskli' ? `${d.floors} katlı eski bina${a.share ? ', kat karşılığı da olur' : ''}` : `emsal ${d.emsal}`}); }), ...C.land.map(l => satir(l, l, l.paid ?? 0, {key: 'b' + l.no, tur: 'benim', eskiEv: !!l.risk, ad: landName(l), gun: 0, toplamY: 'Senin', alt: l.sale ? 'satış ilanında' : 'inşaata hazır'}))]; },
   katTahmin(id) { const o0 = offer(PROJECTS[id]), P = sized(o0, permitOf(o0)), all = flatsOf(P), n = all - Math.floor(all / 2), h = PC.here(), k = n * P.price * beklenen() - P.cost * (1.06 + FEE); return {ad: P.name, masraf: money(P.cost * 1.06), masrafN: P.cost * 1.06, kat: P.floors, n, m2: NEED_M2[id], para: 0, paraY: '', kar: k, karY: `${k > 0 ? '+' : '−'}${money(Math.abs(k))}`, ilce: h.ilce, il: h.name, ilK: h.city}; },
   ilanL: a => ({m2: a.m2, sz: a.sz, no: a.no, place: a.place, setting: a.set, base: a.base, plus: a.plus, v: a.v, risk: a.t === 'riskli' ? 1 : 0, bad: a.t === 'riskli' || a.seen ? a.f ?? '' : '', share: 0}),
-  ilan(no) { const a = market().ads.find(a => a.no === no); if (!a) return null; const d = adFacts(a), c = adCost(a), gap = adGap(a), bad = a.f && FAULT[a.t].find(f => f[0] === a.f), blok = adBlock(a), y = Math.round(Math.abs(gap) * 100); return {ad: adTitle(a, d), kisi: d.who, kim: d.byOwner ? 'Arsa sahibi' : 'Emlakçı', fiyat: cash2(c.price), eski: a.deal ? cash2(a.p) : '', toplam: cash2(adTotal(a)), kasa: cash2(C.cash), risk: a.t === 'riskli', satir: [['Arsa', d.m2.toLocaleString('tr') + ' m²'], ['Emsal', d.emsal], ...(a.t === 'riskli' ? [['Bina', `${d.floors} kat, ${d.year} yapımı`]] : []), ['Mahallede beklenen', cash2(adFair(a))], ['Bu ilan', y < 3 ? 'tam değerinde' : `%${y} ${gap < 0 ? 'ucuz' : 'pahalı'}`], [`Harç${c.agent ? ' ve komisyon' : ''} dahil`, cash2(adTotal(a))]], baktin: !!a.seen, sorun: a.seen ? bad ? bad[1] : 'Sorun çıkmadı, tapusu temiz.' : '', bak: cash2(checkFee(a)), bakYeter: C.cash >= checkFee(a), pazar: !a.deal && (a.no2 ?? 0) < 2, soz: a.say ?? adText(a, d), teklif: [.04, .08, .13].map(k => [k, cash2(near5(a.p * (1 - k)))]), blok, yeter: C.cash >= adTotal(a), kat: !!a.share, katYok: jobs.length >= jobLimit() || !plansFor({...PC.ilanL(a), share: 1}).length}; },
+  ilan(no) { const a = market().ads.find(a => a.no === no); if (!a) return null; const d = adFacts(a), c = adCost(a), gap = adGap(a), bad = a.f && FAULT[a.t].find(f => f[0] === a.f), blok = adBlock(a), y = Math.round(Math.abs(gap) * 100); return {ad: adTitle(a, d), kisi: d.who, kim: d.byOwner ? 'Arsa sahibi' : 'Emlakçı', fiyat: cash2(c.price), eski: a.deal ? cash2(a.p) : '', toplam: cash2(adTotal(a)), kasa: cash2(C.cash), risk: a.t === 'riskli', satir: [['Arsa', d.m2.toLocaleString('tr') + ' m²'], ['Emsal', d.emsal], ...(a.t === 'riskli' ? [['Bina', `${d.floors} kat, ${d.year} yapımı`]] : []), ['Mahallede beklenen', cash2(adFair(a))], ['Bu ilan', y < 3 ? 'tam değerinde' : `%${y} ${gap < 0 ? 'ucuz' : 'pahalı'}`], [`Harç${c.agent ? ' ve komisyon' : ''} dahil`, cash2(adTotal(a))]], baktin: !!a.seen, sorun: a.seen ? bad ? bad[1] : 'Sorun çıkmadı, tapusu temiz.' : '', bak: cash2(checkFee(a)), bakYeter: C.cash >= checkFee(a), pazar: !a.deal && (a.no2 ?? 0) < 2, soz: a.say ?? adText(a, d), teklif: [.04, .08, .13].map(k => [k, cash2(near5(a.p * (1 - k)))]), blok, yeter: C.cash >= adTotal(a), kat: !!a.share, katYok: jobs.length >= jobLimit() ? 'Şantiye sınırın dolu, önce biri bitsin' : !plansFor({...PC.ilanL(a), share: 1}).length ? 'Bu arsaya uygun bina için ofisini büyüt' : ''}; },
   ilanYap(no, ne, v) { const a = market().ads.find(a => a.no === no), r = room; if (!a) return ''; try { if (ne === 'bak') { C.cash -= checkFee(a); a.seen = 1; save(); } if (ne === 'teklif') { offerAd(a, v); return a.say; } if (ne === 'al') { const n = C.land.length; buyAd(a); return C.land.length > n ? C.land.at(-1) : null; } if (ne === 'kat') { const n = jobs.length; shareDeal(a, v); return jobs.length > n ? jobs.at(-1) : null; } if (ne === 'planlar') return PC.planlar({...PC.ilanL(a), share: 1}); } finally { room = r; roomClass(); } return ''; },
   arsam(no) { const l = C.land.find(l => l.no === no); if (!l) return null; const bad = l.bad && FAULT[l.risk ? 'riskli' : 'arsa'].find(f => f[0] === l.bad); return {ad: landName(l), risk: !!l.risk, deger: cash2(l.v * eco().pr), kasa: cash2(C.cash), hemen: cash2(l.v * eco().pr * .88), satista: !!l.sale, satir: [...(l.m2 ? [['Arsa', l.m2.toLocaleString('tr') + ' m²']] : []), ['Konumu', SETTINGS[l.setting][0]], ...(l.paid ? [['Ödediğin', cash2(l.paid)]] : []), ['İmar', l.plus ? 'Bir kat fazla izin' : 'Konut ve ticaret']], sorun: bad ? bad[1] : '', dolu: jobs.length >= jobLimit(), planlar: PC.planlar(l, l.paid ?? 0)}; },
   arsaYap(no, ne, v) { const l = C.land.find(l => l.no === no), r = room; if (!l) return null; try { if (ne === 'ilan') { l.sale = l.sale ? 0 : 1; save(); } if (ne === 'sat') { C.cash += l.v * eco().pr * .88; C.land = C.land.filter(x => x !== l); save(); } if (ne === 'yap') { const n = jobs.length; buildOn(l, v); return jobs.length > n ? jobs.at(-1) : null; } } finally { room = r; roomClass(); } return ''; },
@@ -5137,14 +5146,14 @@ window.PC = {
   /* yer ekranı: çerçevesiz, sol tarafı dünyaya açık */ yer(v) { const r = document.documentElement; for (const e of [r, document.body]) e.classList.toggle('yer', !!v); if (v) r.style.setProperty('--yer', v); },
   /* dış oyun neyi gösterecek: hangi iş, hangi bölüm, tasarım önizlemesi var mı */
   sahne() { return {S, oda: room, hub: inHub, tab, ev: room === 'hayat', hayat: room === 'hayat' && C.own.items.some(k => k !== 'kira' && GOODS[k]?.cat !== 'araba'), on: ['tasarim', 'dosya'].includes(S.queue?.[0]), izin: S.permit, son: S.mode === 'end' ? S.result?.kind : ''}; },
-  pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, set makine(f) { PCV.makine = f; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
+  pencere() { const w = innerWidth, h = innerHeight, f = $('win'); if (room === 'hayat') { const x = $('room').getBoundingClientRect().left; return [w * .06, 40, x - w * .06, h - 40]; } if ($('title').hidden && f.offsetWidth) { const r = f.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; } const p = [...document.querySelectorAll('#dock,#sheet')].find(e => e.offsetHeight), x = p ? p.getBoundingClientRect().left : w; return x > w * .3 ? [0, 56, x, h - 56] : [0, 0, w, h]; }, set hold(v) { PCV.hold = v; }, set yerDur(v) { PCV.yer = v; }, set makine(f) { PCV.makine = f; }, save, money, hour: () => hourOf(), date: () => dateText(C.week, true), projects: PROJECTS, office: () => OFFICES[C.office - 1].name,
   frame(dt) { try { tick(Math.min(dt, .1)); } catch (e) { console.error(e); } },
   para0: 20, get pace() { return pace; }, set pace(n) { setPace(n); }, start(name, city, q) { const at = q ?? PC.ilceler(city).ilk; enter({C: {...newCompany(), cash: PC.para0, name, city, quarter: at, opened: {[city]: [at]}, pc: {seen: {}, il: {}, destek: 2}}}); save(); },
   /* eski kayıt: ilk binasını bitirmemiş şirkete başlangıç parasının farkı bir kere verilir */
   destek() { const d = (C.pc ??= {seen: {}, il: {}}); if (d.destek === 2) return 0; const z = PC.para0 - (d.destek ? 15 : START_CASH); d.destek = 2; if (C.done) { save(); return 0; } C.cash += z; save(); return z; },
   svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="${Math.round(TR_H + 16)}" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${C.opened[k] ? '#e8500a' : ['#f3e3bd', '#e8cf97', '#dcb878'][Math.min(2, v.t * 1.5 | 0)]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`,
   where: () => `${here().name ?? district(C.city, C.quarter).name}, ${CITIES[C.city].name}`,
-  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week || (S.mode === 'play' && !!waitingFor(n)), quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : S.mode === 'play' && waitingFor(n) ? waitText(waitingFor(n)) : ''}; }),
+  stage: j => inS(j, () => { const n = stepName(), all = steps(); return {n, yavas: n === 'ready' ? 0 : 1 - crewSpeed(), satar: kabaBitti() && myFlats() > S.sold, at: S.step, of: all.length, prog: S.prog, q: S.queue[0], halt: !!S.halt, wait: S.hold > S.week || (S.mode === 'play' && !!waitingFor(n)), quake: S.quake, ready: n === 'ready', mode: S.mode, hand: handJob(n), floor: n[0] === 'f' && !isNaN(n.slice(1)) ? +n.slice(1) : -1, sold: S.sold, mine: myFlats(), lead: S.lead && !S.lead.firm ? S.lead.who : '', kalan: S.mode === 'play' && n !== 'ready' ? stepCost(n) * (1 - S.prog) : 0, gerek: S.halt ? Math.max(.01, restartCash() - C.cash) : 0, neden: S.halt ? 'Kasa boş' : S.hold > S.week ? S.why ?? '' : S.mode === 'play' && waitingFor(n) ? waitText(waitingFor(n)) : ''}; }),
   handDone(j, n, k, {puan, pay: oran, bitti, sure, hedef, tam}) {
     const st = puan > .86 ? 3 : puan > .6 ? 2 : puan > .3 ? 1 : 0;
     return inS(j, () => { (j.hand ??= {})[n] = st + 1; const h = bitti ? .97 : k === 'dig' || k === 'pour' ? Math.max(j.prog, oran * .97) : j.prog + (.97 - j.prog) * oran, d = Math.max(0, Math.min(.97, h) - j.prog); j.prog += d; pay(stepCost(n) * d); const out = [bitti ? 'Bu aşamayı kendi elinle bitirdin.' : d > .01 ? `Bu aşama %${Math.round(d * 100)} ilerledi, kalanı ekip yapar.` : 'Kalanı ekip yapar.'];
@@ -5159,15 +5168,15 @@ window.PC = {
   sans: (j, k) => { let h = 7; for (const c of `${j.no ?? ''}${j.pcPlot ?? 0}${j.P?.name ?? ''}${j.start ?? j.born ?? 0}${k}`) h = (h * 31 + c.charCodeAt(0)) % 100003; return n => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; },
   /* --- ilerleme: unvan ödülleri, prim, bölge rozetleri, ustabaşına bırakılan iş --- */
   prim(z) { C.cash += z; save(); return cash2(z); }, isBaz: () => { const L = jobs.length ? jobs.map(j => j.P.cost) : PROJECTS.filter(P => P.office <= C.office && P.style !== 'yali').map(P => P.cost); return L.reduce((a, b) => a + b, 0) / Math.max(1, L.length); }, gun: () => Math.floor(dayT() - .25), kasaYaz: z => cash2(Math.abs(z)),
-  hediye(k) { if (machOf(k)) { machOf(k).c = 100; save(); return false; } (C.mach ??= {})[k] = {c: 100, rent: 0}; checkGoals(); save(); return true; }, sinirArtir(n) { const d = (C.pc ??= {seen: {}, il: {}}); d.sinir = Math.max(d.sinir ?? 0, n); save(); },
+  hediye(k) { if (machOf(k)) { /* zaten varsa bedeli kasaya girer */ machOf(k).c = 100; C.cash += MACH[k].cost; toast(`${MACH[k].name} zaten sende vardı, bedeli kasana girdi: ${money(MACH[k].cost)}.`); save(); return false; } (C.mach ??= {})[k] = {c: 100, rent: 0}; checkGoals(); save(); return true; }, sinirArtir(n) { const d = (C.pc ??= {seen: {}, il: {}}); d.sinir = Math.max(d.sinir ?? 0, n); save(); },
   bolgeler: () => { const r = {}; for (const [k, l] of Object.entries(C.built)) { const b = CITIES[placeOf(k)[0]]?.region; if (b && l.length) r[b] = (r[b] ?? 0) + l.length; } return r; },
   haritaSvg(dolu, ben) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 1016 ${TR_H + 16}">${Object.entries(TR).map(([k, v]) => `<path d="${v.p}" fill="${k === ben ? '#ffc52e' : dolu[v.r] ? '#e8500a' : '#2a3d60'}" stroke="#0e182b" stroke-width="1.8"/>`).join('')}</svg>`; },
   ustaYap(j, yildiz) { return inS(j, () => { const n = stepName(), k = handJob(n); return k ? {k, ...PC.handDone(j, n, k, {puan: yildiz > 2 ? .9 : .7, pay: 1, bitti: true, sure: 1e9, hedef: 1, tam: 0})} : null; }); },
   bitenIs(j) { const r = j.result; return r ? {tur: r.kind, kar: cash2(Math.abs(r.profit)), zarar: r.profit < 0, ad: j.P.name, kat: j.P.floors, daire: r.left !== undefined ? flatsOf(j.P) : 0, gun: Math.max(1, Math.round((C.week - (j.pcBas ?? C.week)) / DAY)), temiz: !(j.flaws?.length), saglam: Math.round(clamp(j.strength, 0, 100)), not: String(r.taskNote || r.setback || '').replace(/<[^>]+>/g, ''), kalan: r.left ? `${r.left} ${unitOf(j.P).toLocaleLowerCase('tr')} ${r.keep ? 'kiraya çıktı' : 'satışta kaldı'}, değeri ${money(r.worth)}.` : 'Hepsi satıldı.', eller: Object.values(j.hand ?? {}).map(x => x - 1), bagli: r.profit < 0 && r.left > 0} : null; },
   itibar(n) { rep(n); save(); }, gider(z) { C.cash = Math.max(0, C.cash - z); save(); return cash2(z); }, bulgu(k) { const d = (C.pc ??= {seen: {}, il: {}}); (d.bulgu ??= {})[k] = (d.bulgu[k] ?? 0) + 1; save(); },
-  canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
+  subeBedeli: () => { const z = branchFee(C.city, C.quarter); return z > .0005 ? {z: cash2(z), yeter: C.cash >= z} : null; }, canStart: () => jobs.length < jobLimit(), limit: () => jobLimit(),
   offers: () => PROJECTS.map((P, i) => i).filter(i => PROJECTS[i].office <= C.office && PROJECTS[i].style !== 'yali'),
-  begin(i, plot) { if (jobs.length >= jobLimit() || !useEnergy('insaat')) return false; pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },
+  begin(i, plot) { const fee = branchFee(C.city, C.quarter); if (jobs.length >= jobLimit() || C.cash < fee) return false; if (fee) { C.cash -= fee; const l = C.opened[C.city] ??= []; if (!l.includes(C.quarter)) l.push(C.quarter); toast(`Bu ilçede şube açtın: −${cash2(fee)}`); checkGoals(); } pcOut(); S = newProject(i, null, true); S.pcPlot = plot; jobs.push(S); showCard(); save(); return true; },
   /* caddedeki arsalar yalnız bulunulan ilçenindir; ilan yetmezse aynı ilçeden yenisi çıkar */
   ads: () => { const m = market(), k = placeKey(), yer = a => (a.t === 'arsa' || a.t === 'riskli') && a.place === k; if (!m.ads.length) fillMarket(); if (!C.done && !C.pc?.yerli) { /* ilk bina bitene kadar başka ilin ilanı karşısına çıkmaz */ m.ads = m.ads.filter(a => placeOf(a.place)[0] === C.city); (C.pc ??= {seen: {}, il: {}}).yerli = 1; } for (let i = 0; i < 60 && m.ads.filter(yer).length < 3; i++) { adYer = k; const a = makeAd(Math.random() * 6); adYer = null; if (yer(a)) m.ads.unshift(a); } return m.ads.filter(yer).map(a => { const d = adFacts(a); return {no: a.no, m2: d.m2, p: cash2(a.p), old: a.t === 'riskli', eski: a.t === 'riskli' ? [d.floors, a.no % 4] : null, who: d.who, dist: d.dist}; }); },
   buyut(k) { document.documentElement.style.setProperty('--buyut', k); }, geri: () => geriGit(), geriVar: () => geriVar(),
@@ -5189,18 +5198,18 @@ window.PC = {
   bridge: () => Object.keys(C.bridge ?? {}).length > 0,
   /* köprü şantiyesi: a biten adım, u ekibin hazırlığı, b iş alındı mı, y yıldızlar. Eski kayıtta köprüsü olanın köprüsü durur */
   kop() { return C.pcKop ??= Object.keys(C.bridge ?? {}).length ? {a: 12, u: 0, b: 1, y: {}} : {a: 0, u: 0, b: 0, y: {}}; },
-  kopTutar: k => cash2(DUTY_UNIT[C.office - 1] * .7 * k), kopYaz: () => save(),
-  kopHakedis(k, st = 3) { const z = DUTY_UNIT[C.office - 1] * .7 * k * [.4, .7, .85, 1][st]; C.cash += z; C.profit += z; save(); return cash2(z); },
+  kopBirim() { const k = PC.kop(); return k.z ??= DUTY_UNIT[0] * [1, 2, 4, 8, 16][C.office - 1]; }, kopTutar: k => cash2(PC.kopBirim() * .7 * k), kopYaz: () => save(),
+  kopHakedis(k, st = 3) { const z = PC.kopBirim() * .7 * k * [.4, .7, .85, 1][st]; C.cash += z; C.profit += z; save(); return cash2(z); },
   kopBitti(st) { C.bridge ??= {}; for (let i = 0; i < BRIDGES.length; i++) C.bridge[i] = Math.max(C.bridge[i] ?? 0, st); rep(8); checkGoals(); save(); },
   araclar: () => C.own.items.filter(k => ['araba', 'motor'].includes(GOODS[k]?.cat)).sort((a, b) => GOODS[b].cost - GOODS[a].cost).map(k => ({k, tur: GOODS[k].cat, name: GOODS[k].name, c: colorOf(k), asil: GOODS[k].color})), renkOf: k => [colorOf(k), GOODS[k].color], turOf: k => GOODS[k]?.cat, adOf: k => GOODS[k]?.name ?? '',
   cars: () => C.own.items.filter(k => GOODS[k]?.cat === 'araba').map(k => ({k, name: GOODS[k].name, c: C.own.paint?.[k] ?? GOODS[k].color})),
   here: () => ({city: C.city, q: C.quarter, region: CITIES[C.city].region, name: CITIES[C.city].name, ilce: district(C.city, C.quarter).name, sea: TR[C.city].d.some(d => d[2]), month: dateOf(C.week).m, day: dayNo(C.week)}), cityOf: p => placeOf(p)[0],
   goTo(c, q) { C.city = c; C.quarter = q; save(); },
-  skip(h) { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } save(); },
+  skip(h) { PCV.atla = true; try { for (let i = 0; i < h * 4; i++) { const w = DAY / 96; companyTime(w); for (const j of [...jobs]) inS(j, () => advance(w * WEEK_SEC)); } } finally { PCV.atla = false; } save(); },
 };
 /* ================= YÖRENİN OLAYLARI: her bölgede başka dert, başka çözüm. Sözleri yoresoz.js'te ================= */
 {
-  const bolge = b => () => CITIES[C.city]?.region === b, kisMi = () => [11, 12, 1, 2, 3].includes(dateOf(C.week).m), mn = k => '−' + money(cost(k));
+  const bolge = b => () => CITIES[C.city]?.region === b, ay = (...l) => () => l.includes(dateOf(C.week).m), kisMi = ay(11, 12, 1, 2, 3), AYLAR = {b_lodos: ay(10, 11, 12, 1, 2, 3, 4), b_hasat: ay(10, 11, 12, 1), b_sicak: ay(6, 7, 8, 9), b_fistik: ay(8, 9)}, mn = k => '−' + money(cost(k));
   const ekle = {
     b_vapur: ['Marmara', () => ['Demir köprünün öbür yakasında kaldı', '', [['Vapurla getir', '', [mn(.014), '−8 saat'], () => { pay(cost(.014)); S.week = Math.max(0, S.week - 2); return 'Demir öğlene şantiyedeydi.'; }], ['Kamyonu bekle', '', ['8 saat'], () => { S.week += 2; return 'Kamyon akşama vardı.'; }]]]],
     b_lodos: ['Marmara', () => ['Lodos uyarısı var', 'Brandalar iskelede.', [['Topla, bağla', '', ['4 saat'], () => { S.week += 1; return 'Lodos geçti, bir çivi bile uçmadı.'; }], ['Bir şey olmaz', 'Yarı yarıya ihtimal.', [mn(.03)], () => { if (Math.random() < .5) return 'Lodos yön değiştirdi, şanslıydın.'; pay(cost(.03)); return 'Brandalar karşı sokakta bulundu.'; }]]]],
@@ -5217,7 +5226,7 @@ window.PC = {
     b_tas: ['Güneydoğu', () => ['Davut Usta girişe sarı taş örmek istiyor', '', [['Örün', '', [mn(.026), 'Fiyat +%6'], () => { pay(cost(.026)); S.buzz = (S.buzz ?? 1) * 1.06; return 'Giriş sokağın en güzeli oldu.'; }], ['Boya yeter', '', [], () => 'Davut Usta başını salladı, gitti.']]]],
     b_fistik: ['Güneydoğu', () => ['Ustalar fıstık hasadına gitmek istiyor', '', [['İzin ver', '', ['10 saat', '+6 itibar'], () => { S.week += 2.5; rep(6); return 'Döndüler, bir çuval fıstıkla.'; }], ['Zam ver, kalsınlar', '', [mn(.022)], () => { pay(cost(.022)); return 'İş aksamadı.'; }]]]],
   };
-  for (const [k, [b, q, w]] of Object.entries(ekle)) EVENTS[k] = {when: () => bolge(b)() && (!w || w()), q, bolge: b};
+  for (const [k, [b, q, w = AYLAR[k]]] of Object.entries(ekle)) EVENTS[k] = {when: () => bolge(b)() && (!w || w()), q, bolge: b};
   /* yörenin olayı önce gelir: görülmemişse yarı yarıya ihtimalle. Başka bölgenin olayı kuraya girmez */
   const eski = pickEvent; pickEvent = city => {
     if (Math.random() < .5) { const L = Object.keys(ekle).filter(k => EVENTS[k].when() && !C.seen.includes(k)); if (L.length) { const e = pickOne(L); C.seen = [...C.seen, e].slice(-24); return e; } }
@@ -5225,7 +5234,7 @@ window.PC = {
   };
 }
 
-boot((() => { try { return JSON.parse(localStorage.getItem('muteahhitpc-3')); } catch { return null; } })());
+window.YUKLU = null; boot((() => { try { /* eski sürümün açamadığı kayıt yeni sürümde bir daha denenir */ let k = localStorage.getItem('muteahhitpc-3'); const b = localStorage.getItem('muteahhitpc-bozuk'); if (!k && b) { const j = JSON.parse(b); if (j.v !== (window.parent.PCSURUM?.() ?? '')) { localStorage.setItem('muteahhitpc-3', j.k); localStorage.removeItem('muteahhitpc-bozuk'); k = j.k; } } window.YUKLU = k; return JSON.parse(k); } catch { return null; } })());
 </script>
 </body>
 </html>

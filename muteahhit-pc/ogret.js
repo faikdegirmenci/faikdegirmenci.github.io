@@ -1,5 +1,5 @@
 /* ================= ÖĞRETME: Hasan Usta ilk binada adım adım yol gösterir ================= */
-import {ekSoz} from './replikler.js?v=a12642db';
+import {ekSoz} from './replikler.js?v=24ece83e';
 /* [ad, ne zaman çıkar, söz, tuşlar ve ne yapılacağı, ne zaman biter, {halka: parlatılan yer, sure: kendiliğinden geçme süresi, is: elde iş varken de görünür}] */
 const el = (k, D) => D.el === k && D.makine;
 const DERS = [
@@ -13,9 +13,9 @@ const DERS = [
   ['pazarlik', D => D.dev === 'yer' && (D.bos || D.q === 'arsa'), 'Teklifini dinle. Ona az daire bırakırsan kârın artar ama çok zorlarsan küser gider.', ['', 'Seçeneklerden birini seç, anlaş'], D => !D.bos && D.q !== 'arsa', {is: 1}],
   ['dosya', D => (D.q === 'dosya' || D.q === 'tasarim') && !D.dev, 'Hayırlı olsun, anlaştık. Sıra proje dosyasında: planı, malzemeyi ve ruhsatı buradan hallederiz.', ['E', 'Arsanın başında dosyayı aç'], D => !!D.dev],
   ['malzeme', D => (D.q === 'dosya' || D.q === 'tasarim') && D.dev === 'yer', 'Beton ve demiri sen seçersin. Ucuzu bugün cebini korur, deprem testinde canını yakar.', ['', 'Dosyayı tamamla'], D => D.q !== 'dosya' && D.q !== 'tasarim', {is: 1}],
-  ['hiz', D => D.J && !D.dev && !D.q0, 'Beklerken zamanı hızlandır. Biri seni ararsa sağda haber çıkar.', ['1 2 3', 'Zaman hızı, 0 durdurur'], D => D.hizDegisti, {halka: '#hiz', sure: 14}],
   ['kaz', D => el('dig', D), 'Kepçe hazır. Kendin kazarsan iş çabuk biter. Canın istemezse bırak, operatör halleder.', ['E', 'Kepçenin yanına git, bin'], D => D.is || D.el !== 'dig'],
-  ['cay', D => D.J && D.calisiyor && !D.cay && !D.tepsi && !D.el && !D.q0, 'Ekip çalışıyor. Çay götürürsen iş hızlanır. Kahvehanenin yeri haritada yazıyor.', ['E', 'Kahvehane tezgâhından çay al'], D => D.tepsi || D.cay],
+  ['hiz', D => D.J && D.calisiyor && !D.dev && !D.q0 && !D.el, 'Beklerken zamanı hızlandır. Biri seni ararsa sağda haber çıkar.', ['1 2 3', 'Zaman hızı, 0 durdurur'], D => D.hizDegisti, {halka: '#hiz', sure: 14}],
+  ['cay', D => D.J && D.calisiyor && !D.cay && !D.tepsi && !D.el && !D.q0 && !D.yore && D.acikD, 'Ekip çalışıyor. Çay götürürsen iş hızlanır. Kahvehanenin yeri haritada yazıyor.', ['E', 'Kahvehane tezgâhından çay al'], D => D.tepsi || D.cay],
   ['cay2', D => D.tepsi && !D.cay, 'Çayları ustalara tek tek ver. Üçüncüden sonra ekip canlanır.', ['E', 'Ustaya yaklaş, çayını ver'], D => D.cay],
   ['gun', D => D.J && D.calisiyor && !D.q0 && !D.el, 'Her gün sana üç iş çıkar, birini seç. Bitirince primi hemen kasana girer. Unvanın ve aletlerin de bu ekranda.', ['G', 'Hedefler ekranını aç'], D => D.hedefler, {halka: '#yolS', sure: 15}],
   ['surus', D => D.arac, 'Direksiyon sende. Köşeleri yavaş dön. Canın sıkılırsa radyoyu değiştir.', ['W A S D R', 'Arabayı sür, radyoyu değiştir'], D => D.surdu > 40, {is: 1, sure: 16}],
@@ -28,7 +28,7 @@ const DERS = [
   ['vinc', D => el('crane', D), 'Vince sen çıkabilirsin. Yükü sallamadan, yavaş indir.', ['E', 'Vincin yanına git'], D => D.is || D.el !== 'crane'],
   ['boya', D => el('paint', D), 'Son iş boya. Sepete çık, cepheyi boş yer bırakmadan boya.', ['E', 'Boya sepetine çık'], D => D.is || D.el !== 'paint'],
   ['musteri', D => D.guest && !D.tur && !D.dev, 'Müşteri kapıda. Çok bekletme, küser gider. Daireyi gezdirirsen daha iyi fiyat verir.', ['E', 'Müşteriyle konuş'], D => D.tur || !D.guest],
-  ['tur', D => D.tur, 'Odaları göster, sorusuna dürüst cevap ver. Sonunda fiyatta anlaşırsınız.', ['', 'Yeşil halkaya götür'], D => !D.tur],
+  ['tur', D => D.tur, 'Odaları göster, sorusuna dürüst cevap ver. Sonunda fiyatta anlaşırsınız.', ['1 2 3', 'Odaları sırayla göster, sonra Teklifini al'], D => !D.tur, {is: 1, sure: 14}],
   ['teklif', D => D.lead && !D.guest && !D.dev, 'Bir alıcı teklif bıraktı. Hemen satarsan kasan rahatlar, beklersen kat çıktıkça fiyat artar.', ['E', 'Şantiye panosuna bak'], D => !D.lead || D.dev === 'yer'],
   ['para', D => D.halt && !D.dev, 'Kasa boşalınca iş durur. Bir daire sat ya da bankadan kredi çek, ama faizini hesaba kat.', ['', 'Kasaya para koy'], D => !D.halt],
   ['teslim', D => D.ready && !D.dev, 'Bina bitti, eline sağlık. Panodan deprem testine sok. Sağlam çıkarsa anahtarları teslim edersin.', ['E', 'Şantiye panosunda teste sok'], D => !D.ready],

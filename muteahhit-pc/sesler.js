@@ -8,12 +8,12 @@ export const SND = {
   on: true, duzey: {genel: .8, muzik: .5, konusma: 1, efekt: .8}, get ac() { return ac; },
   wake() {
     if (ac) { ac.resume?.(); return; } try { ac = new AudioContext(); } catch { return; }
-    ana = ac.createGain(); const sik = ac.createDynamicsCompressor(); sik.threshold.value = -9; sik.ratio.value = 5; sik.attack.value = .004; sik.release.value = .18; ana.connect(sik); sik.connect(ac.destination);
+    ana = ac.createGain(); const sik = ac.createDynamicsCompressor(); sik.threshold.value = -7; sik.knee.value = 6; sik.ratio.value = 12; sik.attack.value = .004; sik.release.value = .18; ana.connect(sik); sik.connect(ac.destination);
     [out, ortam, mzk] = [1, 1, 1].map(() => { const g = ac.createGain(); g.connect(ana); return g; });
     nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     SND.ayarla(); Promise.all([fetch('./ses/kisa.json').then(r => r.json()), fetch('./ses/kisa.webm').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b))]).then(([l, b]) => { KL = l; KISA = b; }).catch(() => {});
   },
-  ayarla(y) { Object.assign(SND.duzey, y); if (!ac) return; const {genel, muzik, efekt} = SND.duzey, t = ac.currentTime, k = (g, v) => g.gain.setTargetAtTime(v, t, .05); k(ana, SND.on ? kare(genel) * 1.15 : 0); k(out, kare(efekt) * 1.1); k(ortam, kare(efekt)); k(mzk, kare(muzik) * 1.7); },
+  ayarla(y) { Object.assign(SND.duzey, y); if (!ac) return; const {genel, muzik, efekt} = SND.duzey, t = ac.currentTime, k = (g, v) => g.gain.setTargetAtTime(v, t, .05); k(ana, SND.on ? kare(genel) * 1.15 : 0); k(out, kare(efekt) * 1.1); k(ortam, kare(efekt)); k(mzk, kare(muzik) * 1.7 / (1 + .6 * kare(muzik))); SND.degisti?.(); },
   mute(v) { SND.on = !v; SND.ayarla(); }, get konusma() { return SND.on ? kis(kare(SND.duzey.genel) * kare(SND.duzey.konusma) * 1.3, 0, 1) : 0; }
 };
 /* ---- kısa kayıtlar: v güç, hiz perde, yon -1 sol 1 sağ, gec saniye sonra ---- */
@@ -25,24 +25,25 @@ const env = (t, a, d, v) => { const g = ac.createGain(); g.gain.setValueAtTime(0
 export function noiseHit(freq = 800, len = .1, vol = .2, type = 'bandpass', q = .8) { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = nb; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(env(t, .004, len, vol)); s.start(t, Math.random()); s.stop(t + len + .1); }
 export function tone(freq, len = .15, vol = .15, type = 'sine', to = freq, at = 0) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); o.connect(env(t, .008, len, vol)); o.start(t); o.stop(t + len + .1); }
 export const sfx = {
-  step: z => cal(z || 'tas', {v: z === 'cim' ? .8 : .68}) || noiseHit(z === 'cim' ? 500 : 1100, .06, .09),
+  step: z => cal(z || 'tas', {v: z === 'cim' ? .8 : z === 'ahsap' ? 1.25 : .68}) || noiseHit(z === 'cim' ? 500 : 1100, .06, .09),
   coin: () => cal('para', {v: .8}) || (tone(880, .1, .12, 'triangle'), tone(1320, .22, .12, 'triangle', 1320, .08)), kasa: () => cal('kasa', {v: .9}) || sfx.coin(),
   ok: () => cal('onay', {v: .8}) || [523, 659, 784].forEach((f, i) => tone(f, .25, .12, 'triangle', f, i * .08)), bad: () => cal('hata', {v: .9}) || tone(220, .4, .16, 'sawtooth', 110),
   click: () => cal('tik') || noiseHit(2400, .03, .16), tak: () => cal('ac', {v: .8}) || noiseHit(1800, .05, .12), iyi: () => cal('onay', {v: .7, hiz: 1.12}) || tone(784, .2, .1, 'triangle'), ac: () => cal('ac') || sfx.click(), kapa: () => cal('kapa') || sfx.click(),
   thud: () => cal('tok') || (tone(90, .3, .4, 'sine', 40), noiseHit(300, .2, .3, 'lowpass')), clank: () => cal('sin') || (tone(620, .18, .1, 'square', 580), tone(1430, .2, .07, 'triangle', 1400)),
   kagit: () => cal('kagit') || noiseHit(3200, .1, .1), kapi: kapanir => cal(kapanir ? 'kapik' : 'kapi', {v: .8}), araba: () => cal('araba'), mars: () => cal('mars', {hiz: .86}), cay: () => cal('cay', {v: .9}), bardak: () => cal('bardak'), alkis: () => cal('alkis'),
-  phone: () => { tone(1180, .08, .08); tone(1560, .1, .08, 'sine', 1560, .07); },
+  phone: () => { tone(1180, .08, .24, 'triangle'); tone(1560, .12, .24, 'triangle', 1560, .07); }, stamp: () => { cal('tok', {v: .7, hiz: 1.3}) || noiseHit(900, .06, .2); cal('kagit', {v: .6}); }, tik: () => sfx.click(), deprem: () => { for (let i = 0; i < 22; i++) tone(rnd(34, 62), .42, .32, 'triangle', rnd(30, 50), i * .25); noiseHit(150, 5.4, .5, 'lowpass'); noiseHit(420, 5, .14, 'bandpass'); },
   babble(n, base = 120) { for (let i = 0; i < Math.min(16, n / 4); i++) tone(base * rnd(.85, 1.3), .07, .05, 'sawtooth', base * rnd(.8, 1.2), i * .085 + rnd(0, .02)); }
 };
 /* ---- sürekli sesler: motor, vinç, beton, su… ---- */
 const donguAl = ad => tampon[ad] ??= fetch(`./ses/d_${ad}.webm`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
 /* motor kaydıyla çalanlar: [perde katsayısı, süzgeç Hz, güç] */
-const MOTOR = {motor: [1 / 62, 1700, 2.1], kepce: [1 / 78, 950, 2.4], palet: [1 / 66, 800, 2.2], mikser: [1 / 70, 850, 2.2], pompa: [1 / 72, 1000, 2.2], sondaj: [1 / 74, 900, 2.2]};
+const MOTOR = {motor: [1 / 62, 2100, 2.6, 'motor'], kepce: [1 / 78, 1700, 3, 'dizel'], palet: [1 / 66, 1400, 2.8, 'dizel'], mikser: [1 / 70, 1500, 3.2, 'dizel'], pompa: [1 / 72, 1700, 3, 'dizel'], sondaj: [1 / 74, 1700, 2.8, 'dizel']};
+export const humSus = () => { for (const k in loops) hum(k, 0); }; /* bütün makine sesleri susar */
 export function hum(k, vol, freq = 60) {
   if (!ac) return; let L = loops[k]; const mk = MOTOR[k];
   if (!L) { if (vol <= 0) return; const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; g.gain.value = 0; f.connect(g); g.connect(out); L = loops[k] = {g, f};
-    if (mk) { f.frequency.value = mk[1]; donguAl('motor').then(b => { if (!b) { delete MOTOR[k]; delete loops[k]; return; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.connect(f); s.start(0, Math.random() * b.duration); L.s = s; }); }
-    else { const o = ac.createOscillator(), n = ac.createBufferSource(), ng = ac.createGain(), gur = ['beton', 'rulo', 'yagmur', 'su', 'ruzgar'].includes(k); o.type = 'sawtooth'; n.buffer = nb; n.loop = true; f.frequency.value = k === 'yagmur' ? 5200 : k === 'su' ? 3000 : gur ? 1500 : 420; ng.gain.value = gur ? 1 : .35; if (!gur) o.connect(f); n.connect(ng); ng.connect(f); o.start(); n.start(0, Math.random()); L.o = o; } }
+    if (mk) { f.frequency.value = mk[1]; donguAl(mk[3]).then(b => { if (!b) { delete MOTOR[k]; delete loops[k]; return; } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.connect(f); s.start(0, Math.random() * b.duration); L.s = s; }); }
+    else { const o = ac.createOscillator(), n = ac.createBufferSource(), ng = ac.createGain(), gur = ['beton', 'rulo', 'yagmur', 'su', 'ruzgar', 'ates'].includes(k); o.type = 'sawtooth'; n.buffer = nb; n.loop = true; f.frequency.value = k === 'yagmur' ? 5200 : k === 'su' ? 3000 : gur ? 1500 : 420; ng.gain.value = gur ? 1 : .35; if (!gur) o.connect(f); n.connect(ng); ng.connect(f); o.start(); n.start(0, Math.random()); L.o = o; } }
   const t = ac.currentTime; L.g.gain.setTargetAtTime(vol * (mk ? mk[2] : 1), t, .08); if (mk) { if (L.s) L.s.playbackRate.setTargetAtTime(kis(freq * mk[0], .45, 2.7), t, .12); L.f.frequency.setTargetAtTime(mk[1] * (.6 + kis(freq * mk[0], .4, 2.4) * .5), t, .15); } else L.o.frequency.setTargetAtTime(freq, t, .1);
 }
 /* ---- ortam: kuş, şehir uğultusu, gece böcekleri, yağmur, dere, deniz, çarşı kalabalığı ---- */

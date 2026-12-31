@@ -1,5 +1,5 @@
 /* ================= ARSALAR: satılık, kat karşılığı ve dönüşüm arsaları tek listede; süz, seç, başına git ================= */
-import {clamp} from './temel.js?v=a12642db';
+import {clamp} from './temel.js?v=24ece83e';
 const TUR = {arsa: ['Satılık arsa', '#d6322c'], kat: ['Kat karşılığı', '#f4b01c'], riskli: ['Kentsel dönüşüm', '#8a4fc9'], benim: ['Senin arsan', '#1d8a50']}, YER = [['ilce', 'Bu ilçe'], ['il', 'Bu il'], ['tr', 'Türkiye']], net = a => a.kar - (a.subeN ?? 0), SIRA = {uygun: ['Sana uygun', (a, b) => yeter(b) - yeter(a) || (b.toplam <= kasa()) - (a.toplam <= kasa()) || net(b) - net(a)], kar: ['En kârlı', (a, b) => net(b) - net(a)], ucuz: ['En ucuz', (a, b) => a.toplam - b.toplam], buyuk: ['En büyük', (a, b) => b.m2 - a.m2]}, BOY = [[0, 'Hepsi'], [400, '400+'], [800, '800+'], [1500, '1500+']];
 /* sana uygun: arsayı aldıktan sonra inşaata başlayacak para da kalıyor */
 let kasa = () => 0; const yeter = a => a.toplam + (a.subeN ?? 0) + a.masrafN * .7 <= kasa();
@@ -8,11 +8,11 @@ export const arsaEkrani = X => {
   const {$} = X; kasa = () => X.PC.C.cash; const s0 = () => ({tur: new Set(['arsa', 'kat', 'riskli', 'benim']), yer: 'il', il: '', kasa: false, enCok: 0, m2: 0, sira: 'uygun'}); let s = s0(), L = [], ac = false, foto = new Map(), kuyruk = [];
   const kis = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const topla = () => { const PC = X.PC, l = PC.arsaListe(); /* caddede sahibiyle konuşulan arsalar */ for (const p of X.plots) if (p.kind === 'owner') { const k = PC.katTahmin(p.id); l.push({key: 'o' + p.i, plot: p.i, tur: 'kat', ad: `${k.ad} için kat karşılığı`, plan: k.ad, m2: k.m2, toplam: k.para, toplamY: k.paraY, kar: k.kar, karY: k.karY, masraf: k.masraf, masrafN: k.masrafN, ilce: k.ilce, il: k.il, ilK: k.ilK, burada: true, gun: 0, kisi: 'Kemal Dede', alt: `${k.kat} kata uygun, sana ${k.n} daire`}); } return l; };
-  const suz = () => L.filter(a => s.tur.has(a.tur) && (s.yer === 'tr' ? !s.il || a.ilK === s.il : s.yer === 'il' ? a.ilK === X.PC.here().city : a.burada) && (!s.kasa || a.tur === 'benim' || a.toplam <= X.PC.C.cash) && (!s.enCok || a.toplam <= s.enCok) && a.m2 >= s.m2).sort((a, b) => (b.tur === 'benim') - (a.tur === 'benim') || SIRA[s.sira][1](a, b));
+  const uygun = a => (s.yer === 'tr' ? !s.il || a.ilK === s.il : s.yer === 'il' ? a.ilK === X.PC.here().city : a.burada) && (!s.kasa || a.tur === 'benim' || a.toplam <= X.PC.C.cash) && (!s.enCok || a.toplam <= s.enCok) && a.m2 >= s.m2, suz = () => L.filter(a => s.tur.has(a.tur) && uygun(a)).sort((a, b) => (b.tur === 'benim') - (a.tur === 'benim') || SIRA[s.sira][1](a, b));
   const enPahali = () => Math.max(10, ...L.filter(a => a.tur !== 'benim').map(a => a.toplam));
   const dugme = (k, v, t, on) => `<button data-${k}="${v}" aria-pressed="${!!on}">${t}</button>`;
   function ciz() {
-    const PC = X.PC, e = $('arsalar'), h = PC.here(), G = suz(), ust = Math.ceil(enPahali()), iller = [...new Map(L.map(a => [a.ilK, a.il]))].sort((a, b) => a[1].localeCompare(b[1], 'tr')), say = k => L.filter(a => a.tur === k).length, kay = e.querySelector('.ak')?.scrollTop ?? 0;
+    const PC = X.PC, e = $('arsalar'), h = PC.here(), G = suz(), ust = Math.ceil(enPahali()), iller = [...new Map(L.map(a => [a.ilK, a.il]))].sort((a, b) => a[1].localeCompare(b[1], 'tr')), say = k => L.filter(a => a.tur === k && uygun(a)).length, kay = e.querySelector('.ak')?.scrollTop ?? 0;
     e.innerHTML = `<div class="ar"><div class="suz"><h2>Arsalar</h2><p>${kis(h.ilce)}, ${kis(h.name)}. Kasanda <b>${PC.money(PC.C.cash)}</b> var.</p>
       <h3>Tür</h3><div class="ch">${Object.entries(TUR).filter(([k]) => k !== 'benim' || say(k)).map(([k, [t, r]]) => `<button data-tur="${k}" aria-pressed="${s.tur.has(k)}"><i style="background:${r}"></i>${t}<em>${say(k)}</em></button>`).join('')}</div>
       <h3>Yer</h3><div class="sg">${YER.map(([k, t]) => dugme('yer', k, t, s.yer === k)).join('')}</div>${s.yer === 'tr' ? `<select data-il aria-label="İl"><option value="">Bütün iller</option>${iller.map(([k, n]) => `<option value="${k}" ${s.il === k ? 'selected' : ''}>${kis(n)}</option>`).join('')}</select>` : ''}
