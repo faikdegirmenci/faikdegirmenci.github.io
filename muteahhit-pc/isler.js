@@ -1,12 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=0254bda7';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=0254bda7';
-import {YUK} from './makine.js?v=0254bda7';
-import {Dokum} from './dokum.js?v=0254bda7';
-import {KALIN} from './beton.js?v=0254bda7';
-import {usta as ustaYap} from './usta.js?v=0254bda7';
-import {YIS, yoreIsler} from './yoreis.js?v=0254bda7'; import {KIS, kopruIsler} from './koprusan.js?v=0254bda7'; import {BIC} from './buyukis.js?v=0254bda7'; import {buyukIsler} from './buyukel.js?v=0254bda7';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=92aac0ef';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=92aac0ef';
+import {YUK} from './makine.js?v=92aac0ef';
+import {Dokum} from './dokum.js?v=92aac0ef';
+import {KALIN} from './beton.js?v=92aac0ef';
+import {usta as ustaYap} from './usta.js?v=92aac0ef';
+import {YIS, yoreIsler} from './yoreis.js?v=92aac0ef'; import {KIS, kopruIsler} from './koprusan.js?v=92aac0ef'; import {BIC} from './buyukis.js?v=92aac0ef'; import {buyukIsler} from './buyukel.js?v=92aac0ef';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},

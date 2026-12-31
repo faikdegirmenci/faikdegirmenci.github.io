@@ -1,6 +1,6 @@
 /* ================= YÖRE HATIRASI: bölge işinden geriye kalan şey. İş sırasında da, biten binanın bahçesinde de aynı parça durur ================= */
-import {T, M, mesh, bx, rbox, colorMat, bekle, tazele} from './temel.js?v=0254bda7';
-import {agacAl} from './orman.js?v=0254bda7'; import {parca} from './parca.js?v=0254bda7';
+import {T, M, mesh, bx, rbox, colorMat, bekle, tazele} from './temel.js?v=92aac0ef';
+import {agacAl} from './orman.js?v=92aac0ef'; import {parca} from './parca.js?v=92aac0ef';
 const P = Math.PI, RM = new Map(), cm = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .8, ...o})); return RM.get(k); };
 export const mozaik = (g, w, x, y, z) => parca(g, 'mozaik', 'mozaik', x, y, z, 0, w / 3.5);
 /* taş kemer: yedi kama taşı. i: 0 sağ taban, 3 kilit taşı */

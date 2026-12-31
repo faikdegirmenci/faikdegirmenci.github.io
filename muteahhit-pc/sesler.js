@@ -2,28 +2,35 @@
    Dört ayrı kol var: müzik, konuşma, efekt, ortam. Hepsi ana düzeyden geçer.
    Kayıtlar CC0 (ses/kisa.webm, ses/d_*.webm, ses/m/*.webm); inmeden önce tarayıcının ürettiği sesler çalar. */
 const P2 = Math.PI * 2, kis = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), sec = L => L[Math.random() * L.length | 0];
-let ac = null, ana = null, out = null, ortam = null, mzk = null, nb = null, KISA = null, KL = null; const loops = {}, tampon = {}, son = {};
+let ac = null, ana = null, out = null, ekr = null, ortam = null, mzk = null, nb = null, KISA = null, KL = null; const loops = {}, tampon = {}, son = {};
 const kare = v => v * v; /* kulak düzeyi kareyle duyar: sürgünün ortası gerçekten yarım ses olur */
 export const SND = {
   on: true, duzey: {genel: .8, muzik: .5, konusma: 1, efekt: .8}, get ac() { return ac; },
   wake() {
     if (ac) { ac.resume?.(); return; } try { ac = new AudioContext(); } catch { return; }
     ana = ac.createGain(); const sik = ac.createDynamicsCompressor(); sik.threshold.value = -7; sik.knee.value = 6; sik.ratio.value = 12; sik.attack.value = .004; sik.release.value = .18; ana.connect(sik); sik.connect(ac.destination);
-    [out, ortam, mzk] = [1, 1, 1].map(() => { const g = ac.createGain(); g.connect(ana); return g; });
+    [out, ekr, ortam, mzk] = [1, 1, 1, 1].map(() => { const g = ac.createGain(); g.connect(ana); return g; });
     nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     SND.ayarla(); Promise.all([fetch('./ses/kisa.json').then(r => r.json()), fetch('./ses/kisa.webm').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b))]).then(([l, b]) => { KL = l; KISA = b; }).catch(() => {});
   },
-  ayarla(y) { Object.assign(SND.duzey, y); if (!ac) return; const {genel, muzik, efekt} = SND.duzey, t = ac.currentTime, k = (g, v) => g.gain.setTargetAtTime(v, t, .05); k(ana, SND.on ? kare(genel) * 1.15 : 0); k(out, kare(efekt) * 1.1); k(ortam, kare(efekt)); k(mzk, kare(muzik) * 1.7 / (1 + .6 * kare(muzik))); SND.degisti?.(); },
+  ayarla(y) { Object.assign(SND.duzey, y); if (!ac) return; const {genel, muzik, efekt} = SND.duzey, t = ac.currentTime, k = (g, v) => g.gain.setTargetAtTime(v, t, .05); k(ana, SND.on ? kare(genel) * 1.15 : 0); k(out, kare(efekt) * 1.1); k(ekr, kare(efekt) * 1.1); k(ortam, kare(efekt)); k(mzk, kare(muzik) * 1.7 / (1 + .6 * kare(muzik))); SND.degisti?.(); },
   mute(v) { SND.on = !v; SND.ayarla(); }, get konusma() { return SND.on ? kis(kare(SND.duzey.genel) * kare(SND.duzey.konusma) * 1.3, 0, 1) : 0; }
 };
+/* ---- yankı: boş dairede kısa ve parlak, tünelde uzun ve boğuk. Darbe cevabı burada hesaplanır, kayıt inmez ---- */
+const YANKI = {daire: {sn: 1.3, on: .006, dus: 5.2, ac: .62, kap: .16, erken: [[.009, .8], [.014, .7], [.019, .62], [.027, .5], [.034, .42], [.047, .3]]}, tunel: {sn: 3.9, on: .022, dus: 1.75, ac: .30, kap: .05, erken: [[.023, .8], [.046, .62], [.069, .5], [.12, .5], [.21, .42], [.33, .3], [.52, .2]]}}, yk = {};
+/* sn: süre, dus: sönme hızı, ac/kap: baştaki ve sondaki parlaklık, erken: ilk yansımalar [saniye, güç] */
+const darbe = Y => { const h = ac.sampleRate, n = h * Y.sn | 0, b = ac.createBuffer(2, n, h); let e = 0; for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let y = 0, g = 1, p = 1; const N = nb.getChannelData(0), gc = Math.exp(-Y.dus / h), pc = Math.exp(-4.8 / Y.sn / h), i0 = h * Y.on | 0; for (let i = i0; i < n; i++) { y += (N[(i * (k ? 1 : 3) + k * 7919) % N.length] - y) * (Y.kap + (Y.ac - Y.kap) * p); d[i] = y * g * Math.min(1, (i - i0) / h * 40 + .15); g *= gc; p *= pc; } for (const [t, g] of Y.erken) { const q = (t * (k ? 1.07 : 1)) * h | 0; for (let i = 0; i < 40 && q + i < n; i++) d[q + i] += g * .55 * Math.exp(-i / 9) * (k ^ (q & 1) ? 1 : -1) * (i ? .5 : 1); } for (let i = 0; i < n; i++) e += d[i] * d[i]; } const m = 1 / Math.sqrt(e / 2); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] *= m; } return b; };
+/* H: {daire: 0-1, tunel: 0-1} */ export const yankiAdim = H => { if (!ac || ac.state !== 'running') return; const t = ac.currentTime; for (const k in YANKI) { const v = H?.[k] ?? 0; let Y = yk[k]; if (!Y) { if (v < .02) continue; const c = ac.createConvolver(); c.normalize = false; c.buffer = darbe(YANKI[k]); Y = yk[k] = {g: ac.createGain(), s: ac.createGain(), c, v: 0, bag: 0}; Y.g.gain.value = 0; Y.g.connect(c); c.connect(ana); Y.s.gain.value = 0; Y.s.connect(c); } if (v >= .02 && !Y.bag) { out.connect(Y.g); Y.bag = 1; } else if (v < .02 && Y.bag && t - Y.z > 3) { out.disconnect(Y.g); Y.bag = 0; } if (v >= .02) Y.z = t; if (Math.abs(v - Y.v) > .004) { Y.v = v; Y.g.gain.setTargetAtTime(v, t, .18); Y.s.gain.setTargetAtTime(v, t, .18); } } };
+/* konuşma da aynı yerde çınlar: yalnız yankılı yerde ses düzenine bağlanır */ export const sesBagla = el => { if (!ac || ac.state !== 'running') return el; const L = Object.values(yk).filter(y => y.v > .02); if (!L.length) return el; try { const n = ac.createMediaElementSource(el); n.connect(ac.destination); for (const y of L) n.connect(y.s); el.addEventListener('ended', () => setTimeout(() => n.disconnect(), 3000)); } catch {} return el; };
+const EKRAN = new Set(['para', 'kasa', 'onay', 'hata', 'tik', 'ac', 'kapa', 'alkis']); /* ekranın sesleri dünyada yankılanmaz */
 /* ---- kısa kayıtlar: v güç, hiz perde, yon -1 sol 1 sağ, gec saniye sonra ---- */
-export function cal(ad, {v = 1, hiz = 1, yon = 0, gec = 0, bus = out, boguk = 0} = {}) {
+export function cal(ad, {v = 1, hiz = 1, yon = 0, gec = 0, bus = EKRAN.has(ad) ? ekr : out, boguk = 0} = {}) {
   if (!ac) return true; const L = KL?.[ad]; if (!L) return false; let i = Math.random() * L.length | 0; if (L.length > 1 && i === son[ad]) i = (i + 1) % L.length; son[ad] = i;
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = KISA; s.playbackRate.value = hiz * rnd(.96, 1.05); g.gain.value = v; let u = s; if (boguk) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = boguk; u.connect(f); u = f; } if (yon) { const p = ac.createStereoPanner(); p.pan.value = kis(yon, -1, 1); u.connect(p); u = p; } u.connect(g); g.connect(bus ?? out); s.start(ac.currentTime + gec, L[i][0], L[i][1]); return true;
 }
-const env = (t, a, d, v) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(out); return g; };
+const env = (t, a, d, v, bus = out) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(bus); return g; };
 export function noiseHit(freq = 800, len = .1, vol = .2, type = 'bandpass', q = .8) { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = nb; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(env(t, .004, len, vol)); s.start(t, Math.random()); s.stop(t + len + .1); }
-export function tone(freq, len = .15, vol = .15, type = 'sine', to = freq, at = 0) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); o.connect(env(t, .008, len, vol)); o.start(t); o.stop(t + len + .1); }
+export function tone(freq, len = .15, vol = .15, type = 'sine', to = freq, at = 0) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); o.connect(env(t, .008, len, vol, ekr)); o.start(t); o.stop(t + len + .1); }
 export const sfx = {
   step: z => cal(z || 'tas', {v: z === 'cim' ? .8 : z === 'ahsap' ? 1.25 : .68}) || noiseHit(z === 'cim' ? 500 : 1100, .06, .09),
   coin: () => cal('para', {v: .8}) || (tone(880, .1, .12, 'triangle'), tone(1320, .22, .12, 'triangle', 1320, .08)), kasa: () => cal('kasa', {v: .9}) || sfx.coin(),

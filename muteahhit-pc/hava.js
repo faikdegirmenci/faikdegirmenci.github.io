@@ -1,5 +1,5 @@
 /* ================= HAVA: yere yakın pus, uzağın solması ve güneşe bakınca parlayan hava. Bütün yüzeyler, gökyüzü ve dağlar aynı hesabı kullanır ================= */
-import {T} from './temel.js?v=0254bda7';
+import {T} from './temel.js?v=92aac0ef';
 // a: yerdeki pusun yoğunluğu (1/metre), yüksekliği, her yükseklikte aynı olan solma, uzaklığın karesiyle artan solma; r: pusun rengi, g: güneş yönünde eklenen renk, s: güneşin yönü ve pusun toplanabildiği en uzun yol
 export const PUS = {a: new Float32Array([.0002, 30, 0, 0]), r: new Float32Array(3), g: new Float32Array(3), s: new Float32Array([0, 1, 0, 1500])};
 export const PUSU = {uPa: {value: PUS.a}, uPr: {value: PUS.r}, uPg: {value: PUS.g}, uPs: {value: PUS.s}};
