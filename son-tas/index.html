@@ -96,7 +96,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 .ware button{grid-column:4;min-width:88px;min-height:48px;padding:0 10px;border-radius:14px;background:var(--coral);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 #b93325;white-space:nowrap}
 .ware.big{grid-template-columns:112px 2px minmax(0,1fr);background:var(--sun);box-shadow:0 6px 0 #c4920d;min-height:160px}.ware.big svg{grid-row:1/3;width:112px;height:130px}.ware.big::before{grid-row:1/3;height:80%}.ware.big div{align-self:end}.ware.big h3{font-size:22px}.ware.big button{grid-column:3;margin-top:10px;font-size:18px}
 #freebie{margin:4px 0 0;text-align:center;font-size:14px;line-height:1.45}
-#storeMsg{margin:0;max-width:none!important;flex:none;background:var(--ink);text-align:center;font-weight:700;font-size:15px;line-height:1.35;padding-top:12px!important;padding-bottom:max(14px,var(--bottom))!important}#storeMsg:empty{display:none}#legal{display:flex;justify-content:center;gap:12px;margin:0}#legal[hidden]{display:none}#legal a{color:inherit;font-size:15px;padding:12px 14px}.ware button:disabled{opacity:.55}
+#storeMsg{margin:0;max-width:none!important;flex:none;background:var(--ink);text-align:center;font-weight:700;font-size:15px;line-height:1.35;padding-top:12px!important;padding-bottom:max(14px,var(--bottom))!important}#storeMsg:empty{display:none}#legal{display:flex;justify-content:center;gap:12px;margin:0}#legal[hidden]{display:none}#legal{flex-wrap:wrap}#legal a,#restore{background:none;min-height:44px;color:inherit;font-size:15px;padding:12px 14px}.ware button:disabled{background:#0000001c;color:#13203f;box-shadow:none}
 @media (max-width:370px){#toStore{font-size:0;gap:0}.ware{grid-template-columns:60px 2px minmax(0,1fr) auto;gap:0 10px}.ware svg{width:60px}.ware button{min-width:78px;font-size:15px;padding:0 8px}.ware h3{font-size:17px}}
 #ask,#meet{position:fixed;inset:0;z-index:3;background:#13203f99;display:flex;align-items:flex-end;justify-content:center}
 #ask div,#meet div{width:100%;max-width:480px;background:var(--ivory);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 16px max(20px,var(--bottom));display:grid;gap:10px}
@@ -114,7 +114,7 @@ html[lang=en] #bar h1{white-space:nowrap}html[lang=en] #bar:has(#langBar[hidden]
 <section id="meet" hidden><div><h2 data-en="You have two helpers">İki yardımcın var</h2><p data-en="Boost: while the chain is falling, tap the button at the top for 10 minutes of double speed.">Hız: zincir akarken üstteki düğmeye dokun, 10 dakika 2 kat hızlı aksın.</p><p data-en="Skip: the yellow button at the top skips a level you’re stuck on.">Joker: üstteki sarı düğme, takıldığın bölümü geçirir.</p><p id="meetGift"></p><button id="met" data-en="Got it">Anladım</button></div></section>
 <section id="levels" hidden><header><h2 data-en="Levels">Bölümler</h2><button id="toStore" aria-label="Mağaza" data-en-label="Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-en="Store">Mağaza</span><b></b></button><button class="lang"></button><div id="total"></div></header><div id="list"></div><footer><p id="info" role="status"></p><button id="play"></button></footer></section>
 <section id="store" hidden><header><h2 data-en="Store">Mağaza</h2><button class="tool" id="closeStore" aria-label="Kapat" data-en-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-<div id="stock"><div id="owned"></div><div id="wares" style="display:contents"></div><p id="freebie" data-en="You earn these by playing too: every level has 1 free hint, and every Big Chain gives 1 skip and 1 boost.">Oynayarak da kazanırsın: her bölümde 1 ipucu hakkın var, her Büyük Zincir 1 joker ve 1 hız verir.</p><p id="legal" hidden><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/gizlilik.html" data-en="Privacy">Gizlilik</a><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/destek.html" data-en="Support">Destek</a></p></div><p id="storeMsg" role="status"></p></section>
+<div id="stock"><div id="owned"></div><div id="wares" style="display:contents"></div><p id="freebie" data-en="You earn these by playing too: every level has 1 free hint, and every Big Chain gives 1 skip and 1 boost.">Oynayarak da kazanırsın: her bölümde 1 ipucu hakkın var, her Büyük Zincir 1 joker ve 1 hız verir.</p><p id="legal" hidden><button id="restore" data-en="Restore purchases">Satın alımları geri yükle</button><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/gizlilik.html" data-en="Privacy">Gizlilik</a><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/destek.html" data-en="Support">Destek</a></p></div><p id="storeMsg" role="status"></p></section>
 <div id="top"><div id="bar"><h1><span data-en="Last Domino">Son Taş</span><small id="level"></small></h1>
 <button class="tool" id="joker" hidden><small data-en="Skip">Joker</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 5l7 7-7 7"/></svg><span></span></button>
 <button class="tool lang" id="langBar" hidden></button>
@@ -330,7 +330,7 @@ const pending = () => learning() ? null : tip().shown.find(i => S.rot[i] !== S.d
 // Mağaza sürümünde satın alınanlar da give() ile eklenir.
 const TEST = false; // deneme.py test sürümünde açar: mağaza ürünleri bedava eklenir
 const FAST_FOR = 10*60e3, BAG_FROM = 3; // BAG_FROM: kaç bölümden sonra tanıtılır
-let bag = {fast:1, joker:Math.min(3, 1 + (load('sontas-big') || '').replace(/[^1-3]/g, '').length), until:0, met:false, hint:TEST ? 5 : 0, shop:false}; // shop: mağazayı gördü mü
+let bag = {fast:1, joker:Math.min(3, 1 + (load('sontas-big') || '').replace(/[^1-3]/g, '').length), until:0, met:false, hint:TEST ? 5 : 0, rooms:0, shop:0}; // rooms: bütün odalar alındı, shop: mağazanın görülen hali
 try { bag = {...bag, ...JSON.parse(load('sontas-canta'))}; } catch {}
 const saveBag = () => save('sontas-canta', JSON.stringify(bag)), give = (what, n = 1) => { bag[what] += n; saveBag(); };
 const fastLeft = () => Math.min(Math.max(0, bag.until - Date.now()), FAST_FOR), pace = () => fastLeft() ? 2 : 1;
@@ -813,7 +813,7 @@ function skip() {
   putHalf('b' + S.lv); give('joker', -1); skipped.add(S.lv); save('sontas-atla', [...skipped].join());
   open = Math.max(open, Math.min(S.lv + 1, LEVELS.length - 1)); save('sontas-reach', open); [523,659,784].forEach((f, i) => setTimeout(() => tone(f, .4, .08), i*90)); onward();
 }
-const onward = () => Big.after(S.lv) >= 0 ? Big.open(Big.after(S.lv)) : S.lv < LEVELS.length - 1 ? select(S.lv + 1) : showLevels(); // bölümden sonraki durak
+const onward = () => roomAfter(S.lv) >= 0 ? Big.open(roomAfter(S.lv)) : meetsSold() ? (bag.offer = 1, saveBag(), showLevels(), pick('big' + Big.after(S.lv))) : S.lv < LEVELS.length - 1 ? select(S.lv + 1) : showLevels(); // bölümden sonraki durak
 function lesson(n) {
   if (n >= LESSONS.length) { save('sontas-egitim', 1); return select(S.lv); }
   whole(); Object.assign(S, {lesson:n, def:LESSONS[n], L:parse(LESSONS[n]), mode:'plan', pushes:0, result:null, blink:null});
@@ -935,12 +935,12 @@ function prize(n, text, gift) {
   $('wonStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" style="--i:${i}"><path d="${STAR}"/>${i < n ? `<g class="lit"><path d="${STAR}"/><path class="shine" d="M8.200 9.900l2.200-.300.900-1.900"/></g>` : ''}</svg>`).join(''); $('wonStars').setAttribute('aria-label', $t(`${n} yıldız`, `${n} star${n === 1 ? '' : 's'}`));
   $('wonTitle').textContent = [$l('Başardın!', 'You did it!'), $l('Çok iyi!', 'Very good!'), $l('Mükemmel!', 'Perfect!')][n - 1]; $('wonText').textContent = text;
   $('wonGift').hidden = !gift; $('wonGift').innerHTML = [['M4 5l7 7-7 7M13 5l7 7-7 7', 'fill="none" stroke="#13203f" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"', $l('1 joker', '1 skip')], ['M13.500 1.500L4 13.500h6.500L9 22.500 19.500 10H13z', 'fill="#13203f"', $l('1 hız', '1 boost')]].map(([d, look, name], i) => `<span style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path ${look} d="${d}"/></svg>+${name}</span>`).join('');
-  const at = Math.min(...Big.AT.filter(a => a > S.lv)), room = Big.AT.indexOf(at), show = !S.big && room >= 0 && !Big.stars(room); $('wonRoad').hidden = !show;
+  const at = Math.min(...Big.AT.filter((a, n) => a > S.lv && !sold(n))), room = Big.AT.indexOf(at), show = !S.big && room >= 0 && !Big.stars(room); $('wonRoad').hidden = !show;
   if (show) {
     const from = Math.max(0, ...Big.AT.filter(a => a < at)), run = Array.from({length:at - from}, (_, k) => from + k), done = i => TEST ? !!best[i] || i === S.lv : starsOf(i) > 0 || skipped.has(i), left = run.filter(i => !done(i)).length;
     $('wonRoad').classList.toggle('open', !left); $('wonRoad').innerHTML = `<p>${left ? $t(`Büyük Zincir <b>${Big.NAMES[room]}</b> için ${left} bölüm kaldı`, `${left} level${left === 1 ? '' : 's'} to the next Big Chain: <b>${Big.NAMES[room]}</b>`) : $t(`Büyük Zincir <b>${Big.NAMES[room]}</b> açıldı!`, `Big Chain <b>${Big.NAMES[room]}</b> unlocked!`)}</p><div aria-hidden="true">${run.map(i => `<i class="${done(i) ? 'on' : ''}${i === S.lv ? ' new' : ''}"></i>`).join('')}<u></u></div>`;
   }
-  $('replay').textContent = S.big ? $l('Tekrar izle', 'Watch again') : $l('Tekrar', 'Replay'); $('next').textContent = S.big ? Big.AT[Big.n] < LEVELS.length ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels') : Big.after(S.lv) >= 0 ? $l('Büyük Zincir’e geç', 'To the Big Chain') : S.lv < LEVELS.length - 1 ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels');
+  $('replay').textContent = S.big ? $l('Tekrar izle', 'Watch again') : $l('Tekrar', 'Replay'); $('next').textContent = S.big ? Big.AT[Big.n] < LEVELS.length ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels') : roomAfter(S.lv) >= 0 ? $l('Büyük Zincir’e geç', 'To the Big Chain') : meetsSold() ? $l('Bölümler', 'Levels') : S.lv < LEVELS.length - 1 ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels');
   $('won').hidden = false; for (let i = 0; i < n; i++) later(330 + i*260, () => { tone([659, 784, 1047][i], .5, .13); tone([1319, 1568, 2093][i], .35, .05, 'sine'); }); if (n === 3) later(1150, () => [523, 659, 784, 1047].forEach(f => tone(f, .9, .05)));
   if (gift) later(1250, () => tone(1319, .4, .08));
 }
@@ -986,7 +986,10 @@ const BULB = '<path d="M0-16a11 11 0 0 0-6 20v5H6V4A11 11 0 0 0 0-16z" fill="#ff
 const JUMP = '<path d="M-9-9L0 0l-9 9M1-9l9 9-9 9" fill="none" stroke="#2c6fe8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
 const BOLT = '<path d="M4-17L-10 3h8l-3 14L10-4H1z" fill="#ff5a47" stroke="#13203f" stroke-width="2.600" stroke-linejoin="round"/>';
 const trio = art => stone(20, 42, -14, '', .82) + stone(66, 42, 14, '', .82) + stone(43, 37, 0, art, 1.050);
+const SHOP = 2; // mağazaya yeni ürün gelince artar, düğmesinde yine nokta çıkar
 const WARES = [
+  {id:'odalar', big:true, name:$l('Bütün odalar', 'All rooms'), text:$l('15 Büyük Zincir odası daha. Bir kez al, hep senin.', '15 more Big Chain rooms. Buy once, keep forever.'), gives:{rooms:1}, price:TEST ? $l('249,99 TL', '$3.99') : $l('Bedava aç', 'Open free'), box:'0 0 112 130',
+    art:'<path fill="#0d1730" d="M12 122V44L56 12l44 32v78z"/><path fill="#2c6fe8" stroke="#13203f" stroke-width="2.600" stroke-linejoin="round" d="M8 116V40L54 7l46 33v76z"/><path fill="#fffdf6" stroke="#13203f" stroke-width="2.600" d="M20 50h68v56H20z"/><path fill="none" stroke="#b9ab82" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M28 62h34l14 14H40l-10 14h44"/><circle cx="33" cy="56" r="7" fill="#ff5a47" stroke="#13203f" stroke-width="2.600"/><path fill="#ffc933" stroke="#13203f" stroke-width="2.600" stroke-linejoin="round" d="M70 100c0-8 2-12 7-12s7 4 7 12z"/>'},
   {id:'paket', big:true, name:$l('Usta paketi', 'Master pack'), text:$l('10 ipucu, 10 joker ve 10 hız. Ayrı almaktan ucuz.', '10 hints, 10 skips and 10 boosts. Cheaper as a set.'), gives:{hint:10, joker:10, fast:10}, price:$l('199,99 TL', '$2.99'), box:'0 0 112 130',
     art:stone(28, 46, -13, BULB) + stone(86, 46, 13, BOLT) + stone(57, 38, 0, JUMP) + '<path fill="#0d1730" d="M8 72h100v46a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z"/><path fill="#2c6fe8" stroke="#13203f" stroke-width="2.600" d="M5 68h102v44a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8z"/><path stroke="#fff" stroke-opacity=".5" stroke-width="3" d="M56 76v36"/><g fill="#fff"><circle cx="30" cy="94" r="5"/><circle cx="72" cy="84" r="5"/><circle cx="92" cy="104" r="5"/></g>'},
   {id:'ipucu', name:$l('5 ipucu', '5 hints'), text:$l('Bölümdeki hakkın bitince kullanırsın', 'For when a level’s free hint is used up'), gives:{hint:5}, price:$l('59,99 TL', '$0.99'), art:trio(BULB)},
@@ -995,18 +998,18 @@ const WARES = [
 ];
 let leaveStore = null; // mağazadan çıkınca dönülecek yer
 function openStore(back) {
-  leaveStore = back; bag.shop = true; saveBag(); $('storeMsg').textContent = ''; drawStore(); $('store').hidden = false; $('stock').scrollTop = 0; if (native) loadPrices();
+  leaveStore = back; bag.shop = SHOP; saveBag(); $('storeMsg').textContent = ''; drawStore(); $('store').hidden = false; $('stock').scrollTop = 0; if (native) loadPrices();
 }
 const price = w => native ? native.store.prices[w.id] : w.price; // uygulamada Apple'ın o ülke için verdiği fiyat
 function drawStore() {
   $('owned').innerHTML = [[bag.hint, 'ipucu', 'hint'], [bag.joker, 'joker', 'skip'], [bag.fast, 'hız', 'boost']].map(([n, name, en]) => `<span>${n} ${$t(name, en + (n === 1 ? '' : 's'))}</span>`).join('');
-  $('wares').innerHTML = WARES.map(w => `<section class="ware${w.big ? ' big' : ''}"><svg viewBox="${w.box || '0 0 86 78'}" aria-hidden="true">${w.art}</svg><div><h3>${w.name}</h3><p>${w.text}</p></div><button data-id="${w.id}"${price(w) ? '' : ' disabled'}>${price(w) || '…'}</button></section>`).join('');
+  $('wares').innerHTML = WARES.map(w => { const had = w.gives.rooms && bag.rooms; return `<section class="ware${w.big ? ' big' : ''}"><svg viewBox="${w.box || '0 0 86 78'}" aria-hidden="true">${w.art}</svg><div><h3>${w.name}</h3><p>${w.text}</p></div><button data-id="${w.id}"${price(w) && !had ? '' : ' disabled'}>${had ? $l('Sende var', 'Owned') : price(w) || '…'}</button></section>`; }).join('');
 }
 const tell = text => $('storeMsg').textContent = text;
 function deliver(id) { // alınan ürünü çantaya koyar
   const ware = WARES.find(w => w.id === id);
   if (!ware) return;
-  for (const what in ware.gives) give(what, ware.gives[what]);
+  for (const what in ware.gives) what === 'rooms' ? (bag.rooms = 1, saveBag()) : give(what, ware.gives[what]);
   tell($t(`${ware.name} eklendi.`, `${ware.name} added.`)); drawStore(); drawFast(); hud();
 }
 const offline = () => tell($l('Mağazaya ulaşılamadı. İnternetini kontrol edip yeniden dene.', 'Can’t reach the store. Check your internet connection and try again.'));
@@ -1016,6 +1019,7 @@ $('wares').onclick = async e => {
   const id = e.target.closest('button')?.dataset.id;
   if (!id) return;
   if (TEST) { deliver(id); $('storeMsg').textContent += $t(' (Test, para alınmadı)', ' (Test, nothing was charged)'); }
+  else if (!native && id === 'odalar') { deliver(id); tell($l('Bütün odalar açıldı. Şimdilik bedava, App Store sürümünde satılacak.', 'All rooms are open. Free for now, they will be sold in the App Store version.')); }
   else if (!native) return tell($l('Satış App Store sürümünde açılacak. Şu an para alınmıyor.', 'Purchases will open in the App Store version. Nothing is charged now.'));
   else {
     $('wares').inert = true; tell('');
@@ -1027,35 +1031,45 @@ $('wares').onclick = async e => {
   }
   [523,659,784].forEach((f, i) => setTimeout(() => tone(f, .4, .08), i*80));
 };
-if (native) { $('legal').hidden = false; native.store.start({give: deliver, draw: drawStore}).catch(() => {}); } // yarım kalan alımlar burada gelir
+if (native) { $('legal').hidden = false; native.store.start({give: deliver, draw: drawStore, own(ids) { const has = ids.includes('odalar') ? 1 : 0; if (has !== bag.rooms) { bag.rooms = has; saveBag(); drawStore(); if (!$('levels').hidden) showLevels(); } }}).catch(() => {}); }
+$('restore').onclick = async () => { try { tell(await native.store.restore() ? $l('Satın aldıkların geri geldi.', 'Your purchases are back.') : $l('Bu Apple hesabında kalıcı bir ürün yok.', 'There is nothing to restore on this Apple account.')); } catch { offline(); } };
+ // yarım kalan alımlar burada gelir
 $('toStore').onclick = () => openStore(() => $('toStore').lastChild.hidden = true); $('closeStore').onclick = () => { $('store').hidden = true; leaveStore(); drawFast(); };
 
 // ---------- Bölümler ekranı ----------
 const LOCK = '<svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>';
 let picked = 0; // bölüm sırası ya da 'big' + oda sırası
-const roomOf = i => /^big/.test(i) ? +String(i).slice(3) : -1, roomOpen = n => { const last = Big.AT[n] - 1; return open > last || starsOf(last) > 0 || skipped.has(last); }; // odadan önceki bölüm bitti mi
+const roomOf = i => /^big/.test(i) ? +String(i).slice(3) : -1, reached = n => { const last = Big.AT[n] - 1; return open > last || starsOf(last) > 0 || skipped.has(last); }; // odadan önceki bölüm bitti mi
+const FREE_TO = 25; // bu bölüme kadarki odalar bedava
+let before; // paket gelmeden açılmış odalar: ilk soruluşta kayda yazılır
+const wasOpen = n => {
+  if (!TEST && !before && load('sontas-eski') == null) save('sontas-eski', Big.NAMES.map((_, k) => k).filter(k => reached(k) || Big.seen(k)).join());
+  return (before ||= new Set((!TEST && load('sontas-eski') || '').split(',').filter(Boolean).map(Number))).has(n);
+};
+const sold = n => Big.AT[n] > FREE_TO && !bag.rooms && !wasOpen(n), roomOpen = n => reached(n) && !sold(n), roomAfter = lv => { const n = Big.after(lv); return n >= 0 && !sold(n) ? n : -1; };
+const meetsSold = () => !S.big && Big.after(S.lv) >= 0 && sold(Big.after(S.lv)) && !bag.offer; // paketteki ilk odaya gelindi: bir kez gösterilir
 const reach = () => open; // Big içinde open adı sahneyi açan fonksiyondur
 const kept = () => S.big ? picked === 'big' + Big.n && Big.B.mode !== 'win' : picked === S.lv && S.mode !== 'win'; // seçilen bölüm zaten tahtada
 function showLevels(start) { // start: oyun yeni açıldı, görülmemiş Büyük Zincir varsa onu gösterir
   const rooms = Big.NAMES.map((_, n) => n), fresh = rooms.filter(n => roomOpen(n) && !Big.seen(n)).sort((a, b) => Big.AT[a] - Big.AT[b])[0];
-  $('toStore').lastChild.hidden = bag.shop || !bag.met;
+  $('toStore').lastChild.hidden = bag.shop === SHOP || !bag.met;
   $('total').innerHTML = starRow(1).split('</svg>')[0] + `</svg>${LEVELS.reduce((n, _, i) => n + starsOf(i), 0) + rooms.reduce((n, k) => n + Big.stars(k), 0)}<span class="of"> / ${(LEVELS.length + rooms.length)*3}</span>`;
   const room = n => { const ok = roomOpen(n); return `<button data-i="big${n}" class="big${ok ? '' : ' locked'}" aria-label="${$t('Büyük Zincir', 'Big Chain')}, ${Big.NAMES[n]}, ${ok ? $t(`${Big.stars(n)} yıldız`, `${Big.stars(n)} star${Big.stars(n) === 1 ? '' : 's'}`) : $t('kilitli', 'locked')}"><i></i><b>${$t('Büyük Zincir', 'Big Chain')}<small>${Big.NAMES[n]}</small></b><span>${ok ? starRow(Big.stars(n)) : LOCK}</span></button>`; };
   $('list').innerHTML = LEVELS.map((_, i) => `<button data-i="${i}" class="${i > open ? 'locked' : starsOf(i) || skipped.has(i) ? '' : 'next'}" aria-label="${$t('Bölüm', 'Level')} ${i + 1}, ${i > open ? $t('kilitli', 'locked') : $t(`${starsOf(i)} yıldız`, `${starsOf(i)} star${starsOf(i) === 1 ? '' : 's'}`)}"><b>${i + 1}</b><span>${i > open ? LOCK : starRow(starsOf(i))}</span></button>` + (Big.after(i) >= 0 ? room(Big.after(i)) : '')).join('');
   $('levels').hidden = false;
   const last = load('sontas-yer') || '', left = start && roomOf(last) >= 0 && halfOf(last);
-  pick(S.big ? 'big' + Big.n : left ? last : start && !halfOf(S.lv) && fresh !== undefined ? 'big' + fresh : S.mode !== 'win' ? S.lv : Big.after(S.lv) >= 0 ? 'big' + Big.after(S.lv) : Math.min(S.lv + 1, LEVELS.length - 1));
+  pick(S.big ? 'big' + Big.n : left ? last : start && !halfOf(S.lv) && fresh !== undefined ? 'big' + fresh : S.mode !== 'win' ? S.lv : roomAfter(S.lv) >= 0 ? 'big' + roomAfter(S.lv) : Math.min(S.lv + 1, LEVELS.length - 1));
   $('list').querySelector('[aria-pressed=true]').scrollIntoView({block:'center'});
 }
 function pick(i) {
   picked = i; if (MASA && roomOf(i) < 0) stock(deskOf(+i)); // seçilen bölümün masası Oyna'ya basılmadan iner
-  const r = roomOf(i), big = r >= 0, n = big ? Big.stars(r) : starsOf(i), locked = big ? !roomOpen(r) : i > open;
+  const r = roomOf(i), big = r >= 0, n = big ? Big.stars(r) : starsOf(i), pack = big && reached(r) && sold(r), locked = big ? !roomOpen(r) && !pack : i > open;
   [...$('list').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.i === String(i)));
-  $('info').innerHTML = `<strong>${big ? Big.NAMES[r] : $t(`Bölüm ${i + 1}`, `Level ${i + 1}`)}</strong>` + (locked ? $t(`Kilitli. Önce ${big ? Big.AT[r] : i}. bölümü bitir`, `Locked. Finish level ${big ? Big.AT[r] : i} first`) : halfOf(i) ? $l('Yarım kalmıştı, kaldığın yerden sürersin', 'Half finished. You can pick up where you left off') : n === 3 ? big ? $l('Hiç takılmadan bitirdin', 'Finished without getting stuck') : $l('İlk itişte bitirdin', 'Finished on the first push') : n ? $t(`${big ? 'Hiç takılmadan' : 'Daha az itişte'} bitir, yıldızın artsın`, `Finish ${big ? 'without getting stuck' : 'in fewer pushes'} for more stars`) : big ? Big.seen(r) ? $l('Ters duran eşyaları bul', 'Find the things facing the wrong way') : $l('Yeni Büyük Zincir açıldı', 'New Big Chain unlocked') : skipped.has(i) ? $l('Jokerle geçtin. Bitirirsen yıldız kazanırsın', 'You skipped this one. Finish it to earn stars') : INTROS[i] ? $t(`Yeni parça: ${INTROS[i].name}`, `New piece: ${INTROS[i].name}`) : $l('Sıradaki bölüm', 'Your next level'));
-  $('play').textContent = !locked && (kept() && (S.big || S.pushes || used()) || halfOf(i)) ? $l('Devam et', 'Resume') : $l('Oyna', 'Play'); $('play').disabled = locked;
+  $('info').innerHTML = `<strong>${big ? Big.NAMES[r] : $t(`Bölüm ${i + 1}`, `Level ${i + 1}`)}</strong>` + (pack ? $l('Bu oda Bütün odalar paketinde. Bölümlerin hepsi bedava', 'This room is in the All rooms pack. All levels are free') : locked ? $t(`Kilitli. Önce ${big ? Big.AT[r] : i}. bölümü bitir`, `Locked. Finish level ${big ? Big.AT[r] : i} first`) : halfOf(i) ? $l('Yarım kalmıştı, kaldığın yerden sürersin', 'Half finished. You can pick up where you left off') : n === 3 ? big ? $l('Hiç takılmadan bitirdin', 'Finished without getting stuck') : $l('İlk itişte bitirdin', 'Finished on the first push') : n ? $t(`${big ? 'Hiç takılmadan' : 'Daha az itişte'} bitir, yıldızın artsın`, `Finish ${big ? 'without getting stuck' : 'in fewer pushes'} for more stars`) : big ? Big.seen(r) ? $l('Ters duran eşyaları bul', 'Find the things facing the wrong way') : $l('Yeni Büyük Zincir açıldı', 'New Big Chain unlocked') : skipped.has(i) ? $l('Jokerle geçtin. Bitirirsen yıldız kazanırsın', 'You skipped this one. Finish it to earn stars') : INTROS[i] ? $t(`Yeni parça: ${INTROS[i].name}`, `New piece: ${INTROS[i].name}`) : $l('Sıradaki bölüm', 'Your next level'));
+  $('play').textContent = pack ? $l('Odaları aç', 'Open rooms') : !locked && (kept() && (S.big || S.pushes || used()) || halfOf(i)) ? $l('Devam et', 'Resume') : $l('Oyna', 'Play'); $('play').disabled = locked;
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) pick(roomOf(b.dataset.i) >= 0 ? b.dataset.i : +b.dataset.i); };
-$('play').onclick = () => { $('levels').hidden = true; wake(); if (!kept()) roomOf(picked) >= 0 ? Big.open(roomOf(picked)) : select(picked); };
+$('play').onclick = () => { const r = roomOf(picked); if (r >= 0 && reached(r) && sold(r)) return openStore(() => { showLevels(); pick('big' + r); }); $('levels').hidden = true; wake(); if (!kept()) roomOf(picked) >= 0 ? Big.open(roomOf(picked)) : select(picked); };
 $('toLevels').onclick = () => showLevels();
 
 function explain(c) {
@@ -2633,6 +2647,7 @@ function frame(now) {
   if ($('levels').hidden && busy(now)) draw();
   if (!window.still) requestAnimationFrame(frame);
 }
+wasOpen(0);
 window.sontas = {keepHalf, halfOf, get halves() { return halves; }, frame, C, renderer, store, goods:() => world.children.filter(o => o.goods && o.renderOrder === 0).map(o => [o.position.x, o.position.z]), bag, give, skip, skipped, fastLeft, drawFast, INTROS, LESSONS, lesson, openStore, at:i => screen(parts[i].x, .1, parts[i].z), parse, run, S, LEVELS, select, push, finish, draw, target, hud, Z, place, showLevels, Big};
 addEventListener('resize', resize);
 S.lv = open;
