@@ -1,6 +1,6 @@
 /* ================= GERÇEK HARİTA: seçilen ilçenin OpenStreetMap verisi iner, oyunun mahallesine yerleşir =================
    Veri: OpenFreeMap © OpenMapTiles, OpenStreetMap katkıda bulunanlar (ODbL). Yalnız seçilen ilçenin merkezi iner, tarayıcıda saklanır. */
-import {ILCE} from './ilce.js?v=bf9fe362'; import {ekBina} from './binalar.js?v=bf9fe362';
+import {ILCE} from './ilce.js?v=415f1a79'; import {ekBina} from './binalar.js?v=415f1a79';
 const Z = 14, N = 2 ** Z, KAYNAK = 'https://tiles.openfreemap.org/planet', DEPO = 'muteahhitpc-harita-1';
 
 /* --- karo okuma: Mapbox vektör karosu --- */
@@ -36,6 +36,8 @@ export const GEN = {motorway: [13, 0, 5], trunk: [11.5, 0, 5], primary: [9.6, 2.
 /* gidişi ve gelişi ayrı çizilmiş yolun her parçası tek yöndür, bağlantı kolu tek şerittir */
 const TEKYON = {motorway: 10.4, trunk: 8.4, primary: 7, secondary: 6.4, tertiary: 5.8, minor: 5, service: 3.6}, gen = y => { const [w, k, d] = GEN[y.c]; return {w: y.rampa ? Math.min(w, 5.2) : y.t ? TEKYON[y.c] ?? w : w, k, d}; };
 
+/* ilçenin kat aralığı: haritada kat sayısı yazan bina çoksa onlardan, yoksa binaların büyüklüğünden çıkar (küçük ilçede ev küçük, kat azdır) */
+export const katBul = H => { const c = (A, q) => A[Math.min(A.length - 1, Math.floor(A.length * q))], s = (a, b) => a - b, B = H.bina.filter(b => b.h !== 5).map(b => Math.max(1, Math.round(b.h / 3.66))).sort(s); if (B.length >= 20) { const a = c(B, .3); return [a, Math.min(a + 7, Math.max(a + 1, c(B, .7)))]; } if (H.bina.length < 150) return null; const u = Math.max(3, Math.min(10, Math.round(c(H.bina.map(b => Math.abs(alan(b.p))).sort(s), .75) / 36))); return [Math.max(1, Math.round(u * .4)), u]; };
 /* --- indirme --- */
 let kaynak = null; const bekle = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('süre')), ms))]);
 async function karoAl(x, y) { const ad = `${DEPO}/${x}/${y}`, d = globalThis.caches ? await caches.open(DEPO).catch(() => null) : null, eski = await d?.match(new Request('https://harita.yerel/' + ad)).catch(() => null); if (eski) return eski.arrayBuffer(); kaynak ??= fetch(KAYNAK).then(r => r.json()).then(j => j.tiles[0]).catch(e => { kaynak = null; throw e; }); const u = (await kaynak).replace('{z}', Z).replace('{x}', x).replace('{y}', y), r = await fetch(u); if (!r.ok) throw new Error('karo ' + r.status); const b = await r.arrayBuffer(); d?.put(new Request('https://harita.yerel/' + ad), new Response(b.slice(0))).catch(() => {}); return b; }
@@ -116,5 +118,5 @@ export function yerlestir(H, ad = '') {
     /* blok içleri */ const yy = L.flatMap(y => { const q = ornekle(y.p, 12), o = []; for (let i = 1; i < q.length; i++) o.push([q[i][0], q[i][1], Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0])]); return o; }); for (let x = -R; x < R; x += 21) for (let z = -R; z < R; z += 19) { if (say >= HED || Math.hypot(x, z) > R) continue; const t = tohum(x, z), t2 = tohum(z, x); if (t > (sik ? .8 : .62)) continue; const X = x + t2 * 6, Z = z + t * 6; let en = 1e9, a = 0; for (const q of yy) { const m = (q[0] - X) ** 2 + (q[1] - Z) ** 2; if (m < en) { en = m; a = q[2]; } } if (en > 95 ** 2) continue; const ux = Math.cos(a), uz = Math.sin(a), w = 12 + Math.round(t2 * 4) * 1.5, d = 10.5 + Math.round(t * 3) * 1.5, k = (e, g) => [X + ux * (w / 2 + 3.4) * e - uz * (d / 2 + 3.4) * g, Z + uz * (w / 2 + 3.4) * e + ux * (d / 2 + 3.4) * g]; if (!iz.bos([k(-1, -1), k(1, -1), k(1, 1), k(-1, 1)], 1 | 2 | 4 | 8 | 16)) continue; const p = ek(X, Z, ux, uz, w, d, 0); if (p) iz.doldur(p, 2); } }
   /* sokak adları */ const adlar = []; for (const y of H.ad) { const p = cev(y.p); for (const q of ornekle(p, 30)) if (Math.abs(q[0]) < 420 && Math.abs(q[1]) < 420) { adlar.push({ad: y.ad, x: q[0], z: q[1], c: y.c}); } } let cadde = null, ed = 40; for (const a of adlar) if (Math.abs(a.x) < 200 && Math.abs(a.z) < ed) { ed = Math.abs(a.z); cadde = a.ad; }
   const cami = H.cami.map(f).filter(([x, z]) => Math.hypot(x, z) < 520);
-  yol = yol.filter(y => !y.giz); return {ad, yol, bina, su, yesil, cami, adlar, cadde, iz, kuzey: E.a, W: E.W, E: {x: E.x, z: E.z, a: E.a}, gercek: bina.filter(b => b.g).length};
+  yol = yol.filter(y => !y.giz); return {ad, yol, bina, su, yesil, cami, adlar, cadde, iz, kuzey: E.a, kat: katBul(H), W: E.W, E: {x: E.x, z: E.z, a: E.a}, gercek: bina.filter(b => b.g).length};
 }
