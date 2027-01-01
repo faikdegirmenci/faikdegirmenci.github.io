@@ -1,7 +1,7 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {asin} from './ayrinti.js?v=9712c3b8';
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=9712c3b8';
-import {modelKoy} from './model.js?v=9712c3b8'; import {yansit} from './yansima.js?v=9712c3b8'; import {odaKapi} from './oda.js?v=9712c3b8';
+import {asin} from './ayrinti.js?v=bf9fe362';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=bf9fe362';
+import {modelKoy} from './model.js?v=bf9fe362'; import {yansit} from './yansima.js?v=bf9fe362'; import {odaKapi} from './oda.js?v=bf9fe362';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {

@@ -1,8 +1,8 @@
 /* ================= BÜYÜK İŞLERİN ELLE YAPILAN ADIMLARI: dozer, greyder, çizgi, jumbo, ateşleme, püskürtme, yalıtım, viyadük, serici, ilk geçiş ================= */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=9712c3b8';
-import {parca} from './parca.js?v=9712c3b8'; import {kamyon, silindir} from './makine.js?v=9712c3b8'; import {usta} from './usta.js?v=9712c3b8'; import {kesit} from './koprusan.js?v=9712c3b8';
-import {CZ, MA, YA, TBOY, YUZ, DOZ, alanY, boyali, dokuAl, kirmaM, aynaG, tunelM, kemer, yum, m4, TU} from './buyukis.js?v=9712c3b8';
-import {isinM, isinG} from './hava.js?v=9712c3b8';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=bf9fe362';
+import {parca} from './parca.js?v=bf9fe362'; import {kamyon, silindir} from './makine.js?v=bf9fe362'; import {usta} from './usta.js?v=bf9fe362'; import {kesit} from './koprusan.js?v=bf9fe362';
+import {CZ, MA, YA, TBOY, YUZ, DOZ, alanY, boyali, dokuAl, kirmaM, aynaG, tunelM, kemer, yum, m4, TU} from './buyukis.js?v=bf9fe362';
+import {isinM, isinG} from './hava.js?v=bf9fe362';
 const P = Math.PI, v1 = new T.Vector3(), HUM = ['kepce', 'palet', 'sondaj', 'su', 'beton', 'vinc', 'motor'];
 export function buyukIsler(X, Y) {
   const {puff} = X, {vurgu, sac, bak, seriYap, kadran} = Y, D = () => X.buyuk(), toz = (x, y, z, n, c, s) => puff(x, y, CZ + z, n, c, s), at = (x, y, z, n, o) => sac(x, y, CZ + z, n, o);

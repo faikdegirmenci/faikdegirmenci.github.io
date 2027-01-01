@@ -1,6 +1,6 @@
 /* ================= İÇ MEKÂNLAR: ev, ofis ve kahvehane önü ================= */
-import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=9712c3b8';
-import {BULUNTU, buluntuModel} from './buluntu.js?v=9712c3b8';
+import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=bf9fe362';
+import {BULUNTU, buluntuModel} from './buluntu.js?v=bf9fe362';
 /* uzaktan görünmeyen iç eşyalar kapanır */
 export const YAKIN = [], yakinAdim = me => { const t = performance.now(); for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) { g.visible = !g.userData.kapali && Math.hypot(me.x - x, me.z - z) < r; if (g.visible) ufakla(g, x, z, t, r); } };
 /* sokaktan bakınca camın arkasındaki ufak eşya seçilmez: vazo, kitap, tabak çizilmez, koltukla perde kalır. İçeri girince hepsi yerinde */

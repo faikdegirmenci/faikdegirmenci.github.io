@@ -1,5 +1,5 @@
 /* ================= HAVA: yere yakın pus, uzağın solması ve güneşe bakınca parlayan hava. Bütün yüzeyler, gökyüzü ve dağlar aynı hesabı kullanır ================= */
-import {T} from './temel.js?v=9712c3b8';
+import {T} from './temel.js?v=bf9fe362';
 // a: yerdeki pusun yoğunluğu (1/metre), yüksekliği, her yükseklikte aynı olan solma, uzaklığın karesiyle artan solma; r: pusun rengi, g: güneş yönünde eklenen renk, s: güneşin yönü ve pusun toplanabildiği en uzun yol
 /* hızlı görüntüde gök ve dağlar en son çizilir: binanın, yerin, arabanın kapattığı noktaları hiç boyanmaz. Yakın dünya derinliğin ilk %90'ına, dağlar son %10'una yazılır, gök en dibe oturur.
    Öbür çizimlerde (yansıma, efektli görüntü) eski sıra geçerlidir: önce uzak, sonra derinlik silinir, sonra yakın */
