@@ -1,7 +1,7 @@
 /* ================= SATIŞ TURU: döşeli örnek daire, oda düğmeleri, kapılardan geçerek kayan kamera ================= */
-import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=415f1a79';
-import {ekSoz} from './replikler.js?v=415f1a79'; import {YSORU} from './yoresoz.js?v=415f1a79';
-import {EV} from './ic.js?v=415f1a79'; import {wall} from './dunya.js?v=415f1a79'; import {balkonlar} from './ekler.js?v=415f1a79';
+import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=8680244d';
+import {ekSoz} from './replikler.js?v=8680244d'; import {YSORU} from './yoresoz.js?v=8680244d';
+import {EV} from './ic.js?v=8680244d'; import {wall} from './dunya.js?v=8680244d'; import {balkonlar} from './ekler.js?v=8680244d';
 const P = Math.PI, {hali, perde, tablo, manzara, avize, iskemle, beyaz, siyah, krom, mese, ceviz, tas, yatak, ortu, tavan, dok} = EV, sac = new T.Vector3();
 /* örnek dairenin katı ve balkonu */
 export const ornek = j => { const n = j.P.floors, b = f => f > 0 && !!j.P.balcony && balkonlar(j.look, f).includes(5), L = [1, 2, 3, 0].filter(f => f < n); const f = L.find(b) ?? L[0] ?? 0; return {f, balkon: b(f)}; };

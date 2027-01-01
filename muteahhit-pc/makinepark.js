@@ -1,6 +1,6 @@
 /* ================= MAKİNE PARKI: satılık makineler gerçek boyda, etrafında gezilir ================= */
-import {T, M, bx, mesh, person, rbox, colorMat, sign, board, birlestir, koy} from './temel.js?v=415f1a79';
-import {YAKIN} from './ic.js?v=415f1a79'; import {excavator} from './kepce.js?v=415f1a79'; import {kamyon, mikser, pompa, makasli, vincGovde, vincKol} from './makine.js?v=415f1a79';
+import {T, M, bx, mesh, person, rbox, colorMat, sign, board, birlestir, koy} from './temel.js?v=8680244d';
+import {YAKIN} from './ic.js?v=8680244d'; import {excavator} from './kepce.js?v=8680244d'; import {kamyon, mikser, pompa, makasli, vincGovde, vincKol} from './makine.js?v=8680244d';
 const P = Math.PI, koyu = colorMat(0x23272d, {roughness: .55, metalness: .35}), sac = colorMat(0x35607f, {roughness: .5, metalness: .3}), beyaz = colorMat(0xeef1f3, {roughness: .5});
 const AD = {kepce: 'EKSKAVATÖR', damper: 'DAMPERLİ KAMYON', mikser: 'BETON MİKSERİ', sepet: 'SEPETLİ PLATFORM', pompa: 'BETON POMPASI', vinc: 'KULE VİNÇ'};
 /* [x, z, yön, çarpışma yarı en, yarı boy, bakış uzaklığı, bakış yüksekliği, konuşma yarıçapı] arsanın kendi ölçüsünde */

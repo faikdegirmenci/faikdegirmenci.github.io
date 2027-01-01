@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=415f1a79';
-import {agacAl} from './orman.js?v=415f1a79'; import {daglarYap} from './daglar.js?v=415f1a79';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=415f1a79';
-import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=415f1a79'; import {GECE} from './cephe.js?v=415f1a79'; import {tabelaIsik} from './ince.js?v=415f1a79';
-import {mergeGeometries} from './kit.js?v=415f1a79';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=415f1a79';
+import {AGAC, sertMi} from './yol.js?v=8680244d';
+import {agacAl} from './orman.js?v=8680244d'; import {daglarYap} from './daglar.js?v=8680244d';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=8680244d';
+import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=8680244d'; import {GECE} from './cephe.js?v=8680244d'; import {tabelaIsik} from './ince.js?v=8680244d';
+import {mergeGeometries} from './kit.js?v=8680244d';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=8680244d';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -43,7 +43,7 @@ function dagYap(g, q, sea, snow, uzak = 0) {
 
 export const ORMAN = [];
 export function dress(scene, {city, region, sea}, winter, H = null) { // mahallenin bölgeye göre değişen her şeyi. H: gerçek harita, yoksa mahalle uydurulur
-  const q = themeOf(city, region), g = new T.Group(), solids = [], B = boxes(solids), snow = !!q.kar && winter; scene.add(g); ORMAN.length = 0; snow ? M.grass.color.setHex(0xd3dbe6) : M.grass.color.setRGB(...q.yer); M.grass.userData.map ??= M.grass.map; M.grass.map = snow ? M.plaster.map : M.grass.userData.map;
+  const q0 = themeOf(city, region), q = H?.kat ? {...q0, n: H.kat} : q0, /* bizim caddenin komşu binaları da ilçenin kat aralığında */ g = new T.Group(), solids = [], B = boxes(solids), snow = !!q.kar && winter; scene.add(g); ORMAN.length = 0; snow ? M.grass.color.setHex(0xd3dbe6) : M.grass.color.setRGB(...q.yer); M.grass.userData.map ??= M.grass.map; M.grass.map = snow ? M.plaster.map : M.grass.userData.map;
   const floors = (a, b, far) => q.n[0] + Math.floor(seeded(a, b) * (q.n[1] - q.n[0] + 1)) + (far && !q.terrace ? 1 : 0), spots = [], T0 = r => r > 1 ? (r - 1) * q.terrace : 0;
   const HM = H && mahalleKur(g, H, q, {snow, region}); if (HM) q.terrace = 0;
   if (!H) for (const s of [-1, 1]) { for (let r = 0; r < 4; r++) for (let x = -250; x < 172; x += 21) { if (Math.abs(Math.abs(x) - 75) < 17 || (s > 0 && !r && x > -60 && x < -30) || seeded(x, r * s + 9) < .12) continue; spots.push([x + (seeded(x, r) - .5) * 2, s * (56 + r * 27), seeded(r, x) < (q.n[1] < 5 ? .85 : .55) ? 15 : 18, 12, floors(x, r * s, r > 1), T0(r)]); } for (let x = -178; x > -250; x -= 21) spots.push([x, s * 24, 15, 12, floors(x, s), 0]); for (let r = 0; r < 3; r++) for (const x of [222, 246, 270]) spots.push([x + seeded(x, r) * 6, s * (62 + r * 27), 15, 12, floors(x, r + s), T0(r)]); }

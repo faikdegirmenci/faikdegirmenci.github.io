@@ -1,6 +1,6 @@
 /* ================= GERÇEK DAĞLAR, veri: ilçenin çevresindeki gerçek arazinin yüksekliği iner =================
    Veri: Mapzen Terrain Tiles, AWS Open Data (SRTM, GMTED2010, ETOPO1). Tarayıcıda saklanır. */
-import {ILCE} from './ilce.js?v=415f1a79';
+import {ILCE} from './ilce.js?v=8680244d';
 const YER = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium', DEPO = 'muteahhitpc-dag-1', N = 256;
 async function karo(z, x, y) {
   const d = globalThis.caches ? await caches.open(DEPO).catch(() => null) : null, u = `${YER}/${z}/${x}/${y}.png`, es = await d?.match(u).catch(() => null), r = es ?? await fetch(u); if (!r.ok) throw Error('dağ ' + r.status); if (!es) d?.put(u, r.clone()).catch(() => {});
