@@ -1,6 +1,6 @@
 /* ================= YANSIMA: arabaların boyasına ve camına gökyüzü değil, bulunduğun sokak yansır =================
    sokak seviyesinden altı yöne küçük bir fotoğraf çekilir, kare başına bir yön; sonra pürüzlülüğe göre bulanıkları hazırlanır */
-import {T} from './temel.js?v=8680244d';
+import {T} from './temel.js?v=e9044ad4';
 const L = new Map(); let TEX = null;
 /* k: malzemenin yansıma gücü */
 export const yansit = (m, k = 1) => { L.set(m, k); if (TEX) m.envMap = TEX; return m; };

@@ -1,6 +1,6 @@
 /* ================= BÖLGE İŞİNİN PARÇALARI: Blender'da kuruldu, gölgesi köşesine pişti. Bölgenin dosyası o iş yaklaşınca iner ================= */
-import {T, tazele, bekle} from './temel.js?v=8680244d';
-import {acikYukle, renkli} from './oda.js?v=8680244d';
+import {T, tazele, bekle} from './temel.js?v=e9044ad4';
+import {acikYukle, renkli} from './oda.js?v=e9044ad4';
 const K = new Map(), v = new T.Vector3(), al = is => { if (!K.has(is)) K.set(is, acikYukle(`./varlik/yore/${is}.glb`).then(G => { const N = new Map(), m = new T.Matrix4(); G.updateMatrixWorld(true); for (const q of G.children) { m.copy(q.matrixWorld).invert(); const L = []; q.traverse(o => { if (o.isMesh) L.push([o.geometry, o.material, new T.Matrix4().multiplyMatrices(m, o.matrixWorld)]); }); N.set(q.name, L); } return N; }).catch(e => { console.error('parça', is, e); K.delete(is); return new Map(); })); return K.get(is); };
 export const parcaHazir = al;
 /* is: dosya, ad: parça. Hemen boş bir tutamak döner, içi dosya inince dolar; tutamak taşınıp döndürülebilir */
