@@ -104,7 +104,7 @@ h1 small{display:block;font-size:14px;font-weight:500}
 #ask div,#meet div{width:100%;max-width:480px;background:var(--ivory);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 16px max(20px,var(--bottom));display:grid;gap:10px}
 #ask h2,#meet h2{margin:0 0 4px;font-size:22px;font-weight:800}
 #ask button,#meet button{min-height:58px;border-radius:16px;background:#e9dfc4;font-weight:700;font-size:17px;padding:8px 14px;line-height:1.25}
-#ask small{display:block;font-size:14px;font-weight:500}#ask #tip{background:var(--sun)}#meet p{margin:0;font-size:16px;line-height:1.4}#met{background:var(--coral)!important;color:#fff;font-size:20px!important;font-weight:800!important}#ask #tip.empty{background:#fffdf6;box-shadow:inset 0 0 0 3px var(--sun)}#ask #tip:disabled{opacity:1;background:none;box-shadow:inset 0 0 0 2px #e0d3b0;color:#66614f}
+#ask small{display:block;font-size:14px;font-weight:500}#ask #tip,#ask #adTip{background:var(--sun)}#adTip[hidden]{display:none}#meet p{margin:0;font-size:16px;line-height:1.4}#met{background:var(--coral)!important;color:#fff;font-size:20px!important;font-weight:800!important}#ask #tip.empty{background:#fffdf6;box-shadow:inset 0 0 0 3px var(--sun)}#ask #tip:disabled{opacity:1;background:none;box-shadow:inset 0 0 0 2px #e0d3b0;color:#66614f}
 #total,#levels h2{white-space:nowrap}@media (min-width:371px) and (max-width:430px){#total .of{display:none}#levels header h2{font-size:22px}}@media (min-width:371px) and (max-width:389px){#toStore span{display:none}#toStore{gap:0;padding:0 13px}#total .of{display:inline!important}}
 .lang{font-weight:800!important;font-size:16px}#levels .lang{order:3;width:46px;min-height:44px;margin-left:10px;border-radius:14px;background:#13203f66;color:#fff;flex:none}#toStore{margin-right:12px}
 html[lang=en] #bar h1{white-space:nowrap}html[lang=en] #bar:has(#langBar[hidden]) h1{font-size:16.5px}html[lang=en] #bar h1 small{font-size:14px;letter-spacing:0}
@@ -112,7 +112,7 @@ html[lang=en] #bar h1{white-space:nowrap}html[lang=en] #bar:has(#langBar[hidden]
 @media (max-width:370px){#levels .lang{width:42px;margin-left:8px}#toStore{margin-right:10px;padding:0 12px}#levels header h2{font-size:20px}#total{font-size:15px;gap:4px}}
 </style></head><body>
 <section id="won" hidden><div id="wonStars" role="img"></div><h2 id="wonTitle"></h2><p id="wonText" role="status"></p><div id="wonGift"></div><div id="wonRoad"></div><button id="freeTip" hidden><span data-en="Watch an ad, retry with a hint">Reklam izle, ipucuyla dene</span><small data-en="This hint costs no stars">Bu ipucu yıldız düşürmez</small></button><div id="wonRow"><button id="replay"></button><button id="next"></button></div></section>
-<section id="ask" hidden><div><h2 data-en="Help">Yardım</h2><button id="tip">İpucu ver<small></small></button><button id="again"></button><button id="shut" data-en="Cancel">Vazgeç</button></div></section>
+<section id="ask" hidden><div><h2 data-en="Help">Yardım</h2><button id="adTip"><span data-en="Watch an ad for 1 hint">Reklam izle, 1 ipucu al</span><small data-en="This hint costs no stars">Bu ipucu yıldız düşürmez</small></button><button id="tip">İpucu ver<small></small></button><button id="again"></button><button id="shut" data-en="Cancel">Vazgeç</button></div></section>
 <section id="meet" hidden><div><h2 data-en="You have two helpers">İki yardımcın var</h2><p data-en="Boost: while the chain is falling, tap the button at the top for 10 minutes of double speed.">Hız: zincir akarken üstteki düğmeye dokun, 10 dakika 2 kat hızlı aksın.</p><p data-en="Skip: the yellow button at the top skips a level you’re stuck on.">Joker: üstteki sarı düğme, takıldığın bölümü geçirir.</p><p id="meetGift"></p><button id="met" data-en="Got it">Anladım</button></div></section>
 <section id="levels" hidden><header><h2 data-en="Levels">Bölümler</h2><button id="toStore" aria-label="Mağaza" data-en-label="Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-en="Store">Mağaza</span><b></b></button><button class="lang"></button><div id="total"></div></header><div id="list"></div><footer><p id="info" role="status"></p><button id="play"></button></footer></section>
 <section id="izle" hidden role="dialog" aria-labelledby="izleHead"><b id="izleLeft"></b><h2 id="izleHead" data-en="Trial ad">Deneme reklamı</h2><p data-en="A real ad will play here. This is only a trial.">Gerçek reklam burada çıkacak. Şimdilik yalnız deneme.</p><button id="izleEnd"></button></section>
@@ -339,7 +339,7 @@ const saveBag = () => save('sontas-canta', JSON.stringify(bag)), give = (what, n
 // Ödüllü reklam: yalnız oyuncu isterse açılır, günde 5 kez. Uygulamada native.ad() gösterir, sonuna kadar izlenince true döner.
 // O bağlanana kadar uygulamada düğme çıkmaz, tarayıcıda yerine 5 saniyelik deneme ekranı gelir
 const ADS_A_DAY = 5, AD_SECONDS = 5, adDay = () => new Date().toDateString();
-const adsLeft = () => native && !native.ad ? 0 : ADS_A_DAY - (bag.adDay === adDay() ? bag.ads : 0);
+const hasAds = !native || !!native.ad, adsLeft = () => !hasAds ? 0 : ADS_A_DAY - (bag.adDay === adDay() ? bag.ads : 0);
 const trialAd = () => new Promise(end => {
   let left = AD_SECONDS;
   const draw = () => { $('izleLeft').textContent = left || '✓'; $('izleEnd').textContent = left ? $l('Vazgeç', 'Cancel') : $l('Ödülü al', 'Get the reward'); $('izle').classList.toggle('done', !left); };
@@ -799,7 +799,9 @@ function select(lv) {
   whole();
   Object.assign(S, {lv, big:false, lesson:null, def:LEVELS[lv], L:parse(LEVELS[lv]), mode:'plan', pushes:0, tried:new Set(), broke:null, result:null, blink:null});
   save('sontas-yer', 'b' + lv); resetTurns(); pickUp(); build();
-  if (S.gift === lv) say($l('Bir ipucu daha kazandın, ? düğmesinde', 'You earned another hint. It’s under the ? button'));
+  if (S.gift === lv && !hasAds) say($l('Bir ipucu daha kazandın, ? düğmesinde', 'You earned another hint. It’s under the ? button'));
+  else if (S.gift === lv && tipsLeft() > 0) say($l('Takıldıysan ? düğmesinde 1 ipucu hakkın var', 'Stuck? You have 1 hint under the ? button'));
+  else if (S.gift === lv && !tip().ad && adsLeft() > 0) say($l('Takıldıysan ? düğmesinde reklamla 1 ipucu daha alabilirsin', 'Stuck? Watch an ad for 1 more hint under the ? button'));
   else if (canSkip() && bag.joker && tips[lv]?.out > 1) say($l('Takıldıysan üstteki sarı joker düğmesi bu bölümü geçirir', 'Stuck? The yellow Skip button at the top skips this level'));
   S.gift = null; if (!bag.met && open >= BAG_FROM) meetBag();
   if (INTROS[lv] && !seen.has(lv)) intro(lv);
@@ -927,7 +929,7 @@ function finish() {
     S.mode = 'win'; native?.win();
     if (learning()) return win(S.def.done);
     keepHalf();
-    const hints = tip().shown.length - (tip().free || 0), n = /* free: reklamla gelen ipucu yıldız düşürmez */ Math.max(1, 4 - S.pushes - hints);
+    const hints = Math.max(0, tip().shown.length - (tip().free || 0)), n = /* free: reklamla gelen ipucu yıldız düşürmez */ Math.max(1, 4 - S.pushes - hints);
     delete tips[S.lv]; saveTips(); if (nearest[S.lv]) { delete nearest[S.lv]; save('sontas-yakin', JSON.stringify(nearest)); } if (skipped.delete(S.lv)) save('sontas-atla', [...skipped].join());
     best[S.lv] = Math.max(starsOf(S.lv), n); save('sontas-stars', LEVELS.map((_, i) => best[i] || 0).join(''));
     open = Math.max(open, Math.min(S.lv + 1, LEVELS.length - 1)); save('sontas-reach', open);
@@ -937,7 +939,7 @@ function finish() {
     if (!learning() && percent() >= NEAR_FROM) { const now = percent(), best = nearest[S.lv] || 0; S.near = {now, best}; if (now > best) { nearest[S.lv] = now; save('sontas-yakin', JSON.stringify(nearest)); } }
     const cutAt = miss.find(m => !S.result.hit[m.i]); S.broke = cutAt?.i; if (Z.on && cutAt) look(cutAt.i);
     if (!learning() && S.pushes >= PUSHES) { tip().out = (tip().out || 0) + 1; saveTips(); }
-    if (!learning() && S.pushes >= PUSHES && S.tried.size >= PUSHES) { tip().more++; saveTips(); S.gift = S.lv; }
+    if (!learning() && S.pushes >= PUSHES && S.tried.size >= PUSHES) { if (!hasAds) { tip().more++; saveTips(); } S.gift = S.lv; }
     keepHalf();
     const why = ['köprü','kapı','ağır','döndü','dönmedi'].map(k => miss.find(m => m.why === k && !S.result.hit[m.i])).find(Boolean);
     const cut = miss.some(m => m.why === 'yan' && !S.result.hit[m.i]);
@@ -972,15 +974,17 @@ $('help').onclick = () => {
   $('again').textContent = S.big ? $l('Topun yolunu bir daha göster', 'Show the ball’s route again') : introOf(S.lv) ? $t(`${INTROS[introOf(S.lv)].name} nasıl çalışıyordu?`, `${INTROS[introOf(S.lv)].name}: how did it work?`) : $l('Eğitimi baştan aç', 'Play the tutorial again');
   $('again').hidden = S.big && Big.B.mode === 'stuck';
   const showing = S.big ? Big.B.glow : S.hint !== null, left = S.big ? Big.tipsLeft() : tipsLeft(); // showing: son ipucu hâlâ ekranda
-  const own = left > 0, more = $t(S.big ? '3 yerde takılırsan' : 'Üç farklı denemede de olmazsa', '');
+  const own = left > 0, done = S.big ? Big.B.free : tip().ad; // done: bu bölümün reklamlı ipucu alındı
+  $('adTip').hidden = showing || own || done || adsLeft() < 1;
+  const more = $t(S.big ? '3 yerde takılırsan' : 'Üç farklı denemede de olmazsa', '');
   $('tip').disabled = showing; $('tip').classList.toggle('empty', !showing && !own && !bag.hint); $('tip').firstChild.textContent = showing || own || bag.hint ? $l('İpucu ver', 'Give me a hint') : $l('Mağazadan ipucu al', 'Get hints in the store');
-  $('tip').lastChild.textContent = showing ? $l('Önce son ipucunu uygula', 'Use your last hint first') : own ? $t(`${left} hakkın var, yıldızın bir azalır`, `${left} left, costs you one star`) : bag.hint ? $t(`Aldıklarından 1 tane gider (${bag.hint} var), yıldızın bir azalır`, `Uses 1 of the ${bag.hint} you bought, costs you one star`) : $t(`Hakkın bitti. ${more} bir tane daha gelir`, `None left. You get one more ${S.big ? 'after getting stuck 3 times' : 'if three different tries fail'}`);
-  $('tip').hidden = !S.big && (S.mode === 'win' || S.mode === 'fail' && S.pushes >= PUSHES);
+  $('tip').lastChild.textContent = showing ? $l('Önce son ipucunu uygula', 'Use your last hint first') : own ? $t(`${left} hakkın var, yıldızın bir azalır`, `${left} left, costs you one star`) : bag.hint ? $t(`Aldıklarından 1 tane gider (${bag.hint} var), yıldızın bir azalır`, `Uses 1 of the ${bag.hint} you bought, costs you one star`) : hasAds ? $l('Bedava ipucun bitti', 'Your free hint is used') : $t(`Hakkın bitti. ${more} bir tane daha gelir`, `None left. You get one more ${S.big ? 'after getting stuck 3 times' : 'if three different tries fail'}`);
+  $('adTip').hidden ||= $('tip').hidden = !S.big && (S.mode === 'win' || S.mode === 'fail' && S.pushes >= PUSHES);
   $('ask').hidden = false;
 };
 $('ask').onclick = e => { const id = e.target.closest('button')?.id; if (!id && e.target !== $('ask')) return;
   if (e.target.closest('.empty')) { $('ask').hidden = true; return openStore($('help').onclick); }
-  $('ask').hidden = true; if (id === 'again') replay(); if (id === 'tip') S.big ? Big.hint() : hint(); };
+  $('ask').hidden = true; if (id === 'again') replay(); if (id === 'adTip') watchAd(S.big ? Big.adHint : () => { tip().ad = 1; freeHint(); }); if (id === 'tip') S.big ? Big.hint() : hint(); };
 
 // Her bölümde 1 ipucu hakkı var. Üç itişi üç ayrı dizilişle harcayan bir tane daha kazanır, böylece takılan yolda kalmaz.
 // Kayıt bölüm bitene kadar durur: çıkıp girmek hakkı yenilemez. shown: gösterilen platformlar, more: kazanılan haklar
@@ -994,7 +998,8 @@ function hint() {
   tip().shown.push(S.hint); saveTips(); if (Z.on) look(S.hint);
   say(used() >= S.def.turns && S.rot[S.hint] === S.L.cells[S.hint].r ? $l('Bu platform da çevrilmeli. Önce boşuna çevirdiğini geri al', 'This platform needs turning too. First turn back one you didn’t need') : $l('Bu platform yanlış duruyor. Yanıp sönmesi bitene kadar çevir', 'This platform faces the wrong way. Turn it until it stops flashing')); hud();
 }
-$('freeTip').onclick = () => watchAd(() => { select(S.lv); tip().more++; tip().free = (tip().free || 0) + 1; hint(); });
+$('freeTip').onclick = () => watchAd(() => { select(S.lv); freeHint(); });
+function freeHint() { tip().more++; tip().free = (tip().free || 0) + 1; hint(); } // yıldız düşürmeyen ipucu
 $('push').onclick = () => S.big ? Big.push() : S.mode === 'demo' ? closeIntro() : S.mode === 'plan' ? push() : S.mode === 'fail' ? (S.pushes < tries() ? stand() : select(S.lv)) : S.mode === 'win' && learning() && lesson(S.lesson + 1);
 $('reset').onclick = () => S.big ? Big.reset() : learning() ? lesson(LESSONS.length) : (resetTurns(), keepHalf());
 
@@ -2492,19 +2497,19 @@ const Big = (() => {
     if (n !== now) { if (stage) scrap(); O = ROOMS[now = n](); pointer(); for (const list of [B.rot, B.first, B.yaw]) for (const id in list) delete list[id]; }
     Object.assign(S, {big:true, lesson:null, blink:null, point:undefined}); whole(); $('tags').innerHTML = ''; $('hand').hidden = true;
     for (const id of ['top', 'bottom']) { $(id).classList.remove('over'); $(id).classList.add('room'); }
-    canvas.hidden = true; gl.domElement.hidden = false; eye.set = false; lift = 0; B.hints = B.extra = 0; shine(null); shuffle(); resize();
+    canvas.hidden = true; gl.domElement.hidden = false; eye.set = false; lift = 0; B.hints = B.extra = B.free = 0; shine(null); shuffle(); resize();
     if (stars[n] === null) { stars[n] = 0; keep(); } save('sontas-yer', 'big' + n); if (!pickUp(halves['big' + n])) tour();
   }
   // Yarım kalan oda: eşyaların duruşu, topun yolda olduğu an, takılmalar ve ipuçları
   function keepHalf() {
     if (!O || !S.big || B.mode === 'tour') return;
-    const pack = list => Object.fromEntries(ids().filter(id => !O.SLOT[id].small || list[id]).map(id => [id, list[id]])), {mode, t, stops, stuck, hints, extra, glow} = B;
-    putHalf('big' + now, mode === 'win' || mode === 'plan' && !hints && !ids().some(id => B.rot[id] !== B.first[id]) ? null : {rot:pack(B.rot), first:pack(B.first), mode, t, stops, stuck, hints, extra, glow});
+    const pack = list => Object.fromEntries(ids().filter(id => !O.SLOT[id].small || list[id]).map(id => [id, list[id]])), {mode, t, stops, stuck, hints, extra, free, glow} = B;
+    putHalf('big' + now, mode === 'win' || mode === 'plan' && !hints && !ids().some(id => B.rot[id] !== B.first[id]) ? null : {rot:pack(B.rot), first:pack(B.first), mode, t, stops, stuck, hints, extra, free, glow});
   }
   function pickUp(h) {
     if (!h || !h.rot || !h.first || !ids().every(id => O.SLOT[id].small || h.rot[id] >= 0 && h.first[id] >= 0) || ![...Object.keys(h.rot), ...(h.mode === 'stuck' ? [h.stuck] : []), ...(h.glow ? [h.glow] : [])].every(id => O.SLOT[id]) || h.t >= O.end) return false;
     for (const id of ids()) { B.rot[id] = h.rot[id] || 0; B.first[id] = h.first[id] || 0; B.yaw[id] = -B.rot[id]*Math.PI/2; }
-    const {mode, t, stops, stuck, hints, extra, glow} = h; Object.assign(B, {mode, t, stops, stuck, hints, extra, slip:0, idle:0, go:0, again:false, fresh:false});
+    const {mode, t, stops, stuck, hints, extra, free = 0, glow} = h; Object.assign(B, {mode, t, stops, stuck, hints, extra, free, slip:0, idle:0, go:0, again:false, fresh:false});
     home(); E.free = false; E.off.set(0, 0, 0); shine(glow || null);
     if (mode === 'stuck') { visit(stuck, 17); if (right(stuck)) { B.go = .7; say($l('Kaldığın yerden sürüyor', 'Picking up where you left off')); } else say(O.SLOT[stuck].fail + $l('. Nedenini bul, dokunup çevir', '. Find out why, then tap to turn it')); }
     else { if (glow) visit(glow, 13); say(mode === 'run' ? '' : $l('Kaldığın yerden sürüyor', 'Picking up where you left off')); }
@@ -2532,7 +2537,8 @@ const Big = (() => {
   function reset() { if (B.mode === 'win') return go(); Object.assign(B.rot, B.first); ready(); keepHalf(); }
   // İpucu: zincirde sıradaki ters eşyanın üstünde ok zıplar, bir takılma sayılır
   function shine(id) { B.glow = id; }
-  const tipsLeft = () => 1 + Math.floor(B.stops/3) + B.extra - B.hints; // odada 1 hak, 3 takılmada bir tane daha; extra: mağazadan alınıp burada kullanılan
+  const tipsLeft = () => 1 + (hasAds ? 0 : Math.floor(B.stops/3)) + B.extra - B.hints; // odada 1 hak; extra: mağazadan alınıp burada kullanılan, free: reklamla gelen, yıldız düşürmez
+  function adHint() { B.extra++; B.free++; hint(); }
   function hint() {
     const id = B.glow || (B.mode === 'stuck' ? B.stuck : O.stopAt.map(q => q[1]).find(id => !right(id))); if (!id) return say($l('Ters duran bir şey kalmadı, zinciri it', 'Everything is right now. Push the chain'));
     if (!B.glow) { if (tipsLeft() < 1) { if (!bag.hint) return; give('hint', -1); B.extra++; } B.hints++; } shine(id); visit(id, 13); hud(); say($l('Okun gösterdiği şey ters duruyor, dokunup çevir', 'The arrow shows what’s facing the wrong way. Tap to turn it')); keepHalf();
@@ -2542,8 +2548,8 @@ const Big = (() => {
     Object.assign(E, {x, v, d, yaw:O.SLOT[id].yaw ?? .12, pitch:O.SLOT[id].small ? .8 : .42, free:false});
   }
   function finish() {
-    const miss = B.stops + B.hints, n = miss ? miss === 1 ? 2 : 1 : 3; B.mode = 'win'; keepHalf(); native?.win(); const first = !stars[now]; stars[now] = Math.max(stars[now], n); keep(); if (first) { give('joker'); give('fast'); }
-    prize(n, $t(`${O.name}${B.stops ? `, ${B.stops} yerde takıldı` : B.hints ? `, ${B.hints} ipucu aldın` : ' hiç durmadan tamamlandı'}`, `${O.name}: ${B.stops ? `got stuck ${B.stops === 1 ? 'once' : B.stops + ' times'}` : B.hints ? `${B.hints} hint${B.hints === 1 ? '' : 's'} used` : 'finished without a stop'}`), first); say(''); hud();
+    const paid = Math.max(0, B.hints - B.free), miss = B.stops + paid, n = miss ? miss === 1 ? 2 : 1 : 3; B.mode = 'win'; keepHalf(); native?.win(); const first = !stars[now]; stars[now] = Math.max(stars[now], n); keep(); if (first) { give('joker'); give('fast'); }
+    prize(n, $t(`${O.name}${B.stops ? `, ${B.stops} yerde takıldı` : paid ? `, ${paid} ipucu aldın` : ' hiç durmadan tamamlandı'}`, `${O.name}: ${B.stops ? `got stuck ${B.stops === 1 ? 'once' : B.stops + ' times'}` : paid ? `${paid} hint${paid === 1 ? '' : 's'} used` : 'finished without a stop'}`), first); say(''); hud();
   }
   function hud() {
     const m = B.mode, plan = m === 'plan', busy = m === 'run' || m === 'stuck';
@@ -2608,7 +2614,7 @@ const Big = (() => {
   function pace(ms) { slow += ms > 24 ? 1 : 0; if (++frames === 90) { if (slow > 45 && gl.getPixelRatio() > 1) gl.setPixelRatio(Math.max(1, gl.getPixelRatio() - .5)); frames = slow = 0; } } // telefon yetişemiyorsa çözünürlüğü düşürür
   // lv numaralı bölümden sonra gelen odanın sırası, yoksa -1
   const after = lv => AT.indexOf(lv + 1);
-  return {keepHalf, B, E, NAMES, AT, after, open, close, tour, push, reset, hud, hint, tipsLeft, under, zoomIn, ready, shuffle, right, ids, step, draw, resize, pace, stars:n => stars[n] || 0, seen:n => stars[n] !== null,
+  return {keepHalf, B, E, NAMES, AT, after, open, close, tour, push, reset, hud, hint, adHint, tipsLeft, under, zoomIn, ready, shuffle, right, ids, step, draw, resize, pace, stars:n => stars[n] || 0, seen:n => stars[n] !== null,
     get n() { return now; }, get O() { return O; }, test:() => ({stage, cam, eye}), info:() => gl.info.render, memory:() => gl.info.memory, px:(x, y, z) => { tmp.set(x, y, z).project(cam); return [(tmp.x + 1)/2*innerWidth, (1 - tmp.y)/2*innerHeight]; }};
 })();
 
