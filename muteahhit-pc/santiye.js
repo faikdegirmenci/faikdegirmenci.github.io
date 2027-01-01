@@ -1,20 +1,20 @@
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=e9044ad4';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=e9044ad4';
-import {wall} from './dunya.js?v=e9044ad4';
-import {excavator} from './kepce.js?v=e9044ad4';
-import {sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=e9044ad4';
-import {agacAl} from './orman.js?v=e9044ad4'; import {mergeGeometries} from './kit.js?v=e9044ad4';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=e9044ad4';
-import {Beton} from './beton.js?v=e9044ad4';
-import {Dokum} from './dokum.js?v=e9044ad4';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=e9044ad4'; import {Yikim} from './yikim.js?v=e9044ad4'; const KV = new T.Vector3();
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=e9044ad4';
-import {ornek} from './tur.js?v=e9044ad4'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=e9044ad4'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=e9044ad4';
-import {Izgara} from './gezin.js?v=e9044ad4';
-import {daireler} from './trafik.js?v=e9044ad4';
-import {micir} from './yol.js?v=e9044ad4';
-import {farTak, kirlet} from './gorunum.js?v=e9044ad4';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=9c074591';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=9c074591';
+import {wall} from './dunya.js?v=9c074591';
+import {excavator} from './kepce.js?v=9c074591';
+import {sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=9c074591';
+import {agacAl} from './orman.js?v=9c074591'; import {mergeGeometries} from './kit.js?v=9c074591';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=9c074591';
+import {Beton} from './beton.js?v=9c074591';
+import {Dokum} from './dokum.js?v=9c074591';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=9c074591'; import {Yikim} from './yikim.js?v=9c074591'; const KV = new T.Vector3();
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=9c074591';
+import {ornek} from './tur.js?v=9c074591'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=9c074591'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=9c074591';
+import {Izgara} from './gezin.js?v=9c074591';
+import {daireler} from './trafik.js?v=9c074591';
+import {micir} from './yol.js?v=9c074591';
+import {farTak, kirlet} from './gorunum.js?v=9c074591';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null, toz: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};

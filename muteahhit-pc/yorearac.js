@@ -1,7 +1,7 @@
 /* ================= YÖRENİN ARACI: caddeden geçen taksi, traktör, yüklü kamyonet, kar küreme ================= */
-import {T, bx, mesh, rbox, colorMat, birlestir, sign, board, tazele} from './temel.js?v=e9044ad4';
-import {aracYap} from './mal.js?v=e9044ad4'; import {kamyon, sirketM} from './makine.js?v=e9044ad4';
-import {parca, parcaHazir, boya} from './parca.js?v=e9044ad4';
+import {T, bx, mesh, rbox, colorMat, birlestir, sign, board, tazele} from './temel.js?v=9c074591';
+import {aracYap} from './mal.js?v=9c074591'; import {kamyon, sirketM} from './makine.js?v=9c074591';
+import {parca, parcaHazir, boya} from './parca.js?v=9c074591';
 const P = Math.PI, cm = (c, o = {}) => colorMat(c, {roughness: .45, ...o}), siyah = cm(0x15171b), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), BIR = new T.Vector3(1, 1, 1);
 /* tekerlek: aynı parçanın kopyaları tek çizimde döner. L: [x, y, z, direksiyona uyar mı] */
 const teker = (g, N, ad, L, r) => { let a = 0, sd = 0; const K = N.get(ad).map(([geo, m, M]) => { const o = new T.InstancedMesh(geo, m, L.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return [o, M]; }), yaz = d => { for (const [o, M] of K) { L.forEach(([x, y, z, on], i) => { E.set(a, on ? d : 0, 0); o.setMatrixAt(i, M4.compose(V.set(x, y, z), Q.setFromEuler(E), BIR).multiply(M)); }); o.instanceMatrix.needsUpdate = true; } }; yaz(0); return (d, don = 0) => { if (!d && don === sd) return; a = (a + d / r) % (P * 2); sd = don; yaz(don); }; };

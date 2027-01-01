@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=e9044ad4';
-import {agacAl} from './orman.js?v=e9044ad4'; import {daglarYap} from './daglar.js?v=e9044ad4';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=e9044ad4';
-import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=e9044ad4'; import {GECE} from './cephe.js?v=e9044ad4'; import {tabelaIsik} from './ince.js?v=e9044ad4';
-import {mergeGeometries} from './kit.js?v=e9044ad4';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=e9044ad4';
+import {AGAC, sertMi} from './yol.js?v=9c074591';
+import {agacAl} from './orman.js?v=9c074591'; import {daglarYap} from './daglar.js?v=9c074591';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=9c074591';
+import {mahalleKur, komsuKur, ustKur} from './mahalle.js?v=9c074591'; import {GECE} from './cephe.js?v=9c074591'; import {tabelaIsik} from './ince.js?v=9c074591';
+import {mergeGeometries} from './kit.js?v=9c074591';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=9c074591';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -72,7 +72,7 @@ export function dress(scene, {city, region, sea}, winter, H = null) { // mahalle
   if (q.degirmen && !H) for (const [x, z] of [[-140, 142], [-100, 150], [120, 145]]) { const y = q.terrace * 2; mesh(g, new T.CylinderGeometry(3, 3.6, 9, 18), M.white, x, y + 4.5, z); mesh(g, new T.ConeGeometry(3.5, 3, 18), M.roof, x, y + 10.5, z); for (let i = 0; i < 4; i++) { const o = bx(g, M.wood, .5, 14, .15, x, y + 8.4, z - 3.6); o.rotation.z = i * Math.PI / 4 + .3; } }
   if (HM) { HM.B.done(g); solids.push(...HM.solids); } const kal = HM ? g.children.filter(o => o.isMesh && (o.renderOrder || o.userData.kalsin)) : []; B.done(g); birlestir(g, [dag, ...kal]); dondur(g); g.updateMatrixWorld = () => {}; setSkin(solids);
   if (HM?.ince) ORMAN.push(HM.ince); /* dükkânların üstü daire: belediye tek başına durur */ for (const [i] of SHOPS) if (i !== 15) { const L = LOTS[i], G = new T.Group(); G.position.set(L.x, 4.33, L.z - L.s * 4); G.rotation.y = L.s > 0 ? 0 : P; ustKur(G, q, {snow, region, no: i}); g.add(G); birlestir(G); dondur(G); G.updateMatrixWorld(true); G.updateMatrixWorld = () => {}; }
-  return {q, snow, H, komsu: (g, no, sert) => komsuKur(g, q, {snow, region, no, sert}), agac: trees, duran: HM?.duran ?? [], lamba: HM?.lamba ?? [], isik(v) { GECE.value = v; tabelaIsik(v); }, remove() { scene.remove(g); g.traverse(o => { if (o.isInstancedMesh || o.isBatchedMesh) o.dispose(); else if (o.isMesh && (o.parent === g || o.userData.kalsin)) o.geometry.dispose(); }); }};
+  return {q, snow, H, levha: HM?.levha, komsu: (g, no, sert) => komsuKur(g, q, {snow, region, no, sert}), agac: trees, duran: HM?.duran ?? [], lamba: HM?.lamba ?? [], isik(v) { GECE.value = v; tabelaIsik(v); }, remove() { scene.remove(g); g.traverse(o => { if (o.isInstancedMesh || o.isBatchedMesh) o.dispose(); else if (o.isMesh && (o.parent === g || o.userData.kalsin)) o.geometry.dispose(); }); }};
 }
 /* çok uzaktaki ağaç: birkaç büyük yaprak kartı ve beş köşeli gövde */
 function kabaAgac(yap, asil, k) { yap.computeBoundingBox(); const b = yap.boundingBox, W = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), g = new T.BufferGeometry(), p = [], n = [], u = [], ix = [], q = yap.attributes.position;
