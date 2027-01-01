@@ -26,6 +26,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gl #app::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 46% 42%,#0000 55%,#1a0d0566 100%)}/* vinyet */
 #yukle{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#14595a;font-size:52px}#yukle{transition:opacity .3s}@media (prefers-reduced-motion:no-preference){#yukle span{animation:yumak 1.6s ease-in-out infinite}}@keyframes yumak{50%{transform:rotate(180deg) scale(1.12)}}
 #home,#studio,#card,#decor,#store,#sheet,#gotIt{z-index:5}
+#izle{position:absolute;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:calc(20px + var(--top)) 24px calc(20px + var(--bottom));background:#23211f;color:#fff6e6;text-align:center}#izle[hidden]{display:none}
+#izle b{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:6px solid #eeb02f;font-size:46px;font-variant-numeric:tabular-nums}#izle h2{margin:0;font-size:25px}#izle p{margin:0;max-width:300px;line-height:1.45}#izle button{min-height:52px;padding:0 26px;border-radius:17px;font-weight:800;font-size:17px;background:#fff6e622;color:#fff6e6}#izle.done button{background:var(--red);color:#fff}
 #boyut{position:absolute;left:12px;top:calc(66px + var(--top));z-index:3;min-height:34px;padding:0 11px;border-radius:12px;background:var(--dark);font-weight:700;font-size:13px}
 
 .ev #scene,.ev #bigScene{visibility:hidden;pointer-events:none}.ev #gl{touch-action:pan-y;z-index:0}
@@ -109,11 +111,11 @@ header div{flex:1}header small{font-size:14px}
 #sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 20px max(20px,var(--bottom));text-align:center}
 h2{font-size:29px;font-weight:800;line-height:1.1;margin:0 0 5px}
 #sheet p{margin:0 0 14px}#near{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;font-weight:700}#near[hidden]{display:none}#near i{position:relative;flex:1 1 140px;max-width:220px;height:16px;border-radius:8px;background:#e2d2b2;overflow:hidden}#near b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--red,#d8412f);animation:near .7s .1s cubic-bezier(.2,.8,.3,1) backwards}#near u{position:absolute;top:0;bottom:0;width:3px;margin-left:-3px;background:var(--ink)}@keyframes near{from{width:0}}@media (prefers-reduced-motion:reduce){#near b{animation:none}}#sheet .lives{margin:-4px 0 14px}
-#skip{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:#ead9bb;font-weight:700}
+#skip,#freePeg{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:#ead9bb;font-weight:700}
 #back{width:100%;min-height:50px;margin-bottom:10px;border-radius:17px;background:var(--wall);color:#fff;font-weight:700}
 #go{width:100%;min-height:56px;border-radius:17px;background:var(--red);color:#fff;font-weight:800;font-size:20px;box-shadow:0 5px 0 #97281b}
 </style>
-<div id="sheet" hidden><h2 id="head"></h2><p id="text"></p><div id="near" hidden><i aria-hidden="true"><b></b><u></u></i><span></span></div><div class="lives"></div><button id="skip"></button><button id="back"></button><button id="go"></button></div>
+<div id="sheet" hidden><h2 id="head"></h2><p id="text"></p><div id="near" hidden><i aria-hidden="true"><b></b><u></u></i><span></span></div><div class="lives"></div><button id="skip"></button><button id="freePeg"></button><button id="back"></button><button id="go"></button></div>
 <canvas id="threads"></canvas>
 
 <style>
@@ -260,6 +262,7 @@ input:focus-visible{outline:3px solid var(--wall)}
 #storeMsg:empty{display:none}
 @media (max-width:350px){.ware{grid-template-columns:58px minmax(0,1fr) auto;gap:2px 9px}.ware>svg{width:58px;height:58px}.ware button{min-width:80px;font-size:15px;padding:0 9px}}
 </style>
+<section id="izle" hidden role="dialog" aria-labelledby="izleHead"><b id="izleLeft"></b><h2 id="izleHead">Deneme reklamı</h2><p>Gerçek reklam burada çıkacak. Şimdilik yalnız deneme.</p><button id="izleEnd"></button></section>
 <section id="store" hidden>
 <header><h2>Mağaza</h2><button class="tool" id="closeStore" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <div id="awning"></div>
@@ -342,7 +345,7 @@ const WORDS = {tr:{}, en:{
   'Hızlı dokuma açık, {0} kaldı':'Fast weaving on, {0} left', 'Hızlı dokuma, {0} tane var':'Fast weaving, you have {0}', '10 dakika hız için bir daha dokun':'Tap again for 10 fast minutes', 'Hızlı dokuma başladı':'Fast weaving started',
   'Hızlı dokuman bitti':'No fast weaving left', 'Her günün kilimi 1 tane kazandırır.':'Each daily kilim gives you 1.', 
   'İki yardımcın var':'You have two helpers', 'Hız düğmesi ipleri 10 dakika hızlı dokutur. Joker takıldığın kilimi geçirir, tıkanınca bir askı da ekler. Şu an {0} hızlı dokuman, {1} jokerin var.':'The Fast button makes yarn weave quickly for 10 minutes. A joker moves you past a kilim you are stuck on, or adds a peg when the loom jams. In your bag now: {0} × fast weaving, {1} × joker.',
-  'Bu kilimi geç ({0} joker)':'Skip this kilim ({0} jokers)', '1 askı daha, devam et (1 joker)':'Add a peg, go on (1 joker)', 'Bir askı eklendi, kaldığın yerden sür':'One more peg. Carry on from where you were', 'Yeni: 1 joker bir askı ekler, kaldığın yerden sürersin.':'New: 1 joker adds a peg and you carry on.', 'Emin misin? 1 joker gidecek':'Are you sure? This uses 1 joker', 'Jokerin bitti':'No jokers left', 'Dokuduğun her 10 kilim 1 joker kazandırır.':'Every 10 kilims you weave give you 1 joker.', 
+  'Bu kilimi geç ({0} joker)':'Skip this kilim ({0} jokers)', 'Jokerle 1 askı aç ({0} joker)':'Use a joker for 1 peg ({0} left)', 'Reklam izle, 1 askı aç':'Watch an ad for 1 peg', 'Reklam izle, 1 can al':'Watch an ad for 1 life', 'Deneme reklamı':'Trial ad', 'Gerçek reklam burada çıkacak. Şimdilik yalnız deneme.':'A real ad will play here. This is only a trial.', 'Ödülü al':'Get the reward', 'Vazgeç':'Cancel', 'Yeni: reklam izleyen 1 askı kazanır, kaldığı yerden sürer.':'New: watch an ad for 1 peg and carry on.', 'Bir askı eklendi, kaldığın yerden sür':'One more peg. Carry on from where you were', 'Yeni: 1 joker bir askı ekler, kaldığın yerden sürersin.':'New: 1 joker adds a peg and you carry on.', 'Emin misin? 1 joker gidecek':'Are you sure? This uses 1 joker', 'Jokerin bitti':'No jokers left', 'Dokuduğun her 10 kilim 1 joker kazandırır.':'Every 10 kilims you weave give you 1 joker.', 
   'Sıraya girdi, öncekiler durunca dokunur':'In line, it starts when the others stop', '1 joker kazandın.':'You earned 1 joker.', '1 hızlı dokuma kazandın.':'You earned 1 fast weaving.', 'Atladın':'Skipped',
   'Joker':'Joker', 'Hız':'Fast', 'Joker, {0} tane var':'Jokers, you have {0}', 'Joker, sıradaki kilimi geçirir':'A joker moves you past your next kilim', 'Geçmek için bir daha dokun, 1 joker gider':'Tap again to use 1 joker',
   'Bütün dünyalar':'All worlds', 'Bütün kapılar hemen açılır, canın da hiç bitmez. Bir kez al.':'Opens every gate now and your lives never run out. Buy once.', 'Beklemeden aç':'Open it now',
@@ -2036,6 +2039,7 @@ function meetLives(rug) { // ilk canlı bölümde bir kez
 }
 function outOfLives(rug) {
   lifeCard(rug, t('Canların bitti'), t('Bekle dolsun ya da can istemeyen bir kilim doku.'), [
+    ...(adsLeft() > 0 ? [[t('Reklam izle, 1 can al'), () => watchAd(() => { addLives(1); enter(rug); })]] : []),
     ...(dailyDone.has(dayNo()) ? [] : [[t('Günün kilimi'), () => enter(dailyRug())]]),
     [t('Mağaza'), () => openStore(() => enter(rug))], [t('Ana sayfa'), goHome]]);
   waitingFor = rug;
@@ -2050,6 +2054,22 @@ try { bag = {...bag, ...JSON.parse(load('kilim-canta'))}; } catch {}
 const saveBag = () => save('kilim-canta', JSON.stringify(bag));
 const fastLeft = () => Math.min(Math.max(0, bag.until - Date.now()), FAST_FOR);
 function give(what, n = 1) { bag[what] += n; saveBag(); drawFast(); }
+// ---------- Ödüllü reklam ----------
+// Yalnız oyuncu isterse açılır, günde 5 kez. Uygulamada native.ad() gösterir, sonuna kadar izlenince true döner. O bağlanana kadar
+// uygulamada düğmeler çıkmaz, tarayıcıda yerine 5 saniyelik deneme ekranı gelir
+const ADS_A_DAY = 5, AD_SECONDS = 5;
+const adsLeft = () => native && !native.ad ? 0 : ADS_A_DAY - (bag.adDay === dayNo() ? bag.ads : 0);
+const trialAd = () => new Promise(end => {
+  let left = AD_SECONDS;
+  const draw = () => { $('izleLeft').textContent = left || '✓'; $('izleEnd').textContent = t(left ? 'Vazgeç' : 'Ödülü al'); $('izle').classList.toggle('done', !left); };
+  const timer = setInterval(() => { if (left && !document.hidden) { left--; draw(); } }, 1000);
+  $('izleEnd').onclick = () => { clearInterval(timer); $('izle').hidden = true; end(!left); };
+  draw(); $('izle').hidden = false; $('izleEnd').focus();
+});
+async function watchAd(reward) {
+  if (adsLeft() < 1 || !await (native ? native.ad() : trialAd()).catch(() => false)) return;
+  Object.assign(bag, {ads:ADS_A_DAY - adsLeft() + 1, adDay:dayNo()}); saveBag(); reward();
+}
 const clock = ms => { const s = Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s % 60).padStart(2, 0)}`; };
 let sure = 0, sureJoker = 0; // yanlış dokunuş harcamasın diye ikinci dokunuş bu ana kadar beklenir
 function drawFast() {
@@ -2172,7 +2192,6 @@ function pegHelps() {
   return helps;
 }
 function addPeg(rug) {
-  give('joker', -1);
   if (costs(rug)) addLives(1); // kaldığı yerden süren bölüm can götürmez
   Object.assign(G, {extra:1, state:'play'}); keepHalf();
   $('sheet').hidden = true; $('pegs').classList.remove('jam'); drawAll();
@@ -2230,11 +2249,15 @@ function saveNear(key, value) { // geçmiş günlerin kaydı tutulmaz
 }
 function offerJoker(rug) { // tıkanınca çıkan joker düğmesi: işe yarayacaksa askı, yoksa kilimi geçme
   const b = $('skip'), peg = bag.met && !rug.master && !G.extra && pegHelps();
-  b.hidden = !peg && !canSkip(rug); b.textContent = t(peg ? '1 askı daha, devam et (1 joker)' : 'Bu kilimi geç ({0} joker)', bag.joker);
-  if (peg && !bag.peg) { bag.peg = true; saveBag(); $('text').textContent += ' ' + t('Yeni: 1 joker bir askı ekler, kaldığın yerden sürersin.'); }
+  b.hidden = !peg && !canSkip(rug); b.textContent = t(peg ? 'Jokerle 1 askı aç ({0} joker)' : 'Bu kilimi geç ({0} joker)', bag.joker);
+  const free = peg && (TEST || !bag.joker) && adsLeft() > 0; // jokeri olmayan reklam izleyip askı açar
+  $('freePeg').hidden = !free; $('freePeg').textContent = t('Reklam izle, 1 askı aç'); $('freePeg').onclick = () => watchAd(() => addPeg(rug));
+  if (free && !bag.joker) b.hidden = true;
+  const news = free && !bag.adPeg ? 'adPeg' : peg && !bag.peg ? 'peg' : ''; // iki yardım da ilk çıkışında bir kez anlatılır
+  if (news) { bag[news] = true; saveBag(); $('text').textContent += ' ' + t(news === 'peg' ? 'Yeni: 1 joker bir askı ekler, kaldığın yerden sürersin.' : 'Yeni: reklam izleyen 1 askı kazanır, kaldığı yerden sürer.'); }
   b.onclick = () => {
     if (!bag.joker) return noJoker(rug);
-    if (peg) return addPeg(rug);
+    if (peg) { give('joker', -1); return addPeg(rug); }
     b.textContent = t('Emin misin? 1 joker gidecek'); b.onclick = () => { give('joker', -1); skip(rug); };
   };
 }
@@ -2317,7 +2340,7 @@ function play(rug) {
   drawAll();
 }
 function showSheet(head, text, label, action, backLabel, backAction) {
-  $('sheet').querySelector('.lives').hidden = $('skip').hidden = $('near').hidden = true;
+  $('sheet').querySelector('.lives').hidden = $('skip').hidden = $('freePeg').hidden = $('near').hidden = true;
   $('head').textContent = head; $('text').textContent = text;
   $('go').textContent = label; $('go').onclick = action;
   $('back').textContent = backLabel; $('back').onclick = backAction;

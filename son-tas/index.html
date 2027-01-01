@@ -85,6 +85,8 @@ h1 small{display:block;font-size:14px;font-weight:500}
 #play{flex:none;min-width:132px;min-height:60px;border-radius:18px;background:var(--coral);font-weight:800;font-size:22px;box-shadow:0 5px 0 #b93325}
 #toStore{display:flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;margin-right:14px;padding:0 13px;border-radius:14px;background:var(--sun);color:var(--ink);font-weight:700;font-size:15px;position:relative}
 #toStore svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#toStore b{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--coral);border:3px solid #fff}
+#freeTip{min-height:58px;border-radius:18px;background:var(--sun);color:var(--ink);font-weight:800;font-size:17px;line-height:1.2;box-shadow:0 5px 0 #c4920d}#freeTip[hidden]{display:none}#freeTip small{display:block;font-weight:600;font-size:14px}
+#izle{position:fixed;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;background:#13203f;color:#fff;text-align:center}#izle[hidden]{display:none}#izle b{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:6px solid var(--sun);font-size:46px;font-variant-numeric:tabular-nums}#izle h2{margin:0;font-size:25px}#izle p{margin:0;max-width:300px;line-height:1.45}#izle button{min-height:52px;padding:0 26px;border-radius:16px;font-weight:800;font-size:17px;background:#ffffff22;color:#fff}#izle.done button{background:var(--coral)}
 #store{position:fixed;inset:0;z-index:4;background:#2c6fe8;display:flex;flex-direction:column;align-items:center}
 #store>*{width:100%;max-width:480px;padding:0 16px}
 #store header{display:flex;justify-content:space-between;align-items:center;padding-top:max(14px,var(--top));padding-bottom:10px}#store h2{margin:0;font-size:26px;font-weight:800;line-height:1.2}
@@ -109,10 +111,11 @@ html[lang=en] #bar h1{white-space:nowrap}html[lang=en] #bar:has(#langBar[hidden]
 @media (max-width:389px){html[lang=en] #bar:has(#langBar[hidden]) h1 span{display:none}html[lang=en] #bar h1 small{font-size:15px;line-height:1.25;white-space:normal}}
 @media (max-width:370px){#levels .lang{width:42px;margin-left:8px}#toStore{margin-right:10px;padding:0 12px}#levels header h2{font-size:20px}#total{font-size:15px;gap:4px}}
 </style></head><body>
-<section id="won" hidden><div id="wonStars" role="img"></div><h2 id="wonTitle"></h2><p id="wonText" role="status"></p><div id="wonGift"></div><div id="wonRoad"></div><div id="wonRow"><button id="replay"></button><button id="next"></button></div></section>
+<section id="won" hidden><div id="wonStars" role="img"></div><h2 id="wonTitle"></h2><p id="wonText" role="status"></p><div id="wonGift"></div><div id="wonRoad"></div><button id="freeTip" hidden><span data-en="Watch an ad, retry with a hint">Reklam izle, ipucuyla dene</span><small data-en="This hint costs no stars">Bu ipucu yıldız düşürmez</small></button><div id="wonRow"><button id="replay"></button><button id="next"></button></div></section>
 <section id="ask" hidden><div><h2 data-en="Help">Yardım</h2><button id="tip">İpucu ver<small></small></button><button id="again"></button><button id="shut" data-en="Cancel">Vazgeç</button></div></section>
 <section id="meet" hidden><div><h2 data-en="You have two helpers">İki yardımcın var</h2><p data-en="Boost: while the chain is falling, tap the button at the top for 10 minutes of double speed.">Hız: zincir akarken üstteki düğmeye dokun, 10 dakika 2 kat hızlı aksın.</p><p data-en="Skip: the yellow button at the top skips a level you’re stuck on.">Joker: üstteki sarı düğme, takıldığın bölümü geçirir.</p><p id="meetGift"></p><button id="met" data-en="Got it">Anladım</button></div></section>
 <section id="levels" hidden><header><h2 data-en="Levels">Bölümler</h2><button id="toStore" aria-label="Mağaza" data-en-label="Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span data-en="Store">Mağaza</span><b></b></button><button class="lang"></button><div id="total"></div></header><div id="list"></div><footer><p id="info" role="status"></p><button id="play"></button></footer></section>
+<section id="izle" hidden role="dialog" aria-labelledby="izleHead"><b id="izleLeft"></b><h2 id="izleHead" data-en="Trial ad">Deneme reklamı</h2><p data-en="A real ad will play here. This is only a trial.">Gerçek reklam burada çıkacak. Şimdilik yalnız deneme.</p><button id="izleEnd"></button></section>
 <section id="store" hidden><header><h2 data-en="Store">Mağaza</h2><button class="tool" id="closeStore" aria-label="Kapat" data-en-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <div id="stock"><div id="owned"></div><div id="wares" style="display:contents"></div><p id="freebie" data-en="You earn these by playing too: every level has 1 free hint, and every Big Chain gives 1 skip and 1 boost.">Oynayarak da kazanırsın: her bölümde 1 ipucu hakkın var, her Büyük Zincir 1 joker ve 1 hız verir.</p><p id="legal" hidden><button id="restore" data-en="Restore purchases">Satın alımları geri yükle</button><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/gizlilik.html" data-en="Privacy">Gizlilik</a><a target="_blank" href="https://faikdegirmenci.github.io/son-tas/destek.html" data-en="Support">Destek</a></p></div><p id="storeMsg" role="status"></p></section>
 <div id="top"><div id="bar"><h1><span data-en="Last Domino">Son Taş</span><small id="level"></small></h1>
@@ -333,6 +336,21 @@ const FAST_FOR = 10*60e3, BAG_FROM = 3; // BAG_FROM: kaç bölümden sonra tanı
 let bag = {fast:1, joker:Math.min(3, 1 + (load('sontas-big') || '').replace(/[^1-3]/g, '').length), until:0, met:false, hint:TEST ? 5 : 0, rooms:0, shop:0}; // rooms: bütün odalar alındı, shop: mağazanın görülen hali
 try { bag = {...bag, ...JSON.parse(load('sontas-canta'))}; } catch {}
 const saveBag = () => save('sontas-canta', JSON.stringify(bag)), give = (what, n = 1) => { bag[what] += n; saveBag(); };
+// Ödüllü reklam: yalnız oyuncu isterse açılır, günde 5 kez. Uygulamada native.ad() gösterir, sonuna kadar izlenince true döner.
+// O bağlanana kadar uygulamada düğme çıkmaz, tarayıcıda yerine 5 saniyelik deneme ekranı gelir
+const ADS_A_DAY = 5, AD_SECONDS = 5, adDay = () => new Date().toDateString();
+const adsLeft = () => native && !native.ad ? 0 : ADS_A_DAY - (bag.adDay === adDay() ? bag.ads : 0);
+const trialAd = () => new Promise(end => {
+  let left = AD_SECONDS;
+  const draw = () => { $('izleLeft').textContent = left || '✓'; $('izleEnd').textContent = left ? $l('Vazgeç', 'Cancel') : $l('Ödülü al', 'Get the reward'); $('izle').classList.toggle('done', !left); };
+  const timer = setInterval(() => { if (left && !document.hidden) { left--; draw(); } }, 1000);
+  $('izleEnd').onclick = () => { clearInterval(timer); $('izle').hidden = true; end(!left); };
+  draw(); $('izle').hidden = false; $('izleEnd').focus();
+});
+async function watchAd(reward) {
+  if (adsLeft() < 1 || !await (native ? native.ad() : trialAd()).catch(() => false)) return;
+  Object.assign(bag, {ads:ADS_A_DAY - adsLeft() + 1, adDay:adDay()}); saveBag(); reward();
+}
 const fastLeft = () => Math.min(Math.max(0, bag.until - Date.now()), FAST_FOR), pace = () => fastLeft() ? 2 : 1;
 const seen = new Set((load('sontas-seen') || '').split(',').filter(Boolean).map(Number));
 // Gösterilen taşlardan sıradaki: önce zincirin takıldığı
@@ -909,7 +927,7 @@ function finish() {
     S.mode = 'win'; native?.win();
     if (learning()) return win(S.def.done);
     keepHalf();
-    const hints = tip().shown.length, n = Math.max(1, 4 - S.pushes - hints);
+    const hints = tip().shown.length - (tip().free || 0), n = /* free: reklamla gelen ipucu yıldız düşürmez */ Math.max(1, 4 - S.pushes - hints);
     delete tips[S.lv]; saveTips(); if (nearest[S.lv]) { delete nearest[S.lv]; save('sontas-yakin', JSON.stringify(nearest)); } if (skipped.delete(S.lv)) save('sontas-atla', [...skipped].join());
     best[S.lv] = Math.max(starsOf(S.lv), n); save('sontas-stars', LEVELS.map((_, i) => best[i] || 0).join(''));
     open = Math.max(open, Math.min(S.lv + 1, LEVELS.length - 1)); save('sontas-reach', open);
@@ -941,6 +959,7 @@ function prize(n, text, gift) {
     $('wonRoad').classList.toggle('open', !left); $('wonRoad').innerHTML = `<p>${left ? $t(`Büyük Zincir <b>${Big.NAMES[room]}</b> için ${left} bölüm kaldı`, `${left} level${left === 1 ? '' : 's'} to the next Big Chain: <b>${Big.NAMES[room]}</b>`) : $t(`Büyük Zincir <b>${Big.NAMES[room]}</b> açıldı!`, `Big Chain <b>${Big.NAMES[room]}</b> unlocked!`)}</p><div aria-hidden="true">${run.map(i => `<i class="${done(i) ? 'on' : ''}${i === S.lv ? ' new' : ''}"></i>`).join('')}<u></u></div>`;
   }
   $('replay').textContent = S.big ? $l('Tekrar izle', 'Watch again') : $l('Tekrar', 'Replay'); $('next').textContent = S.big ? Big.AT[Big.n] < LEVELS.length ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels') : roomAfter(S.lv) >= 0 ? $l('Büyük Zincir’e geç', 'To the Big Chain') : meetsSold() ? $l('Bölümler', 'Levels') : S.lv < LEVELS.length - 1 ? $l('Sonraki bölüm', 'Next level') : $l('Bölümler', 'Levels');
+  $('freeTip').hidden = S.big || n > 2 || adsLeft() < 1;
   $('won').hidden = false; for (let i = 0; i < n; i++) later(330 + i*260, () => { tone([659, 784, 1047][i], .5, .13); tone([1319, 1568, 2093][i], .35, .05, 'sine'); }); if (n === 3) later(1150, () => [523, 659, 784, 1047].forEach(f => tone(f, .9, .05)));
   if (gift) later(1250, () => tone(1319, .4, .08));
 }
@@ -975,6 +994,7 @@ function hint() {
   tip().shown.push(S.hint); saveTips(); if (Z.on) look(S.hint);
   say(used() >= S.def.turns && S.rot[S.hint] === S.L.cells[S.hint].r ? $l('Bu platform da çevrilmeli. Önce boşuna çevirdiğini geri al', 'This platform needs turning too. First turn back one you didn’t need') : $l('Bu platform yanlış duruyor. Yanıp sönmesi bitene kadar çevir', 'This platform faces the wrong way. Turn it until it stops flashing')); hud();
 }
+$('freeTip').onclick = () => watchAd(() => { select(S.lv); tip().more++; tip().free = (tip().free || 0) + 1; hint(); });
 $('push').onclick = () => S.big ? Big.push() : S.mode === 'demo' ? closeIntro() : S.mode === 'plan' ? push() : S.mode === 'fail' ? (S.pushes < tries() ? stand() : select(S.lv)) : S.mode === 'win' && learning() && lesson(S.lesson + 1);
 $('reset').onclick = () => S.big ? Big.reset() : learning() ? lesson(LESSONS.length) : (resetTurns(), keepHalf());
 
