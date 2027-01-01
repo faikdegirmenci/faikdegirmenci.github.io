@@ -1,6 +1,6 @@
 /* ================= BÜYÜK İŞLER, OYUNLA BAĞI: proje masası, şantiyeye gidiş dönüş, ekibin saati, hakediş ================= */
-import {T, clamp, person, SOLID, CATI, ustSil, sfx} from './temel.js?v=5574e8c3';
-import {car} from './dunya.js?v=5574e8c3'; import {CZ, BIS, BSON, TBOY, buyukSaha, buyukPano} from './buyukis.js?v=5574e8c3';
+import {T, clamp, person, SOLID, CATI, ustSil, sfx} from './temel.js?v=5f78be32';
+import {car} from './dunya.js?v=5f78be32'; import {CZ, BIS, BSON, TBOY, buyukSaha, buyukPano} from './buyukis.js?v=5f78be32';
 const P = Math.PI, KL = ['yol', 'tunel', 'oto'], OFIS = ['', 'Konteyner', 'Dükkân ofis', 'Şirket binası', 'Holding kulesi', 'Genel merkez'];
 export function buyukBag(X) {
   const {scene, cam, me, YE} = X, PC = X.PC, B = buyukSaha({scene, cam, me, gl: X.gl}); let muh = null, arac = null, sec = '', geri = null, gidiyor = false; const CATT = [];

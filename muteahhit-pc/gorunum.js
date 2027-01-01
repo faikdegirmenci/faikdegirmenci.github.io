@@ -1,7 +1,7 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=5574e8c3';
-import {VignetteEffect} from './kit.js?v=5574e8c3';
-import {mergeGeometries} from './kit.js?v=5574e8c3';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=5f78be32';
+import {VignetteEffect} from './kit.js?v=5f78be32';
+import {mergeGeometries} from './kit.js?v=5f78be32';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `
@@ -38,7 +38,7 @@ const AY = {p: new T.Vector3(), b: new T.Vector3(), o: new T.Vector3(), n: new T
 
 /* --- ışık: farlar, stoplar, havada görünen huzme, yere düşen ışık. bir araç tek çizim --- */
 const GECE = {g: {value: 0}, s: {value: 0}}; export const geceIsik = (g, s) => { GECE.g.value = g; GECE.s.value = s; };
-const isikM = new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: {uG: GECE.g, uS: GECE.s}, vertexShader: `attribute float tip;attribute vec2 kay;varying float vT;varying vec2 vU;varying float vK;
+const isikM = new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, forceSinglePass: true, uniforms: {uG: GECE.g, uS: GECE.s}, vertexShader: `attribute float tip;attribute vec2 kay;varying float vT;varying vec2 vU;varying float vK;
 void main(){vT=tip;vU=uv;vec3 p=position;mat4 mo=modelMatrix;
 #ifdef USE_INSTANCING
 mo=modelMatrix*instanceMatrix;

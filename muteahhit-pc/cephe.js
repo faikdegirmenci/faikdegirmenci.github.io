@@ -2,7 +2,7 @@
    Her pencere tek bir düz karedir. Derinliği, çerçevesini, tülünü ve arkasındaki odayı gölgelendirici bakış açısına göre
    hesaplar: yakından içeri doğru girintili görünür, uzaktan titremez, binlercesi tek çizimde biter.
    Oda arkası yöntemi: J. van Dongen, "Interior Mapping" (2008). */
-import {T, bekle} from './temel.js?v=5574e8c3';
+import {T, bekle} from './temel.js?v=5f78be32';
 export const GECE = {value: 0};
 /* kare türleri */
 export const K = {DUZ: 0, P2: 1, P3: 2, P1: 3, KAPIP: 4, FRANSIZ: 5, MERDIVEN: 6, VITRIN: 7, DUKKAN: 8, GIRIS: 9, KEPENK: 10, KAPALI: 12, KEMER: 13, PARAPET: 14, UZUN: 15};
@@ -127,7 +127,7 @@ const yama = (m, tur) => { m.onBeforeCompile = s => {
   m.customProgramCacheKey = () => 'cephe-' + tur; m.userData.canli = 1; return m; };
 let CM = null, KM = null;
 export const cepheM = () => CM ??= yama(new T.MeshStandardMaterial({color: 0xffffff}), 'cephe');
-export const korkulukM = () => KM ??= yama(new T.MeshLambertMaterial({color: 0xffffff, transparent: true, depthWrite: false, side: T.DoubleSide}), 'korkuluk');
+export const korkulukM = () => KM ??= yama(new T.MeshLambertMaterial({color: 0xffffff, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true}), 'korkuluk');
 
 /* --- kare yığını: dört köşe, sıkı paketlenmiş bilgiler --- */
 const S = v => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, v)) * 255)));

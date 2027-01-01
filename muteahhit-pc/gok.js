@@ -1,6 +1,6 @@
 /* ================= GÖKYÜZÜ VE IŞIK: gerçek gökyüzü fotoğrafları saate ve havaya göre birbirine geçer ================= */
-import {T, clamp, lerp, GECEU} from './temel.js?v=5574e8c3';
-import {PUS, PUSU, PUSG, gunesParla} from './hava.js?v=5574e8c3';
+import {T, clamp, lerp, GECEU, yiginAyikla} from './temel.js?v=5f78be32';
+import {PUS, PUSU, PUSG, gunesParla, uzakKat} from './hava.js?v=5f78be32';
 const AD = ['sabah', 'gunduz', 'ikindi', 'aksam', 'kapali'], BIL = await fetch('./varlik/gok/gok.json').then(r => r.json()), LD = new T.TextureLoader();
 export const gokHazir = []; const RES = Object.fromEntries(AD.map(k => { let ok; gokHazir.push(new Promise(r => { ok = r; })); const t = LD.load(`./varlik/gok/${k}.jpg`, ok, undefined, ok); t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return [k, t]; }));
 // saat, gökyüzü, ışık gücü, güneş gücü, güneş rengi, gece payı, dolgu ışığı, pus (kilometrede), pusun yüksekliği
@@ -16,7 +16,7 @@ void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(a
  r=min(r,vec3(m));vec3 fr=pusRenk(d);float by=smoothstep(uf,-.005,d.y);r=mix(r,fr,by*mix(.85,.97,by));if(d.y<0.)r=mix(fr,z*g,y);gl_FragColor=vec4(r,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`}), kubbe = new T.Mesh(new T.SphereGeometry(900, 32, 20), mat); kubbe.frustumCulled = false; kubbe.renderOrder = -10; scene.add(kubbe);
+}`}), kubbe = new T.Mesh(new T.SphereGeometry(900, 32, 20), mat); kubbe.frustumCulled = false; uzakKat(kubbe, -10, {son: 80, a: 1}); scene.add(kubbe);
   scene.fog = new T.Fog(0xbfd9ea, 150, 1150); scene.background = null; scene.backgroundRotation?.set(0, 0, 0);
   /* gölge haritaları: yakın ±36 metre ince, uzak ±270 metre kaba; her birinden iki tane. Haritanın yönü adım adım değişir ki kenarlar kıpırdamasın, adımlar birbirine yumuşak geçer */
   const YK = 36, UZ = 270, GK = [0, 1, 2, 3].map(i => { const l = new T.DirectionalLight(0x000000, 0), h = l.shadow, r = i < 2 ? YK : UZ; l.castShadow = true; h.mapSize.set(i < 2 ? 1536 : 2048, i < 2 ? 1536 : 2048); Object.assign(h.camera, {left: -r, right: r, top: r, bottom: -r, near: 1, far: i < 2 ? 230 : 900}); h.bias = i < 2 ? -.0004 : -.0006; h.normalBias = i < 2 ? .045 : .35; h.autoUpdate = false; h.intensity = 0; if (i > 1) l.layers.enable(5); scene.add(l, l.target); return l; });
@@ -33,7 +33,7 @@ void main(){vec3 d=normalize(v),e=normalize(vec3(d.x,max(d.y,.002),d.z)),r=mix(a
   /* uzak haritaya yalnız yerinde duranlar girer: giden arabanın gölgesi yolda kalmasın. n: yakın haritanın boyu, sik: kaç karede bir */
   const uzK = new T.PerspectiveCamera(1, 1, .1, .2), uzR = new T.WebGLRenderTarget(1, 1), bosM = new T.MeshBasicMaterial(); uzK.position.set(0, -9000, 0); uzK.layers.set(5); const dur = o => { const u = o.userData; if (u.kim || u.roll !== undefined || u.yolda !== undefined || o.isSkinnedMesh || o.isCamera) return; if (o.isMesh && o.castShadow) o.layers.enable(5); for (const c of o.children) dur(c); };
   const golgeCiz = (gl, n, sik, hizli) => { gl.shadowMap.autoUpdate = false; for (const i of [0, 1]) { const h = GK[i].shadow; if (h.mapSize.x !== n) { h.mapSize.set(n, n); h.map?.dispose(); h.map = null; taze |= 1 << i; } }
-    if (uzGerek && !api.sabit) { for (const c of scene.children) dur(c); const o = scene.overrideMaterial, t = gl.getRenderTarget(), ac = gl.autoClear; for (const i of [0, 1]) GK[i + 2].shadow.needsUpdate = !!(uzGerek >> i & 1); uzGerek = 0; gl.shadowMap.needsUpdate = true; scene.overrideMaterial = bosM; gl.autoClear = true; gl.setRenderTarget(uzR); gl.render(scene, uzK); gl.setRenderTarget(t); gl.autoClear = ac; scene.overrideMaterial = o; }
+    if (uzGerek && !api.sabit) { yiginAyikla(null, true); api.uzakOnce?.(); for (const c of scene.children) dur(c); const o = scene.overrideMaterial, t = gl.getRenderTarget(), ac = gl.autoClear; for (const i of [0, 1]) GK[i + 2].shadow.needsUpdate = !!(uzGerek >> i & 1); uzGerek = 0; gl.shadowMap.needsUpdate = true; scene.overrideMaterial = bosM; gl.autoClear = true; gl.setRenderTarget(uzR); gl.render(scene, uzK); gl.setRenderTarget(t); gl.autoClear = ac; scene.overrideMaterial = o; }
     const s = kn++ % sik === 0; for (const i of [0, 1]) { const h = GK[i].shadow; h.needsUpdate = !!(taze >> i & 1) || !!api.sabit && i === ak || h.intensity > 0 && s && (hizli || !gec || i !== ak); if (h.needsUpdate) gl.shadowMap.needsUpdate = true; } taze = 0; };
   /* yansıma ve dolgu ışığı: kubbe küçük bir küpe çekilir, gökyüzü değiştikçe yenilenir */
   const es = new T.Scene(), ek = new T.Mesh(kubbe.geometry, mat), rt = new T.WebGLCubeRenderTarget(128, {type: T.HalfFloatType}), kc = new T.CubeCamera(.1, 2000, rt), pm = new T.PMREMGenerator(gl); ek.frustumCulled = false; es.add(ek); let env = null, imza = '', son = -9;

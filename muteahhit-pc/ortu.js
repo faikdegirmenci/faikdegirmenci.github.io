@@ -1,8 +1,8 @@
 /* ================= ÖRTÜ: ot öbekleri, kısa çim, yaban çiçekleri, çalı, taş, kuru yaprak ve yol kenarının kiri =================
    Dünya 6 metrelik karelere bölünür; her karenin bitkileri bir kere hesaplanır. Yalnız kameranın gördüğü yakın kareler ekran kartına yollanır,
    her tür tek çizimdir. Rüzgâr dünyada gezen bir dalgadır: kök yerinde durur, uç eğilir, çiçek sapı geç kalır. */
-import {T, clamp, lerp, seeded, GECEU, GECEG} from './temel.js?v=5574e8c3';
-import {LOTS, PLOT_IDS, USTU, toL, toW} from './yerler.js?v=5574e8c3'; import {sertMi} from './yol.js?v=5574e8c3'; import {agacAl} from './orman.js?v=5574e8c3';
+import {T, clamp, lerp, seeded, GECEU, GECEG} from './temel.js?v=5f78be32';
+import {LOTS, PLOT_IDS, USTU, toL, toW} from './yerler.js?v=5f78be32'; import {sertMi} from './yol.js?v=5f78be32'; import {agacAl} from './orman.js?v=5f78be32';
 const P = Math.PI, HU = 6, EN = 12;
 /* --- biçimler: konum, renk, kıvrılma payı, taç (1: rengi örnekten gelen yaprak) --- */
 class Bicim { constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }

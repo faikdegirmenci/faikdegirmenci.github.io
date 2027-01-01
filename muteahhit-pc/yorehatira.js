@@ -1,6 +1,6 @@
 /* ================= YÖRE HATIRASI: bölge işinden geriye kalan şey. İş sırasında da, biten binanın bahçesinde de aynı parça durur ================= */
-import {T, M, mesh, bx, rbox, colorMat, bekle, tazele} from './temel.js?v=5574e8c3';
-import {agacAl} from './orman.js?v=5574e8c3'; import {parca} from './parca.js?v=5574e8c3';
+import {T, M, mesh, bx, rbox, colorMat, bekle, tazele} from './temel.js?v=5f78be32';
+import {agacAl} from './orman.js?v=5f78be32'; import {parca} from './parca.js?v=5f78be32';
 const P = Math.PI, RM = new Map(), cm = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .8, ...o})); return RM.get(k); };
 export const mozaik = (g, w, x, y, z) => parca(g, 'mozaik', 'mozaik', x, y, z, 0, w / 3.5);
 /* taş kemer: yedi kama taşı. i: 0 sağ taban, 3 kilit taşı */
@@ -13,7 +13,7 @@ export const portakal = (g, x, y, z, k = 1, meyve = true) => { const h = new T.G
 /* tulumba ve taş yalak */
 export const tulumba = (g, x, z) => { const h = parca(g, 'sondaj', 'tulumba', x, 0, z); bx(h, M.water, .6, .02, .46, .26, .46, 0).castShadow = false; return h; };
 /* alev: kameraya dönen ince perde, biçimi gölgelendiricide kıpırdar */
-const alevG = new T.PlaneGeometry(1, 1).translate(0, .5, 0); export const alevM = new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: {zt: {value: 0}},
+const alevG = new T.PlaneGeometry(1, 1).translate(0, .5, 0); export const alevM = new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: T.AdditiveBlending, uniforms: {zt: {value: 0}},
   vertexShader: `varying vec2 vU; varying float vF; void main() { vU = uv; vec4 c = modelMatrix * vec4(0., 0., 0., 1.); vF = fract(sin(dot(floor(c.xz * 7.), vec2(12.9898, 78.233))) * 437.58); vec3 d = normalize(vec3(cameraPosition.x - c.x, 0., cameraPosition.z - c.z)), r = vec3(d.z, 0., -d.x), e = normalize(cameraPosition - c.xyz), y = normalize(vec3(0., 1., 0.) - e * e.y * .55); vec3 w = c.xyz + r * position.x * length(modelMatrix[0].xyz) * .62 + y * position.y * length(modelMatrix[1].xyz) * .78; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`,
   fragmentShader: `uniform float zt; varying vec2 vU; varying float vF; float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); } float fb(vec2 p) { return n(p) * .55 + n(p * 2.1 + 3.7) * .3 + n(p * 4.3 + 9.1) * .15; }
     void main() { float t = zt * 1.7 + vF * 31., x = (vU.x - .5) * 2., y = vU.y; float a = fb(vec2(x * 1.7 + vF * 17., y * 2.1 - t)); x += (a - .5) * 1.5 * y; float w = .74 * pow(max(0., 1. - y), .62) * smoothstep(-.16, .22, y); float g = 1. - smoothstep(w * .2, w + .001, abs(x)); g *= smoothstep(y * 1.02 - .34, y * 1.02 + .12, a + .1) * smoothstep(0., .07, y); float k = g * (1. - y * .55); vec3 c = mix(vec3(1., .16, .015), vec3(1., .5, .08), smoothstep(.12, .55, k)); c = mix(c, vec3(1., .86, .5), smoothstep(.5, .95, k)); gl_FragColor = vec4(c * g * 1.9, 1.); #include <tonemapping_fragment>

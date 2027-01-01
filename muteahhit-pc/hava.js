@@ -1,6 +1,11 @@
 /* ================= HAVA: yere yakın pus, uzağın solması ve güneşe bakınca parlayan hava. Bütün yüzeyler, gökyüzü ve dağlar aynı hesabı kullanır ================= */
-import {T} from './temel.js?v=5574e8c3';
+import {T} from './temel.js?v=5f78be32';
 // a: yerdeki pusun yoğunluğu (1/metre), yüksekliği, her yükseklikte aynı olan solma, uzaklığın karesiyle artan solma; r: pusun rengi, g: güneş yönünde eklenen renk, s: güneşin yönü ve pusun toplanabildiği en uzun yol
+/* hızlı görüntüde gök ve dağlar en son çizilir: binanın, yerin, arabanın kapattığı noktaları hiç boyanmaz. Yakın dünya derinliğin ilk %90'ına, dağlar son %10'una yazılır, gök en dibe oturur.
+   Öbür çizimlerde (yansıma, efektli görüntü) eski sıra geçerlidir: önce uzak, sonra derinlik silinir, sonra yakın */
+const UZ = {son: 0, L: []}, ILK = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(9, 3)), new T.MeshBasicMaterial({colorWrite: false, depthWrite: false})); ILK.geometry.setDrawRange(0, 0); ILK.frustumCulled = false; ILK.renderOrder = -1e3; ILK.userData.canli = 1; ILK.onBeforeRender = r => { if (UZ.son) r.getContext().depthRange(0, .9); };
+export const uzakKat = (o, sira, {son = sira + 60, a = .9, sil = 0} = {}) => { o.renderOrder = sira; let ek = null; const once = (...q) => { if (UZ.son) q[0].getContext().depthRange(a, 1); ek?.(...q); }; Object.defineProperty(o, 'onBeforeRender', {get: () => once, set(f) { ek = f; }}); /* sonradan takılan iş de çalışır */ o.onAfterRender = r => { if (UZ.son) r.getContext().depthRange(0, .9); else if (sil) r.clearDepth(); }; UZ.L.push({o, sira, son}); return o; };
+export const uzakSon = (gl, scene, cam) => { if (!ILK.parent) scene.add(ILK); if (UZ.L.length > 40) UZ.L = UZ.L.filter(({o}) => { let p = o; while (p.parent) p = p.parent; return p === scene; }); UZ.son = 1; /* dağ dilimi: örnek noktalarından biri bile bakış açısına düşmüyorsa çizilmez */ const e = cam.matrixWorld.elements, bx = -e[8], bz = -e[10], u = Math.hypot(bx, bz) || 1, dik = Math.abs(e[9]) > .55 || e[13] > 60, c = Math.cos(Math.min(1.5, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .22)); for (const q of UZ.L) { q.o.renderOrder = q.son; const S = q.o.userData.dil; if (!S) continue; let v = dik; for (let i = 0; !v && i < S.length; i += 2) { const x = S[i] - e[12], z = S[i + 1] - e[14], d = Math.hypot(x, z); v = d < 160 || (x * bx + z * bz) / u > d * c; } q.o.visible = v; } gl.render(scene, cam); for (const q of UZ.L) { q.o.renderOrder = q.sira; if (q.o.userData.dil) q.o.visible = true; } UZ.son = 0; gl.getContext().depthRange(0, 1); };
 export const PUS = {a: new Float32Array([.0002, 30, 0, 0]), r: new Float32Array(3), g: new Float32Array(3), s: new Float32Array([0, 1, 0, 1500])};
 export const PUSU = {uPa: {value: PUS.a}, uPr: {value: PUS.r}, uPg: {value: PUS.g}, uPs: {value: PUS.s}};
 export const PUSG = `uniform vec4 uPa;uniform vec3 uPr,uPg;uniform vec4 uPs;
@@ -20,7 +25,7 @@ const KOV = `varying vec2 vU;varying float vK,vD,vP2;void main(){mat4 mo=modelMa
 mo=modelMatrix*instanceMatrix;
 #endif
 vec4 v=viewMatrix*mo*vec4(position,1.);vec3 n=normalize((viewMatrix*mo*vec4(normal,0.)).xyz);vK=pow(abs(dot(n,normalize(-v.xyz))),1.7);vD=-v.z;vU=uv;vP2=(mo*vec4(position,1.)).z+position.x;gl_Position=projectionMatrix*v;}`;
-export const isinM = (renk, guc = 1) => new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: {uRk: {value: new T.Color(renk)}, uGu: {value: guc}, uZ: TOZU.uZ}, vertexShader: KOV, fragmentShader: `uniform vec3 uRk;uniform float uGu,uZ;varying vec2 vU;varying float vK,vD,vP2;
+export const isinM = (renk, guc = 1) => new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, forceSinglePass: true, uniforms: {uRk: {value: new T.Color(renk)}, uGu: {value: guc}, uZ: TOZU.uZ}, vertexShader: KOV, fragmentShader: `uniform vec3 uRk;uniform float uGu,uZ;varying vec2 vU;varying float vK,vD,vP2;
 void main(){float u=1.-vU.y,b=.82+.18*sin(vP2*1.7+uZ*.5)*sin(vP2*.63-uZ*.31),a=vK*pow(max(0.,1.-u),1.35)*smoothstep(0.,.03,u)*b*uGu*smoothstep(.4,3.2,vD);gl_FragColor=vec4(uRk*a,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
