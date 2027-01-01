@@ -1,6 +1,7 @@
 /* Ustaların elleri ve işi: gövde ve kol kemikleri alete göre çözülür, kimse boşluğa iş yapmaz. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, rbox, colorMat, person, noiseHit, tone, birlestir, GOZ} from './temel.js?v=5f78be32';
-import {attachToHand} from './kit.js?v=5f78be32';
+import {esyaKoy} from './ayrinti.js?v=9712c3b8';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, rbox, colorMat, person, noiseHit, tone, birlestir, GOZ} from './temel.js?v=9712c3b8';
+import {attachToHand} from './kit.js?v=9712c3b8';
 
 const ASIL = T.Object3D.prototype.updateMatrixWorld, V = (x, y, z) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 /* --- iskelet: hangi kemikler değişir --- */
@@ -129,7 +130,7 @@ export function tezgahlar(ana, B, n, st) { const g = new T.Group();
   if (st.floor > 0) { const [X, y, z] = yukari(st.floor), x = X - .78; for (const [a, b, w, d] of [[0, .24, .52, .04], [0, -.24, .52, .04], [-.24, 0, .04, .46], [.24, 0, .04, .46]]) B.box(sariK, w, 1.75, d, x + a, y, z + b, false); for (const k of [.3, .8, 1.3]) { for (const b of [-.29, .29]) B.box(ahsap, .74, .07, .05, x, y + k, z + b, false); for (const a of [-.29, .29]) B.box(ahsap, .05, .07, .74, x + a, y + k, z, false); } for (const a of [-.13, .13]) for (const b of [-.13, .13]) B.box(M.rebar, .02, 2.3, .02, x + a, y, z + b, false); for (const [a, r] of [[.9, 1], [-.9, -1]]) B.box(ahsap, .05, 1.5, .06, x, y, z + a, false, 0, 0); }
   for (const [x, z, r] of [[4.7, -15.2, 0], [-14.7, 14.6, 1]]) { B.box(M.dark, .12, 7.2, .12, x, 0, z, false); B.box(M.concrete, .6, .3, .6, x, 0, z); B.box(M.dark, 1.5, .08, .08, x, 7.1, z, false); for (const a of [-.52, 0, .52]) { B.box(M.dark, .42, .34, .14, x + a, 7.2, z + (r ? .05 : -.05), false); B.box(M.lamp, .36, .28, .03, x + a, 7.23, z + (r ? -.04 : .04), false); } }
   { const [m1, m2] = YER.mola, x = (m1[0] + m2[0]) / 2, z = -9.75; B.box(koyuAhsap, .42, .03, .42, x, .42, z, false); for (const a of [-.17, .17]) for (const b of [-.17, .17]) B.box(koyuAhsap, .035, .42, .035, x + a, 0, z + b, false); }
-  ana.add(birlestir(g));
+  ana.add(birlestir(g)); /* biri az önce buradaydı */ { const x = (YER.mola[0][0] + YER.mola[1][0]) / 2; esyaKoy(ana, [['cay', x - .11, .45, -9.84, .4], ['cay', x + .12, .45, -9.66, 2.2], ['simit', x - .06, .45, -9.66], ['termos', cx - .87, .83, tz - .4], ['cay', cx - .8, .83, tz - .58, 1.2], ['gazete', cx - .22, .867, tz - .56, .25], ['eldiven', cx + .72, .867, tz - .45, .5], ['radyo', -14.45, .18, -12.76, .25], ['baret', -13.98, .18, -12.74, .7]]); }
 }
 const toprak = colorMat(0x8a6648, {roughness: 1}), koyu2 = colorMat(0x6d7178, {metalness: .4, roughness: .6}), sariK = colorMat(0xd9a441, {roughness: .65}), bosalt = n => n === 'dig' || n === 'found' || n === 'yik' ? [-9.6, -4.3] : [3.2, -4.3];
 let yukariYer = null; export const yukariAyar = f => { yukariYer = f; }; const yukari = kat => yukariYer(kat);

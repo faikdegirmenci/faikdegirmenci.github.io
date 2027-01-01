@@ -1,7 +1,7 @@
 /* ================= GİYDİR: oyuncunun binasının dış yüzü =================
    Derin pencere, söve, denizlik, çerçeveli balkon, taş zemin, kaplama, saçak ve giriş. Hepsi kutudan; bitiş aşamasında aşağıdan yukarı yerine gelir. */
-import {T, M, colorMat, paintMat, seeded} from './temel.js?v=5f78be32';
-import {balkonlar, camli, renk} from './ekler.js?v=5f78be32';
+import {T, M, colorMat, paintMat, seeded} from './temel.js?v=9712c3b8';
+import {balkonlar, camli, renk} from './ekler.js?v=9712c3b8';
 const H = {}, c0 = new T.Color();
 /* tasarım ekranındaki canlı renkler dış cephede gerçek boya tonuna iner */
 export const ton = (c, koyu = 0) => { const k = c + '-' + koyu; if (k in H) return H[k]; const q = {}; c0.setHex(c).getHSL(q, T.SRGBColorSpace); let {h, s, l} = q; if (s > .12) { const mavi = h > .3 && h < .8; s = Math.min(s, koyu ? mavi ? .17 : .34 : mavi ? .16 : .32); l = koyu ? Math.min(Math.max(l, .22), .38) : Math.min(Math.max(l, .52), .8); } else l = Math.min(l, .86); return H[k] = c0.setHSL(h, s, l, T.SRGBColorSpace).getHex(); };

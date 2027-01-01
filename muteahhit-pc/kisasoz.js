@@ -1,6 +1,6 @@
 /* ================= YÜZ YÜZE KISA SÖZLER: pazarlık, ihale, galeri, ofise gelenler =================
    Yazıda sayı ya da ad geçiyorsa desenle tanınır, ses kaydı sayısız söyler. cins: kadın ve erkek için ayrı kayıt */
-import {ekSoz, ekDesen} from './replikler.js?v=5f78be32';
+import {ekSoz, ekDesen} from './replikler.js?v=9712c3b8';
 const T = {
   market_ne: 'Senin için bir şeyler yaparız da, ne istiyorsun?', market_ok1: 'Tamam be, senin hatırın var. Beş gün bu fiyat.', market_ok2: 'Hadi hayırlı olsun, deftere yazdım. Beş gün geçerli.', market_yok1: 'Bu fiyata ben alamıyorum müteahhit bey. Bugün olmaz.', market_yok2: 'Abi dükkânı mı kapatayım? Yarın gel bir daha konuşalım.',
   park_kepce: 'Temeli iki günde açar. İşini bilen kepçesini alır.', park_damper: 'Hafriyatı bekletmez. Kamyon bekleyen şantiye para yakar.', park_mikser: 'Betonun yolda donmaz, kendi mikserin kapında durur.', park_sepet: 'Cephe işinde iskele kurmayı unut, buna bin çık.', park_pompa: 'On kata betonu tek seferde basar. Pahalı ama kendini öder.', park_vinc: 'Bunu alan artık müteahhit değil, holding sahibi.',

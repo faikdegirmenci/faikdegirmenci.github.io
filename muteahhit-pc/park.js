@@ -1,6 +1,7 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=5f78be32';
-import {modelKoy} from './model.js?v=5f78be32'; import {yansit} from './yansima.js?v=5f78be32'; import {odaKapi} from './oda.js?v=5f78be32';
+import {asin} from './ayrinti.js?v=9712c3b8';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=9712c3b8';
+import {modelKoy} from './model.js?v=9712c3b8'; import {yansit} from './yansima.js?v=9712c3b8'; import {odaKapi} from './oda.js?v=9712c3b8';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {
@@ -29,7 +30,7 @@ const kulp = (g, x, y, m, uzun) => { for (const z of [-1, 1]) { if (uzun) { mesh
 /* kanat menteşesi x=0'da. yakındaki kapı Blender modeli, uzaktaki iki kutu */
 const kapiM = (ad, w, h, d, a, b, kd, ke, f = m => m) => { const r = {ahsap1: f(colorMat(a, {roughness: .5})), ahsap2: f(colorMat(b, {roughness: .55}))}; return {w, h, kanat: g => modelKoy(g, 'kapi_' + ad, r), kasa: g => modelKoy(g, 'kasa_' + ad, r), sKanat: g => kutu(g, r.ahsap1, w, h, d, w / 2, h / 2, 0), sKasa: g => { for (const x of [-ke / 2, w + ke / 2]) kutu(g, r.ahsap2, ke, h + ke, kd, x, (h + ke) / 2, 0); kutu(g, r.ahsap2, w, ke, kd, w / 2, h + ke / 2, 0); }}; };
 const TUR = {
-  ev: kapiM('ev', 1.06, 2.2, .05, 0x6b3f24, 0x54301b, .27, .09), daire: kapiM('daire', .92, 2.1, .06, 0x8a5a35, 0x5e3b22, .18, .065), oda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065), evoda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065, odaKapi),
+  ev: kapiM('ev', 1.06, 2.2, .05, 0x6b3f24, 0x54301b, .27, .09, asin(1.06, 0xa77a50)), daire: kapiM('daire', .92, 2.1, .06, 0x8a5a35, 0x5e3b22, .18, .065, asin(.92, 0x4a2d19)), oda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065), evoda: kapiM('oda', .92, 2.1, .045, 0xf1eee6, 0xe6e2d8, .18, .065, odaKapi),
   cam: {w: .7, h: 2.3, kanat(g) { const m = colorMat(0x2a3038, {roughness: .4, metalness: .5}); for (const x of [.035, .665]) kutu(g, m, .07, 2.3, .05, x, 1.15, 0); for (const [y, h] of [[.06, .12], [1.05, .06], [2.265, .07]]) kutu(g, m, .57, h, .05, .35, y, 0); const c = kutu(g, M.glass, .57, 2.12, .016, .35, 1.18, 0); c.castShadow = false; kulp(g, .6, 1.12, colorMat(0xc7ccd2, {metalness: .9, roughness: .2}), 1); }, kasa: null}
 };
 export class Kapilar {

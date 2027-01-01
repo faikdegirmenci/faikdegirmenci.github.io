@@ -1,8 +1,8 @@
 /* ================= GERÇEK MAHALLE: haritadan gelen yollar, binalar, ağaçlar üç boyuta döner ================= */
-import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=5f78be32';
-import {modelDizi} from './model.js?v=5f78be32';
-import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=5f78be32';
-import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=5f78be32'; import {apartman} from './apartman.js?v=5f78be32'; import {tabelaYigin, inceKur} from './ince.js?v=5f78be32';
+import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=9712c3b8';
+import {modelDizi} from './model.js?v=9712c3b8';
+import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=9712c3b8';
+import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=9712c3b8'; import {apartman} from './apartman.js?v=9712c3b8'; import {tabelaYigin, inceKur} from './ince.js?v=9712c3b8'; import {haritaSu, havuzMu} from './ayrinti.js?v=9712c3b8';
 const P = Math.PI, v2 = p => new T.Vector2(p[0], p[1]);
 /* boyasıyla, yağmurdaki ıslaklığıyla aynı malzeme; yer katmanı olduğu için derinliğe yazmaz */
 const katman = (m, ek = {}) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.depthWrite = false; c.userData = {canli: 1}; Object.assign(c, ek); return c; };
@@ -27,8 +27,8 @@ function yollariKur(g, H) {
   H.yol.forEach((y, no) => { if (y.d < 3 && y.w < 6) return; const S = al('cizgi'), oto = y.c === 'motorway' || y.c === 'trunk'; let kal = 4; for (let i = 1; i < y.p.length; i++) { const [a, b] = y.p[i - 1], [c, d] = y.p[i], L = Math.hypot(c - a, d - b); if (!L) continue; const ux = (c - a) / L, uz = (d - b) / L; let s = kal; for (; s < L; s += oto ? 11 : 7) { const e = Math.min(L, s + (oto ? 4.5 : 2.8)), x = a + ux * (s + e) / 2, z = b + uz * (s + e) / 2; if (y.d < 3 || kavsak(x, z, no)) continue; for (const o of oto ? [-y.w / 6, y.w / 6] : [0]) serit(S, [[a + ux * s, b + uz * s], [a + ux * e, b + uz * e]], .15, o || .0001); } kal = s - L; } });
   const SIRA = {su: 1, saha: 2, saha2: 2, parke: 3, bordur: 4, toprak: 5, asfalt: 6, cizgi: 7};
   /* su ve spor sahaları */ const yuzey = (k, p) => { for (const [a, b, c] of ucgenle(p)) { const q = [p[a], p[b], p[c]], s = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]); if (s > 0) q.reverse(); al(k).ucgen(...q.map(e => [e[0], Y, e[1]]), [1, 1, 1]); } };
-  for (const p of H.su) yuzey('su', p); H.yesil.forEach((s, i) => { if (s.t === 'saha') { yuzey(i % 3 ? 'saha' : 'saha2', s.p); const n = s.p.length; for (let k = 0; k < n && n < 9; k++) serit(al('cizgi'), [s.p[k], s.p[(k + 1) % n]], .1, .4); } });
-  for (const [k, S] of Object.entries(ser)) { if (!S.p.length) continue; const o = new T.Mesh(S.geo(false), K[k]); o.renderOrder = SIRA[k]; /* zeminden sonra, sırayla */ o.receiveShadow = k !== 'su'; o.frustumCulled = false; g.add(o); }
+  for (const p of H.su) { yuzey('su', p); if (havuzMu(p)) serit(al('bordur'), [...p, p[0], p[1]], .55); } H.yesil.forEach((s, i) => { if (s.t === 'saha') { yuzey(i % 3 ? 'saha' : 'saha2', s.p); const n = s.p.length; for (let k = 0; k < n && n < 9; k++) serit(al('cizgi'), [s.p[k], s.p[(k + 1) % n]], .1, .4); } });
+  for (const [k, S] of Object.entries(ser)) { if (!S.p.length) continue; const o = new T.Mesh(S.geo(false), k === 'su' ? katman(haritaSu(H.su), {transparent: false}) : K[k]); o.renderOrder = SIRA[k]; /* zeminden sonra, sırayla */ o.receiveShadow = k !== 'su'; o.frustumCulled = false; g.add(o); }
 }
 
 /* --- binalar --- */
