@@ -1,12 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=c470d0c3';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=c470d0c3';
-import {YUK} from './makine.js?v=c470d0c3';
-import {Dokum} from './dokum.js?v=c470d0c3';
-import {KALIN} from './beton.js?v=c470d0c3';
-import {usta as ustaYap} from './usta.js?v=c470d0c3'; import {kirisIsi, KIRIS_IS} from './japonev.js?v=c470d0c3'; import {norIsler, PATLAT_IS, DUVAR_IS} from './noris.js?v=c470d0c3'; import {NO} from './ulke.js?v=c470d0c3';
-import {YIS, yoreIsler} from './yoreis.js?v=c470d0c3'; import {KIS, kopruIsler} from './koprusan.js?v=c470d0c3'; import {BIC} from './buyukis.js?v=c470d0c3'; import {buyukIsler} from './buyukel.js?v=c470d0c3';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=98b26881';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=98b26881';
+import {YUK} from './makine.js?v=98b26881';
+import {Dokum} from './dokum.js?v=98b26881';
+import {KALIN} from './beton.js?v=98b26881';
+import {usta as ustaYap} from './usta.js?v=98b26881'; import {kirisIsi, KIRIS_IS} from './japonev.js?v=98b26881'; import {norIsler, PATLAT_IS, DUVAR_IS} from './noris.js?v=98b26881'; import {NO} from './ulke.js?v=98b26881';
+import {YIS, yoreIsler} from './yoreis.js?v=98b26881'; import {KIS, kopruIsler} from './koprusan.js?v=98b26881'; import {BIC} from './buyukis.js?v=98b26881'; import {buyukIsler} from './buyukel.js?v=98b26881';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},

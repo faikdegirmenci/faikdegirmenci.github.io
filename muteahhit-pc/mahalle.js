@@ -1,8 +1,8 @@
 /* ================= GERÇEK MAHALLE: haritadan gelen yollar, binalar, ağaçlar üç boyuta döner ================= */
-import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=c470d0c3';
-import {modelDizi} from './model.js?v=c470d0c3';
-import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=c470d0c3';
-import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=c470d0c3'; import {apartman} from './apartman.js?v=c470d0c3'; import {tabelaYigin, inceKur} from './ince.js?v=c470d0c3'; import {haritaSu, havuzMu} from './ayrinti.js?v=c470d0c3'; import {levhaKur} from './levha.js?v=c470d0c3'; import {isikKoy} from './isiklar.js?v=c470d0c3'; import {JP, NO, DIS} from './ulke.js?v=c470d0c3'; import {japonSokak} from './japonsokak.js?v=c470d0c3'; import {hatTemizle} from './tren.js?v=c470d0c3'; import {bizimBina, doluJ, eskiJ} from './caddejp.js?v=c470d0c3'; import {bizimBinaN, doluN, eskiN, rihtimKur, norSokak, SUY, kiyiZ, martilar} from './norsokak.js?v=c470d0c3'; import {nkap, nduz} from './norkap.js?v=c470d0c3';
+import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=98b26881';
+import {modelDizi} from './model.js?v=98b26881';
+import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=98b26881';
+import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=98b26881'; import {apartman} from './apartman.js?v=98b26881'; import {tabelaYigin, inceKur} from './ince.js?v=98b26881'; import {haritaSu, havuzMu} from './ayrinti.js?v=98b26881'; import {levhaKur} from './levha.js?v=98b26881'; import {isikKoy} from './isiklar.js?v=98b26881'; import {JP, NO, DIS} from './ulke.js?v=98b26881'; import {japonSokak} from './japonsokak.js?v=98b26881'; import {hatTemizle} from './tren.js?v=98b26881'; import {bizimBina, doluJ, eskiJ} from './caddejp.js?v=98b26881'; import {bizimBinaN, doluN, eskiN, rihtimKur, norSokak, SUY, kiyiZ, martilar} from './norsokak.js?v=98b26881'; import {nkap, nduz} from './norkap.js?v=98b26881';
 const P = Math.PI, v2 = p => new T.Vector2(p[0], p[1]);
 /* boyasıyla, yağmurdaki ıslaklığıyla aynı malzeme; yer katmanı olduğu için derinliğe yazmaz */
 const katman = (m, ek = {}) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.depthWrite = false; c.userData = {canli: 1}; Object.assign(c, ek); return c; };

@@ -1,8 +1,8 @@
 /* ================= NORVEÇ EVİ: oyuncunun diktiği ahşap evler =================
    Kaya üstüne döşeme, sık dikmeli duvar, fabrikadan gelen çatı makası, rüzgâr levhası, boyalı tahta, kiremit ya da çimen çatı.
    Ölçüler japonev.js ile aynı: 14 x 11 metrelik alan, ön taraf -z. Böylece iskele, ekip ve el işleri ikisinde de aynı yerde durur. */
-import {T, M, clamp, lerp, seeded, mesh, bx, birlestir, board, sign, tazele} from './temel.js?v=c470d0c3';
-import {agacAl} from './orman.js?v=c470d0c3'; import {GECE_PERDE} from './santiye.js?v=c470d0c3'; import {duvar, dislik, merdiven, agM, yol} from './japonev.js?v=c470d0c3'; import {nkap, nduz, otNM} from './norkap.js?v=c470d0c3'; import {mergeGeometries} from './kit.js?v=c470d0c3'; import {bayraklar} from './norsokak.js?v=c470d0c3';
+import {T, M, clamp, lerp, seeded, mesh, bx, birlestir, board, sign, tazele} from './temel.js?v=98b26881';
+import {agacAl} from './orman.js?v=98b26881'; import {GECE_PERDE} from './santiye.js?v=98b26881'; import {duvar, dislik, merdiven, agM, yol} from './japonev.js?v=98b26881'; import {nkap, nduz, otNM} from './norkap.js?v=98b26881'; import {mergeGeometries} from './kit.js?v=98b26881'; import {bayraklar} from './norsokak.js?v=98b26881';
 /* boyalı ahşap derin renktir; dağ evinde boya ahşap rengine karışır */ const rC = new T.Color(), ton = c => c, ahsapR = c => rC.setHex(c).lerp(new T.Color(0x35261c), .6).getHex();
 const P = Math.PI, FH = 3, TB = .32, X0 = -12, X1 = 2, Z0 = -2, Z1 = 9, CX = -5, CZ = 3.5; export {yol};
 const beyaz = () => nduz(0xefede5, {roughness: .55}), cam = () => nkap('cam', 0xffffff, {roughness: .8}), koyu = () => nduz(0x24282b, {roughness: .45, metalness: .2}), galv = () => nduz(0xb9c0c4, {metalness: .75, roughness: .38}), yun = () => nduz(0xd9b45c, {roughness: 1}), tas = () => nkap('granit', 0xb0ada5, {roughness: .9}), levha_ = () => nkap('cam', 0xe9dcb8, {roughness: .9}), kaplam = (t, c) => nkap(t, c, {roughness: .62});

@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=c470d0c3';
-import {agacAl} from './orman.js?v=c470d0c3'; import {daglarYap} from './daglar.js?v=c470d0c3';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=c470d0c3';
-import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=c470d0c3'; import {caddeKur} from './caddejp.js?v=c470d0c3'; import {trenKur, hatta} from './tren.js?v=c470d0c3'; import {JPKANJI} from './jpgeo.js?v=c470d0c3'; import {GECE} from './cephe.js?v=c470d0c3'; import {isikSil} from './isiklar.js?v=c470d0c3'; import {JP, NO, DIS} from './ulke.js?v=c470d0c3'; import {kiliseN} from './norsokak.js?v=c470d0c3'; import {tapinak} from './japonsokak.js?v=c470d0c3'; import {tabelaIsik} from './ince.js?v=c470d0c3';
-import {mergeGeometries} from './kit.js?v=c470d0c3';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=c470d0c3';
+import {AGAC, sertMi} from './yol.js?v=98b26881';
+import {agacAl} from './orman.js?v=98b26881'; import {daglarYap} from './daglar.js?v=98b26881';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=98b26881';
+import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=98b26881'; import {caddeKur} from './caddejp.js?v=98b26881'; import {trenKur, hatta} from './tren.js?v=98b26881'; import {JPKANJI} from './jpgeo.js?v=98b26881'; import {GECE} from './cephe.js?v=98b26881'; import {isikSil} from './isiklar.js?v=98b26881'; import {JP, NO, DIS} from './ulke.js?v=98b26881'; import {kiliseN} from './norsokak.js?v=98b26881'; import {tapinak} from './japonsokak.js?v=98b26881'; import {tabelaIsik} from './ince.js?v=98b26881';
+import {mergeGeometries} from './kit.js?v=98b26881';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=98b26881';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},

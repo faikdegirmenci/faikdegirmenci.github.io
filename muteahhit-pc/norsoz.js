@@ -1,7 +1,7 @@
 /* ================= NORVEÇ'İN SÖZLERİ: kişiler, olaylar, arsa sahibi, pazarcı, yoldan geçen =================
    Seslendirilmiş sözler olduğu gibi kalır; burada değişen ya da yeni olan sözler yalnız yazıyla çıkar. */
-import {NO} from './ulke.js?v=c470d0c3';
-import {MUHATAP, SOZU, DEDE} from './karar.js?v=c470d0c3'; import {DEDEY, YSORU, GECEN} from './yoresoz.js?v=c470d0c3'; import {SOZ, SORU} from './replikler.js?v=c470d0c3'; import {KISI} from './mekan.js?v=c470d0c3'; import {NE} from './yolbul.js?v=c470d0c3';
+import {NO} from './ulke.js?v=98b26881';
+import {MUHATAP, SOZU, DEDE} from './karar.js?v=98b26881'; import {DEDEY, YSORU, GECEN} from './yoresoz.js?v=98b26881'; import {SOZ, SORU} from './replikler.js?v=98b26881'; import {KISI} from './mekan.js?v=98b26881'; import {NE} from './yolbul.js?v=98b26881';
 if (NO) {
   NE.gorev[0] = 'Kafe';
   const AD = {'Mehmet Kalfa': 'Lars Kalfa', 'Kemal Dede': 'Olav Dede', 'Şükran Teyze': 'Ingrid Teyze', 'Serdar Bey': 'Erik Bey', 'Tarık Bey': 'Per Bey', 'Bakkal Cevat': 'Fırıncı Jan', 'Emir Bey': 'Yönetmen Sander', Kerem: 'Mathias', 'Selin Hanım': 'Hanne Hanım', 'Buse Hanım': 'Maja Hanım', Derya: 'Emma', 'Haluk Bey': 'Trond Bey', 'Muhtar İlyas': 'Başkan Knut', 'Orhan Bey': 'Roar Bey', 'Aslı Hanım': 'Kari Hanım', 'Müdire Sevgi Hanım': 'Müdire Berit Hanım', 'Selim Bey': 'Henrik Bey', 'Rıza Usta': 'Magnus Usta', 'Yıldız Hanım': 'Marit Hanım', 'Barış Bey': 'Steinar Bey', 'Cem Bey': 'Profesör Vidar', 'Yakup Bey': 'Harald Bey', 'Menajer Volkan': 'Menajer Kim', 'Avukat Onur Bey': 'Avukat Ole', 'Nihat Bey': 'Komisyon Başkanı Aksel', 'Hayri Dayı': 'Kahveci Nils', 'Ece Hanım': 'Solveig Hanım'};

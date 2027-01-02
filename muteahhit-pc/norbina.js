@@ -1,8 +1,8 @@
 /* ================= NORVEÇ BİNASI: haritadaki her binaya Bergen'deki ev türlerinden birini giydirir =================
    Türler: rıhtım evi (bryg), ahşap kent evi (tre), verandalı ev (svey), taş apartman (mur), savaş sonrası blok (blok), yeni ahşap cepheli bina (ny), depo (depo).
    japonbina.js ile aynı düzen: önce kabuk (Y), yaklaşınca ince iş (U). Aynı tohumdan çıktıkları için birbirini tutar. */
-import {T, seeded} from './temel.js?v=c470d0c3';
-import {K, D, B} from './cephe.js?v=c470d0c3';
+import {T, seeded} from './temel.js?v=98b26881';
+import {K, D, B} from './cephe.js?v=98b26881';
 const h = c => new T.Color(c), L_ = a => a.map(h);
 /* Bergen'in eski ahşap evlerinin çoğu beyazdır, renk rıhtımda yoğunlaşır */
 const PAL = {

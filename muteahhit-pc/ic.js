@@ -1,6 +1,6 @@
 /* ================= İÇ MEKÂNLAR: ev, ofis ve kahvehane önü ================= */
-import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=c470d0c3';
-import {BULUNTU, buluntuModel} from './buluntu.js?v=c470d0c3'; import {JP} from './ulke.js?v=c470d0c3'; import {m_, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ, futon} from './japonesya.js?v=c470d0c3';
+import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=98b26881';
+import {BULUNTU, buluntuModel} from './buluntu.js?v=98b26881'; import {JP, NO} from './ulke.js?v=98b26881'; import {evIciN} from './noric.js?v=98b26881'; import {m_, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ, futon} from './japonesya.js?v=98b26881';
 /* uzaktan görünmeyen iç eşyalar kapanır */
 export const YAKIN = [], yakinAdim = me => { const t = performance.now(); for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) { g.visible = !g.userData.kapali && Math.hypot(me.x - x, me.z - z) < r; if (g.visible) ufakla(g, x, z, t, r); } };
 /* sokaktan bakınca camın arkasındaki ufak eşya seçilmez: vazo, kitap, tabak çizilmez, koltukla perde kalır. İçeri girince hepsi yerinde */
@@ -30,7 +30,7 @@ function evIciJ(town, B, x, z, y) { const g = new T.Group(); town.add(g); g.user
   /* hasır oda: altı hasır, yer yatağı, gömme dolap, asma resim */ { const X = [[2.5, .55], [4.34, .55], [2.5, 1.43], [4.34, 1.43], [2.5, 2.31], [4.34, 2.31], [2.5, 3.19], [4.34, 3.19], [2.5, 4.0], [4.34, 4.0]]; for (const [a, b] of X) { const o = mesh(s, new T.BoxGeometry(1.83, .03, b > 3.9 ? .74 : .87), tatamiM(), x + a + .27, y + .016, z + b - .18); o.castShadow = false; } futon(s, x + 4.4, y + .03, z + 2.35); B.solid(1.2, .2, 2.1, x + 4.4, y, z + 2.35); for (let i = 0; i < 2; i++) fusuma(s, .88, 2.1, x + 1.62, y + .03, z + 2.95 + (i - .5) * .87, P / 2, i); tablo(g, x + 5.86, y + 1.65, z + 2.9, .42, .95, -P / 2, (c, w, h) => { c.fillStyle = '#f5efdf'; c.fillRect(0, 0, w, h); for (let k = 0; k < 4; k++) { c.fillStyle = `rgba(38,44,50,${.12 + k * .12})`; c.beginPath(); c.moveTo(0, h); for (let u = 0; u <= w; u += 3) c.lineTo(u, h * (.5 + k * .1) - Math.exp(-(((u - w * (.3 + k * .15)) / (w * .17)) ** 2)) * h * (.2 - k * .05)); c.lineTo(w, h); c.fill(); } c.fillStyle = '#b3271e'; c.fillRect(w * .78, h * .84, w * .1, w * .1); }); kure(s, x + 3.7, y + 2.2, z + 2.2, .22); bx(s, mese, .5, .3, .4, x + 5.45, y + .17, z + 3.75); mesh(s, new T.SphereGeometry(.13, 18, 12), m_(0xfff6e2, {emissive: 0xffe2b0, emissiveIntensity: .8, roughness: 1}), x + 5.45, y + .44, z + 3.75); }
   birlestir(s); return g; }
 export function evIci(town, B, x, z, y) { // x, z: evin ortası; güney yüzü kapı
-  if (JP) return evIciJ(town, B, x, z, y);
+  if (JP) return evIciJ(town, B, x, z, y); if (NO) return evIciN(town, B, x, z, y);
   const g = new T.Group(); town.add(g); g.userData.golgesiz = 1; /* güneş gölgesini duvar düşürür */ YAKIN.push([g, x, z]); y += .04;
   bx(g, tavan, 11.7, .02, 8.7, x, y + 2.93, z).castShadow = false; for (const [w, d, a, b] of [[11.6, .02, 0, 4.38], [.02, 8.6, -5.88, 0], [.02, 8.6, 5.88, 0], [4.2, .02, 3.78, -1.12], [4.2, .02, 3.78, -1.28], [.02, 1.4, 1.52, -.44], [.02, 3, 1.52, 2.9]]) bx(g, beyaz, w, .1, d, x + a, y + .05, z + b);
   /* oturma köşesi */

@@ -1,7 +1,7 @@
 /* ================= BERGEN'DE BİZİM CADDE VE RIHTIM =================
    Aralara giren sivri çatılı evler, dolu ve boş arsalar, granit rıhtım, ahşap iskele, bağlı tekneler, balık pazarı, beyaz ahşap kilise. */
-import {T, M, seeded, mesh, bx, boxes, board, birlestir, sign, rbox} from './temel.js?v=c470d0c3';
-import {LOTS, HOME, OFFICE, SHOPS} from './yerler.js?v=c470d0c3'; import {GIRIS, YAN, AGAC, LAMBA, KAL} from './yol.js?v=c470d0c3'; import {mergeGeometries} from './kit.js?v=c470d0c3'; import {nkap, nduz, otNM} from './norkap.js?v=c470d0c3'; import {YER_} from './gorunum.js?v=c470d0c3'; import {havuzMu} from './ayrinti.js?v=c470d0c3';
+import {T, M, seeded, mesh, bx, boxes, board, birlestir, sign, rbox} from './temel.js?v=98b26881';
+import {LOTS, HOME, OFFICE, SHOPS} from './yerler.js?v=98b26881'; import {GIRIS, YAN, AGAC, LAMBA, KAL} from './yol.js?v=98b26881'; import {mergeGeometries} from './kit.js?v=98b26881'; import {nkap, nduz, otNM} from './norkap.js?v=98b26881'; import {YER_} from './gorunum.js?v=98b26881'; import {havuzMu} from './ayrinti.js?v=98b26881';
 const P = Math.PI, h_ = (i, k) => seeded(i * 3.7 + 1, k * 5.3 + 2); export const SUY = -1.35;
 const dik = (x0, x1, z0, z1, n, o = {}) => { const a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(z0, z1), d = Math.max(z0, z1); return {p: [[a, c], [b, c], [b, d], [a, d]], x: (a + b) / 2, z: (c + d) / 2, a: (b - a) * (d - c), h: n * 3.1 + .05, g: 1, ...o}; };
 

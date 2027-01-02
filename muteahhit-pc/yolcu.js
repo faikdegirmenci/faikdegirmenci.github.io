@@ -1,6 +1,6 @@
 /* gelen ve giden makineler: yoldan girer, yol verir, geri geri yanaşır, işi bitince kapıdan çıkıp trafiğe karışır. Vinç kurulur ve sökülür. */
-import {T, clamp, lerp} from './temel.js?v=c470d0c3';
-import {ENGEL, daireler, bosluk, alanBos} from './trafik.js?v=c470d0c3';
+import {T, clamp, lerp} from './temel.js?v=98b26881';
+import {ENGEL, daireler, bosluk, alanBos} from './trafik.js?v=98b26881';
 const v = new T.Vector3(), KAPI = [7.9, -17.2];
 /* oyuncu görmüyor mu? sahne bunu doldurur; makineler yalnız görünmeyen yerde belirir ve kaybolur */ export const GOZLEM = {gizli: () => true, uyar: () => {}};
 /* metre metre örneklenmiş yumuşak yol, arsanın kendi ölçüsünde */

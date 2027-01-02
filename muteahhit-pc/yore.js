@@ -1,9 +1,9 @@
 /* ================= YÖRE: her bölgenin kaldırım taşı, çiçeği, semt pazarı ve sesi =================
    Pazar ofisin önünde kurulur: üç tezgâh, yörenin malı, satıcılar. Mal modelleri burada çizilir. */
-import {JP, NO, DIS} from './ulke.js?v=c470d0c3'; import {tezgahJ} from './japonsokak.js?v=c470d0c3'; import {tezgahN} from './norsokak.js?v=c470d0c3';
-import {T, M, bx, mesh, person, colorMat, seeded, birlestir, zeminRenk, tone, noiseHit, rnd, SOLID} from './temel.js?v=c470d0c3';
-import {mergeGeometries} from './kit.js?v=c470d0c3';
-import {AGAC} from './yol.js?v=c470d0c3'; import {ORMAN} from './bolge.js?v=c470d0c3'; import {acikYukle, odaBirak} from './oda.js?v=c470d0c3';
+import {JP, NO, DIS} from './ulke.js?v=98b26881'; import {tezgahJ} from './japonsokak.js?v=98b26881'; import {tezgahN} from './norsokak.js?v=98b26881';
+import {T, M, bx, mesh, person, colorMat, seeded, birlestir, zeminRenk, tone, noiseHit, rnd, SOLID} from './temel.js?v=98b26881';
+import {mergeGeometries} from './kit.js?v=98b26881';
+import {AGAC} from './yol.js?v=98b26881'; import {ORMAN} from './bolge.js?v=98b26881'; import {acikYukle, odaBirak} from './oda.js?v=98b26881';
 const P = Math.PI, RM = new Map(), cm = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .7, ...o})); return RM.get(k); }, cift = c => cm(c, {side: T.DoubleSide, roughness: .85});
 /* renk: tente, ortu: tezgâh örtüsü, tas: kaldırım, cicek: [biçim, renkler], mal: üç tezgâh [yazı, sıralar], ikram: ekibe götürülen */
 export const YORE = {

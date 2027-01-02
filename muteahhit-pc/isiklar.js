@@ -1,6 +1,6 @@
 /* ================= SOKAK IŞIKLARI: tabelanın, lambanın çevresindeki parıltı ve ıslak yola düşen uzun yansıması =================
    Yansıma aynadaki görüntü değil, hesaptır: bakış yerden sekip ışığın dikey çubuğuna değiyor mu diye bakılır. Bu yüzden en hızlı görüntüde de çalışır. */
-import {T, clamp} from './temel.js?v=c470d0c3';
+import {T, clamp} from './temel.js?v=98b26881';
 export const LU = {n: 12, a: {value: Array.from({length: 12}, () => new T.Vector4(0, 0, 0, 0))}, b: {value: Array.from({length: 12}, () => new T.Vector4(0, 0, 0, 1))}, g: {value: 0}, nem: {value: 0}};
 const KAY = new Map(); let yeni = true, hep = [], yakin = [], yt = 0, sx = 1e9, sz = 0, H = null;
 /* k: kaynağın adı, L: [x, z, alt, üst, yarı en, renk, parıltı, yansıma] */

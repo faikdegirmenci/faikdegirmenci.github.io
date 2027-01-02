@@ -1,5 +1,5 @@
 /* ================= ŞANTİYEDE YÜRÜYÜŞ: işçiler eşyanın, çukurun ve araçların çevresinden dolaşır ================= */
-import {clamp} from './temel.js?v=c470d0c3';
+import {clamp} from './temel.js?v=98b26881';
 const H = .5, X0 = -15.5, Z0 = -19, NX = 62, NZ = 71, N = NX * NZ, K = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 export class Izgara {
   constructor(p) { this.p = p; this.v = 0; this.sab = new Uint8Array(N); this.uz = new Float32Array(N); this.kor = null; this.g = new Float32Array(N); this.o = new Int32Array(N); this.h = []; }
