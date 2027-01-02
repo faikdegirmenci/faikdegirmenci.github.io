@@ -669,7 +669,7 @@ body:not(.hub) #card ul{margin:0 0 3px!important}body:not(.hub) #card #again{min
 </style>
 
 <script type="module">
-import {TR as TR0, TR_H as TRH0} from './geo.js?v=94ff269b'; import {JPTR, JP_H} from './jpgeo.js?v=94ff269b';
+import {TR as TR0, TR_H as TRH0} from './geo.js?v=da20bec3'; import {JPTR, JP_H} from './jpgeo.js?v=da20bec3';
 const JP = window.ULKE === 'jp', TR = JP ? JPTR : TR0, TR_H = JP ? JP_H : TRH0, KUR = JP ? 3.6 : 1, PB = JP ? '¥' : '₺'; // içeride hesap hep aynı birimde, yen yalnız gösterilir
 /* ================= OYUN KURALLARI (para birimi: milyon ₺) ================= */
 const START_CASH = 3, WEEK_SEC = 1.25, DAY = 6, PER_FLOOR = 3, SAVE = 'muteahhitpc-3', OLD_SAVE = 'muteahhitpc-2';
@@ -3659,7 +3659,7 @@ document.addEventListener('click', e => { if (tip?.[4] && e.target.closest(tip[2
 
 /* ================= 3D SAHNE ================= */
 let T;
-try { T = await import('./three.module.min.js?v=94ff269b'); }
+try { T = await import('./three.module.min.js?v=da20bec3'); }
 catch { setTimeout(() => { $('start').textContent = 'Bağlantı kurulamadı, tıkla ve yenile'; $('start').disabled = false; $('start').onclick = () => location.reload(); }, 6000); throw new Error('three yüklenemedi'); }
 
 T.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG

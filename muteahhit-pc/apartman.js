@@ -1,7 +1,7 @@
 /* ================= APARTMAN: haritadaki her binaya kat planı, çıkma, balkon, dükkân ve çatı verir =================
    Bina iki kez kurulabilir: önce kabuğu (uzaktan da görünen her şey), yaklaşınca ince işleri (denizlik, klima, çanak, çamaşır, boru). Aynı tohumdan çıktıkları için birbirini tutar. */
-import {T, seeded, clamp} from './temel.js?v=94ff269b';
-import {K, D, B} from './cephe.js?v=94ff269b'; import {japonBina} from './japonbina.js?v=94ff269b';
+import {T, seeded, clamp} from './temel.js?v=da20bec3';
+import {K, D, B} from './cephe.js?v=da20bec3'; import {japonBina} from './japonbina.js?v=da20bec3';
 const h = c => new T.Color(c), BEYAZ = h(0xdedcd5), KOYU = h(0x3a3e44), TASR = h(0xa9a49a);
 /* renkler: [gövde, çıkma, ikinci renk] */
 const PAL = {

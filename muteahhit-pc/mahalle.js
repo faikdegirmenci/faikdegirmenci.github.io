@@ -1,8 +1,8 @@
 /* ================= GERÇEK MAHALLE: haritadan gelen yollar, binalar, ağaçlar üç boyuta döner ================= */
-import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=94ff269b';
-import {modelDizi} from './model.js?v=94ff269b';
-import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=94ff269b';
-import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=94ff269b'; import {apartman} from './apartman.js?v=94ff269b'; import {tabelaYigin, inceKur} from './ince.js?v=94ff269b'; import {haritaSu, havuzMu} from './ayrinti.js?v=94ff269b'; import {levhaKur} from './levha.js?v=94ff269b'; import {JP} from './ulke.js?v=94ff269b'; import {japonSokak} from './japonsokak.js?v=94ff269b';
+import {T, M, clamp, rnd, seeded, boxes, mesh, colorMat, board, sign, bekle} from './temel.js?v=da20bec3';
+import {modelDizi} from './model.js?v=da20bec3';
+import {LOTS, PLOT_IDS, HOME, OFFICE} from './yerler.js?v=da20bec3';
+import {uzakta, Kare, cepheM, korkulukM, GECE} from './cephe.js?v=da20bec3'; import {apartman} from './apartman.js?v=da20bec3'; import {tabelaYigin, inceKur} from './ince.js?v=da20bec3'; import {haritaSu, havuzMu} from './ayrinti.js?v=da20bec3'; import {levhaKur} from './levha.js?v=da20bec3'; import {JP} from './ulke.js?v=da20bec3'; import {japonSokak} from './japonsokak.js?v=da20bec3';
 const P = Math.PI, v2 = p => new T.Vector2(p[0], p[1]);
 /* boyasıyla, yağmurdaki ıslaklığıyla aynı malzeme; yer katmanı olduğu için derinliğe yazmaz */
 const katman = (m, ek = {}) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.depthWrite = false; c.userData = {canli: 1}; Object.assign(c, ek); return c; };

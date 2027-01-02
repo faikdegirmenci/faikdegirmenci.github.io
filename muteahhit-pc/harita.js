@@ -1,6 +1,6 @@
 /* ================= GERÇEK HARİTA: seçilen ilçenin OpenStreetMap verisi iner, oyunun mahallesine yerleşir =================
    Veri: OpenFreeMap © OpenMapTiles, OpenStreetMap katkıda bulunanlar (ODbL). Yalnız seçilen ilçenin merkezi iner, tarayıcıda saklanır. */
-import {ILCE} from './ilce.js?v=94ff269b'; import {JP} from './ulke.js?v=94ff269b'; import {ekBina} from './binalar.js?v=94ff269b';
+import {ILCE} from './ilce.js?v=da20bec3'; import {JP} from './ulke.js?v=da20bec3'; import {ekBina} from './binalar.js?v=da20bec3';
 const Z = 14, N = 2 ** Z, KAYNAK = 'https://tiles.openfreemap.org/planet', DEPO = 'muteahhitpc-harita-1';
 
 /* --- karo okuma: Mapbox vektör karosu --- */
@@ -33,7 +33,7 @@ export function hamYap(karo, X, Y, m) {
 /* OpenStreetMap'te çizilmemiş binalar eklenir; veri geldiyse haritadaki boşluk gerçekten boştur */
 export const binaEkle = (H, ek, X, Y, m) => { if (!ek?.length) return; for (const {tx, ty, x, r} of ek) { const k = m / x; for (const q of r) { const [a, b] = orta(q.r); if (alan(q.r) <= 0 || a < 0 || b < 0 || a >= x || b >= x) continue; const p = sadeP(q.r.map(c => [(tx - X) * m + c[0] * k, (ty - Y) * m + c[1] * k])); if (p.length > 2 && Math.abs(alan(p)) > 24) H.bina.push({p, h: q.h || 5}); } } H.tam = true; };
 /* yol genişliği ve kaldırımı */
-/* yerel yazıyla adlar: ekranda Latin harfli okunuşu, levhada kendisi yazar */ export const YEREL = new Map(); const adAl = p => { if (!JP) return p.name; const k = p['name:latin'] ?? p.name_int ?? p.name_en; if (k && k !== p.name) { YEREL.set(k, p.name); return k; } return p.name; };
+/* yerel yazıyla adlar: ekranda Latin harfli okunuşu, levhada kendisi yazar */ export const YEREL = new Map(); const adAl = p => { if (!JP) return p.name; const k = (p['name:latin'] ?? p.name_int ?? p.name_en)?.replace(/(d[oō]ri|michi|kaid[oō]|zaka)[\s-]+(Avenue|Street|Ave\.?|St\.?|Road|Rd\.?)$/i, '$1'); if (k && k !== p.name) { YEREL.set(k, p.name); return k; } return p.name; };
 export const GEN = {motorway: [13, 0, 5], trunk: [11.5, 0, 5], primary: [9.6, 2.4, 4], secondary: [8.6, 2.2, 4], tertiary: [7.2, 2, 3], minor: [5.8, 1.6, 2], service: [4, 0, 1], busway: [5, 0, 1], track: [3, 0, 0], path: [2, 0, 0], pedestrian: [3.4, 0, 0]};
 /* gidişi ve gelişi ayrı çizilmiş yolun her parçası tek yöndür, bağlantı kolu tek şerittir */
 /* Tokyo'nun ara sokağı dört metre, kaldırımı yok */ if (JP) Object.assign(GEN, {tertiary: [6.2, 1.5, 3], minor: [4.4, 0, 2], service: [3, 0, 1]});

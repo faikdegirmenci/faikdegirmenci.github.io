@@ -1,9 +1,9 @@
 /* ================= LEVHALAR: trafik işaretleri, sokak adları, yön tabelaları; bulunulan sokak ve mahalle ================= */
-import {T, M, clamp, seeded} from './temel.js?v=94ff269b';
-import {GECE} from './cephe.js?v=94ff269b';
-import {GIRIS, LAMBA, AGAC, BANK} from './yol.js?v=94ff269b';
-import {ILCE} from './ilce.js?v=94ff269b'; import {JP} from './ulke.js?v=94ff269b'; import {YEREL} from './harita.js?v=94ff269b';
-import {ILAD} from './ilcead.js?v=94ff269b'; import {JPTR} from './jpgeo.js?v=94ff269b';
+import {T, M, clamp, seeded} from './temel.js?v=da20bec3';
+import {GECE} from './cephe.js?v=da20bec3';
+import {GIRIS, LAMBA, AGAC, BANK} from './yol.js?v=da20bec3';
+import {ILCE} from './ilce.js?v=da20bec3'; import {JP} from './ulke.js?v=da20bec3'; import {YEREL} from './harita.js?v=da20bec3';
+import {ILAD} from './ilcead.js?v=da20bec3'; import {JPTR} from './jpgeo.js?v=da20bec3';
 const P = Math.PI, YAZI = JP ? '"Plus Jakarta Sans","JP Yazi","Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans CJK JP","MS Gothic",sans-serif' : '"Plus Jakarta Sans", sans-serif', /* soldan akan trafikte levha yolun soluna dikilir */ SOL = JP ? -1 : 1, yerel = s => YEREL.get(s) ?? s, buyuk = s => s.toLocaleUpperCase('tr');
 export const mahAd = s => JP || /mah/i.test(s) ? s : s + ' Mahallesi';
 

@@ -1,8 +1,8 @@
 /* ================= JAPON BİNASI: haritadaki her binaya Tokyo'daki ev türlerinden birini giydirir =================
    Türler: hazır satılık ev, dar üç katlı, ısmarlama küp ev, kiremit çatılı eski ev, iki katlı kiralık ahşap apartman, betonarme manşon, cadde üstü dükkânlı bina.
    apartman.js ile aynı düzende çalışır: önce kabuk (Y), yaklaşınca ince iş (U). Aynı tohumdan çıktıkları için birbirini tutar. */
-import {T, seeded} from './temel.js?v=94ff269b';
-import {K, D, B} from './cephe.js?v=94ff269b';
+import {T, seeded} from './temel.js?v=da20bec3';
+import {K, D, B} from './cephe.js?v=da20bec3';
 const h = c => new T.Color(c), L_ = a => a.map(l => l.map(h));
 /* renkler: [gövde, ikinci yüzey, doğrama 0 beyaz 1 kahve 2 siyah 3 gri 4 ahşap] */
 const PAL = {

@@ -1,6 +1,6 @@
 /* ================= TOKYO SOKAĞI: beton direkler, kablolar, otomatlar, köşe aynaları, yol yazıları ve semt tapınağı ================= */
-import {T, M, seeded, mesh, bx, colorMat, birlestir} from './temel.js?v=94ff269b';
-import {GECE} from './cephe.js?v=94ff269b'; import {mergeGeometries} from './kit.js?v=94ff269b'; import {DIREK} from './yol.js?v=94ff269b';
+import {T, M, seeded, mesh, bx, colorMat, birlestir} from './temel.js?v=da20bec3';
+import {GECE} from './cephe.js?v=da20bec3'; import {mergeGeometries} from './kit.js?v=da20bec3'; import {DIREK} from './yol.js?v=da20bec3';
 const P = Math.PI, JF = '"JP Yazi","Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans CJK JP","MS Gothic",sans-serif', m4 = new T.Matrix4(), q4 = new T.Quaternion(), Yo = new T.Vector3(0, 1, 0), BIR = new T.Vector3(1, 1, 1);
 const doku = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; f(g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 /* aynı parçadan çok tane: [x, y, z, dönüş] */

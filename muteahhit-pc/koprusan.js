@@ -1,8 +1,8 @@
 /* ================= KÖPRÜ ŞANTİYESİ: dere üstüne iki açıklıklı köprü, gerçekte hangi sırayla yapılıyorsa o sırayla =================
    Sıra ve ölçüler gerçek işlerden: fore kazık, kazık başlığı, ayak, başlık kirişi, elastomer mesnet, öngermeli kiriş, döşeme plağı, tabliye, yalıtım, asfalt, yük testi */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person, SOLID} from './temel.js?v=94ff269b';
-import {parca, parcaCok, parcaHazir, boya} from './parca.js?v=94ff269b';
-import {kamyon, pompa, silindir, mikser} from './makine.js?v=94ff269b'; const boyaM = c => BOM[c] ??= colorMat(c, {roughness: .42, metalness: .1}), BOM = {}; import {usta} from './usta.js?v=94ff269b'; import {ekSoz} from './replikler.js?v=94ff269b';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person, SOLID} from './temel.js?v=da20bec3';
+import {parca, parcaCok, parcaHazir, boya} from './parca.js?v=da20bec3';
+import {kamyon, pompa, silindir, mikser} from './makine.js?v=da20bec3'; const boyaM = c => BOM[c] ??= colorMat(c, {roughness: .42, metalness: .1}), BOM = {}; import {usta} from './usta.js?v=da20bec3'; import {ekSoz} from './replikler.js?v=da20bec3';
 const P = Math.PI, OX = 195, m4 = (x, y, z, ry = 0, k = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), Array.isArray(k) ? new T.Vector3(...k) : new T.Vector3(k, k, k)), yum = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 /* kotlar: yol 0; su -3,3; kuru yatak -4,6 */
 export const SU = -3.3, YATAK = -4.6; const TUST = -.03, TALT = -.25, KIR = -1.15, BAS = -1.332, KOL = -2.282, TEM = -4.832, DIP = -6.032, KZ = [-5.7, -3.8, -1.9, 0, 1.9, 3.8, 5.7], P0 = [-.95, 1.6], KAZ = [-.95, .95].flatMap(x => [-4.8, -1.6, 1.6, 4.8].map(z => [x, z])), VZ = -12.5, YA = 'kop_yapi', MA = 'kop_makine';
