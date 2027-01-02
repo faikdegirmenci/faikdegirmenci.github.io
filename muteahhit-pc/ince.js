@@ -1,7 +1,7 @@
 /* ================= İNCE İŞLER: dükkân tabelaları ve yalnız yakındayken kurulan ayrıntılar =================
    Denizlik, klima, çanak, çamaşır, tente, doğal gaz borusu... Yaklaşınca kurulur, uzaklaşınca silinir. */
-import {T, ortak, colorMat, seeded, pick} from './temel.js?v=98b26881';
-import {apartman} from './apartman.js?v=98b26881'; import {JP, NO} from './ulke.js?v=98b26881';
+import {T, ortak, colorMat, seeded, pick} from './temel.js?v=16f9f299';
+import {apartman} from './apartman.js?v=16f9f299'; import {JP, NO} from './ulke.js?v=16f9f299';
 const SR = (() => { const c = new T.Color(), O = new Map(); return h => O.get(h) ?? (c.setHex(h), O.set(h, [c.r, c.g, c.b]).get(h)); })(), rk = r => typeof r === 'number' ? SR(r) : [r.r, r.g, r.b];
 
 /* --- tabelalar: hepsi tek resimde, tek çizimde --- */

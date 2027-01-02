@@ -1,6 +1,6 @@
 /* ================= TREN HATTI: caddenin ucunda yükseltilmiş hat, istasyon, gelip duran tren, altında küçük meyhaneler, köşede market ve polis kulübesi ================= */
-import {T, M, seeded, mesh, bx, colorMat, rbox, birlestir, board} from './temel.js?v=98b26881';
-import {GECE} from './cephe.js?v=98b26881'; import {JFONT} from './jpyazi.js?v=98b26881'; import {doku, tek, isikli, isikGolu} from './caddejp.js?v=98b26881'; import {isikKoy} from './isiklar.js?v=98b26881'; import {vitrinM} from './ic.js?v=98b26881';
+import {T, M, seeded, mesh, bx, colorMat, rbox, birlestir, board} from './temel.js?v=16f9f299';
+import {GECE} from './cephe.js?v=16f9f299'; import {JFONT} from './jpyazi.js?v=16f9f299'; import {doku, tek, isikli, isikGolu} from './caddejp.js?v=16f9f299'; import {isikKoy} from './isiklar.js?v=16f9f299'; import {vitrinM} from './ic.js?v=16f9f299';
 const P = Math.PI; export const HAT = {x: 165.3, yari: 4.6, ray: 6.95, per: [14, 96]};
 const c_ = (c, o) => colorMat(c, {roughness: .6, ...o}), cubuk = (r, l, x, y, z, e = 'y') => { const g = new T.CylinderGeometry(r, r, l, 10); if (e === 'x') g.rotateZ(P / 2); if (e === 'z') g.rotateX(P / 2); return g.translate(x, y, z); }, kut = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
 /* hattın geçtiği yerde bina kalmaz */

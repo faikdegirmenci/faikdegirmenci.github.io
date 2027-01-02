@@ -1,6 +1,6 @@
 /* ================= NORVEÇ'TE ELLE İŞ: kayayı del ve patlat, duvarı kaldır ================= */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, birlestir, colorMat, sfx, hum, tone, noiseHit, cal} from './temel.js?v=98b26881';
-import {nkap, nduz, ndoku} from './norkap.js?v=98b26881'; import {duvarCerceve} from './norev.js?v=98b26881';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, birlestir, colorMat, sfx, hum, tone, noiseHit, cal} from './temel.js?v=16f9f299';
+import {nkap, nduz, ndoku} from './norkap.js?v=16f9f299'; import {duvarCerceve} from './norev.js?v=16f9f299';
 const P = Math.PI, TB = .32, FH = 3, yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d;
 export const PATLAT_IS = {ad: 'Kaya patlatma', tus: 'Sol tuş basılı: del, iğne yeşildeyken bırak   ·   Sol tık: lastik örtüyü bırak, sonra düğmeye bas   ·   E: ekibe bırak', sure: 58};
 export const DUVAR_IS = {ad: 'Duvar kaldırma', tus: 'Sol tuş basılı: duvarı kaldır, dik durunca bırak   ·   Sol tık: iğne yeşildeyken çivile   ·   E: ekibe bırak', sure: 46};

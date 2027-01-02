@@ -1,7 +1,7 @@
 /* ================= JAPONYA'NIN SÖZLERİ: kişiler, olaylar, arsa sahibi, pazarcı, yoldan geçen =================
    Seslendirilmiş sözler olduğu gibi kalır; burada değişen ya da yeni olan sözler yalnız yazıyla çıkar. */
-import {JP} from './ulke.js?v=98b26881';
-import {MUHATAP, SOZU, DEDE} from './karar.js?v=98b26881'; import {DEDEY, YSORU, GECEN} from './yoresoz.js?v=98b26881'; import {SOZ} from './replikler.js?v=98b26881'; import {KISI} from './mekan.js?v=98b26881'; import {NE} from './yolbul.js?v=98b26881';
+import {JP} from './ulke.js?v=16f9f299';
+import {MUHATAP, SOZU, DEDE} from './karar.js?v=16f9f299'; import {DEDEY, YSORU, GECEN} from './yoresoz.js?v=16f9f299'; import {SOZ} from './replikler.js?v=16f9f299'; import {KISI} from './mekan.js?v=16f9f299'; import {NE} from './yolbul.js?v=16f9f299';
 if (JP) {
   NE.gorev[0] = 'Kafe';
   const AD = {'Mehmet Kalfa': 'Kenta Kalfa', 'Kemal Dede': 'Tanaka Dede', 'Şükran Teyze': 'Sato Teyze', 'Serdar Bey': 'Inoue Bey', 'Tarık Bey': 'Okada Bey', 'Bakkal Cevat': 'Hayashi Bey', 'Emir Bey': 'Yönetmen Aoki', Kerem: 'Ren', 'Selin Hanım': 'Kimura Hanım', 'Buse Hanım': 'Hirano Hanım', Derya: 'Mika', 'Haluk Bey': 'Fujita Bey', 'Muhtar İlyas': 'Başkan Ueno', 'Orhan Bey': 'Maeda Bey', 'Aslı Hanım': 'Nakano Hanım', 'Müdire Sevgi Hanım': 'Müdire Mori Hanım', 'Selim Bey': 'Suzuki Bey', 'Rıza Usta': 'Gotō Usta', 'Yıldız Hanım': 'Yoshida Hanım', 'Barış Bey': 'Asano Bey', 'Cem Bey': 'Profesör Endō', 'Yakup Bey': 'Ishida Bey', 'Menajer Volkan': 'Menajer Kudō', 'Avukat Onur Bey': 'Avukat Shimizu', 'Nihat Bey': 'Komisyon Başkanı Arai', 'Hayri Dayı': 'Kahveci Shirō', 'Ece Hanım': 'Ogawa Hanım'};

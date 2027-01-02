@@ -1,8 +1,8 @@
 /* ================= YÜZLER: caddedeki kendi yerlerimizin dış yüzü =================
    Yapı market, banka, belediye, kahvehane, galeri, ev ve ofis. Kapı ve vitrin delikleri içerisiyle aynı yerdedir; burası yalnız dışını giydirir. */
-import {JP, NO} from './ulke.js?v=98b26881';
-import {T, M, mesh, board, sign, colorMat, seeded, koy, rbox} from './temel.js?v=98b26881';
-import {AFISLER, afis} from './mekan.js?v=98b26881';
+import {JP, NO} from './ulke.js?v=16f9f299';
+import {T, M, mesh, board, sign, colorMat, seeded, koy, rbox} from './temel.js?v=16f9f299';
+import {AFISLER, afis} from './mekan.js?v=16f9f299';
 const P = Math.PI, RM = new Map(), renk = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .55, ...o})); return RM.get(k); };
 const koyuCam = renk(0x1f2c35, {roughness: .06, metalness: .4, envMapIntensity: 1.5}), pirinc = renk(0xb08a45, {roughness: .3, metalness: .8}), antr = renk(0x2b2f35, {roughness: .5, metalness: .2});
 /* gece yanan tabela, yalnız harflerden oluşan tabela, resimli levha */

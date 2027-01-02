@@ -1,7 +1,7 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {taksiJ} from './caddejp.js?v=98b26881';
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=98b26881';
-import {SOK, GIRIS} from './yol.js?v=98b26881'; import {JP} from './ulke.js?v=98b26881';
+import {taksiJ} from './caddejp.js?v=16f9f299';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=16f9f299';
+import {SOK, GIRIS} from './yol.js?v=16f9f299'; import {JP} from './ulke.js?v=16f9f299';
 /* soldan akan trafikte bütün turlar doğu batı ekseninde aynadaki gibidir */ const Mx = JP ? -1 : 1;
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};

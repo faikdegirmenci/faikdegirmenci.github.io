@@ -1,5 +1,5 @@
 /* ================= ÖĞRETME: Hasan Usta ilk binada adım adım yol gösterir ================= */
-import {JP, NO} from './ulke.js?v=98b26881'; import {ekSoz} from './replikler.js?v=98b26881';
+import {JP, NO} from './ulke.js?v=16f9f299'; import {ekSoz} from './replikler.js?v=16f9f299';
 /* [ad, ne zaman çıkar, söz, tuşlar ve ne yapılacağı, ne zaman biter, {halka: parlatılan yer, sure: kendiliğinden geçme süresi, is: elde iş varken de görünür}] */
 const el = (k, D) => D.el === k && D.makine;
 const DERS = [

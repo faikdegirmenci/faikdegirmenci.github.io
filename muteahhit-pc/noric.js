@@ -1,7 +1,7 @@
 /* ================= NORVEÇ EVİNİN İÇİ =================
    Beyaz lambri, çam döşeme, dökme demir soba, yün dokuma, kapı dibinde yağmurluklar. Kabuk dunya.js'te; burada duvar, tavan ve döşeme kaplanır, oda döşenir. */
-import {T, bx, mesh, rbox, koy, birlestir, colorMat, board, seeded as s_} from './temel.js?v=98b26881';
-import {EV, YAKIN} from './ic.js?v=98b26881'; import {m_, tx} from './japonesya.js?v=98b26881'; import {nkap} from './norkap.js?v=98b26881'; import {alev} from './yorehatira.js?v=98b26881';
+import {T, bx, mesh, rbox, koy, birlestir, colorMat, board, seeded as s_} from './temel.js?v=16f9f299';
+import {EV, YAKIN} from './ic.js?v=16f9f299'; import {m_, tx} from './japonesya.js?v=16f9f299'; import {nkap} from './norkap.js?v=16f9f299'; import {alev} from './yorehatira.js?v=16f9f299';
 const P = Math.PI, doku = new Map(), res = (k, w, h, f, o = {}) => { if (!doku.has(k)) doku.set(k, new T.MeshStandardMaterial({roughness: .95, map: tx(k, w, h, f), ...o})); return doku.get(k); };
 const cam = () => m_(0xc99a62, {roughness: .5}), koyuCam = () => m_(0x8a5c36, {roughness: .5}), ak = () => m_(0xf4f2ec, {roughness: .5}), dokme = () => m_(0x1d1f22, {roughness: .55, metalness: .5}), pirinc = () => m_(0xc59a45, {roughness: .3, metalness: .85}), yun = c => m_(c, {roughness: 1});
 /* paçavra kilim: dar şeritler */

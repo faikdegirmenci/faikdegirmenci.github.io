@@ -1,6 +1,6 @@
 /* ================= AYRINTI: karda ve çamurda ayak izi, lastik izi, kapıda el izi, eşikte aşınma, ortada unutulmuş küçük eşyalar ================= */
-import {T, M, colorMat, rbox, seeded, GOZ} from './temel.js?v=98b26881';
-import {YER_} from './gorunum.js?v=98b26881'; import {mergeGeometries} from './kit.js?v=98b26881';
+import {T, M, colorMat, rbox, seeded, GOZ} from './temel.js?v=16f9f299';
+import {YER_} from './gorunum.js?v=16f9f299'; import {mergeGeometries} from './kit.js?v=16f9f299';
 const P = Math.PI, ciz = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 /* soldaki kare ayakkabı tabanı, sağdaki lastik dişi */
 const izT = () => ciz(256, 256, g => { const ov = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }; g.filter = 'blur(3px)'; g.fillStyle = 'rgba(255,255,255,.85)'; ov(64, 84, 33, 62); ov(64, 196, 27, 38); g.fillRect(44, 120, 40, 60); g.filter = 'none'; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.42)'; for (let y = 36; y < 236; y += 15) if (y < 138 || y > 164) g.fillRect(30, y, 68, 5); g.globalCompositeOperation = 'source-over';

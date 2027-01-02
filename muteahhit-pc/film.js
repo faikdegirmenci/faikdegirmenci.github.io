@@ -1,6 +1,6 @@
 /* ================= BİNA FİLMİ: şantiye boyunca aynı yerden kare çekilir; teslimde hızlı akar, sonra biten binanın çevresinde dönülür ================= */
-import {T, clamp, lerp, sfx, tone} from './temel.js?v=98b26881';
-import {BC, FH} from './santiye.js?v=98b26881';
+import {T, clamp, lerp, sfx, tone} from './temel.js?v=16f9f299';
+import {BC, FH} from './santiye.js?v=16f9f299';
 const EN = 640, BOY = 360, yum = k => k * k * (3 - 2 * k);
 /* kareler tarayıcının kendi deposunda durur; misafirde ve depo yoksa yalnız bellekte */
 const depo = () => { const M = new Map(); let D = null; const ac = /[?&]misafir/.test(location.search) || !window.indexedDB ? Promise.resolve(null) : new Promise(r => { try { const q = indexedDB.open('muteahhitpc-film', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => r(D = q.result); q.onerror = q.onblocked = () => r(null); } catch { r(null); } }), is = (tur, f) => ac.then(d => d && new Promise(r => { try { const t = d.transaction('k', tur), q = f(t.objectStore('k')); t.oncomplete = () => r(q?.result); t.onerror = t.onabort = () => r(null); } catch { r(null); } })), ar = id => IDBKeyRange.bound(id + ':', id + ':~');

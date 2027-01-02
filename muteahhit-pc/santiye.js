@@ -1,28 +1,28 @@
-import {JP, NO, DIS} from './ulke.js?v=98b26881'; import {bosArsaN, eskiSusN, santiyeN} from './norsokak.js?v=98b26881';
+import {JP, NO, DIS} from './ulke.js?v=16f9f299'; import {bosArsaN, eskiSusN, santiyeN} from './norsokak.js?v=16f9f299';
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=98b26881';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=98b26881';
-import {wall} from './dunya.js?v=98b26881';
-import {excavator} from './kepce.js?v=98b26881';
-import {vincliKamyon, sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=98b26881';
-import {agacAl} from './orman.js?v=98b26881'; import {mergeGeometries} from './kit.js?v=98b26881';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=98b26881';
-import {Beton} from './beton.js?v=98b26881';
-import {Dokum} from './dokum.js?v=98b26881';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=98b26881'; import {Yikim} from './yikim.js?v=98b26881'; const KV = new T.Vector3();
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=98b26881';
-import {ornek} from './tur.js?v=98b26881'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=98b26881'; import {kap} from './japonev.js?v=98b26881'; import {evKur, radye, istif, tokmakYeri, evKapilari, evYolu} from './ahsapev.js?v=98b26881'; import {nkap, nduz} from './norkap.js?v=98b26881'; import {kayaKur} from './noris.js?v=98b26881'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=98b26881';
-import {Izgara} from './gezin.js?v=98b26881';
-import {daireler} from './trafik.js?v=98b26881';
-import {micir} from './yol.js?v=98b26881'; import {bosArsaJ, santiyeJ, eskiSusJ} from './caddejp.js?v=98b26881';
-import {farTak, kirlet} from './gorunum.js?v=98b26881';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=16f9f299';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=16f9f299';
+import {wall} from './dunya.js?v=16f9f299';
+import {excavator} from './kepce.js?v=16f9f299';
+import {vincliKamyon, sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=16f9f299';
+import {agacAl} from './orman.js?v=16f9f299'; import {mergeGeometries} from './kit.js?v=16f9f299';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=16f9f299';
+import {Beton} from './beton.js?v=16f9f299';
+import {Dokum} from './dokum.js?v=16f9f299';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=16f9f299'; import {Yikim} from './yikim.js?v=16f9f299'; const KV = new T.Vector3();
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=16f9f299';
+import {ornek} from './tur.js?v=16f9f299'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=16f9f299'; import {kap} from './japonev.js?v=16f9f299'; import {evKur, radye, istif, tokmakYeri, evKapilari, evYolu} from './ahsapev.js?v=16f9f299'; import {nkap, nduz} from './norkap.js?v=16f9f299'; import {kayaKur} from './noris.js?v=16f9f299'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=16f9f299';
+import {Izgara} from './gezin.js?v=16f9f299';
+import {daireler} from './trafik.js?v=16f9f299';
+import {micir} from './yol.js?v=16f9f299'; import {bosArsaJ, santiyeJ, eskiSusJ} from './caddejp.js?v=16f9f299';
+import {farTak, kirlet} from './gorunum.js?v=16f9f299';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null, toz: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
 const etriye = (C, x, y, z, r, tm) => { for (const s of [-1, 1]) { C.box(M.rebar, 2 * r, .016, .016, x, y, z + s * r, false, 0, 0, tm); C.box(M.rebar, .016, .016, 2 * r, x + s * r, y, z, false, 0, 0, tm); } };
 const eskiMs = [0xc9b490, 0xbfa39a, 0x9fb1a5, 0xc6bda8].map(c => paintMat(c)), ESKI = {duz: 0, dik: 1}; /* eski evler de bölgesine benzer: taş, kerpiç, ahşap, badana */
 const damG = (() => { const q = [], k = (w, h, d, x, y, z) => q.push(new T.BoxGeometry(w, h, d).translate(x, y, z)); k(1, .3, 1, 0, -.35, 0); for (const e of [-1, 1]) { k(1, 1, .03, 0, 0, e * .485); k(.022, 1, .94, e * .489, 0, 0); } return mergeGeometries(q); })();
-export const eskiAyar = bolge => { const b = c => paintMat(c), E = {Vestland: [NO ? [nkap('yatay', 0xd9d4c6), nkap('yatay', 0x8f3a2c), nkap('yatay', 0xc79a4a), nkap('dikey', 0xa9a79d)] : [], 0, 1.9], Kanto: [JP ? [kap('siva', 0xbfb299), kap('yali', 0x5d4c3e), kap('metal', 0x8a6a56), kap('siva', 0x98917f)] : [b(0xc7baa0), M.darkwood, b(0xa99f8c), M.wood], 0, 1], Ege: [[b(0xf6f3ea), b(0xfbfaf5), b(0xefe6d2), b(0xf6f3ea)], 1, 1], Akdeniz: [[b(0xf1e2c4), b(0xe9c9a2), b(0xf4ecd8), b(0xe0b894)], 0, 1], Karadeniz: [[M.wood, b(0xe3d5b8), M.darkwood, b(0xa9b893)], 0, 1.5], 'İç Anadolu': [[b(0xcda777), b(0xd8b98c), b(0xc49a6a), b(0xdcc6a0)], 1, 1], 'Doğu Anadolu': [[M.stone, M.tasKoyu, M.stone, b(0xb9ad9a)], 0, 1.15], 'Güneydoğu': [[M.tasSari, b(0xe3c283), M.tasSari, b(0xdcb873)], 1, 1]}[bolge] ?? [[b(0xc9b490), b(0xbfa39a), b(0x9fb1a5), b(0xc6bda8)], 0, 1]; E[0].forEach((m, i) => { eskiMs[i] = m; }); ESKI.duz = E[1]; ESKI.dik = E[2]; }; const kalipM = renk(0xc79a55, {roughness: .7}), kacakM = renk(0xd2503f, {roughness: .7});
+export const eskiAyar = bolge => { const b = c => paintMat(c), E = {Vestland: [NO ? [nkap('yatay', 0xd9d4c6), nkap('yatay', 0x8f3a2c), nkap('yatay', 0xc79a4a), nkap('yatay', 0xa9a79d)] : [], 0, 1.9], Kanto: [JP ? [kap('siva', 0xbfb299), kap('yali', 0x5d4c3e), kap('metal', 0x8a6a56), kap('siva', 0x98917f)] : [b(0xc7baa0), M.darkwood, b(0xa99f8c), M.wood], 0, 1], Ege: [[b(0xf6f3ea), b(0xfbfaf5), b(0xefe6d2), b(0xf6f3ea)], 1, 1], Akdeniz: [[b(0xf1e2c4), b(0xe9c9a2), b(0xf4ecd8), b(0xe0b894)], 0, 1], Karadeniz: [[M.wood, b(0xe3d5b8), M.darkwood, b(0xa9b893)], 0, 1.5], 'İç Anadolu': [[b(0xcda777), b(0xd8b98c), b(0xc49a6a), b(0xdcc6a0)], 1, 1], 'Doğu Anadolu': [[M.stone, M.tasKoyu, M.stone, b(0xb9ad9a)], 0, 1.15], 'Güneydoğu': [[M.tasSari, b(0xe3c283), M.tasSari, b(0xdcb873)], 1, 1]}[bolge] ?? [[b(0xc9b490), b(0xbfa39a), b(0x9fb1a5), b(0xc6bda8)], 0, 1]; E[0].forEach((m, i) => { eskiMs[i] = m; }); ESKI.duz = E[1]; ESKI.dik = E[2]; }; const kalipM = renk(0xc79a55, {roughness: .7}), kacakM = renk(0xd2503f, {roughness: .7});
 yukariAyar(kat => [BC[0] + 3.4, .2 + kat * FH + .22, BC[1] - 1.8]);
 export const dims = j => { const P = j.P, cati = catiTuru(P.style, j.look); return {w: 14, d: 11, n: P.floors, style: P.style, jp: P.jp, cati, hip: cati === 'kirma'}; };
 const inDig = (x, z) => x > DIG.x0 && x < DIG.x1 && z > DIG.z0 && z < DIG.z1;

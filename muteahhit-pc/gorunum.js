@@ -1,7 +1,8 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=98b26881';
-import {VignetteEffect} from './kit.js?v=98b26881';
-import {mergeGeometries} from './kit.js?v=98b26881'; import {LU, YANSI} from './isiklar.js?v=98b26881';
+import {YOLT} from './norkap.js?v=16f9f299';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=16f9f299';
+import {VignetteEffect} from './kit.js?v=16f9f299';
+import {mergeGeometries} from './kit.js?v=16f9f299'; import {LU, YANSI} from './isiklar.js?v=16f9f299';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `
@@ -22,7 +23,7 @@ function islakYuzey(m, {asfalt = false, pay = 1} = {}) {
  diffuseColor.rgb *= 1. - .5 * su;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .07, su);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  vec2 dal = vec2(0.); if (su > .02) { normal = normalize(mix(normal, normalize(vNormal), su * .92)); if (uYag > .05) { vec2 q = dp * 3.1, i = floor(q), f = fract(q) - .5; float t = fract(uZa * 1.3 + hs(i)), d = length(f + (hs(i + 3.) - .5) * .5); dal = (f / max(d, .02)) * sin((d - t * .5) * 46.) * smoothstep(.09, .0, abs(d - t * .5)) * (1. - t) * uYag * yk; } dal += (vec2(gu(dp * 5. + uZa * .4), gu(dp * 5. + 40. - uZa * .4)) - .5) * .16; }`).replace('#include <opaque_fragment>', `
  if (uYa > .01 && su > .02) { vec4 q = uYm * vec4(vDun, 1.); vec2 u = q.xy / q.w; float dz = (1. - cukur) * .035 + .004; vec3 y = vec3(0.); for (int i = 0; i < 5; i++) { float k = (float(i) - 2.) * .5; vec3 t = textureLod(uYt, clamp(u + dal * .03 + vec2((g3 - .5) * dz * .3, k * dz), .002, .998), 0.).rgb; y += (t.r >= 0. && t.g >= 0. && t.b >= 0. ? min(t, vec3(3.)) : vec3(0.)) * (i == 2 ? .32 : .17); } float F = .05 + .95 * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 4.); outgoingLight = mix(outgoingLight, y, clamp(F * 1.35 + .05, 0., .74) * su * uYa); }` + YANSI.replace('ISPAY', `${(pay * 1.15).toFixed(2)}`) + `#include <opaque_fragment>`); }; m.customProgramCacheKey = () => ad + 'islak' + asfalt + pay; m.needsUpdate = true; }
-islakYuzey(M.asphalt, {asfalt: true}); islakYuzey(M.paving, {pay: .44});
+islakYuzey(M.asphalt, {asfalt: true}); islakYuzey(M.paving, {pay: .44}); if (window.ULKE === 'no') islakYuzey(YOLT(), {pay: .62});
 
 /* yerin aynası: sahne ters kamerayla küçük bir resme çizilir, yalnız yer ıslakken */
 export class Ayna {

@@ -1,6 +1,6 @@
 /* ================= MENÜ: açılış, mola, ayarlar, tuşlar, görüş bildirme, kayıt yedeği =================
    Solda liste, sağda seçilen sayfa. Açılışta da molada da aynı ekran çalışır. */
-import {JP, NO, DIS, ULKE} from './ulke.js?v=98b26881';
+import {JP, NO, DIS, ULKE} from './ulke.js?v=16f9f299';
 const TUSLAR = [['Yürürken', [['W A S D', 'Yürü'], ['Fare', 'Etrafına bak'], ['Shift', 'Koş'], ['Boşluk', 'Zıpla, araçta fren'], ['E', 'Konuş, bin, in, işe başla'], ['0 1 2 3', 'Zaman: dur, normal, hızlı, çok hızlı']]],
   ['Ekranlar', [['Tab', 'Tablet: kasa, satış, şantiye'], ['G', 'Hedefler: günün işi, unvan, aletler'], ['M', 'Mahalle haritası'], ['L', 'Arsalar'], ['Esc P', 'Mola, geri dön'], ['F8', 'Görüş bildir']]],
   ['İşte ve yolda', [['Sol tuş', 'Elle işte: kaz, dök, bırak, boya'], ['Q', 'Kazı, beton ve boyada kalan yer'], ['E', 'İşi ekibe bırak'], ['R', 'Araçta radyo: istasyon değiştir'], ['N', 'Sesi kapat, aç']]]];

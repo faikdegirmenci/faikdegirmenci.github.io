@@ -1,7 +1,7 @@
 /* ================= ESERLER: zengin müteahhidin mahalleye yaptırdıkları =================
    Park, meydan, kültür merkezi ve seyir kulesi. Boş bir arsaya kurulur, o ilçede dairelerin fiyatını kalıcı artırır. Yerel ölçü: cadde -z yönünde, arsa 31 x 34 metre */
-import {T, M, mesh, bx, boxes, colorMat, rbox, board, sign, seeded, tazele} from './temel.js?v=98b26881';
-import {agacAl} from './orman.js?v=98b26881'; import {modelKoy} from './model.js?v=98b26881'; import {JP} from './ulke.js?v=98b26881'; import {doku, isikli, isikGolu} from './caddejp.js?v=98b26881'; import {cocukParki} from './ekler.js?v=98b26881'; import {kap, fener} from './japonev.js?v=98b26881'; import {JFONT} from './jpyazi.js?v=98b26881';
+import {T, M, mesh, bx, boxes, colorMat, rbox, board, sign, seeded, tazele} from './temel.js?v=16f9f299';
+import {agacAl} from './orman.js?v=16f9f299'; import {modelKoy} from './model.js?v=16f9f299'; import {JP} from './ulke.js?v=16f9f299'; import {doku, isikli, isikGolu} from './caddejp.js?v=16f9f299'; import {cocukParki} from './ekler.js?v=16f9f299'; import {kap, fener} from './japonev.js?v=16f9f299'; import {JFONT} from './jpyazi.js?v=16f9f299';
 const P = Math.PI, RM = new Map(), rk = (c, o = {}) => { const k = c + JSON.stringify(o); return RM.get(k) ?? (RM.set(k, colorMat(c, {roughness: .7, ...o})), RM.get(k)); };
 /* k, ad, fiyat (mn), daire fiyatına katkı, itibar, yapım günü, gereken ofis. il: katkısı bütün ile yayılır */
 export const ESER = [
