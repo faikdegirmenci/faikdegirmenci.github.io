@@ -1,21 +1,21 @@
-import {JP} from './ulke.js?v=b7a4452d';
+import {JP} from './ulke.js?v=72d43471';
 /* ================= ŞANTİYE: arsa, çukur, katlar, vinç ve kepçe. Ölçüler arsanın kendisine göredir, ön taraf -z ================= */
-import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=b7a4452d';
-import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=b7a4452d';
-import {wall} from './dunya.js?v=b7a4452d';
-import {excavator} from './kepce.js?v=b7a4452d';
-import {vincliKamyon, sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=b7a4452d';
-import {agacAl} from './orman.js?v=b7a4452d'; import {mergeGeometries} from './kit.js?v=b7a4452d';
-import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=b7a4452d';
-import {Beton} from './beton.js?v=b7a4452d';
-import {Dokum} from './dokum.js?v=b7a4452d';
-import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=b7a4452d'; import {Yikim} from './yikim.js?v=b7a4452d'; const KV = new T.Vector3();
-import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=b7a4452d';
-import {ornek} from './tur.js?v=b7a4452d'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=b7a4452d'; import {kap, evKur, radye, istif, tokmakYeri, evKapilari, yol as evYolu} from './japonev.js?v=b7a4452d'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=b7a4452d';
-import {Izgara} from './gezin.js?v=b7a4452d';
-import {daireler} from './trafik.js?v=b7a4452d';
-import {micir} from './yol.js?v=b7a4452d'; import {bosArsaJ, santiyeJ, eskiSusJ} from './caddejp.js?v=b7a4452d';
-import {farTak, kirlet} from './gorunum.js?v=b7a4452d';
+import {T, M, dondur, tazele, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, drop, paintMat, person, colorMat, SOLID, wheelGeo, koy, birlestir} from './temel.js?v=72d43471';
+import {LOTS, PIT, USTU, toW, toL} from './yerler.js?v=72d43471';
+import {wall} from './dunya.js?v=72d43471';
+import {excavator} from './kepce.js?v=72d43471';
+import {vincliKamyon, sirketM, kiralikM, kamyon, mikser, pompa, makasli, silindir, vincGovde, vincKol, kanca, yigin, iskele} from './makine.js?v=72d43471';
+import {agacAl} from './orman.js?v=72d43471'; import {mergeGeometries} from './kit.js?v=72d43471';
+import {Ekip, tezgahlar, yukariAyar, usta} from './usta.js?v=72d43471';
+import {Beton} from './beton.js?v=72d43471';
+import {Dokum} from './dokum.js?v=72d43471';
+import {canliKutu, orgu, sivaM, cimM} from './canli.js?v=72d43471'; import {Yikim} from './yikim.js?v=72d43471'; const KV = new T.Vector3();
+import {gidis, gelis, kurulum, sokum} from './yolcu.js?v=72d43471';
+import {ornek} from './tur.js?v=72d43471'; import {giydir, catiGiydir, ton, HW} from './giydir.js?v=72d43471'; import {kap, evKur, radye, istif, tokmakYeri, evKapilari, yol as evYolu} from './japonev.js?v=72d43471'; import {ekler, catiTuru, camli, balkonlar, renk} from './ekler.js?v=72d43471';
+import {Izgara} from './gezin.js?v=72d43471';
+import {daireler} from './trafik.js?v=72d43471';
+import {micir} from './yol.js?v=72d43471'; import {bosArsaJ, santiyeJ, eskiSusJ} from './caddejp.js?v=72d43471';
+import {farTak, kirlet} from './gorunum.js?v=72d43471';
 /* oturulan dairenin perdesi: gündüz bej kumaş, gece içeriden aydınlanır */ export const GECE_PERDE = colorMat(0xe6dcc6, {roughness: 1, emissive: 0xffc27a, emissiveIntensity: 0}); GECE_PERDE.userData.canli = 1;
 export const ORTAK = {kapi: null, park: null, toz: null}; // kapılar ve duran arabalar bütün arsalarda ortak
 export const BC = [-5, 3.5], FH = 3, DEEP = 2.4, CELL = .75, NX = 24, NZ = 20, DIG = {x0: -12.6, x1: 2.6, z0: -2.6, z1: 9.6};
@@ -87,7 +87,7 @@ export class Plot {
   /* boş arsa: tabela ve yanında sahibi */
   empty(kind, info) { USTU[this.i] = info.old ? 2 : 1; for (const y of this.yolcu) this.g.remove(y.o); this.yolcu = []; this.buyuyen = []; this.uz.value = this.uk.value = this.pk = 1; this.done = true; this.n = ''; this.clear(); this.ekip = null; this.flat(); this.tile.material = M.grass; const B = boxes(this.set.list, (x, z) => this.w(x, z)); if (JP && !info.old) return this.emptyJ(kind, info, B); for (const x of info.old ? [-14.5, -10.5, -6.3, -3.7, 0, 4.6, 11.9, 14.7] : [-14.5, -9.5, -4.5, 0, 4.6, 11.9, 14.7]) JP ? B.box(M.white, .05, .95, .05, x, 0, -15.5) : B.box(M.wood, .12, 1.05, .12, x, 0, -15.5); for (const y of [.45, .85]) for (const [a, b] of info.old ? [[-14.5, -6.3], [-3.7, 4.6], [11.9, 14.7]] : [[-14.5, 4.6], [11.9, 14.7]]) B.box(JP ? M.white : M.wood, b - a, JP ? .04 : .09, JP ? .04 : .05, (a + b) / 2, y, -15.5, false); micir(this.dyn, 5.1, 11.4, -18, -8.6, .03); for (let i = 0; i < 16; i++) B.box(pick([M.concrete, M.paving]), rnd(.2, .6), rnd(.1, .3), rnd(.2, .6), rnd(-14, 4), -.04, rnd(-12, 14), false, rnd(0, 3));
     if (info.old) { this.eski(B); const [kx, kz] = this.w(-5, 2.6 - 4.2); ORTAK.kapi?.ekle('p' + this.i, 'ev', kx, .02, kz, this.L.s > 0 ? 0 : Math.PI, 1.2, 2.18); B.box(M.concrete, 1.8, .1, 1, -5, 0, -2.2, false); B.box(M.paving, 1.5, .08, 15.3, -5, -.03, -10.35, false); } for (const x of [-1.6, 1.6]) B.box(M.wood, .12, 3.2, .12, x, 0, -13.4); const s = board(4, 1.9, info.sign); s.position.set(0, 2.3, -13.48); s.rotation.y = Math.PI; B.done(this.dyn); this.dyn.add(s); this.tag = [0, 3.7, -13.4];
-    if (kind === 'owner') { const m = this.man = person({shirt: pick([0x6a4b3a, 0x4a5a6a, 0x5c6b46]), hair: 0x9a9a9a, tache: true, belly: .1}); m.position.set(2.9, 0, -13.9); m.rotation.y = Math.PI; this.dyn.add(m); } else this.man = null; dondur(this.dyn);
+    if (kind === 'owner') { const m = this.man = person({shirt: pick([0x6a4b3a, 0x4a5a6a, 0x5c6b46]), hair: 0x9a9a9a, tache: true, belly: .1}); m.position.set(2.9, 0, -13.9); m.rotation.y = Math.PI; this.dyn.add(m); } else this.man = null; if (JP) birlestir(this.dyn); dondur(this.dyn);
   }
 
   /* Tokyo'nun boş arsası */

@@ -1,8 +1,8 @@
 /* ================= İLERLEME: unvan, günün işi, gün özeti, alet ustalığı ve Hedefler ekranı =================
    Oyuncunun önünde her an beş hedef durur: elindeki iş, bugün, bu bina, sonraki unvan, yedi bölge. */
-import {JP} from './ulke.js?v=b7a4452d';
-import {clamp, sfx, tone} from './temel.js?v=b7a4452d';
-import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=b7a4452d';
+import {JP} from './ulke.js?v=72d43471';
+import {clamp, sfx, tone} from './temel.js?v=72d43471';
+import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=72d43471';
 export const UNVAN = [
   {ad: 'Çırak', p: 0, renk: '#7d93b8', is: 'Kiralık makineyle çalışırsın, elle işi sen yaparsın.', odul: []},
   {ad: 'Kalfa', p: 120, renk: '#f0641e', is: 'Artık kendi kepçen var.', odul: [['Kendi kepçen', 'Kazı hızlanır, kira ödemezsin']], ver: PC => PC.hediye('kepce')},

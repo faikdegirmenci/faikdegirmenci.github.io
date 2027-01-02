@@ -1,8 +1,8 @@
 /* ================= JAPON EVİ: oyuncunun diktiği ahşap evler =================
    Temel (radye ve kısa duvarlar), iskelet (direk, kiriş, çapraz, metal bağlantı, kontrplak), çatı, cephe yalısı, bahçe. Her parça ilerlemeye göre kendi sırasında gelir.
    Ölçüler arsanın kendisine göredir: evler 14 x 11 metrelik alanın içinde, ön taraf -z. */
-import {tazele, sfx, hum, noiseHit, tone, T, M, clamp, lerp, seeded, mesh, bx, colorMat, paintMat, dunyaKap, rbox, birlestir, board, sign, rnd} from './temel.js?v=b7a4452d';
-import {ton} from './giydir.js?v=b7a4452d'; import {agacAl} from './orman.js?v=b7a4452d'; import {GECE_PERDE} from './santiye.js?v=b7a4452d';
+import {tazele, sfx, hum, noiseHit, tone, T, M, clamp, lerp, seeded, mesh, bx, colorMat, paintMat, dunyaKap, rbox, birlestir, board, sign, rnd} from './temel.js?v=72d43471';
+import {ton} from './giydir.js?v=72d43471'; import {agacAl} from './orman.js?v=72d43471'; import {GECE_PERDE} from './santiye.js?v=72d43471';
 const P = Math.PI, FH = 3, TB = .32, X0 = -12, X1 = 2, Z0 = -2, Z1 = 9;
 /* --- malzemeler --- */
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }, duzT = t => { t.colorSpace = T.NoColorSpace; return t; };

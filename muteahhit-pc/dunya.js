@@ -1,13 +1,13 @@
 /* ================= MAHALLE: yollar, dükkânlar, ev, ofis, ağaçlar, gökyüzü ================= */
-import {JP} from './ulke.js?v=b7a4452d'; import {jpPlaka} from './jpyazi.js?v=b7a4452d'; import {durakJ} from './tren.js?v=b7a4452d';
-import {dereYap} from './koprusan.js?v=b7a4452d';
-import {modelKoy, modelDizi} from './model.js?v=b7a4452d';
-import {yollar, LAMBA, BANK} from './yol.js?v=b7a4452d'; import {kabuk, dukkanIci, IC, afis, AFISLER} from './mekan.js?v=b7a4452d';
-import {kirlet} from './gorunum.js?v=b7a4452d'; import {yansit} from './yansima.js?v=b7a4452d';
-import {gokYap} from './gok.js?v=b7a4452d';
-import {yerYuzu, duvarRengi, evYuzu, ofisYuzu} from './yuzler.js?v=b7a4452d'; import {evYuzuJ} from './japonev.js?v=b7a4452d'; import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=b7a4452d'; import {evStil} from './evler.js?v=b7a4452d'; import {odaIsik} from './oda.js?v=b7a4452d';
-import {T, M, SOLID, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler, CATI, aracOrtak, ortakMi, koyCok} from './temel.js?v=b7a4452d';
-export * from './yerler.js?v=b7a4452d'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, PARK, toW} from './yerler.js?v=b7a4452d'; import {makinePark} from './makinepark.js?v=b7a4452d';
+import {JP} from './ulke.js?v=72d43471'; import {jpPlaka} from './jpyazi.js?v=72d43471'; import {durakJ} from './tren.js?v=72d43471';
+import {dereYap} from './koprusan.js?v=72d43471';
+import {modelKoy, modelDizi} from './model.js?v=72d43471';
+import {yollar, LAMBA, BANK} from './yol.js?v=72d43471'; import {kabuk, dukkanIci, IC, afis, AFISLER} from './mekan.js?v=72d43471';
+import {kirlet} from './gorunum.js?v=72d43471'; import {yansit} from './yansima.js?v=72d43471';
+import {gokYap} from './gok.js?v=72d43471';
+import {yerYuzu, duvarRengi, evYuzu, ofisYuzu} from './yuzler.js?v=72d43471'; import {evYuzuJ} from './japonev.js?v=72d43471'; import {evIci, ofisIci, kahveOnu, vitrinM, pencereM, yakinAdim} from './ic.js?v=72d43471'; import {evStil} from './evler.js?v=72d43471'; import {odaIsik} from './oda.js?v=72d43471';
+import {T, M, SOLID, clamp, lerp, rnd, pick, seeded, boxes, mesh, bx, board, sign, rbox, wheel, addFixed, paintMat, colorMat, person, birlestir, koy, dondur, tazele, tekerler, CATI, aracOrtak, ortakMi, koyCok} from './temel.js?v=72d43471';
+export * from './yerler.js?v=72d43471'; import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS, PIT, PARK, toW} from './yerler.js?v=72d43471'; import {makinePark} from './makinepark.js?v=72d43471';
 export function wall(B, m, axis, c, a0, a1, y, h, th, holes = [], glass = null, cer = M.white, G = B) { // c: duvarın yeri, holes: [a, b, alt, üst, cam]
   const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? B.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : B.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard));
   let at = a0; for (const [a, b, lo, hi, g] of [...holes].sort((p, q) => p[0] - q[0])) { put(at, a, y, y + h, m); put(a, b, y, y + lo, m); put(a, b, y + hi, y + h, m); if (g && glass) { const put = (p, q, y0, y1, mat, hard = true, t = th) => q - p > .01 && y1 - y0 > .01 && (axis === 'x' ? G.box(mat, q - p, y1 - y0, t, (p + q) / 2, y0, c, hard) : G.box(mat, t, y1 - y0, q - p, c, y0, (p + q) / 2, hard)); put(a, b, y + lo, y + hi, glass, true, .05); const f = cer, e = th + .06; put(a, b, y + lo, y + lo + .07, f, false, e); put(a, b, y + hi - .07, y + hi, f, false, e); put(a, a + .07, y + lo, y + hi, f, false, e); put(b - .07, b, y + lo, y + hi, f, false, e); put((a + b) / 2 - .03, (a + b) / 2 + .03, y + lo, y + hi, f, false, e - .03); } at = b; } put(at, a1, y, y + h, m);

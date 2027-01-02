@@ -1,7 +1,7 @@
 /* ================= SATIŞ TURU: döşeli örnek daire, oda düğmeleri, kapılardan geçerek kayan kamera ================= */
-import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=b7a4452d';
-import {ekSoz} from './replikler.js?v=b7a4452d'; import {YSORU} from './yoresoz.js?v=b7a4452d';
-import {EV} from './ic.js?v=b7a4452d'; import {wall} from './dunya.js?v=b7a4452d'; import {balkonlar} from './ekler.js?v=b7a4452d'; import {JP} from './ulke.js?v=b7a4452d'; import {daireDoseJ} from './japonic.js?v=b7a4452d';
+import {T, M, bx, mesh, koy, rbox, colorMat, clamp, lerp, birlestir, tazele} from './temel.js?v=72d43471';
+import {ekSoz} from './replikler.js?v=72d43471'; import {YSORU} from './yoresoz.js?v=72d43471';
+import {EV} from './ic.js?v=72d43471'; import {wall} from './dunya.js?v=72d43471'; import {balkonlar} from './ekler.js?v=72d43471'; import {JP} from './ulke.js?v=72d43471'; import {daireDoseJ} from './japonic.js?v=72d43471';
 const P = Math.PI, {hali, perde, tablo, manzara, avize, iskemle, beyaz, siyah, krom, mese, ceviz, tas, yatak, ortu, tavan, dok} = EV, sac = new T.Vector3();
 /* örnek dairenin katı ve balkonu */
 export const ornek = j => { const n = j.P.floors, b = f => f > 0 && !!j.P.balcony && balkonlar(j.look, f).includes(5), L = [1, 2, 3, 0].filter(f => f < n); const f = L.find(b) ?? L[0] ?? 0; return {f, balkon: b(f)}; };
