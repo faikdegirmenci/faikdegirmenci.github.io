@@ -1,17 +1,17 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=d0c9db1e';
-import {VignetteEffect} from './kit.js?v=d0c9db1e';
-import {mergeGeometries} from './kit.js?v=d0c9db1e';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=3ed281ce';
+import {VignetteEffect} from './kit.js?v=3ed281ce';
+import {mergeGeometries} from './kit.js?v=3ed281ce'; import {LU, YANSI} from './isiklar.js?v=3ed281ce';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `
-uniform float uIs,uYag,uZa,uYa;uniform sampler2D uYt;uniform mat4 uYm;varying vec3 vDun;varying float vUst;
+uniform float uIs,uYag,uZa,uYa,uLg,uNem;uniform vec4 uLA[12],uLB[12];uniform sampler2D uYt;uniform mat4 uYm;varying vec3 vDun;varying float vUst;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float gu(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 `;
 /* yüzeye yıpranma, su ve yansıma ekler. asfalt: yama, çatlak, yağ lekesi de gelir */
 function islakYuzey(m, {asfalt = false, pay = 1} = {}) {
-  const eski = m.onBeforeCompile, ad = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { eski(s, r); Object.assign(s.uniforms, {uIs: YER_.is, uYag: YER_.yag, uZa: YER_.za, uYt: YER_.yt, uYm: YER_.ym, uYa: YER_.ya});
+  const eski = m.onBeforeCompile, ad = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { eski(s, r); Object.assign(s.uniforms, {uIs: YER_.is, uYag: YER_.yag, uZa: YER_.za, uYt: YER_.yt, uYm: YER_.ym, uYa: YER_.ya, uLA: LU.a, uLB: LU.b, uLg: LU.g, uNem: LU.nem});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun;varying float vUst;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvDun = (modelMatrix * vec4(transformed, 1.)).xyz; vUst = normalize(mat3(modelMatrix) * objectNormal).y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GUR).replace('#include <map_fragment>', `#include <map_fragment>
  vec2 dp = vDun.xz; float g1 = gu(dp * .11 + 3.), g2 = gu(dp * .52 + 9.), g3 = gu(dp * 2.1); float yk = 1. - smoothstep(18., 60., length(vViewPosition));
@@ -21,8 +21,7 @@ function islakYuzey(m, {asfalt = false, pay = 1} = {}) {
  float cukur = smoothstep(.53, .66, g1 * .42 + g2 * .58 + (uIs - .55) * .12), su = uIs * mix(.36, 1., cukur) * step(.6, vUst) * ${pay.toFixed(2)};
  diffuseColor.rgb *= 1. - .5 * su;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .07, su);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  vec2 dal = vec2(0.); if (su > .02) { normal = normalize(mix(normal, normalize(vNormal), su * .92)); if (uYag > .05) { vec2 q = dp * 3.1, i = floor(q), f = fract(q) - .5; float t = fract(uZa * 1.3 + hs(i)), d = length(f + (hs(i + 3.) - .5) * .5); dal = (f / max(d, .02)) * sin((d - t * .5) * 46.) * smoothstep(.09, .0, abs(d - t * .5)) * (1. - t) * uYag * yk; } dal += (vec2(gu(dp * 5. + uZa * .4), gu(dp * 5. + 40. - uZa * .4)) - .5) * .16; }`).replace('#include <opaque_fragment>', `
- if (uYa > .01 && su > .02) { vec4 q = uYm * vec4(vDun, 1.); vec2 u = q.xy / q.w; float dz = (1. - cukur) * .035 + .004; vec3 y = vec3(0.); for (int i = 0; i < 5; i++) { float k = (float(i) - 2.) * .5; vec3 t = textureLod(uYt, clamp(u + dal * .03 + vec2((g3 - .5) * dz * .3, k * dz), .002, .998), 0.).rgb; y += (t.r >= 0. && t.g >= 0. && t.b >= 0. ? min(t, vec3(3.)) : vec3(0.)) * (i == 2 ? .32 : .17); } float F = .05 + .95 * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 4.); outgoingLight = mix(outgoingLight, y, clamp(F * 1.35 + .05, 0., .74) * su * uYa); }
-#include <opaque_fragment>`); }; m.customProgramCacheKey = () => ad + 'islak' + asfalt + pay; m.needsUpdate = true; }
+ if (uYa > .01 && su > .02) { vec4 q = uYm * vec4(vDun, 1.); vec2 u = q.xy / q.w; float dz = (1. - cukur) * .035 + .004; vec3 y = vec3(0.); for (int i = 0; i < 5; i++) { float k = (float(i) - 2.) * .5; vec3 t = textureLod(uYt, clamp(u + dal * .03 + vec2((g3 - .5) * dz * .3, k * dz), .002, .998), 0.).rgb; y += (t.r >= 0. && t.g >= 0. && t.b >= 0. ? min(t, vec3(3.)) : vec3(0.)) * (i == 2 ? .32 : .17); } float F = .05 + .95 * pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 4.); outgoingLight = mix(outgoingLight, y, clamp(F * 1.35 + .05, 0., .74) * su * uYa); }` + YANSI.replace('ISPAY', `${(pay * 1.15).toFixed(2)}`) + `#include <opaque_fragment>`); }; m.customProgramCacheKey = () => ad + 'islak' + asfalt + pay; m.needsUpdate = true; }
 islakYuzey(M.asphalt, {asfalt: true}); islakYuzey(M.paving, {pay: .44});
 
 /* yerin aynası: sahne ters kamerayla küçük bir resme çizilir, yalnız yer ıslakken */

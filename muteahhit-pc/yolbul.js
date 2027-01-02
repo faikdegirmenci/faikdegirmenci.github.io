@@ -1,8 +1,8 @@
 /* ================= YOL GÖSTERME: hedefin adı ve uzaklığı ekranda, yolu haritada ve yerde, M ile mahalle haritası ================= */
-import {JP} from './ulke.js?v=d0c9db1e';
-import {T, clamp, mesh, ustu} from './temel.js?v=d0c9db1e';
-import {LOTS, HOME, OFFICE, SHOPS, PARK} from './yerler.js?v=d0c9db1e';
-import {SOK, SOKW, DOGU} from './yol.js?v=d0c9db1e'; import {adCiz} from './levha.js?v=d0c9db1e';
+import {JP} from './ulke.js?v=3ed281ce';
+import {T, clamp, mesh, ustu} from './temel.js?v=3ed281ce';
+import {LOTS, HOME, OFFICE, SHOPS, PARK} from './yerler.js?v=3ed281ce';
+import {SOK, SOKW, DOGU} from './yol.js?v=3ed281ce'; import {adCiz} from './levha.js?v=3ed281ce';
 const C = 4, R = 580, N = Math.ceil(2 * R / C), hc = v => Math.floor((v + R) / C), mr = i => (i + .5) * C - R;
 /* oyunun kendi sokakları */
 const bizim = (x, z, span) => { const a = Math.abs(z); if (x > 181 && x < 209) return a < 5.5 ? (span ? 1 : 0) : a < 53 ? 0 : 2; if (a < 8.8 && x > -172 && x < 294) return a < 4.6 ? 1 : 1.7; if (a < 49 && Math.abs(Math.abs(x) - 75) < 6.6) return 1; if (x > -172 && x < 172 && Math.abs(a - SOK[0]) < SOKW[0] / 2 + 1) return 1; if (x > 216 && x < 293 && Math.abs(a - DOGU[0]) < 3.4) return 1; if (Math.abs(x - 290) < 3 && a < 53) return 1; return 2; };

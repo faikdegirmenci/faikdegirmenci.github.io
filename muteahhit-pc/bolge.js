@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=d0c9db1e';
-import {agacAl} from './orman.js?v=d0c9db1e'; import {daglarYap} from './daglar.js?v=d0c9db1e';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=d0c9db1e';
-import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=d0c9db1e'; import {caddeKur} from './caddejp.js?v=d0c9db1e'; import {trenKur, hatta} from './tren.js?v=d0c9db1e'; import {JPKANJI} from './jpgeo.js?v=d0c9db1e'; import {GECE} from './cephe.js?v=d0c9db1e'; import {JP} from './ulke.js?v=d0c9db1e'; import {tapinak} from './japonsokak.js?v=d0c9db1e'; import {tabelaIsik} from './ince.js?v=d0c9db1e';
-import {mergeGeometries} from './kit.js?v=d0c9db1e';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=d0c9db1e';
+import {AGAC, sertMi} from './yol.js?v=3ed281ce';
+import {agacAl} from './orman.js?v=3ed281ce'; import {daglarYap} from './daglar.js?v=3ed281ce';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=3ed281ce';
+import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=3ed281ce'; import {caddeKur} from './caddejp.js?v=3ed281ce'; import {trenKur, hatta} from './tren.js?v=3ed281ce'; import {JPKANJI} from './jpgeo.js?v=3ed281ce'; import {GECE} from './cephe.js?v=3ed281ce'; import {isikSil} from './isiklar.js?v=3ed281ce'; import {JP} from './ulke.js?v=3ed281ce'; import {tapinak} from './japonsokak.js?v=3ed281ce'; import {tabelaIsik} from './ince.js?v=3ed281ce';
+import {mergeGeometries} from './kit.js?v=3ed281ce';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=3ed281ce';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},
@@ -75,7 +75,7 @@ export function dress(scene, {city, region, sea, month, ilce}, winter, H = null)
   if (q.degirmen && !H) for (const [x, z] of [[-140, 142], [-100, 150], [120, 145]]) { const y = q.terrace * 2; mesh(g, new T.CylinderGeometry(3, 3.6, 9, 18), M.white, x, y + 4.5, z); mesh(g, new T.ConeGeometry(3.5, 3, 18), M.roof, x, y + 10.5, z); for (let i = 0; i < 4; i++) { const o = bx(g, M.wood, .5, 14, .15, x, y + 8.4, z - 3.6); o.rotation.z = i * Math.PI / 4 + .3; } }
   if (HM) { HM.B.done(g); solids.push(...HM.solids); } const kal = HM ? g.children.filter(o => o.isMesh && (o.renderOrder || o.userData.kalsin)) : []; B.done(g); birlestir(g, [dag, ...kal]); dondur(g); g.updateMatrixWorld = () => {}; setSkin(solids);
   if (HM?.ince) ORMAN.push(HM.ince); /* dükkânların üstü daire: belediye tek başına durur */ for (const [i] of SHOPS) if (i !== 15) { const L = LOTS[i], G = new T.Group(); G.position.set(L.x, 4.33, L.z - L.s * 4); G.rotation.y = L.s > 0 ? 0 : P; ustKur(G, q, {snow, region, no: i}); g.add(G); birlestir(G); dondur(G); G.updateMatrixWorld(true); G.updateMatrixWorld = () => {}; }
-  return {q, snow, H, tren, levha: HM?.levha, komsu: (g, no, sert) => komsuKur(g, q, {snow, region, no, sert}), eskiJ: JP ? (g, no, sert) => eskiKur(g, q, {snow, region, no, sert}) : null, agac: trees, duran: HM?.duran ?? [], lamba: HM?.lamba ?? [], isik(v) { GECE.value = v; tabelaIsik(v); }, remove() { tren?.kaldir(); scene.remove(g); g.traverse(o => { if (o.isInstancedMesh || o.isBatchedMesh) o.dispose(); else if (o.isMesh && (o.parent === g || o.userData.kalsin)) o.geometry.dispose(); }); }};
+  return {q, snow, H, tren, levha: HM?.levha, komsu: (g, no, sert) => komsuKur(g, q, {snow, region, no, sert}), eskiJ: JP ? (g, no, sert) => eskiKur(g, q, {snow, region, no, sert}) : null, agac: trees, duran: HM?.duran ?? [], lamba: HM?.lamba ?? [], isik(v) { GECE.value = v; tabelaIsik(v); }, remove() { for (const k of ['tabela', 'tren', 'otomat', 'neon']) isikSil(k); tren?.kaldir(); scene.remove(g); g.traverse(o => { if (o.isInstancedMesh || o.isBatchedMesh) o.dispose(); else if (o.isMesh && (o.parent === g || o.userData.kalsin)) o.geometry.dispose(); }); }};
 }
 /* çok uzaktaki ağaç: birkaç büyük yaprak kartı ve beş köşeli gövde */
 function kabaAgac(yap, asil, k) { yap.computeBoundingBox(); const b = yap.boundingBox, W = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), g = new T.BufferGeometry(), p = [], n = [], u = [], ix = [], q = yap.attributes.position;

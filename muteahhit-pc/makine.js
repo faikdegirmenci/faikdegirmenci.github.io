@@ -1,8 +1,8 @@
 /* ================= MAKİNELER: hafriyat kamyonu, mikser, beton pompası, makaslı platform, kule vinç, şantiye malzemesi ================= */
-import {T, M, clamp, lerp, mesh, bx, rbox, colorMat, birlestir, boxes, board, sign, seeded, tekerler, yerel} from './temel.js?v=d0c9db1e';
-import {sari, koyu, palet, celik, asinmis, camK, prof, egri, pim} from './kepce.js?v=d0c9db1e';
-import {modelKoy} from './model.js?v=d0c9db1e';
-import {kirlet} from './gorunum.js?v=d0c9db1e';
+import {T, M, clamp, lerp, mesh, bx, rbox, colorMat, birlestir, boxes, board, sign, seeded, tekerler, yerel} from './temel.js?v=3ed281ce';
+import {sari, koyu, palet, celik, asinmis, camK, prof, egri, pim} from './kepce.js?v=3ed281ce';
+import {modelKoy} from './model.js?v=3ed281ce';
+import {kirlet} from './gorunum.js?v=3ed281ce';
 const P = Math.PI, turuncu = colorMat(0xd9541a, {roughness: .4, metalness: .15}), beyaz = colorMat(0xeceae4, {roughness: .38, metalness: .1}), lacivert = colorMat(0x1f3f6d, {roughness: .4, metalness: .2}), lastik = colorMat(0x17181a, {roughness: .93}), jant = colorMat(0xb4babf, {metalness: .75, roughness: .35}), kasaM = colorMat(0x8f979d, {metalness: .45, roughness: .5}), far = colorMat(0xf4f7ff, {emissive: 0xffffff, emissiveIntensity: .55, roughness: .1}), stop = colorMat(0xb0170f, {emissive: 0xff2010, emissiveIntensity: .35}), sinyal = colorMat(0xe8871a, {emissive: 0xff8a10, emissiveIntensity: .3}), kirmizi = colorMat(0xb02a20, {roughness: .45, metalness: .2});
 /* satın aldığın makine şirketinin turuncusuyla, kiralık olan başka renkle gelir */ export const sirketM = turuncu, kiralikM = colorMat(0x2f5f94, {roughness: .4, metalness: .15});
 /* tekerler: ön akslar tek, arka akslar çift. L: [x, y, z, döner mi] */
