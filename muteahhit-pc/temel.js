@@ -1,6 +1,6 @@
 /* ================= TEMEL: malzemeler, kutu toplayıcı, çarpışma, ses, insanlar ================= */
-import * as T from './three.module.min.js?v=72d43471'; import {JP} from './ulke.js?v=72d43471';
-import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=72d43471';
+import * as T from './three.module.min.js?v=b3537478'; import {JP} from './ulke.js?v=b3537478';
+import {mergeGeometries, GLTFLoader, MeshoptDecoder, loadAvatar, AvatarAnimator, loadClipSet, clipSkeletonFor} from './kit.js?v=b3537478';
 export {T};
 /* resim gelmezse yeniden istenir: kapkara duvar, desensiz yol kalmaz */
 { const asil = T.ImageLoader.prototype.load; T.ImageLoader.prototype.load = function (u, ok, pr, er) { let n = 0; const dene = () => asil.call(this, u, ok, pr, e => n++ < 6 ? setTimeout(dene, 300 * 1.8 ** n + Math.random() * 300) : er?.(e)); return dene(); }; }
@@ -178,4 +178,4 @@ export const blocked = (x, z, y0, y1, r) => near(x, z, b => x + r > b.x0 && x - 
 export function floorAt(x, z, top, r, base) { let y = base; near(x, z, b => { if (x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && b.y1 <= top && b.y1 > y) y = b.y1; }); return y; }
 
 /* --- ses: kayıtlar, sürekli sesler ve müzik sesler.js'te --- */
-export {SND, sfx, hum, tone, noiseHit, cal} from './sesler.js?v=72d43471';
+export {SND, sfx, hum, tone, noiseHit, cal} from './sesler.js?v=b3537478';

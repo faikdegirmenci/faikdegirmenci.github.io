@@ -1,7 +1,7 @@
 /* ================= YIKIM: eski bina parça parça kopar, düşer, birbirinin üstüne yığılır =================
    Her parçanın değişmeyen bir numarası, kopma sırası ve ağırlık merkezi var. Duvar ızgarası hafif eğri kesilir, komşu parçaların köşeleri aynıdır: ayaktayken ek yeri görünmez.
    Yalnız havadaki parçalar hesaplanır. Duranların yeri bir dokuda saklanır, hepsi bir iki çizimde çıkar. */
-import {T, M, clamp, lerp, seeded, cal, noiseHit, GOZ} from './temel.js?v=72d43471';
+import {T, M, clamp, lerp, seeded, cal, noiseHit, GOZ} from './temel.js?v=b3537478';
 const P = Math.PI, W = 192, rs = (a, b) => a + Math.random() * (b - a), v = new T.Vector3(), w = new T.Vector3(), q = new T.Quaternion(), q2 = new T.Quaternion(), YU = new T.Vector3(0, 1, 0);
 const KOD = `mat4 pm_(){int n=int(aNo+.5)*3;ivec2 s=ivec2(n%${W},n/${W});vec4 a=texelFetch(tM,s,0),b=texelFetch(tM,s+ivec2(1,0),0),c=texelFetch(tM,s+ivec2(2,0),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}\n`;
 const yama = (m, tM, ad) => { m.onBeforeCompile = s => { s.uniforms.tM = tM; s.vertexShader = 'attribute float aNo;uniform highp sampler2D tM;\n' + KOD + s.vertexShader.replace('#include <beginnormal_vertex>', 'mat4 pM=pm_();vec3 objectNormal=mat3(pM)*normal;').replace('#include <begin_vertex>', (ad === 'd' ? 'mat4 pM=pm_();' : '') + 'vec3 transformed=(pM*vec4(position,1.)).xyz;'); }; m.customProgramCacheKey = () => 'yikim' + ad; return m; };
