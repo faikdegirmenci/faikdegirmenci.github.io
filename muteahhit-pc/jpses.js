@@ -1,6 +1,6 @@
 /* ================= TOKYO'NUN SESİ: tren, peron anonsu, kapı çanı, kalkış ezgisi, karga, ağustos böceği, akşam çanı =================
    Tren kaydı Japonya'dan (Chichibu, CC0). Ezgiler bu oyun için yazıldı; akşam çanı Dvořák'ın 1893 tarihli Largo'sudur, Tokyo'nun semtleri her akşam böyle çalar. */
-import {ortamSes, sesKolu, tone} from './sesler.js?v=3ed281ce';
+import {ortamSes, sesKolu, tone} from './sesler.js?v=c470d0c3';
 const kis = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 let JB = null, JL = null, ist = 0; const parca = (ad, {v = 1, yon = 0, gec = 0, boguk = 20000, hiz = 1} = {}) => { const k = sesKolu(); if (!k) return; if (!ist) { ist = 1; Promise.all([fetch('./ses/jp.json').then(r => r.json()), fetch('./ses/jp.webm').then(r => r.arrayBuffer()).then(b => k.ac.decodeAudioData(b))]).then(([l, b]) => { JL = l; JB = b; }).catch(() => {}); } if (!JB) return; const L = JL[ad], i = L[Math.random() * L.length | 0], s = k.ac.createBufferSource(), g = k.ac.createGain(), f = k.ac.createBiquadFilter(), p = k.ac.createStereoPanner(); s.buffer = JB; s.playbackRate.value = hiz * rnd(.95, 1.04); g.gain.value = v; f.type = 'lowpass'; f.frequency.value = boguk; p.pan.value = kis(yon, -1, 1); s.connect(f); f.connect(p); p.connect(g); g.connect(k.ortam); s.start(k.ac.currentTime + gec, i[0], i[1]); };
 /* hoparlörden çan: vurulur, sönerken titrer, iki yankısı gelir */

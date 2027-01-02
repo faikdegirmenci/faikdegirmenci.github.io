@@ -1,6 +1,6 @@
 /* ================= İÇ MEKÂNLAR: ev, ofis ve kahvehane önü ================= */
-import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=3ed281ce';
-import {BULUNTU, buluntuModel} from './buluntu.js?v=3ed281ce'; import {JP} from './ulke.js?v=3ed281ce'; import {m_, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ, futon} from './japonesya.js?v=3ed281ce';
+import {T, M, rnd, bx, mesh, koy, person, rbox, colorMat, sign, board, birlestir, seeded, tazele, GOZ} from './temel.js?v=c470d0c3';
+import {BULUNTU, buluntuModel} from './buluntu.js?v=c470d0c3'; import {JP} from './ulke.js?v=c470d0c3'; import {m_, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ, futon} from './japonesya.js?v=c470d0c3';
 /* uzaktan görünmeyen iç eşyalar kapanır */
 export const YAKIN = [], yakinAdim = me => { const t = performance.now(); for (const [g, x, z, r = x === -140 ? 50 : 24] of YAKIN) { g.visible = !g.userData.kapali && Math.hypot(me.x - x, me.z - z) < r; if (g.visible) ufakla(g, x, z, t, r); } };
 /* sokaktan bakınca camın arkasındaki ufak eşya seçilmez: vazo, kitap, tabak çizilmez, koltukla perde kalır. İçeri girince hepsi yerinde */

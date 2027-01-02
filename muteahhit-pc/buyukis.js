@@ -1,9 +1,9 @@
 /* ================= BÜYÜK İŞLER: devlet yolu, tünel, otoyol =================
    Şantiye kentin dışında ayrı bir vadide kurulur; işler gerçekte hangi sırayla yapılıyorsa o sırayla ilerler.
    Kaynaklar: Karayolları Teknik Şartnamesi başlıkları, Tünel İşleri şartnamesi, NATM ders notları. Yol ekseni z boyunca, yol kotu 0 */
-import {T, M, clamp, lerp, seeded, mesh, bx, colorMat, person, sign, board, tazele, birlestir, GECEU, GECEG} from './temel.js?v=3ed281ce';
-import {isinM, isinG, tozBulutu} from './hava.js?v=3ed281ce';
-import {parca, parcaCok, parcaHazir, boya} from './parca.js?v=3ed281ce'; import {kamyon, silindir} from './makine.js?v=3ed281ce'; import {excavator} from './kepce.js?v=3ed281ce'; import {usta} from './usta.js?v=3ed281ce'; import {agacAl} from './orman.js?v=3ed281ce'; import {ekSoz} from './replikler.js?v=3ed281ce'; import {suM} from './koprusan.js?v=3ed281ce';
+import {T, M, clamp, lerp, seeded, mesh, bx, colorMat, person, sign, board, tazele, birlestir, GECEU, GECEG} from './temel.js?v=c470d0c3';
+import {isinM, isinG, tozBulutu} from './hava.js?v=c470d0c3';
+import {parca, parcaCok, parcaHazir, boya} from './parca.js?v=c470d0c3'; import {kamyon, silindir} from './makine.js?v=c470d0c3'; import {excavator} from './kepce.js?v=c470d0c3'; import {usta} from './usta.js?v=c470d0c3'; import {agacAl} from './orman.js?v=c470d0c3'; import {ekSoz} from './replikler.js?v=c470d0c3'; import {suM} from './koprusan.js?v=c470d0c3';
 export const CZ = -3000, MA = 'by_makine', YA = 'by_yapi', TBOY = 118, YUZ = 72; const P = Math.PI, KSARI = 0xf4c021;
 export const yum = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, m4 = (x, y, z, ry = 0, k = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), Array.isArray(k) ? new T.Vector3(...k) : new T.Vector3(k, k, k));
 export const boyali = (h, renk = KSARI) => { h.hazir.then(() => boya(h, 'boya', renk, 0, true)); return h; };

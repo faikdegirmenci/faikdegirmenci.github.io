@@ -1,7 +1,7 @@
 /* ================= TOKYO'DA BİZİM CADDE =================
    Türkiye düzeninden ayrılan ne varsa burada: aralara giren dar binalar, dolu ve boş arsaların görünüşü, kaldırım, korkuluk, çit bitkisi, bayraklar. */
-import {T, M, seeded, mesh, bx, boxes, board, colorMat, birlestir} from './temel.js?v=3ed281ce';
-import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS} from './yerler.js?v=3ed281ce'; import {GIRIS, YAN, AGAC, LAMBA, DIREK, CEP, kaldirimY, KAL} from './yol.js?v=3ed281ce'; import {GECE} from './cephe.js?v=3ed281ce'; import {isikKoy} from './isiklar.js?v=3ed281ce'; import {mergeGeometries} from './kit.js?v=3ed281ce'; import {JFONT} from './jpyazi.js?v=3ed281ce';
+import {T, M, seeded, mesh, bx, boxes, board, colorMat, birlestir} from './temel.js?v=c470d0c3';
+import {LOTS, HOME, OFFICE, SHOPS, PLOT_IDS} from './yerler.js?v=c470d0c3'; import {GIRIS, YAN, AGAC, LAMBA, DIREK, CEP, kaldirimY, KAL} from './yol.js?v=c470d0c3'; import {GECE} from './cephe.js?v=c470d0c3'; import {isikKoy} from './isiklar.js?v=c470d0c3'; import {mergeGeometries} from './kit.js?v=c470d0c3'; import {JFONT} from './jpyazi.js?v=c470d0c3';
 const P = Math.PI, h_ = (i, k) => seeded(i * 3.7 + 1, k * 5.3 + 2);
 export const doku = (w, h, f, srgb = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; f(g, w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const nn = g => { const k = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(k.attributes)) if (!['position', 'normal', 'uv'].includes(a)) k.deleteAttribute(a); return k; };

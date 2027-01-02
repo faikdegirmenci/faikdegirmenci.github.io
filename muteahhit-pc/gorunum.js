@@ -1,7 +1,7 @@
 /* ================= GÖRÜNÜM: ıslak zeminde yansıma, yıpranmış asfalt, gece farları ve ışık huzmeleri, sinema odağı ================= */
-import {T, M, clamp, lerp, mesh} from './temel.js?v=3ed281ce';
-import {VignetteEffect} from './kit.js?v=3ed281ce';
-import {mergeGeometries} from './kit.js?v=3ed281ce'; import {LU, YANSI} from './isiklar.js?v=3ed281ce';
+import {T, M, clamp, lerp, mesh} from './temel.js?v=c470d0c3';
+import {VignetteEffect} from './kit.js?v=c470d0c3';
+import {mergeGeometries} from './kit.js?v=c470d0c3'; import {LU, YANSI} from './isiklar.js?v=c470d0c3';
 const bosT = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); bosT.needsUpdate = true;
 export const YER_ = {is: {value: 0}, yag: {value: 0}, za: {value: 0}, yt: {value: bosT}, ym: {value: new T.Matrix4()}, ya: {value: 0}};
 const GUR = `

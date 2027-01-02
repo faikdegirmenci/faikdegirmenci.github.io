@@ -1,12 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=3ed281ce';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=3ed281ce';
-import {YUK} from './makine.js?v=3ed281ce';
-import {Dokum} from './dokum.js?v=3ed281ce';
-import {KALIN} from './beton.js?v=3ed281ce';
-import {usta as ustaYap} from './usta.js?v=3ed281ce'; import {kirisIsi, KIRIS_IS} from './japonev.js?v=3ed281ce';
-import {YIS, yoreIsler} from './yoreis.js?v=3ed281ce'; import {KIS, kopruIsler} from './koprusan.js?v=3ed281ce'; import {BIC} from './buyukis.js?v=3ed281ce'; import {buyukIsler} from './buyukel.js?v=3ed281ce';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=c470d0c3';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=c470d0c3';
+import {YUK} from './makine.js?v=c470d0c3';
+import {Dokum} from './dokum.js?v=c470d0c3';
+import {KALIN} from './beton.js?v=c470d0c3';
+import {usta as ustaYap} from './usta.js?v=c470d0c3'; import {kirisIsi, KIRIS_IS} from './japonev.js?v=c470d0c3'; import {norIsler, PATLAT_IS, DUVAR_IS} from './noris.js?v=c470d0c3'; import {NO} from './ulke.js?v=c470d0c3';
+import {YIS, yoreIsler} from './yoreis.js?v=c470d0c3'; import {KIS, kopruIsler} from './koprusan.js?v=c470d0c3'; import {BIC} from './buyukis.js?v=c470d0c3'; import {buyukIsler} from './buyukel.js?v=c470d0c3';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},
@@ -14,7 +14,7 @@ export const IS = {
   crane: {ad: 'Kule vinç', tus: 'Fare: kancayı gezdir   ·   Sol tık: yükü al, yeşil yere indir   ·   E: ekibe bırak', sure: 48},
   paint: {ad: 'Cephe boyası', tus: 'Fare: ruloyu gezdir   ·   Sol tuş basılı: boya   ·   Q: boş yer   ·   E: ekibe bırak', sure: 42},
 };
-IS.kiris = KIRIS_IS; Object.assign(IS, YIS, KIS, BIC);
+IS.kiris = NO ? DUVAR_IS : KIRIS_IS; IS.patlat = PATLAT_IS; Object.assign(IS, YIS, KIS, BIC);
 export function isler(X) {
   const {scene, cam, me, $, hint, puff} = X, v = new T.Vector3(), w = new T.Vector3(), PC = () => X.PC();
   /* --- ortak parçalar --- */
@@ -124,6 +124,6 @@ export function isler(X) {
   }
   const T0 = new T.Vector3(), T1 = new T.Vector3();
   const YORE = yoreIsler(X, {vurgu, sac, gezgin, bak, seriYap, kadran, cerceve}), KOPRU = kopruIsler(X, {vurgu, sac, gezgin, bak, seriYap, kadran, cerceve}), BUYUK = buyukIsler(X, {vurgu, sac, bak, seriYap, kadran});
-  const kiris = kirisIsi(X, {vurgu, sac, bak, seriYap, kadran, cerceve});
-  return {ac(k, p, j, st) { bak.ilk = true; return {kiris, dig: kaz, pour: dok, crane: vinc, paint: boya, ...YORE, ...KOPRU, ...BUYUK}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
+  const NR = NO ? norIsler({...X, duyar: X.duyar, scene, puff}, {vurgu, sac, bak, seriYap, kadran, cerceve}) : null, kiris = NO ? NR.duvar : kirisIsi(X, {vurgu, sac, bak, seriYap, kadran, cerceve});
+  return {ac(k, p, j, st) { bak.ilk = true; return {kiris, patlat: NR?.patlat, dig: kaz, pour: dok, crane: vinc, paint: boya, ...YORE, ...KOPRU, ...BUYUK}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
 }

@@ -1,6 +1,6 @@
 /* ================= JAPON EVİNİN İÇİ: satış turunda döşenen örnek kat. Ölçüler tur.js'teki daireyle aynı, kamera yerleri değişmez ================= */
-import {T, M, bx, mesh, koy, rbox, colorMat, birlestir, clamp} from './temel.js?v=3ed281ce';
-import {EV} from './ic.js?v=3ed281ce'; import {wall} from './dunya.js?v=3ed281ce'; import {JFONT} from './jpyazi.js?v=3ed281ce'; import {m_, tx, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ} from './japonesya.js?v=3ed281ce';
+import {T, M, bx, mesh, koy, rbox, colorMat, birlestir, clamp} from './temel.js?v=c470d0c3';
+import {EV} from './ic.js?v=c470d0c3'; import {wall} from './dunya.js?v=c470d0c3'; import {JFONT} from './jpyazi.js?v=c470d0c3'; import {m_, tx, tatamiM, shoji, fusuma, minder, bonsai, kure, hasir, kanepe, masaJ} from './japonesya.js?v=c470d0c3';
 const P = Math.PI, {hali, tablo, avize, beyaz, siyah, krom, mese, ceviz, tas, tavan, dok} = EV;
 export function daireDoseJ(balkon) {
   const g = new T.Group(), s = new T.Group(); g.add(s); const parke = M.wood, duvarM = m_(0xf2eee4, {roughness: .95}), sut = m_(0xc69a66, {roughness: .6});
