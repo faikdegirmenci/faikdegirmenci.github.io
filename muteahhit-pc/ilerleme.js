@@ -1,7 +1,8 @@
 /* ================= İLERLEME: unvan, günün işi, gün özeti, alet ustalığı ve Hedefler ekranı =================
    Oyuncunun önünde her an beş hedef durur: elindeki iş, bugün, bu bina, sonraki unvan, yedi bölge. */
-import {clamp, sfx, tone} from './temel.js?v=9c074591';
-import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=9c074591';
+import {JP} from './ulke.js?v=94ff269b';
+import {clamp, sfx, tone} from './temel.js?v=94ff269b';
+import {BULUNTU, buluntuAd, neCikar} from './buluntu.js?v=94ff269b';
 export const UNVAN = [
   {ad: 'Çırak', p: 0, renk: '#7d93b8', is: 'Kiralık makineyle çalışırsın, elle işi sen yaparsın.', odul: []},
   {ad: 'Kalfa', p: 120, renk: '#f0641e', is: 'Artık kendi kepçen var.', odul: [['Kendi kepçen', 'Kazı hızlanır, kira ödemezsin']], ver: PC => PC.hediye('kepce')},
@@ -15,6 +16,7 @@ export const ALET = {
   dig: {ad: 'Kepçe', L: [['genis', 'Geniş kova', 'Dokuz yerine altı kepçede biter'], ['hizli', 'Hızlı kol', 'Kol %20 daha hızlı döner'], ['goz', 'Keskin göz', 'Kadranın yeşil bölgesi genişler'], ['kaya', 'Kaya kırıcı', 'Kaya tek tıkta kırılır']]},
   pour: {ad: 'Beton hortumu', L: [['kalin', 'Kalın hortum', 'Beton %30 daha hızlı dolar'], ['hafif', 'Hafif hortum', 'Ekip peşinden daha çabuk gelir'], ['basinc', 'Güçlü pompa', 'Basınç iki kat çabuk artar'], ['mastar', 'Uzun mastar', 'Son rötuş yarı sürede biter']]},
   crane: {ad: 'Kule vinç', L: [['motor', 'Güçlü motor', 'Vinç %25 daha hızlı'], ['kanca', 'Mıknatıslı kanca', 'Tam isabet payı genişler'], ['denge', 'Dengeli halat', 'Yük daha az sallanır'], ['bag', 'Çabuk sapan', 'Yük anında bağlanır ve bırakılır']]},
+  ...(JP ? {kiris: {ad: 'Tokmak', L: [['agir', 'Ağır tokmak', 'Kiriş daha az vuruşla oturur'], ['goz', 'Keskin göz', 'Kadranın yeşil bölgesi genişler'], ['hizli', 'Hafif sap', 'Tokmak daha çabuk kalkar'], ['bag', 'Uzun anahtar', 'Cıvatayı sıkarken yeşil bölge genişler']]}} : {}),
   paint: {ad: 'Boya rulosu', L: [['genis', 'Geniş rulo', 'Rulo 40 santim uzar'], ['hizli', 'Hızlı platform', 'Sepet %25 daha hızlı'], ['dolu', 'Kalın tüy', 'Rulo çabuk genişler, geç daralır'], ['kol', 'Uzun sap', 'Platformu oynatmadan daha uzağa uzanırsın']]},
 };
 /* günün işleri: k olay adı, z zorluk (0 kolay, 1 orta, 2 zor), n kaç kez, olur: bugün yapılabilir mi */
@@ -73,7 +75,7 @@ export const ilerleme = X => {
     const k = K(), u = UNVAN[k.u], b = sonra(), g = k.gun, var_ = PC().C.pc.bulgu ?? {}, bl = PC().bolgeler(), nb = BOLGE.filter(r => bl[r]).length, J = X.binalar(), t = {Escape: () => { sfx.click(); kapa(); }, KeyG: () => { sfx.click(); kapa(); }}; g.L.forEach((_, i) => { t[i + 1] = () => { if (sec(i)) { sfx.click(); liste(); } }; });
     ac('liste', `<div class="hd"><section class="un">${rozet(k.u, 112)}<h2>${u.ad}</h2><p>${u.is}</p>${yolCubuk()}${b ? `<div class="sr"><small>Sırada</small><b>${b.ad}</b>${b.odul.map(([a, c]) => `<span><strong>${a}</strong>${c}</span>`).join('')}</div>` : ''}<ol>${UNVAN.map((q, i) => `<li class="${i < k.u ? 'g' : i === k.u ? 's' : ''}">${rozet(i, 30)}${q.ad}</li>`).join('')}</ol></section>
 <section class="or"><h3>Bugün${g.L[g.s]?.ok ? ', tamam' : ', birini seç'}</h3><div class="uclu">${g.L.map((q, i) => isKart(q, i)).join('')}</div><h3>${J.length > 1 ? 'Binaların' : 'Bu bina'}</h3>${J.length ? J.map(j => `<div class="bn"><div><b>${kis(j.ad)}</b><small>${kis(j.is)}</small></div><i class="yl">${j.eller.map(y => `<u class="y${y}"></u>`).join('')}</i><i class="cz"><u style="width:${j.oran * 100}%"></u></i></div>`).join('') : `<div class="bn"><div><b>Şu an binan yok</b><small>${kis(X.isYazi() || 'Yeni bir arsa bul')}</small></div></div>`}
-<h3>Yedi bölge, ${nb} / 7</h3><div class="tr7"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(PC().haritaSvg(bl, PC().here().city))}"><div>${BOLGE.map(r => `<span class="${bl[r] ? 'v' : ''}">${r}${bl[r] ? `<b>${bl[r]}</b>` : ''}</span>`).join('')}</div></div></section>
+<h3>${JP ? `Tokyo semtleri, ${Object.keys(bl).length} / 25` : `Yedi bölge, ${nb} / 7`}</h3><div class="tr7"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(PC().haritaSvg(bl, PC().here().city))}"><div>${(JP ? Object.keys(bl).length ? Object.keys(bl) : ['İlk teslimini bekliyor'] : BOLGE).map(r => `<span class="${bl[r] ? 'v' : ''}">${r}${bl[r] ? `<b>${bl[r]}</b>` : ''}</span>`).join('')}</div></div></section>
 <section class="sg2"><h3>Aletlerin</h3>${Object.keys(ALET).map(aletSatir).join('')}<h3>Buluntular, ${BULUNTU.filter(q => var_[q.k]).length} / ${BULUNTU.length}</h3><div class="bl">${BULUNTU.map(q => `<figure class="${var_[q.k] ? 'v' : ''}" title="${var_[q.k] ? kis(q.yazi) : ''}">${var_[q.k] ? `<img alt="" src="${X.resim(q.k)}">` : '<i>?</i>'}<figcaption>${var_[q.k] ? q.ad : q.bolge || 'Her yerde'}</figcaption></figure>`).join('')}</div><button class="yan" data-t="Escape"><kbd>G</kbd>Kapat</button></section></div>`, t);
   };
   /* --- olayları şantiyelerin hâlinden okur --- */

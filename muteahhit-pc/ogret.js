@@ -1,5 +1,5 @@
 /* ================= ÖĞRETME: Hasan Usta ilk binada adım adım yol gösterir ================= */
-import {ekSoz} from './replikler.js?v=9c074591';
+import {JP} from './ulke.js?v=94ff269b'; import {ekSoz} from './replikler.js?v=94ff269b';
 /* [ad, ne zaman çıkar, söz, tuşlar ve ne yapılacağı, ne zaman biter, {halka: parlatılan yer, sure: kendiliğinden geçme süresi, is: elde iş varken de görünür}] */
 const el = (k, D) => D.el === k && D.makine;
 const DERS = [
@@ -36,6 +36,8 @@ const DERS = [
   ['son', D => D.biten && D.bitti('ikinci') && !D.arsalar && !D.dev, 'Gerisi sende patron. Takılırsan P menüsünden beni yeniden çağır.', ['', 'Kolay gelsin'], () => false, {sure: 10}]
 ];
 for (const d of DERS) ekSoz('ogret_' + d[0], d[2]);
+/* Tokyo'nun iki ek dersi: yazıyla */
+if (JP) { const i = k => DERS.findIndex(d => d[0] === k); DERS.splice(i('isaret'), 0, ['tokyo', D => D.bos, 'Tokyo bize benzemez: sokak dört metre, arsa avuç içi, evler ahşap. Ama iş aynı iş, sağlam yapan kazanır.', ['', 'Sokağa bak'], () => false, {sure: 9}]); DERS.splice(i('vinc'), 0, ['kiris', D => el('kiris', D), 'İskelet günü! Mobil vinç kirişi yuvasına bıraktı. Tokmağı al, iğne yeşildeyken vur, sonra cıvatayı sık.', ['E', 'Tokmak sehpasının yanına git'], D => D.is || D.el !== 'kiris']); }
 const FARE = '<svg viewBox="0 0 24 30" width="19" height="24"><rect x="2" y="2" width="20" height="26" rx="10" fill="none" stroke="#152238" stroke-width="2.600"/><path d="M12 7v6" stroke="#152238" stroke-width="2.800" stroke-linecap="round"/></svg>';
 /* X: {$, durum(), kayit() → {kapali, g}, sakla(), sfx, ses(söz), sus(), konusuyor()} */
 export const ogretmen = X => {

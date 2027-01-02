@@ -1,7 +1,8 @@
 /* ================= DURAN ARAÇLAR VE KAPILAR: hepsi birkaç çizimde, istenen gruba eklenip çıkarılır ================= */
-import {asin} from './ayrinti.js?v=9c074591';
-import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=9c074591';
-import {modelKoy} from './model.js?v=9c074591'; import {yansit} from './yansima.js?v=9c074591'; import {odaKapi} from './oda.js?v=9c074591';
+import {JP} from './ulke.js?v=94ff269b';
+import {asin} from './ayrinti.js?v=94ff269b';
+import {T, M, clamp, lerp, mesh, colorMat, birlestir, addFixed, tazele, sfx, GOZ, golgeSay} from './temel.js?v=94ff269b';
+import {modelKoy} from './model.js?v=94ff269b'; import {yansit} from './yansima.js?v=94ff269b'; import {odaKapi} from './oda.js?v=94ff269b';
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), p = new T.Vector3(), s = new T.Vector3(), YOK = new T.Matrix4().makeScale(0, 0, 0), kol = new T.Color(), P = Math.PI;
 /* aynı modelin çok kopyası: her parça tek çizim */
 class Kopya {
@@ -14,7 +15,7 @@ class Kopya {
 class Uzak extends Kopya { constructor(...a) { super(...a); this.G = []; this.im = ''; for (const {I} of this.par) golgeSay(I); } al() { return 0; } koy() {} sil() {}
   yaz(G) { let yk = 0; for (let i = 0; i < G.length; i++) if (G[i].yk) [G[i], G[yk++]] = [G[yk], G[i]]; /* gölgesi düşecek yakınlar başa */ let im = G.length + ':' + yk + ':'; for (const a of G) im += a.no + ','; if (im === this.im) return; this.im = im; const n = Math.min(G.length, this.n); for (const {I, L, bo} of this.par) { for (let i = 0; i < n; i++) L.forEach((l, k) => { I.setMatrixAt(i * L.length + k, m2.multiplyMatrices(G[i].M, l)); if (bo) I.setColorAt(i * L.length + k, kol.setHex(G[i].renk)); }); I.count = n * L.length; I.userData.yk = Math.min(n, yk) * L.length; I.instanceMatrix.needsUpdate = true; if (bo && I.instanceColor) I.instanceColor.needsUpdate = true; } } }
 let NO = 0;
-const RENK = [0xf1efe8, 0x9aa0a6, 0x2b3038, 0xc23a2e, 0x2a64ad, 0xe9e4d6, 0x4b5a4e, 0x7a1f2b, 0xb9bfc6, 0x1d3a5a];
+const RENK = JP ? [0xf3f3f0, 0xd9dcdf, 0x17191c, 0xf3f3f0, 0x9aa0a6, 0x22262b, 0xe9e6dc, 0x2f4156, 0xb9bfc6, 0x6b2f2b, 0xf1efe8, 0xc9d6c4] : [0xf1efe8, 0x9aa0a6, 0x2b3038, 0xc23a2e, 0x2a64ad, 0xe9e4d6, 0x4b5a4e, 0x7a1f2b, 0xb9bfc6, 0x1d3a5a];
 export class Park {
   constructor(sahne, car, sade) { this.g = new T.Group(); sahne.add(this.g); const tur = ['oto', 'hb', 'ticari', 'suv']; this.yakin = tur.map(k => new Kopya(this.g, car(0xffffff, k, true), 14, true)); this.uzak = tur.map(k => new Uzak(this.g, sade(k), 130, true)); this.yakinG = [...this.yakin, ...this.uzak].flatMap(k => k.par.map(p => p.I)); this.gr = new Map(); this.t = 0; }
   /* L: [x, z, yön, tohum]; list: çarpışma listesi */

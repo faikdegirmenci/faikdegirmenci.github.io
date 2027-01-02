@@ -1,7 +1,7 @@
 /* ================= YOLLAR: sokaklar, kaldırımlar, her binanın kendi girişi, park yerleri ================= */
-import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=9c074591';
-import {mergeGeometries} from './kit.js?v=9c074591';
-import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=9c074591';
+import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=94ff269b';
+import {mergeGeometries} from './kit.js?v=94ff269b';
+import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=94ff269b';
 /* s: yolun hangi yanı, a-b: kaldırımın kesildiği aralık, k: ne girişi */
 const loc = (L, a, b) => { const p = L.x + L.s * a, q = L.x + L.s * b; return [Math.min(p, q), Math.max(p, q)]; };
 export const GIRIS = [...PLOT_IDS.map(i => [i, 'santiye', 4.7, 13.4]), [HOME, 'ev', 7, 15.4], [OFFICE, 'ofis', 8, 14.6], [PARK, 'dukkan', 3.4, 9.6], ...SHOPS.map(s => [s[0], 'dukkan', 10.4, 15.2])].map(([i, k, p, q]) => { const L = LOTS[i], [a, b] = loc(L, p, q); return {i, k, s: L.s, a, b, L}; }); for (const s of [-1, 1]) for (let x = -178; x > -250; x -= 21) GIRIS.push({i: -1, k: 'bati', s, a: x + 3.4, b: x + 6.8, L: null}); // batıdaki evlerin park yeri
@@ -11,7 +11,7 @@ const KAPI_ONU = [HOME, OFFICE, ...SHOPS.map(s => s[0])].map(i => [LOTS[i].x, LO
 const dolu = []; const yer = (x, s, r, ara) => !icinde(x, s, r) && !(s < 0 && Math.abs(x) < 2.6 + r) && !dolu.some(d => d[1] === s && Math.abs(d[0] - x) < ara + (d[2] ?? 0));
 const kay = (l, r, ara, en = 0) => l.flatMap(([x, s]) => { for (let d = 0; d < 9; d += .5) for (const k of d ? [1, -1] : [1]) if (yer(x + k * d, s, r, ara)) { dolu.push([x + k * d, s, en]); return [[x + k * d, s]]; } return []; });
 const dizi = (a, b, adim, kaydir = 0) => { const l = []; for (const s of [-1, 1]) for (let x = a + kaydir; x < b; x += adim) l.push([x, s]); return l; };
-export const LAMBA = kay([...dizi(-176, 178, 24, 12), ...dizi(228, 296, 24)], 1.1, 4), BANK = kay([-60, -30, 40, 95, -120, 128].flatMap(x => [[x, -1], [x, 1]]), 1.4, 2.4, 1), AGAC = kay([...dizi(-176, 178, 24), ...dizi(216, 296, 24)], 2.6, 3.4);
+export const LAMBA = kay([...dizi(-176, 178, 24, 12), ...dizi(228, 296, 24)], 1.1, 4), BANK = kay([-60, -30, 40, 95, -120, 128].flatMap(x => [[x, -1], [x, 1]]), 1.4, 2.4, 1), AGAC = kay([...dizi(-176, 178, 24), ...dizi(216, 296, 24)], 2.6, 3.4), /* Japonya'da caddenin iki yanında elektrik direği */ DIREK = window.ULKE === 'jp' ? kay([...dizi(-168, 176, 30, 6)], .5, 1.6) : [];
 /* sert zemin: ot bitmez, ağaç dikilmez */
 export const SERT = []; const sert = (x0, x1, z0, z1) => SERT.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)]); export const sertMi = (x, z, r = 0) => SERT.some(q => x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r);
 /* kaldırımda yürüyenin ayağının altı: girişlerde rampadan iner */
@@ -30,7 +30,7 @@ export function yollar(town, B, D, dis) {
   const B0 = B, yol = (x0, x1, z0, z1, m = M.asphalt, B2 = B0) => { B2.box(m, x1 - x0, .1, z1 - z0, (x0 + x1) / 2, m === M.asphalt ? -.07 : -.07, (z0 + z1) / 2, false); sert(x0, x1, z0, z1); };
   yol(IC.x, 182, -6, 6); yol(-408, IC.x, -6, 6, M.asphalt, D); yol(208, 294, -6, 6); for (const x of YAN) for (const s of [-1, 1]) { yol(x - 5, x + 5, s > 0 ? 6 : -IC.z, s > 0 ? IC.z : -6); yol(x - 5, x + 5, s > 0 ? IC.z : -96, s > 0 ? 96 : -IC.z, M.asphalt, D); }
   for (let x = -400; x < 176; x += 7) if (Math.abs(Math.abs(x) - 75) > 9) (x < IC.x + 2 ? D : B).box(M.line, 3, .02, .18, x, .03, 0, false); for (let x = 212; x < 292; x += 7) B.box(M.line, 3, .02, .18, x, .03, 0, false);
-  for (const q of YAN) for (const s of [-1, 1]) { for (let z = 14; z < 94; z += 6) if (!SOK.some(k => Math.abs(z - k) < 5)) (z > 48 ? D : B).box(M.line, .16, .02, 2.6, q, .03, s * z, false); for (let i = -4; i < 5; i++) B.box(M.line, .5, .02, 2.4, q + i * 1.02, .03, s * 7.5, false); B.box(M.line, 4.4, .02, .3, q + s * 2.5, .03, s * 10, false); /* dur çizgisi caddeye çıkan şeritte */ }
+  for (const q of YAN) for (const s of [-1, 1]) { for (let z = 14; z < 94; z += 6) if (!SOK.some(k => Math.abs(z - k) < 5)) (z > 48 ? D : B).box(M.line, .16, .02, 2.6, q, .03, s * z, false); for (let i = -4; i < 5; i++) B.box(M.line, .5, .02, 2.4, q + i * 1.02, .03, s * 7.5, false); B.box(M.line, 4.4, .02, .3, q + s * 2.5 * (window.ULKE === 'jp' ? -1 : 1), .03, s * 10, false); /* dur çizgisi caddeye çıkan şeritte */ }
   for (const x of [-67, 67]) for (let i = -5; i < 6; i++) B.box(M.line, 2, .02, .5, x, .03, i, false);
   for (const [a, b, s] of CEP) { B.box(M.paving, b - a, .012, 1.92, (a + b) / 2, .024, s * 5.04, false); B.box(M.line, b - a, .012, .1, (a + b) / 2, .03, s * 4.08, false); for (const x of [a, b]) B.box(M.line, .09, .012, 1.9, x, .031, s * 5.04, false); }
   /* ana cadde kaldırımı: her girişte kesilir, iki yanı rampayla iner */

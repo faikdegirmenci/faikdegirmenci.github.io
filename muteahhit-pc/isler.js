@@ -1,12 +1,12 @@
 /* ================= ELLE İŞLER: kazı, beton, vinç, boya =================
    Her iş 30-40 saniye sürer. Geri sayım yok; tam isabet seriyi, seri de makineyi hızlandırır. */
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=9c074591';
-import {BC, FH, DEEP, DIG} from './santiye.js?v=9c074591';
-import {YUK} from './makine.js?v=9c074591';
-import {Dokum} from './dokum.js?v=9c074591';
-import {KALIN} from './beton.js?v=9c074591';
-import {usta as ustaYap} from './usta.js?v=9c074591';
-import {YIS, yoreIsler} from './yoreis.js?v=9c074591'; import {KIS, kopruIsler} from './koprusan.js?v=9c074591'; import {BIC} from './buyukis.js?v=9c074591'; import {buyukIsler} from './buyukel.js?v=9c074591';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, sfx, tone, noiseHit, hum, colorMat, person} from './temel.js?v=94ff269b';
+import {BC, FH, DEEP, DIG} from './santiye.js?v=94ff269b';
+import {YUK} from './makine.js?v=94ff269b';
+import {Dokum} from './dokum.js?v=94ff269b';
+import {KALIN} from './beton.js?v=94ff269b';
+import {usta as ustaYap} from './usta.js?v=94ff269b'; import {kirisIsi, KIRIS_IS} from './japonev.js?v=94ff269b';
+import {YIS, yoreIsler} from './yoreis.js?v=94ff269b'; import {KIS, kopruIsler} from './koprusan.js?v=94ff269b'; import {BIC} from './buyukis.js?v=94ff269b'; import {buyukIsler} from './buyukel.js?v=94ff269b';
 const yum = k => k * k * (3 - 2 * k), YESIL = 0x54e08d, SARI = 0xffc52e;
 export const IS = {
   dig: {ad: 'Kazı', tus: 'Fare: yer seç   ·   Sol tık: kaz ve kamyona dök, iğne yeşildeyken bir daha tıkla   ·   Q: kalan yer   ·   E: ekibe bırak', sure: 40},
@@ -14,7 +14,7 @@ export const IS = {
   crane: {ad: 'Kule vinç', tus: 'Fare: kancayı gezdir   ·   Sol tık: yükü al, yeşil yere indir   ·   E: ekibe bırak', sure: 48},
   paint: {ad: 'Cephe boyası', tus: 'Fare: ruloyu gezdir   ·   Sol tuş basılı: boya   ·   Q: boş yer   ·   E: ekibe bırak', sure: 42},
 };
-Object.assign(IS, YIS, KIS, BIC);
+IS.kiris = KIRIS_IS; Object.assign(IS, YIS, KIS, BIC);
 export function isler(X) {
   const {scene, cam, me, $, hint, puff} = X, v = new T.Vector3(), w = new T.Vector3(), PC = () => X.PC();
   /* --- ortak parçalar --- */
@@ -60,7 +60,7 @@ export function isler(X) {
       /* kamyon */
       if (kam.s !== 'var') { kam.u += dt * (kam.s === 'git' ? .62 : .58); const u = clamp(kam.u, 0, 1), q = kam.s === 'git' ? u * u : 1 - yum(u), P1 = Y.getPointAt(clamp(q, 0, 1)), y1 = Y.getTangentAt(clamp(q, 0, 1)); if (son) TU().roll(P1.distanceTo(son) * (kam.s === 'git' ? 1 : -1)); son = P1; tr().position.set(P1.x, 0, P1.z); tr().rotation.y = Math.atan2(y1.x, y1.z); if (kam.s === 'gel' && (kam.bip = (kam.bip ?? 0) - dt) < 0) { kam.bip = .42; tone(1050, .2, .045, 'square'); } if (u >= 1) { if (kam.s === 'git') { kam = {s: 'gel', u: 0}; Y = yol(c); dolu = 0; TU().doldur(0); } else { kam = {s: 'var', u: 0}; tr().position.set(park(c), 0, -.4); tr().rotation.y = Math.PI; noiseHit(3200, .25, .12, 'highpass'); } } }
       if (su > 0) { su -= dt; sac(suYer[0], -1.2, suYer[1], 5, {c: 0xa9d4ee, b: .05, yay: .12, vy: 9, sac: 1.4, taban: -2.35}); hum('su', .12, 300); } else hum('su', 0);
-      if (o.q) { const l = []; for (let z = DIG.z0 + .4; z < DIG.z1; z += .75) for (let x = a + .4; x < b; x += .75) if (yer(x, z) > -DEEP * .8) { const [q, r] = p.w(x, z); l.push([q, yer(x, z) + .08, r]); } isaretM.opacity = .45 + Math.sin(X.saat() * 9) * .3; parlat(l); } else isaret.visible = false;
+      if (o.q) { const l = []; for (let z = DIG.z0 + .4; z < DIG.z1; z += .75) for (let x = a + .4; x < b; x += .75) if (yer(x, z) > -p.DP * .8) { const [q, r] = p.w(x, z); l.push([q, yer(x, z) + .08, r]); } isaretM.opacity = .45 + Math.sin(X.saat() * 9) * .3; parlat(l); } else isaret.visible = false;
       const s = p.digShare(); o.bar = s; o.pay = s; o.bilgi = `Şerit ${c + 1} / 3   ·   Kazılan %${Math.round(s * 100)}   ·   ${no} kepçe`; o.puan = clamp(s * (.62 + .38 * Math.min(1, S.tam / (A.genis ? 5 : 7))), 0, 1);
     };
     const dok_ = n => { if (Math.random() < .3 * n / 5 + .1) { U.bucket.getWorldPosition(v); sac(v.x, v.y - .6, v.z, 1, {b: .05, yay: .4, taban: -2.3}); } };
@@ -69,19 +69,19 @@ export function isler(X) {
 
   /* ================= BETON ================= */
   function dok(p, j) {
-    const B = p.beton, S = seriYap(), E = p.dokum = new Dokum(p, -DEEP), X0 = BC[0] - B.W / 2, Z0 = BC[1] - B.D / 2, G = gezgin(p, BC[0] + 5.4, BC[1] + 3.2, [X0 + .5, X0 + B.W - .5, Z0 + .5, Z0 + B.D - .5], .0095), hal = mesh(p.g, new T.RingGeometry(.5, .56, 40).rotateX(-Math.PI / 2), cizgiM(0xffffff)); hal.castShadow = false; hal.renderOrder = 6; hal.material.opacity = .55; const A = X.alet('pour'); let ak = 1, son = 0, bitis = 0, kesik = 0, x = G.x, z = G.z, sic = 0, ses = 0; void j; E.adam[0].x = x + .4; E.adam[0].z = z + 1.1;
+    const B = p.beton, S = seriYap(), E = p.dokum = new Dokum(p, -p.DP), X0 = BC[0] - B.W / 2, Z0 = BC[1] - B.D / 2, G = gezgin(p, BC[0] + 5.4, BC[1] + 3.2, [X0 + .5, X0 + B.W - .5, Z0 + .5, Z0 + B.D - .5], .0095), hal = mesh(p.g, new T.RingGeometry(.5, .56, 40).rotateX(-Math.PI / 2), cizgiM(0xffffff)); hal.castShadow = false; hal.renderOrder = 6; hal.material.opacity = .55; const A = X.alet('pour'); let ak = 1, son = 0, bitis = 0, kesik = 0, x = G.x, z = G.z, sic = 0, ses = 0; void j; E.adam[0].x = x + .4; E.adam[0].z = z + 1.1;
     const o = {S, G, bitti: false, bar: 0, bilgi: '', q: false, ekipDur: 1, fare: (a, b) => G.fare(a, b), tik() {}, temizle() { p.g.remove(hal); isaret.visible = false; for (const h of ['beton', 'pompa', 'vibrator']) hum(h, 0); E.bitir(); B.ciz(); }};
     o.adim = dt => {
       if (bitis) return duzle(dt); G.tus(dt); /* hortum ağırdır: ekip imlecin peşinden yürür */ const hz = 3.7 * (A.hafif ? 1.35 : 1) * (1 + (ak - 1) * .35), dx = G.x - x, dz = G.z - z, d = Math.hypot(dx, dz), s = Math.min(d, hz * dt * clamp(d * 1.6, .1, 1)); if (d > .01) { x += dx / d * s; z += dz / d * s; } if (d > 2.6) { G.x = x + dx / d * 2.6; G.z = z + dz / d * 2.6; }
-      const bas = X.held(), [ix, iz] = E.adim(dt, x, z, bas), bu = B.ortalama(ix, iz, 1.3); hal.position.set(G.x, -DEEP + B.yuk(G.x, G.z) + .07, G.z); hal.material.color.setHex(B.yuk(G.x, G.z) > KALIN * .9 ? 0x8fd8a8 : bas ? SARI : 0xffffff);
-      if (bas && E.akis.guc > .5) { B.dok(ix, iz, 2.75 * (A.kalin ? 1.3 : 1) * ak * dt, 1.15 + (A.kalin ? .12 : 0) + (ak - 1) * .45); if (Math.random() < dt * 22) { const [a, b] = p.w(ix, iz); sac(a, -DEEP + B.yuk(ix, iz) + .1, b, 1, {c: 0xb9bdba, b: .03, yay: .1, vy: 1.5, sac: 1.1, taban: -DEEP + B.yuk(ix, iz)}); } if ((ses -= dt) < 0) { ses = .09 + Math.random() * .08; noiseHit(rnd(240, 520), .09, .07, 'lowpass'); } }
+      const bas = X.held(), [ix, iz] = E.adim(dt, x, z, bas), bu = B.ortalama(ix, iz, 1.3); hal.position.set(G.x, -p.DP + B.yuk(G.x, G.z) + .07, G.z); hal.material.color.setHex(B.yuk(G.x, G.z) > KALIN * .9 ? 0x8fd8a8 : bas ? SARI : 0xffffff);
+      if (bas && E.akis.guc > .5) { B.dok(ix, iz, 2.75 * (A.kalin ? 1.3 : 1) * ak * dt, 1.15 + (A.kalin ? .12 : 0) + (ak - 1) * .45); if (Math.random() < dt * 22) { const [a, b] = p.w(ix, iz); sac(a, -p.DP + B.yuk(ix, iz) + .1, b, 1, {c: 0xb9bdba, b: .03, yay: .1, vy: 1.5, sac: 1.1, taban: -p.DP + B.yuk(ix, iz)}); } if ((ses -= dt) < 0) { ses = .09 + Math.random() * .08; noiseHit(rnd(240, 520), .09, .07, 'lowpass'); } }
       if (bas && bu < .93) { ak = Math.min(1.7, ak + dt * (A.basinc ? .32 : .16)); kesik = 0; } else { kesik += dt; if (kesik > .5) ak = Math.max(1, ak - dt * (bas ? .4 : .3)); } const kat = Math.floor((ak - 1) / .23 + .01); if (kat > son) { S.n = kat; S.tam++; S.en = Math.max(S.en, kat); vurgu(kat > 2 ? 'Pompa tam basınç!' : 'Basınç arttı', `×${ak.toFixed(1).replace('.', ',')}`, 'tam'); tone(520 * 2 ** (kat / 6), .16, .1, 'triangle'); } son = kat;
       B.ak(dt); B.ciz(); hum('beton', bas ? .15 : 0, 90); hum('pompa', bas ? .13 : .05, 40 + ak * 14); hum('vibrator', E.adam[1].m.userData.D.dal > .4 ? .03 : 0, 190);
-      if (o.q) { const l = []; for (let a = 0; a < B.n; a += 2) if (B.h[a] < KALIN * .8 && (a / (B.nx + 1) | 0) % 2) { const [e, f] = B.hucre(a), [q, r] = p.w(e, f); l.push([q, -DEEP + B.h[a] + .1, r]); } isaretM.opacity = .4 + Math.sin(X.saat() * 9) * .28; parlat(l); } else isaret.visible = false;
+      if (o.q) { const l = []; for (let a = 0; a < B.n; a += 2) if (B.h[a] < KALIN * .8 && (a / (B.nx + 1) | 0) % 2) { const [e, f] = B.hucre(a), [q, r] = p.w(e, f); l.push([q, -p.DP + B.h[a] + .1, r]); } isaretM.opacity = .4 + Math.sin(X.saat() * 9) * .28; parlat(l); } else isaret.visible = false;
       if ((sic -= dt) < 0) { sic = .15; const [ok, top] = B.oran(); o.bar = o.pay = top; o.bilgi = `Dolan %${Math.round(top * 100)}   ·   Basınç ×${ak.toFixed(1).replace('.', ',')}`; o.puan = clamp(top * (.62 + .38 * Math.min(1, S.tam / 4)), 0, 1); if (ok > .93 && top > .95) { bitis = .001; isaret.visible = hal.visible = false; hum('beton', 0); vurgu('Temel doldu!', 'şimdi mastar çekiliyor', 'tam'); sfx.ok(); } }
     };
     const duzle = dt => { if (A.mastar) dt *= 2; bitis += dt; const u = clamp((bitis - .7) / 4, 0, 1); if (bitis > .7) { E.duzle(dt, u * u * (3 - 2 * u)); hum('vibrator', u < 1 ? .05 : 0, 150); hum('pompa', 0); } else E.adim(dt, x, z, false); B.ak(dt); B.ciz(); o.bar = 1; o.bilgi = 'Mastar çekiliyor'; o.pay = 1; if (bitis > 5.6) o.bitti = true; };
-    o.kamera = dt => { if (bitis) return bak(p, [BC[0] - 1.5, 5.4, BC[1] + 12.4], [BC[0] - .4, -DEEP + .4, BC[1] - .4], dt, 1.7); if (o.q) return bak(p, [BC[0] - 1, 7.6, BC[1] + 14.4], [BC[0], -DEEP, BC[1]], dt, 3.4); const e = clamp(z - 4.6, 0, 5); bak(p, [x - 2.5, -DEEP + 5 + e * 1.15, z + 6.4 - e * .62], [x + .1, -DEEP + .75, z - .7], dt, 2.8); }; return o;
+    o.kamera = dt => { if (bitis) return bak(p, [BC[0] - 1.5, 5.4, BC[1] + 12.4], [BC[0] - .4, -p.DP + .4, BC[1] - .4], dt, 1.7); if (o.q) return bak(p, [BC[0] - 1, 7.6, BC[1] + 14.4], [BC[0], -p.DP, BC[1]], dt, 3.4); const e = clamp(z - 4.6, 0, 5); bak(p, [x - 2.5, -p.DP + 5 + e * 1.15, z + 6.4 - e * .62], [x + .1, -p.DP + .75, z - .7], dt, 2.8); }; return o;
   }
 
   /* ================= VİNÇ ================= */
@@ -124,5 +124,6 @@ export function isler(X) {
   }
   const T0 = new T.Vector3(), T1 = new T.Vector3();
   const YORE = yoreIsler(X, {vurgu, sac, gezgin, bak, seriYap, kadran, cerceve}), KOPRU = kopruIsler(X, {vurgu, sac, gezgin, bak, seriYap, kadran, cerceve}), BUYUK = buyukIsler(X, {vurgu, sac, bak, seriYap, kadran});
-  return {ac(k, p, j, st) { bak.ilk = true; return {dig: kaz, pour: dok, crane: vinc, paint: boya, ...YORE, ...KOPRU, ...BUYUK}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
+  const kiris = kirisIsi(X, {vurgu, sac, bak, seriYap, kadran, cerceve});
+  return {ac(k, p, j, st) { bak.ilk = true; return {kiris, dig: kaz, pour: dok, crane: vinc, paint: boya, ...YORE, ...KOPRU, ...BUYUK}[k](p, j, st); }, adim: kesekAdim, vurgu, sac};
 }

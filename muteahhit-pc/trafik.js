@@ -1,6 +1,7 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=9c074591';
-import {SOK, GIRIS} from './yol.js?v=9c074591';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=94ff269b';
+import {SOK, GIRIS} from './yol.js?v=94ff269b'; import {JP} from './ulke.js?v=94ff269b';
+/* soldan akan trafikte bütün turlar doğu batı ekseninde aynadaki gibidir */ const Mx = JP ? -1 : 1;
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};
 export const daireler = (o, x, z, h, hw, on, arka) => { const n = Math.max(1, Math.round((on + arka) / (hw * 1.25))), s = Math.sin(h), c = Math.cos(h); for (let i = 0; i <= n; i++) { const d = lerp(-arka + hw * .9, on - hw * .9, i / n); ENGEL.L.push([x + s * d, z + c * d, hw * 1.02, o]); } };
@@ -19,8 +20,8 @@ export class Hat {
   yakin(x, z) { let en = 1e9, k = 0; for (let i = 0; i < this.x.length; i++) { const d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < en) { en = d; k = i; } } return k * .5; }
 }
 /* turlar yalnız sağa döner; ana caddeye çıkarken yol verir */
-const tur = (s, k) => { const z = SOK[k] * s, t = s > 0 ? [[72.5, 3], [72.5, z], [-72.5, z], [-72.5, 3]] : [[-72.5, -3], [-72.5, z], [72.5, z], [72.5, -3]]; const h = new Hat(t.map(p => [...p, 5.6]), 5.6, true); const kx = -72.5 * s; h.dur = [[h.yakin(kx, s * 13.2), () => [Math.min(kx - 36 * s, kx + 12 * s), Math.max(kx - 36 * s, kx + 12 * s), s > 0 ? 1 : -5, s > 0 ? 5 : -1], s]]; h.dur.push([h.yakin(67 * s, 3 * s), null, s, 72.5 * s]); if (k === 0) h.dur.push([h.yakin(kx + s * 7.5, z), () => [kx - 2.2, kx + 2.2, Math.min(s * 42, s * 62), Math.max(s * 42, s * 62)], 0]); return h; };
-const gecis = () => { const z = SOK[0], h = new Hat([[-395, 3], [72.5, 3, 5.6], [72.5, z, 5.6], [-72.5, z, 5.6], [-72.5, -3, 7.5], [-395, -3]], 5.6); h.dur = [[h.yakin(-72.5, 13.2), () => [-108, -44, -5, 5], 1], [h.yakin(-65, z), () => [-74.7, -70.3, 42, 62], 0], [h.yakin(67, 3), null, 1, 72.5]]; return h; };
+const tur = (s0, k) => { const s = s0, m = s * Mx, z = SOK[k] * s, t = [[72.5 * m, 3 * s], [72.5 * m, z], [-72.5 * m, z], [-72.5 * m, 3 * s]]; const h = new Hat(t.map(p => [...p, 5.6]), 5.6, true); const kx = -72.5 * m; h.dur = [[h.yakin(kx, s * 13.2), () => [Math.min(kx - 36 * m, kx + 12 * m), Math.max(kx - 36 * m, kx + 12 * m), s > 0 ? 1 : -5, s > 0 ? 5 : -1], s]]; h.dur.push([h.yakin(67 * m, 3 * s), null, s, 72.5 * m]); if (k === 0) h.dur.push([h.yakin(kx + m * 7.5, z), () => [kx - 2.2, kx + 2.2, Math.min(s * 42, s * 62), Math.max(s * 42, s * 62)], 0]); return h; };
+const gecis = () => { const z = SOK[0]; if (JP) { const h = new Hat([[-395, -3], [-72.5, -3, 7.5], [-72.5, z, 5.6], [72.5, z, 5.6], [72.5, 3, 5.6], [-395, 3]], 5.6); h.dur = [[h.yakin(-81, -3), () => [-78, -38, 1, 5], 1, -72.5], [h.yakin(65, z), () => [70.3, 74.7, 42, 62], 0], [h.yakin(72.5, 13.2), () => [60.5, 108.5, 1, 5], 1]]; return h; } const h = new Hat([[-395, 3], [72.5, 3, 5.6], [72.5, z, 5.6], [-72.5, z, 5.6], [-72.5, -3, 7.5], [-395, -3]], 5.6); h.dur = [[h.yakin(-72.5, 13.2), () => [-108, -44, -5, 5], 1], [h.yakin(-65, z), () => [-74.7, -70.3, 42, 62], 0], [h.yakin(67, 3), null, 1, 72.5]]; return h; };
 export class Trafik {
   constructor(sahne, car) { this.hat = {g0: tur(1, 0), g1: tur(1, 1), k0: tur(-1, 0), k1: tur(-1, 1), b: gecis()};
     const D = [['b', 40, 0xc23a2e, 'oto', 11], ['k1', 60, 0xf1efe8, 'hb', 9], ['g1', 330, 0x3a4350, 'suv', 10], ['k0', 250, 0x2f7d5b, 'ticari', 8.5], ['g0', 90, 0xd9a521, 'hb', 9.5], ['b', 470, 0xb9bfc6, 'ticari', 10.5], ['k1', 380, 0x2a64ad, 'oto', 9]];
@@ -43,5 +44,5 @@ export class Trafik {
 let bas = 0; const time = () => performance.now() / 1000 - bas;
 /* kaldırımdaki yaya: girişte makine oynuyorsa, yan yolda araba geliyorsa kenarda bekler */
 export function yayaBekle(x, z, d) { const s = Math.sign(z); for (const g of GIRIS) { if (g.s !== s) continue; const k = d > 0 ? g.a - .5 - x : x - g.b - .5; if (k > -.1 && k < .7) return !alanBos(g.a - 1, g.b + 1, Math.min(s * 5, s * 17), Math.max(s * 5, s * 17), null) && ENGEL.L.some(e => !e[3]?.sanal && e[3]?.oynar && Math.abs(e[1]) < 19 && Math.abs(e[1]) > 3.8 && e[0] > g.a - 3 && e[0] < g.b + 3 && e[1] * s > 0); }
-  for (const q of [-75, 75]) { const k = d > 0 ? q - 5.3 - x : x - q - 5.3; if (k > -.1 && k < .7) return ENGEL.L.some(e => !e[3]?.insan && !e[3]?.sanal && Math.abs(e[0] - q) < 6 && e[1] * s > 4.6 && e[1] * s < 10.4) || ENGEL.L.some(e => !e[3]?.insan && (e[3]?.v ?? 0) > .8 && Math.abs(e[0] - q) < 5.4 && e[1] * s > 1.5 && e[1] * s < 20) || ENGEL.L.some(e => !e[3]?.insan && (e[3]?.v ?? 0) > .8 && Math.abs(e[1] - 3 * s) < 2 && (q - s * 2.5 - e[0]) * s > 0 && (q - s * 2.5 - e[0]) * s < 13 && q * s > 0); } return false; }
+  for (const q of [-75, 75]) { const k = d > 0 ? q - 5.3 - x : x - q - 5.3; if (k > -.1 && k < .7) return ENGEL.L.some(e => !e[3]?.insan && !e[3]?.sanal && Math.abs(e[0] - q) < 6 && e[1] * s > 4.6 && e[1] * s < 10.4) || ENGEL.L.some(e => !e[3]?.insan && (e[3]?.v ?? 0) > .8 && Math.abs(e[0] - q) < 5.4 && e[1] * s > 1.5 && e[1] * s < 20) || ENGEL.L.some(e => !e[3]?.insan && (e[3]?.v ?? 0) > .8 && Math.abs(e[1] - 3 * s) < 2 && (q - s * 2.5 * Mx - e[0]) * s * Mx > 0 && (q - s * 2.5 * Mx - e[0]) * s * Mx < 13 && q * s * Mx > 0); } return false; }
 void T; void rnd;

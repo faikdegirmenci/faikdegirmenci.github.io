@@ -1,5 +1,5 @@
 /* Oyun ekranındaki bildirimler: sağda kartlar, sağ altta tablet ve bekleyen iş sayısı */
-import {sfx, tone} from './temel.js?v=9c074591';
+import {sfx, tone} from './temel.js?v=94ff269b';
 const S = (d, x = '') => `<svg viewBox="0 0 24 24" ${x}>${d}</svg>`, SIM = {
   para: S('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.500 9.500v5M17.500 9.500v5"/>'), musteri: S('<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.5-4.300 3.500-6.500 7.500-6.500s7 2.200 7.500 6.500"/>'), karar: S('<path d="M12 3.500L21.500 20h-19z"/><path d="M12 10v4.500M12 17.300v.1"/>'),
   bina: S('<path d="M5 21V4h14v17M3 21h18M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4"/>'), is: S('<path d="M14.500 5.500l4 4M13 7l4 4-8.500 8.500-4-4zM16 4l4 4 1-1-4-4z"/>'), bilgi: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/>'), satis: S('<circle cx="8" cy="15" r="4.500"/><path d="M11.500 11.500L20 3M16 7l3 3"/>'), dosya: S('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>')
