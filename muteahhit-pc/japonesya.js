@@ -1,5 +1,5 @@
 /* ================= JAPON EŞYASI: kâğıt kapı, hasır, minder, alçak kanepe, küre lamba, cüce çam, yer yatağı ================= */
-import {T, M, bx, mesh, rbox, colorMat} from './temel.js?v=da20bec3';
+import {T, M, bx, mesh, rbox, colorMat} from './temel.js?v=b7a4452d';
 const P = Math.PI, mese = colorMat(0xb08a5c, {roughness: .55}), siyah = colorMat(0x15171b, {roughness: .4}), beyaz = colorMat(0xf3f1ea, {roughness: .6});
 export const R = new Map(), m_ = (c, o = {}) => { const k = c + JSON.stringify(o); if (!R.has(k)) R.set(k, colorMat(c, {roughness: .7, ...o})); return R.get(k); };
 export const TEX = {}, tx = (k, w, h, f) => TEX[k] ??= (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })();

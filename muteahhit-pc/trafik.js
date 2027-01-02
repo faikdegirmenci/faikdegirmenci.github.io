@@ -1,6 +1,7 @@
 /* ================= TRAFİK: arabalar sokaklarda tur atar, herkes önündekini görür ve durur ================= */
-import {T, clamp, lerp, rnd, tone} from './temel.js?v=da20bec3';
-import {SOK, GIRIS} from './yol.js?v=da20bec3'; import {JP} from './ulke.js?v=da20bec3';
+import {taksiJ} from './caddejp.js?v=b7a4452d';
+import {T, clamp, lerp, rnd, tone} from './temel.js?v=b7a4452d';
+import {SOK, GIRIS} from './yol.js?v=b7a4452d'; import {JP} from './ulke.js?v=b7a4452d';
 /* soldan akan trafikte bütün turlar doğu batı ekseninde aynadaki gibidir */ const Mx = JP ? -1 : 1;
 /* yoldaki herkes daire olarak tutulur: [x, z, yarıçap, sahibi] */
 export const ENGEL = {L: [], ayir: []};
@@ -25,7 +26,8 @@ const gecis = () => { const z = SOK[0]; if (JP) { const h = new Hat([[-395, -3],
 export class Trafik {
   constructor(sahne, car) { this.hat = {g0: tur(1, 0), g1: tur(1, 1), k0: tur(-1, 0), k1: tur(-1, 1), b: gecis()};
     const D = [['b', 40, 0xc23a2e, 'oto', 11], ['k1', 60, 0xf1efe8, 'hb', 9], ['g1', 330, 0x3a4350, 'suv', 10], ['k0', 250, 0x2f7d5b, 'ticari', 8.5], ['g0', 90, 0xd9a521, 'hb', 9.5], ['b', 470, 0xb9bfc6, 'ticari', 10.5], ['k1', 380, 0x2a64ad, 'oto', 9]];
-    this.L = D.map(([h, s, c, k, m]) => { const g = car(c, k); sahne.add(g); const [x, z] = this.hat[h].at(s); g.position.set(x, .03, z); return {g, h: this.hat[h], s, v: 0, m, on: k === 'hb' ? 1.95 : 2.2, bek: 0, korna: 0}; }); }
+    if (JP) D.splice(0, 9, ['b', 40, 0x1a2140, 'taksi', 10.5], ['k1', 60, 0xf3f2ec, 'kei', 9], ['g1', 330, 0xf3f2ec, 'keikam', 8.5], ['k0', 250, 0xbcd3c4, 'kei', 8.5], ['g0', 90, 0x23272d, 'hb', 9.5], ['b', 470, 0xf3f2ec, 'ticari', 10.5], ['k1', 380, 0xe6d6b8, 'kei', 9]);
+    this.L = D.map(([h, s, c, k, m]) => { const g = k === 'taksi' ? taksiJ(car) : car(c, k); sahne.add(g); const [x, z] = this.hat[h].at(s); g.position.set(x, .03, z); return {g, h: this.hat[h], s, v: 0, m, on: /^kei/.test(k) ? 1.75 : k === 'hb' ? 1.95 : 2.2, bek: 0, korna: 0}; }); }
   /* yörenin aracı: taksi, traktör, yüklü kamyonet ya da kar küreme */ ozel(sahne, g, on, arka, m) { const e = this.L.findIndex(c => c.ozel); if (e >= 0) { sahne.remove(this.L[e].g); this.L.splice(e, 1); } if (!g) return; const h = this.hat.b; let s = 210; for (let n = 0; n < 40 && this.L.some(o => o.h === h && Math.abs(o.s - s) < 18); n++) s = (s + 17) % (h.L - 20); sahne.add(g); const [x, z] = h.at(s); g.position.set(x, .03, z); this.L.push({g, h, s, v: 0, m, on, arka, bek: 0, korna: 0, ozel: 1}); }
   /* gerçek haritada ikinci arka sokak yoktur: oradaki arabalar ilk sokağın turuna geçer */ gercek(v) { this.L.forEach((c, i) => { c.h0 ??= c.h; const y = v ? c.h0 === this.hat.g1 ? this.hat.g0 : c.h0 === this.hat.k1 ? this.hat.k0 : c.h0 : c.h0; if (y === c.h) return; c.h = y; let s = (i * 97) % y.L; for (let n = 0; n < 40 && this.L.some(o => o !== c && o.h === y && Math.abs(((o.s - s) % y.L + y.L * 1.5) % y.L - y.L / 2) < 16); n++) s = (s + 13) % y.L; c.s = s; c.v = 0; c.gec = null; const [a, b] = y.at(s); c.g.position.set(a, .03, b); c.g.rotation.y = y.yon(s); }); }
   adim(dt, me, gorunur) { this.L.forEach((c, i) => {

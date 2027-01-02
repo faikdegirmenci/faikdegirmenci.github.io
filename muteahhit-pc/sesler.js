@@ -59,6 +59,7 @@ const DO = {}; const donguSes = (ad, v, boguk = 20000) => {
   if (L.b && !L.s && v >= .01) { const s = L.s = ac.createBufferSource(); s.buffer = L.b; s.loop = true; s.connect(L.f); s.start(0, Math.random() * L.b.duration); } else if (L.s && v < .01 && L.v < .01 && ac.currentTime - (L.z ?? 0) > 4) { L.s.stop(); L.s = null; } if (v >= .01) L.z = ac.currentTime;
   L.v = v; L.g.gain.setTargetAtTime(v, ac.currentTime, .7); L.f.frequency.setTargetAtTime(boguk, ac.currentTime, .25);
 };
+export const ortamSes = (ad, v, boguk) => { if (ac && ac.state === 'running') donguSes(ad, v, boguk); }, sesKolu = () => ac && ac.state === 'running' ? {ac, ortam, out} : null;
 /* D: {acik, saat, hava, ic, arac, deniz, dere (uzaklık), kalabalik 0-1, bolge, is} S: [{x, z, tur}] çalışan şantiyeler, me: {x, z, yaw} */
 let isT = 2, martiT = 9; export function ortamAdim(dt, D, S = [], me = null) {
   if (!ac || ac.state !== 'running') return; if (!D.acik) { for (const k in DO) donguSes(k, 0); return; }
@@ -71,8 +72,8 @@ let isT = 2, martiT = 9; export function ortamAdim(dt, D, S = [], me = null) {
   if ((isT -= dt) < 0) { isT = rnd(.35, 1.5); if (me && !ic) for (const s of S) { const dx = s.x - me.x, dz = s.z - me.z, d = Math.hypot(dx, dz); if (d > 62) continue; const y = Math.atan2(-dx, -dz) - me.yaw, tur = sec({dig: ['kurek', 'demir', 'kurek'], found: ['demir', 'cekic', 'tahta', 'sin'], kaba: ['cekic', 'cekic', 'tahta', 'demir', 'sin'], ince: ['matkap', 'cekic', 'tahta', 'cekic']}[s.tur] ?? ['cekic']), v = kare(1 - d / 62) * (D.is ? .3 : .75) * (D.arac ? .4 : 1), n = tur === 'cekic' ? 2 + Math.random() * 4 | 0 : 1; for (let i = 0; i < n; i++) cal(tur, {v: v * rnd(.7, 1), yon: -Math.sin(y) * .85, gec: i * rnd(.3, .42), bus: ortam, boguk: 1400 + 9000 * kare(1 - d / 62)}); isT += n * .3; break; } }
 }
 /* ---- müzik ---- */
-const LISTE = {menu: ['acilis'], gun: ['kirsal', 'cicekci', 'kedi', 'cay', 'kolay'], aksam: ['barmen', 'sahil', 'yuva', 'yildiz'], yagmur: ['orman', 'yagmurlu'], is: ['dukkan', 'carsi'], toren: ['gunesli', 'kent']};
-export const RADYO = [['Radyo Kahve', ['cay', 'kedi', 'barmen', 'cicekci', 'sahil', 'kirsal']], ['Yol FM', ['yaz', 'funk', 'yol', 'gitar', 'bossa', 'gunesli']], ['Düğün FM', ['cingene', 'pazar', 'sark', 'darbuka']]];
+const JPM = window.ULKE === 'jp'; const LISTE = JPM ? {menu: ['tokyo'], gun: ['bahar', 'tokyo', 'guz', 'kolay', 'kedi', 'caz'], aksam: ['tokyo', 'yuva', 'yildiz', 'barmen', 'guz'], yagmur: ['orman', 'yagmurlu', 'tokyo'], is: ['dukkan', 'carsi'], toren: ['gunesli', 'kent']} : {menu: ['acilis'], gun: ['kirsal', 'cicekci', 'kedi', 'cay', 'kolay'], aksam: ['barmen', 'sahil', 'yuva', 'yildiz'], yagmur: ['orman', 'yagmurlu'], is: ['dukkan', 'carsi'], toren: ['gunesli', 'kent']};
+export const RADYO = JPM ? [['Kissa Radyo', ['caz', 'bahar', 'guz', 'kedi', 'barmen', 'yildiz']], ['Yol FM', ['yaz', 'funk', 'yol', 'gitar', 'bossa', 'gunesli']], ['Tokyo FM', ['tokyo', 'bahar', 'guz', 'yuva', 'yildiz']]] : [['Radyo Kahve', ['cay', 'kedi', 'barmen', 'cicekci', 'sahil', 'kirsal']], ['Yol FM', ['yaz', 'funk', 'yol', 'gitar', 'bossa', 'gunesli']], ['Düğün FM', ['cingene', 'pazar', 'sark', 'darbuka']]];
 /* X: {konusuyor(), yazi(istasyon, parça)} ; adim(dt, {kol, radyo, kisik}) */
 export const muzikYap = X => {
   let ad = null, kol = '', D = null, sus = 0, bek = 0; const sira = {}, gecmis = {}; fetch('./ses/m/liste.json').then(r => r.json()).then(l => ad = l).catch(() => {});

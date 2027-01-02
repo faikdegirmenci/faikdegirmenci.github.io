@@ -1,8 +1,8 @@
 /* ================= JAPON EVİ: oyuncunun diktiği ahşap evler =================
    Temel (radye ve kısa duvarlar), iskelet (direk, kiriş, çapraz, metal bağlantı, kontrplak), çatı, cephe yalısı, bahçe. Her parça ilerlemeye göre kendi sırasında gelir.
    Ölçüler arsanın kendisine göredir: evler 14 x 11 metrelik alanın içinde, ön taraf -z. */
-import {tazele, sfx, hum, noiseHit, tone, T, M, clamp, lerp, seeded, mesh, bx, colorMat, paintMat, dunyaKap, rbox, birlestir, board, sign, rnd} from './temel.js?v=da20bec3';
-import {ton} from './giydir.js?v=da20bec3'; import {agacAl} from './orman.js?v=da20bec3'; import {GECE_PERDE} from './santiye.js?v=da20bec3';
+import {tazele, sfx, hum, noiseHit, tone, T, M, clamp, lerp, seeded, mesh, bx, colorMat, paintMat, dunyaKap, rbox, birlestir, board, sign, rnd} from './temel.js?v=b7a4452d';
+import {ton} from './giydir.js?v=b7a4452d'; import {agacAl} from './orman.js?v=b7a4452d'; import {GECE_PERDE} from './santiye.js?v=b7a4452d';
 const P = Math.PI, FH = 3, TB = .32, X0 = -12, X1 = 2, Z0 = -2, Z1 = 9;
 /* --- malzemeler --- */
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }, duzT = t => { t.colorSpace = T.NoColorSpace; return t; };
@@ -169,3 +169,4 @@ export function torenYap() { const g = new T.Group(), yesil = duzR(0x6f9a4a, {ro
   bx(g, duzR(0xcfc6b0, {roughness: .95}), 5.2, .02, 3.6, 0, .012, .6, false); return birlestir(g); }
 /* --- çatı töreni: mahyada beş renkli bezli direk ve iki ok --- */
 export function muneYap() { const g = new T.Group(), ham = duzR(0xe0c08e, {roughness: .7}); bx(g, ham, .09, 2.1, .09, 0, 1.05, 0); bx(g, ham, 1.15, .07, .07, 0, 1.62, 0); [0x2f7a4c, 0xd8301f, 0xf0c52a, 0xf7f5ef, 0x3b4f9a].forEach((c, i) => { const m = duzR(c, {roughness: .9, side: T.DoubleSide}), q = new T.PlaneGeometry(.17, 1.25, 1, 8), a = q.attributes.position; for (let k = 0; k < a.count; k++) a.setZ(k, Math.sin(a.getY(k) * 4 + i) * .07); q.computeVertexNormals(); mesh(g, q, m, -.4 + i * .2, .96, .05 + (i % 2) * .03); }); for (let i = 0; i < 3; i++) { const f = mesh(g, new T.CircleGeometry(.3, 18, .25, P - .5), duzR([0xd8301f, 0xf7f5ef, 0xe0b23a][i], {roughness: .8, side: T.DoubleSide}), 0, 1.86 - i * .03, -.03 - i * .012); f.scale.setScalar(1 - i * .24); } return birlestir(g); }
+export {kap};

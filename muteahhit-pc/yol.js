@@ -1,7 +1,7 @@
 /* ================= YOLLAR: sokaklar, kaldırımlar, her binanın kendi girişi, park yerleri ================= */
-import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=da20bec3';
-import {mergeGeometries} from './kit.js?v=da20bec3';
-import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=da20bec3';
+import {T, M, clamp, lerp, seeded, mesh, colorMat, board, sign} from './temel.js?v=b7a4452d';
+import {mergeGeometries} from './kit.js?v=b7a4452d';
+import {LOTS, HOME, OFFICE, PLOT_IDS, SHOPS, PARK} from './yerler.js?v=b7a4452d';
 /* s: yolun hangi yanı, a-b: kaldırımın kesildiği aralık, k: ne girişi */
 const loc = (L, a, b) => { const p = L.x + L.s * a, q = L.x + L.s * b; return [Math.min(p, q), Math.max(p, q)]; };
 export const GIRIS = [...PLOT_IDS.map(i => [i, 'santiye', 4.7, 13.4]), [HOME, 'ev', 7, 15.4], [OFFICE, 'ofis', 8, 14.6], [PARK, 'dukkan', 3.4, 9.6], ...SHOPS.map(s => [s[0], 'dukkan', 10.4, 15.2])].map(([i, k, p, q]) => { const L = LOTS[i], [a, b] = loc(L, p, q); return {i, k, s: L.s, a, b, L}; }); for (const s of [-1, 1]) for (let x = -178; x > -250; x -= 21) GIRIS.push({i: -1, k: 'bati', s, a: x + 3.4, b: x + 6.8, L: null}); // batıdaki evlerin park yeri
@@ -11,7 +11,7 @@ const KAPI_ONU = [HOME, OFFICE, ...SHOPS.map(s => s[0])].map(i => [LOTS[i].x, LO
 const dolu = []; const yer = (x, s, r, ara) => !icinde(x, s, r) && !(s < 0 && Math.abs(x) < 2.6 + r) && !dolu.some(d => d[1] === s && Math.abs(d[0] - x) < ara + (d[2] ?? 0));
 const kay = (l, r, ara, en = 0) => l.flatMap(([x, s]) => { for (let d = 0; d < 9; d += .5) for (const k of d ? [1, -1] : [1]) if (yer(x + k * d, s, r, ara)) { dolu.push([x + k * d, s, en]); return [[x + k * d, s]]; } return []; });
 const dizi = (a, b, adim, kaydir = 0) => { const l = []; for (const s of [-1, 1]) for (let x = a + kaydir; x < b; x += adim) l.push([x, s]); return l; };
-export const LAMBA = kay([...dizi(-176, 178, 24, 12), ...dizi(228, 296, 24)], 1.1, 4), BANK = kay([-60, -30, 40, 95, -120, 128].flatMap(x => [[x, -1], [x, 1]]), 1.4, 2.4, 1), AGAC = kay([...dizi(-176, 178, 24), ...dizi(216, 296, 24)], 2.6, 3.4), /* Japonya'da caddenin iki yanında elektrik direği */ DIREK = window.ULKE === 'jp' ? kay([...dizi(-168, 176, 30, 6)], .5, 1.6) : [];
+export const LAMBA = kay([...dizi(-176, 178, 24, 12), ...dizi(228, 296, 24)], 1.1, 4), BANK = window.ULKE === 'jp' ? [] : kay([-60, -30, 40, 95, -120, 128].flatMap(x => [[x, -1], [x, 1]]), 1.4, 2.4, 1), AGAC = kay([...dizi(-176, 178, 24), ...dizi(216, 296, 24)], 2.6, 3.4), /* Japonya'da caddenin iki yanında elektrik direği */ DIREK = window.ULKE === 'jp' ? kay([...dizi(-168, 176, 30, 6)], .5, 1.6) : [];
 /* sert zemin: ot bitmez, ağaç dikilmez */
 export const SERT = []; const sert = (x0, x1, z0, z1) => SERT.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)]); export const sertMi = (x, z, r = 0) => SERT.some(q => x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r);
 /* kaldırımda yürüyenin ayağının altı: girişlerde rampadan iner */
@@ -26,13 +26,14 @@ const cizgiler = (B, x0, x1, z0, z1, n, y = .034) => { for (let i = 0; i <= n; i
 export const evPark = [[8.9, -13.6], [11.9, -13.6], [14.2, -13.6], [11.9, -7.4], [14.2, -7.4]].map(([x, z]) => [LOTS[HOME].x + x, LOTS[HOME].z + z]);
 
 /* IC: gerçek haritada da duran bölüm; dışı yalnız uydurma mahallede görünür */ export const IC = {x: -172, z: 48.75, dogu: 52.85};
+/* Tokyo'da orta çizgi turuncu ve kesiksizdir: karşı şeride geçilmez */ const SERI = window.ULKE === 'jp' ? colorMat(0xd98a1c, {roughness: .7}) : M.line;
 export function yollar(town, B, D, dis) {
   const B0 = B, yol = (x0, x1, z0, z1, m = M.asphalt, B2 = B0) => { B2.box(m, x1 - x0, .1, z1 - z0, (x0 + x1) / 2, m === M.asphalt ? -.07 : -.07, (z0 + z1) / 2, false); sert(x0, x1, z0, z1); };
   yol(IC.x, 182, -6, 6); yol(-408, IC.x, -6, 6, M.asphalt, D); yol(208, 294, -6, 6); for (const x of YAN) for (const s of [-1, 1]) { yol(x - 5, x + 5, s > 0 ? 6 : -IC.z, s > 0 ? IC.z : -6); yol(x - 5, x + 5, s > 0 ? IC.z : -96, s > 0 ? 96 : -IC.z, M.asphalt, D); }
-  for (let x = -400; x < 176; x += 7) if (Math.abs(Math.abs(x) - 75) > 9) (x < IC.x + 2 ? D : B).box(M.line, 3, .02, .18, x, .03, 0, false); for (let x = 212; x < 292; x += 7) B.box(M.line, 3, .02, .18, x, .03, 0, false);
+  for (let x = -400; x < 176; x += 7) if (Math.abs(Math.abs(x) - 75) > 9) (x < IC.x + 2 ? D : B).box(SERI, window.ULKE === 'jp' ? 7 : 3, .02, .18, x, .03, 0, false); for (let x = 212; x < 292; x += 7) B.box(SERI, window.ULKE === 'jp' ? 7 : 3, .02, .18, x, .03, 0, false); if (window.ULKE === 'jp') for (const s of [-1, 1]) for (const [a, b] of [[-160, -81.6], [-68.4, -66], [-65, 65], [68.4, 68.9], [81.6, 180], [210, 292]]) B.box(M.line, b - a, .012, .12, (a + b) / 2, .028, s * 5.72, false);
   for (const q of YAN) for (const s of [-1, 1]) { for (let z = 14; z < 94; z += 6) if (!SOK.some(k => Math.abs(z - k) < 5)) (z > 48 ? D : B).box(M.line, .16, .02, 2.6, q, .03, s * z, false); for (let i = -4; i < 5; i++) B.box(M.line, .5, .02, 2.4, q + i * 1.02, .03, s * 7.5, false); B.box(M.line, 4.4, .02, .3, q + s * 2.5 * (window.ULKE === 'jp' ? -1 : 1), .03, s * 10, false); /* dur çizgisi caddeye çıkan şeritte */ }
   for (const x of [-67, 67]) for (let i = -5; i < 6; i++) B.box(M.line, 2, .02, .5, x, .03, i, false);
-  for (const [a, b, s] of CEP) { B.box(M.paving, b - a, .012, 1.92, (a + b) / 2, .024, s * 5.04, false); B.box(M.line, b - a, .012, .1, (a + b) / 2, .03, s * 4.08, false); for (const x of [a, b]) B.box(M.line, .09, .012, 1.9, x, .031, s * 5.04, false); }
+  for (const [a, b, s] of CEP) { if (window.ULKE !== 'jp') B.box(M.paving, b - a, .012, 1.92, (a + b) / 2, .024, s * 5.04, false); B.box(M.line, b - a, .012, .1, (a + b) / 2, .03, s * 4.08, false); for (const x of [a, b]) B.box(M.line, .09, .012, 1.9, x, .031, s * 5.04, false); }
   /* ana cadde kaldırımı: her girişte kesilir, iki yanı rampayla iner */
   for (const s of [-1, 1]) for (const [a, b, B, ram] of [[-400, IC.x, D, []], [IC.x, -80, B0, RG], [-70, 70, B0, RG], [80, 180, B0, RG], [210, 294, B0, RG]]) { const RG0 = RG; RG = ram; const G = GIRIS.filter(g => g.s === s && g.a > a && g.b < b), ek = a === 210 ? [[287.8, 292.2]] : []; for (const [p, q] of kes(a, b, [...G.map(g => [g.a - YUK_, g.b + YUK_]), ...ek])) { B.box(M.paving, q - p, KAL, 3, (p + q) / 2, 0, s * 7.5); B.box(M.concrete, q - p, .2, .2, (p + q) / 2, 0, s * 6.05, false); sert(p, q, s * 6, s * 9); }
     for (const g of G) { const z = [Math.min(s * 5.95, s * 9), Math.max(s * 5.95, s * 9)]; rampa(g.a - YUK_, g.a, ...z, KAL, ASF); rampa(g.b, g.b + YUK_, ...z, ASF, KAL); yol(g.a, g.b, Math.min(s * 5.9, s * 9), Math.max(s * 5.9, s * 9), M.asphalt, B); sert(g.a - 1, g.b + 1, s * 6, s * 9); B.box(M.concrete, g.b - g.a, .09, .22, (g.a + g.b) / 2, -.04, s * 6.05, false); } if (B === D && RG.length) { const o = mesh(dis, mergeGeometries(RG), M.paving); o.castShadow = false; } RG = RG0; }
@@ -59,7 +60,7 @@ export function yollar(town, B, D, dis) {
 let pM = null; function pTabela(town, B, x, z, yon) { pM ??= sign([['P', 200]], {w: 220, h: 220, bg: '#1d5fb0', fg: '#fff'}); B.box(M.steel, .07, 2.3, .07, x, .1, z); const o = board(.62, .62, pM); o.position.set(x, 2.3, z + yon * .05); o.rotation.y = yon < 0 ? Math.PI : 0; town.add(o); B.box(M.steel, .66, .66, .03, x, 1.97, z, false); }
 /* duran araçların yeri: [x, z, yön] */
 /* cadde kenarındaki park cepleri: garaj girişi, yaya geçidi ve durak boş kalır */
-const CEP = (() => { const L = []; for (const s of [-1, 1]) for (let x = -166; x < 170; x += 5.6) { const a = x, b = x + 5.6; if (GIRIS.some(g => { if (g.s !== s) return false; const [p, q] = g.k === 'santiye' ? loc(g.L, 0, 22) : [g.a - 2.4, g.b + 2.4]; return b > p && a < q; }) || [-75, 75].some(q => b > q - 11.5 && a < q + 11.5) || s < 0 && b > -8 && a < 8) continue; L.push([a, b, s]); } return L; })();
+export const CEP = (() => { const L = []; for (const s of [-1, 1]) for (let x = -166; x < 170; x += 5.6) { const a = x, b = x + 5.6; if (GIRIS.some(g => { if (g.s !== s) return false; const [p, q] = g.k === 'santiye' ? loc(g.L, 0, 22) : [g.a - 2.4, g.b + 2.4]; return b > p && a < q; }) || [-75, 75].some(q => b > q - 11.5 && a < q + 11.5) || s < 0 && b > -8 && a < 8 || window.ULKE === 'jp' && Math.floor((x + 400 + s * 20) / 39) % 3) continue; L.push([a, b, s]); } return L; })();
 export const caddePark = () => CEP.filter(([a, , s]) => seeded(a | 0, s + 9) < .42).map(([a, b, s]) => [(a + b) / 2, s * 5.27, s > 0 ? Math.PI / 2 : -Math.PI / 2]);
 /* yalniz: gerçek haritada yalnız dükkân ve ofis otoparkı */ export function duranlar(yalniz = false) {
   const l = [], O = LOTS[OFFICE]; l.push([O.x + 8.7, 28.3, 0], [O.x + 13.9, 28.3, Math.PI]); for (const g of GIRIS) if (g.k === 'dukkan') { const s = g.L.s; for (const i of [0, 1, 2]) if (seeded(g.i, i + 2) < .62) l.push([g.L.x + s * 13.95, s * (19 + i * 6), seeded(g.i, i) < .5 ? 0 : Math.PI]); }
