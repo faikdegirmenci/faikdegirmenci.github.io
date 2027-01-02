@@ -1,6 +1,6 @@
 /* ================= ARSALAR: satılık, kat karşılığı ve dönüşüm arsaları tek listede; süz, seç, başına git ================= */
-import {JP} from './ulke.js?v=b3537478';
-import {clamp} from './temel.js?v=b3537478';
+import {JP} from './ulke.js?v=d0c9db1e';
+import {clamp} from './temel.js?v=d0c9db1e';
 const TUR = {arsa: ['Satılık arsa', '#d6322c'], kat: [JP ? 'Takas' : 'Kat karşılığı', '#f4b01c'], riskli: [JP ? 'Yenilenecek ev' : 'Kentsel dönüşüm', '#8a4fc9'], benim: ['Senin arsan', '#1d8a50']}, YER = JP ? [['ilce', 'Bu semt'], ['il', 'Tokyo']] : [['ilce', 'Bu ilçe'], ['il', 'Bu il'], ['tr', 'Türkiye']], net = a => a.kar - (a.subeN ?? 0), SIRA = {uygun: ['Sana uygun', (a, b) => yeter(b) - yeter(a) || (b.toplam <= kasa()) - (a.toplam <= kasa()) || net(b) - net(a)], kar: ['En kârlı', (a, b) => net(b) - net(a)], ucuz: ['En ucuz', (a, b) => a.toplam - b.toplam], buyuk: ['En büyük', (a, b) => b.m2 - a.m2]}, BOY = [[0, 'Hepsi'], [400, '400+'], [800, '800+'], [1500, '1500+']];
 /* sana uygun: arsayı aldıktan sonra inşaata başlayacak para da kalıyor */
 let kasa = () => 0; const yeter = a => a.toplam + (a.subeN ?? 0) + a.masrafN * .7 <= kasa();

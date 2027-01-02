@@ -1,5 +1,5 @@
 /* ================= TOZ: yumuşak bulutlar. Hepsi tek çizim; kazı, yıkım, yol ve köprü işleri buradan toz kaldırır ================= */
-import {T, GECEU} from './temel.js?v=b3537478';
+import {T, GECEU} from './temel.js?v=d0c9db1e';
 const rs = (a, b) => a + Math.random() * (b - a);
 const bulut = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); let r = 11; const R = () => (r = (r * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 64; i++) { const a = R() * 7, d = Math.sqrt(R()) * 34, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, s = 9 + R() * 20 * (1 - d / 60), q = g.createRadialGradient(x, y, 0, x, y, s), v = 150 + R() * 105 | 0, al = .16 + R() * .2; q.addColorStop(0, `rgba(${v},${v},${v},${al})`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } return new T.CanvasTexture(c); };
 export class Toz {

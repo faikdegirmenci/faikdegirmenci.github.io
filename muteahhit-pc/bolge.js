@@ -1,10 +1,10 @@
 /* ================= BÖLGELER: evler, ağaçlar, zemin, tepeler ve hava her bölgede başka ================= */
-import {AGAC, sertMi} from './yol.js?v=b3537478';
-import {agacAl} from './orman.js?v=b3537478'; import {daglarYap} from './daglar.js?v=b3537478';
-import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=b3537478';
-import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=b3537478'; import {caddeKur} from './caddejp.js?v=b3537478'; import {trenKur, hatta} from './tren.js?v=b3537478'; import {JPKANJI} from './jpgeo.js?v=b3537478'; import {GECE} from './cephe.js?v=b3537478'; import {JP} from './ulke.js?v=b3537478'; import {tapinak} from './japonsokak.js?v=b3537478'; import {tabelaIsik} from './ince.js?v=b3537478';
-import {mergeGeometries} from './kit.js?v=b3537478';
-import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=b3537478';
+import {AGAC, sertMi} from './yol.js?v=d0c9db1e';
+import {agacAl} from './orman.js?v=d0c9db1e'; import {daglarYap} from './daglar.js?v=d0c9db1e';
+import {LOTS, PLOT_IDS, SHOPS, USTU, toW} from './yerler.js?v=d0c9db1e';
+import {mahalleKur, komsuKur, ustKur, eskiKur} from './mahalle.js?v=d0c9db1e'; import {caddeKur} from './caddejp.js?v=d0c9db1e'; import {trenKur, hatta} from './tren.js?v=d0c9db1e'; import {JPKANJI} from './jpgeo.js?v=d0c9db1e'; import {GECE} from './cephe.js?v=d0c9db1e'; import {JP} from './ulke.js?v=d0c9db1e'; import {tapinak} from './japonsokak.js?v=d0c9db1e'; import {tabelaIsik} from './ince.js?v=d0c9db1e';
+import {mergeGeometries} from './kit.js?v=d0c9db1e';
+import {T, M, dondur, tazele, birlestir, bekle, clamp, rnd, pick, seeded, boxes, mesh, bx, colorMat, setSkin, drop, ustu, ustSil} from './temel.js?v=d0c9db1e';
 /* n: kat aralığı, pal: cephe renkleri, roof: çatı, win: pencere, tree: ağaç, yer: çim rengi, tepe: [renk, yükseklik, uzaklık], yagis: günün yağışlı olma ihtimali */
 export const BOLGE = {
   Marmara: {n: [3, 8], pal: [0xf2dfc2, 0xe7b48e, 0xcfd9d4, 0xe9e6dc, 0xd99a7c, 0xb9c9b2, 0xa9bfd0, 0xf0cf8f], roof: .35, win: {}, tree: 'cinar', yer: [1, 1, 1], tepe: [0x4f8a4c, 40, 390], yagis: .2, terrace: 0, sky: [1, 1, 1]},

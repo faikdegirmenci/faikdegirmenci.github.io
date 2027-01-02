@@ -1,6 +1,6 @@
 /* ================= EVLERİN İÇİ: satın alınan eve göre oda baştan döşenir. Odalar Blender'da kuruldu, burada yalnız sırası gelen iner ================= */
-import {T, SOLID, tazele} from './temel.js?v=b3537478'; import {JP} from './ulke.js?v=b3537478';
-import {YAKIN} from './ic.js?v=b3537478'; import {odaYukle, odaBirak, ODAU} from './oda.js?v=b3537478';
+import {T, SOLID, tazele} from './temel.js?v=d0c9db1e'; import {JP} from './ulke.js?v=d0c9db1e';
+import {YAKIN} from './ic.js?v=d0c9db1e'; import {odaYukle, odaBirak, ODAU} from './oda.js?v=d0c9db1e';
 export const EVSTIL = {koy: 'koy', bahce: 'koy', dag: 'koy', tas: 'sahil', sahil: 'sahil', akdeniz: 'sahil', cam: 'modern', villa: 'modern', yali: 'konak', malik: 'konak', sato: 'konak'};
 /* pişmiş odalar: ateşin yeri [x, y, z, boy] ve eşyanın çarpışma kutuları [x0, z0, x1, z1, yükseklik] */
 const MUT_ = [[2.25, -4.39, 5.89, -3.76, .95], [5.15, -3.6, 5.89, -2.8, 2.1]];

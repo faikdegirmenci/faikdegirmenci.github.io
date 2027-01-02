@@ -1,7 +1,7 @@
 /* Ustaların elleri ve işi: gövde ve kol kemikleri alete göre çözülür, kimse boşluğa iş yapmaz. */
-import {esyaKoy} from './ayrinti.js?v=b3537478';
-import {T, M, clamp, lerp, rnd, seeded, mesh, bx, rbox, colorMat, person, noiseHit, tone, birlestir, GOZ} from './temel.js?v=b3537478';
-import {attachToHand} from './kit.js?v=b3537478';
+import {esyaKoy} from './ayrinti.js?v=d0c9db1e';
+import {T, M, clamp, lerp, rnd, seeded, mesh, bx, rbox, colorMat, person, noiseHit, tone, birlestir, GOZ} from './temel.js?v=d0c9db1e';
+import {attachToHand} from './kit.js?v=d0c9db1e';
 
 const ASIL = T.Object3D.prototype.updateMatrixWorld, V = (x, y, z) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 /* --- iskelet: hangi kemikler değişir --- */

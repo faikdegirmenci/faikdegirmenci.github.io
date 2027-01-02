@@ -1,9 +1,9 @@
 /* ================= YÖRE: her bölgenin kaldırım taşı, çiçeği, semt pazarı ve sesi =================
    Pazar ofisin önünde kurulur: üç tezgâh, yörenin malı, satıcılar. Mal modelleri burada çizilir. */
-import {JP} from './ulke.js?v=b3537478'; import {tezgahJ} from './japonsokak.js?v=b3537478';
-import {T, M, bx, mesh, person, colorMat, seeded, birlestir, zeminRenk, tone, noiseHit, rnd, SOLID} from './temel.js?v=b3537478';
-import {mergeGeometries} from './kit.js?v=b3537478';
-import {AGAC} from './yol.js?v=b3537478'; import {ORMAN} from './bolge.js?v=b3537478'; import {acikYukle, odaBirak} from './oda.js?v=b3537478';
+import {JP} from './ulke.js?v=d0c9db1e'; import {tezgahJ} from './japonsokak.js?v=d0c9db1e';
+import {T, M, bx, mesh, person, colorMat, seeded, birlestir, zeminRenk, tone, noiseHit, rnd, SOLID} from './temel.js?v=d0c9db1e';
+import {mergeGeometries} from './kit.js?v=d0c9db1e';
+import {AGAC} from './yol.js?v=d0c9db1e'; import {ORMAN} from './bolge.js?v=d0c9db1e'; import {acikYukle, odaBirak} from './oda.js?v=d0c9db1e';
 const P = Math.PI, RM = new Map(), cm = (c, o = {}) => { const k = c + JSON.stringify(o); if (!RM.has(k)) RM.set(k, colorMat(c, {roughness: .7, ...o})); return RM.get(k); }, cift = c => cm(c, {side: T.DoubleSide, roughness: .85});
 /* renk: tente, ortu: tezgâh örtüsü, tas: kaldırım, cicek: [biçim, renkler], mal: üç tezgâh [yazı, sıralar], ikram: ekibe götürülen */
 export const YORE = {

@@ -1,9 +1,9 @@
 /* ================= LEVHALAR: trafik işaretleri, sokak adları, yön tabelaları; bulunulan sokak ve mahalle ================= */
-import {T, M, clamp, seeded} from './temel.js?v=b3537478';
-import {GECE} from './cephe.js?v=b3537478';
-import {GIRIS, LAMBA, AGAC, BANK} from './yol.js?v=b3537478';
-import {ILCE} from './ilce.js?v=b3537478'; import {JP} from './ulke.js?v=b3537478'; import {YEREL} from './harita.js?v=b3537478';
-import {ILAD} from './ilcead.js?v=b3537478'; import {JPTR} from './jpgeo.js?v=b3537478';
+import {T, M, clamp, seeded} from './temel.js?v=d0c9db1e';
+import {GECE} from './cephe.js?v=d0c9db1e';
+import {GIRIS, LAMBA, AGAC, BANK} from './yol.js?v=d0c9db1e';
+import {ILCE} from './ilce.js?v=d0c9db1e'; import {JP} from './ulke.js?v=d0c9db1e'; import {YEREL} from './harita.js?v=d0c9db1e';
+import {ILAD} from './ilcead.js?v=d0c9db1e'; import {JPTR} from './jpgeo.js?v=d0c9db1e';
 const P = Math.PI, YAZI = JP ? '"Plus Jakarta Sans","JP Yazi","Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans CJK JP","MS Gothic",sans-serif' : '"Plus Jakarta Sans", sans-serif', /* soldan akan trafikte levha yolun soluna dikilir */ SOL = JP ? -1 : 1, yerel = s => YEREL.get(s) ?? s, buyuk = s => s.toLocaleUpperCase('tr');
 export const mahAd = s => JP || /mah/i.test(s) ? s : s + ' Mahallesi';
 
